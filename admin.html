@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Admin Panel | Press Ready Art</title>
+  <meta name="description" content="Manage client briefs, verify payments, track artwork production, and deliver print-ready files." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="/assets/Art%20Logo.svg" />
+  <link rel="apple-touch-icon" href="/assets/Art%20Logo.svg" />
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- FontAwesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            emeraldBrand: {
+              DEFAULT: '#2cd48b',
+              bright: '#5ceba9',
+              deep: '#17b978',
+              ink: '#032215'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="/agency-styles.css" />
+</head>
+<body class="bg-[#f4fbf7] text-[#0f3325] font-sans antialiased selection:bg-[#2cd48b] selection:text-[#032215] min-h-screen flex flex-col">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#d4e6dc] shadow-xs">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between gap-4 h-16 sm:h-18">
+
+        <!-- Zone 1: Brand & Console Tag -->
+        <div class="flex items-center gap-3">
+          <a href="index.html" class="flex items-center gap-2.5 group cursor-pointer" aria-label="Press Ready Art Home">
+            <img src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" class="h-9 sm:h-11 w-auto object-contain" />
+          </a>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#e6f7ee] border border-[#a7dfc0] text-[11px] font-bold tracking-wide text-[#095d39] uppercase">
+            <i class="fa-solid fa-shield-halved text-[10px] text-[#17b978]" aria-hidden="true"></i>
+            Studio Admin
+          </span>
+        </div>
+
+        <!-- Zone 2: Navigation Links -->
+        <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-[#3d5a4c]">
+          <a href="index.html" class="hover:text-[#0b7a4b] transition-colors whitespace-nowrap">
+            <i class="fa-solid fa-globe mr-1.5 text-[#17b978]" aria-hidden="true"></i>Client Website
+          </a>
+          <a href="brief.html" class="hover:text-[#0b7a4b] transition-colors whitespace-nowrap">
+            <i class="fa-regular fa-folder-open mr-1.5 text-[#17b978]" aria-hidden="true"></i>Client Order List
+          </a>
+          <div class="h-4 w-px bg-[#d4e6dc]"></div>
+          <div class="flex items-center gap-2 text-xs text-[#567365]">
+            <span class="w-2 h-2 rounded-full bg-[#17b978]"></span>
+            <span>Single Source DB: <code class="font-mono text-[11px] text-[#095d39]">542df622...</code></span>
+          </div>
+        </nav>
+
+        <!-- Zone 3: Admin Auth Controls -->
+        <div id="adminAuthControls" class="flex items-center gap-3">
+          <span class="text-xs text-[#567365] px-3 py-1.5 inline-flex items-center">Checking account...</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col">
+
+    <!-- Auth Guard View 1: Not Signed In -->
+    <div id="viewUnauthenticated" class="hidden flex-1 flex items-center justify-center py-12">
+      <div class="max-w-md w-full bg-white rounded-2xl border border-[#d4e6dc] shadow-sm p-8 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-[#e6f7ee] text-[#17b978] flex items-center justify-center mx-auto mb-5 text-2xl">
+          <i class="fa-solid fa-lock" aria-hidden="true"></i>
+        </div>
+        <h1 class="text-xl font-bold text-[#0f3325] mb-2">Studio Admin Access</h1>
+        <p class="text-xs sm:text-sm text-[#567365] mb-6 leading-relaxed">
+          Sign in with the authorized studio administrator Google account to review submitted client briefs, manage production orders, verify payments, and upload print-ready files.
+        </p>
+        <button id="adminLoginBtn" type="button" class="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl bg-[#095d39] hover:bg-[#07472b] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer">
+          <i class="fa-brands fa-google text-sm" aria-hidden="true"></i>
+          <span>Sign In with Admin Account</span>
+        </button>
+        <p class="text-[11px] text-[#719280] mt-4">Authorized email: <code class="font-mono text-[#095d39]">txrespect6@gmail.com</code></p>
+      </div>
+    </div>
+
+    <!-- Auth Guard View 2: Unauthorized Account -->
+    <div id="viewUnauthorized" class="hidden flex-1 flex items-center justify-center py-12">
+      <div class="max-w-md w-full bg-white rounded-2xl border border-[#fecaca] shadow-sm p-8 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-[#fee2e2] text-[#dc2626] flex items-center justify-center mx-auto mb-5 text-2xl">
+          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+        </div>
+        <h1 class="text-xl font-bold text-[#991b1b] mb-2">Access Restricted</h1>
+        <p class="text-xs sm:text-sm text-[#567365] mb-4 leading-relaxed">
+          You are signed in as <strong id="unauthEmailSpan" class="text-[#0f3325]">account</strong>, which is not registered as a studio administrator.
+        </p>
+        <div class="p-3 bg-[#fef2f2] border border-[#fca5a5] rounded-xl text-xs text-[#991b1b] mb-6">
+          This dashboard requires the verified admin email: <code class="font-mono font-semibold">txrespect6@gmail.com</code>
+        </div>
+        <div class="flex flex-col sm:flex-row items-center gap-3">
+          <button id="switchAccountBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#095d39] hover:bg-[#07472b] text-white text-xs font-semibold transition-colors cursor-pointer">
+            <i class="fa-solid fa-arrows-rotate text-xs" aria-hidden="true"></i>
+            <span>Switch Account</span>
+          </button>
+          <a href="brief.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#f4fbf7] border border-[#d4e6dc] text-xs font-semibold text-[#0f3325] transition-colors">
+            <span>Client Order List</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Auth Guard View 3: Authorized Studio Admin Dashboard -->
+    <div id="viewDashboard" class="hidden flex-1 flex flex-col gap-6">
+
+      <!-- Row 1: KPI Overview Strip -->
+      <section aria-label="Studio KPIs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+        <!-- Total Briefs -->
+        <div class="bg-white rounded-xl border border-[#d4e6dc] p-4 flex flex-col">
+          <span class="text-[11px] font-semibold text-[#567365] uppercase tracking-wider">Total Briefs</span>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="kpiTotal" class="text-2xl font-bold font-mono tabular-nums text-[#0f3325]">0</span>
+            <i class="fa-solid fa-folder-closed text-sm text-[#8ccaa9]" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        <!-- New Briefs -->
+        <div class="bg-white rounded-xl border border-[#d4e6dc] p-4 flex flex-col">
+          <span class="text-[11px] font-semibold text-[#095d39] uppercase tracking-wider">New Briefs</span>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="kpiNew" class="text-2xl font-bold font-mono tabular-nums text-[#095d39]">0</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#17b978]" title="New submissions awaiting review"></span>
+          </div>
+        </div>
+
+        <!-- Payment Pending -->
+        <div class="bg-white rounded-xl border border-[#d4e6dc] p-4 flex flex-col">
+          <span class="text-[11px] font-semibold text-[#b45309] uppercase tracking-wider">Payment Pending</span>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="kpiPaymentPending" class="text-2xl font-bold font-mono tabular-nums text-[#b45309]">0</span>
+            <i class="fa-solid fa-credit-card text-sm text-[#f59e0b]" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        <!-- In Production -->
+        <div class="bg-white rounded-xl border border-[#d4e6dc] p-4 flex flex-col">
+          <span class="text-[11px] font-semibold text-[#1e40af] uppercase tracking-wider">In Production</span>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="kpiInProgress" class="text-2xl font-bold font-mono tabular-nums text-[#1e40af]">0</span>
+            <i class="fa-solid fa-pen-ruler text-sm text-[#3b82f6]" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        <!-- Delivered -->
+        <div class="bg-white rounded-xl border border-[#d4e6dc] p-4 flex flex-col">
+          <span class="text-[11px] font-semibold text-[#0f766e] uppercase tracking-wider">Delivered</span>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="kpiDelivered" class="text-2xl font-bold font-mono tabular-nums text-[#0f766e]">0</span>
+            <i class="fa-solid fa-box-open text-sm text-[#14b8a6]" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        <!-- Completed -->
+        <div class="bg-white rounded-xl border border-[#d4e6dc] p-4 flex flex-col">
+          <span class="text-[11px] font-semibold text-[#15803d] uppercase tracking-wider">Completed</span>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="kpiCompleted" class="text-2xl font-bold font-mono tabular-nums text-[#15803d]">0</span>
+            <i class="fa-solid fa-circle-check text-sm text-[#22c55e]" aria-hidden="true"></i>
+          </div>
+        </div>
+      </section>
+
+      <!-- Row 2: Search, Filters & Action Controls -->
+      <section aria-label="Filters and Search" class="bg-white rounded-xl border border-[#d4e6dc] p-3 sm:p-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1 min-w-[240px] max-w-md">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-[#719280]" aria-hidden="true"></i>
+          <input id="adminSearchInput" type="text" placeholder="Search order #, brief title, client email..." class="w-full pl-9 pr-3 py-2 rounded-lg bg-[#f4fbf7] border border-[#d4e6dc] focus:border-[#17b978] focus:bg-white text-xs text-[#0f3325] placeholder:text-[#719280] outline-none transition-colors" />
+        </div>
+
+        <!-- Status Filter Tabs -->
+        <div class="flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0" role="tablist">
+          <button type="button" data-filter="all" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-[#095d39] text-white whitespace-nowrap cursor-pointer">
+            All (<span id="filterCountAll" class="font-mono">0</span>)
+          </button>
+          <button type="button" data-filter="Brief Submitted" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#eefaf3] whitespace-nowrap cursor-pointer">
+            New (<span id="filterCountNew" class="font-mono">0</span>)
+          </button>
+          <button type="button" data-filter="Payment Pending" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#eefaf3] whitespace-nowrap cursor-pointer">
+            Unpaid (<span id="filterCountPaymentPending" class="font-mono">0</span>)
+          </button>
+          <button type="button" data-filter="Order In Progress" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#eefaf3] whitespace-nowrap cursor-pointer">
+            In Progress (<span id="filterCountInProgress" class="font-mono">0</span>)
+          </button>
+          <button type="button" data-filter="Order Delivered" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#eefaf3] whitespace-nowrap cursor-pointer">
+            Delivered (<span id="filterCountDelivered" class="font-mono">0</span>)
+          </button>
+          <button type="button" data-filter="Revision" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#eefaf3] whitespace-nowrap cursor-pointer">
+            Revisions (<span id="filterCountRevision" class="font-mono">0</span>)
+          </button>
+          <button type="button" data-filter="Order Completed" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#eefaf3] whitespace-nowrap cursor-pointer">
+            Completed (<span id="filterCountCompleted" class="font-mono">0</span>)
+          </button>
+        </div>
+
+        <!-- Sync Indicator -->
+        <div class="flex items-center gap-2 shrink-0 text-xs text-[#567365] justify-end">
+          <span id="syncPulse" class="w-2 h-2 rounded-full bg-[#17b978]"></span>
+          <span id="syncStatusText" class="text-[11px]">Real-time live sync</span>
+        </div>
+      </section>
+
+      <!-- Row 3: Main Two-Column Workbench Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start flex-1 min-h-[600px]">
+
+        <!-- Left Column: Briefs List (4 Cols) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl border border-[#d4e6dc] shadow-xs flex flex-col overflow-hidden max-h-[820px] sticky top-24">
+          <div class="p-3.5 border-b border-[#d4e6dc] flex items-center justify-between bg-[#fcfdfc]">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-[#0f3325]">Client Briefs</span>
+              <span id="listVisibleCount" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-[#e6f7ee] text-[#095d39]">0 briefs</span>
+            </div>
+            <select id="adminSortSelect" class="text-xs bg-white border border-[#d4e6dc] rounded-md px-2 py-1 text-[#3d5a4c] outline-none">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="updated">Recently Updated</option>
+            </select>
+          </div>
+
+          <!-- Scrollable Brief Cards Container -->
+          <div id="briefsListContainer" class="p-3 flex-1 overflow-y-auto space-y-2.5 divide-y-0">
+            <!-- Loading Skeleton -->
+            <div class="p-4 rounded-xl border border-[#d4e6dc] animate-pulse space-y-3">
+              <div class="h-3 bg-[#e6f7ee] rounded w-24"></div>
+              <div class="h-4 bg-[#e6f7ee] rounded w-48"></div>
+              <div class="h-3 bg-[#e6f7ee] rounded w-32"></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Column: Active Brief Studio Workbench (8 Cols) -->
+        <section id="briefWorkbench" class="lg:col-span-8 bg-white rounded-2xl border border-[#d4e6dc] shadow-xs flex flex-col overflow-hidden">
+
+          <!-- Empty State when no brief selected -->
+          <div id="workbenchEmptyState" class="p-12 text-center my-auto flex flex-col items-center justify-center">
+            <div class="w-16 h-16 rounded-2xl bg-[#e6f7ee] text-[#17b978] flex items-center justify-center mb-4 text-3xl">
+              <i class="fa-regular fa-clipboard" aria-hidden="true"></i>
+            </div>
+            <h2 class="text-lg font-bold text-[#0f3325] mb-2">No Brief Selected</h2>
+            <p class="text-xs sm:text-sm text-[#567365] max-w-md leading-relaxed">
+              Select a client brief from the list on the left to review scope details, verify payments, update turnaround time and status, upload print deliverables, and chat with the client.
+            </p>
+          </div>
+
+          <!-- Populated State: Active Brief Workbench Container -->
+          <div id="workbenchContent" class="hidden flex flex-col divide-y divide-[#d4e6dc]">
+
+            <!-- Section 1: Order Header & Core Meta -->
+            <div class="p-5 sm:p-6 bg-[#fcfdfc]">
+              <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <div class="flex items-center gap-2.5 mb-1.5 flex-wrap">
+                    <span id="wbOrderNumber" class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-[#095d39] text-white">PRA-0000</span>
+                    <span id="wbStatusBadge" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-[#e6f7ee] text-[#095d39] border border-[#a7dfc0]">Brief Submitted</span>
+                    <span id="wbCreatedDate" class="text-xs text-[#567365]">Submitted just now</span>
+                  </div>
+                  <h2 id="wbBriefTitle" class="text-lg sm:text-xl font-bold text-[#0f3325] leading-snug">Project Title</h2>
+                </div>
+
+                <!-- Client Contact Card -->
+                <div class="bg-white border border-[#d4e6dc] rounded-xl p-3 text-xs min-w-[220px]">
+                  <div class="flex items-center gap-2 mb-1">
+                    <i class="fa-solid fa-user text-[#17b978] text-xs" aria-hidden="true"></i>
+                    <strong id="wbClientName" class="text-[#0f3325]">Client Name</strong>
+                  </div>
+                  <div class="flex items-center gap-2 text-[#567365] mb-1">
+                    <i class="fa-solid fa-envelope text-xs" aria-hidden="true"></i>
+                    <a id="wbClientEmailLink" href="mailto:" class="hover:text-[#0b7a4b] hover:underline truncate max-w-[190px]">client@example.com</a>
+                  </div>
+                  <div class="flex items-center gap-1.5 text-[11px] text-[#719280]">
+                    <span>UID:</span>
+                    <code id="wbClientUid" class="font-mono text-[10px] truncate max-w-[140px]">uid</code>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Technical Specs Summary Badges -->
+              <div class="mt-4 pt-4 border-t border-[#d4e6dc] flex flex-wrap items-center gap-3 text-xs text-[#3d5a4c]">
+                <div class="flex items-center gap-1.5 bg-[#f4fbf7] border border-[#d4e6dc] rounded-lg px-2.5 py-1">
+                  <span class="text-[#719280]">Service:</span>
+                  <strong id="wbServiceCategory" class="text-[#0f3325]">Vector Tracing</strong>
+                </div>
+                <div class="flex items-center gap-1.5 bg-[#f4fbf7] border border-[#d4e6dc] rounded-lg px-2.5 py-1">
+                  <span class="text-[#719280]">Print Method:</span>
+                  <strong id="wbPrintMethod" class="text-[#0f3325]">Screen Print</strong>
+                </div>
+                <div class="flex items-center gap-1.5 bg-[#f4fbf7] border border-[#d4e6dc] rounded-lg px-2.5 py-1">
+                  <span class="text-[#719280]">Items:</span>
+                  <strong id="wbItemsCount" class="text-[#0f3325] font-mono">1 item</strong>
+                </div>
+                <div class="flex items-center gap-1.5 bg-[#f4fbf7] border border-[#d4e6dc] rounded-lg px-2.5 py-1">
+                  <span class="text-[#719280]">Complexity:</span>
+                  <strong id="wbComplexity" class="text-[#0f3325]">Basic</strong>
+                </div>
+                <div class="flex items-center gap-1.5 bg-[#f4fbf7] border border-[#d4e6dc] rounded-lg px-2.5 py-1">
+                  <span class="text-[#719280]">Dimensions/Specs:</span>
+                  <span id="wbSpecs" class="text-[#0f3325] truncate max-w-[200px]">None</span>
+                </div>
+              </div>
+
+              <!-- Project Scope Description Text -->
+              <div class="mt-4 p-3.5 rounded-xl bg-[#f8fcf9] border border-[#d4e6dc]">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#719280] block mb-1">Project Scope &amp; Instructions</span>
+                <p id="wbDescription" class="text-xs sm:text-sm text-[#0f3325] leading-relaxed whitespace-pre-wrap">Scope description will appear here.</p>
+              </div>
+            </div>
+
+            <!-- Section 2: Workflow & Status Management Action Strip -->
+            <div class="p-5 sm:p-6 bg-white space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-[#0f3325] flex items-center gap-2">
+                  <i class="fa-solid fa-sliders text-[#17b978]" aria-hidden="true"></i>
+                  <span>Status &amp; Production Management</span>
+                </h3>
+                <span class="text-xs text-[#567365]">Updates notify client in real time</span>
+              </div>
+
+              <!-- Fast Action Banner: Manual Payment Verification Button (Prominent when status is Payment Pending) -->
+              <div id="manualPaymentVerifyBanner" class="hidden p-4 rounded-xl bg-[#fffbeb] border border-[#f59e0b] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-[#fef3c7] text-[#b45309] flex items-center justify-center shrink-0 text-base">
+                    <i class="fa-solid fa-receipt" aria-hidden="true"></i>
+                  </div>
+                  <div>
+                    <h4 class="text-xs sm:text-sm font-bold text-[#92400e]">Payment Pending Verification</h4>
+                    <p class="text-xs text-[#78350f] mt-0.5">
+                      Client is currently restricted from submitting further briefs. Once you verify their Payoneer payment, click below to start production and automatically unlock their account.
+                    </p>
+                  </div>
+                </div>
+                <button id="verifyPaymentQuickBtn" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#095d39] hover:bg-[#07472b] text-white text-xs font-semibold whitespace-nowrap shadow-sm transition-colors cursor-pointer">
+                  <i class="fa-solid fa-circle-check text-xs text-[#2cd48b]" aria-hidden="true"></i>
+                  <span>Verify Payment &amp; Start Order</span>
+                </button>
+              </div>
+
+              <!-- Status Transition Selector & Parameters Form -->
+              <form id="adminStatusForm" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <!-- Status Transition Radio / Dropdown -->
+                  <div>
+                    <label for="statusSelect" class="block text-xs font-bold text-[#3d5a4c] mb-1">Target Status *</label>
+                    <select id="statusSelect" class="w-full px-3 py-2 rounded-lg bg-[#f4fbf7] border border-[#d4e6dc] focus:border-[#17b978] text-xs font-semibold text-[#0f3325] outline-none">
+                      <option value="Brief Submitted">Brief Submitted (New)</option>
+                      <option value="Brief Reviewed">Brief Reviewed</option>
+                      <option value="Payment Pending">Payment Pending (Requires Link)</option>
+                      <option value="Order In Progress">Order In Progress (Paid)</option>
+                      <option value="Order Delivered">Order Delivered (Review Files)</option>
+                      <option value="Revision">Revision (In Progress)</option>
+                      <option value="Order Completed">Order Completed (Approved)</option>
+                    </select>
+                  </div>
+
+                  <!-- Order Number -->
+                  <div>
+                    <label for="adminOrderNumberInput" class="block text-xs font-bold text-[#3d5a4c] mb-1">Order # Reference</label>
+                    <input id="adminOrderNumberInput" type="text" placeholder="e.g. PRA-1042" class="w-full px-3 py-2 rounded-lg bg-[#f4fbf7] border border-[#d4e6dc] focus:border-[#17b978] font-mono text-xs text-[#0f3325] outline-none" />
+                  </div>
+
+                  <!-- Turnaround Time -->
+                  <div>
+                    <label for="adminDeliveryTimeInput" class="block text-xs font-bold text-[#3d5a4c] mb-1">Estimated Turnaround</label>
+                    <input id="adminDeliveryTimeInput" type="text" placeholder="e.g. 24-48 Hours" class="w-full px-3 py-2 rounded-lg bg-[#f4fbf7] border border-[#d4e6dc] focus:border-[#17b978] text-xs text-[#0f3325] outline-none" />
+                  </div>
+
+                  <!-- Revisions Included -->
+                  <div>
+                    <label for="adminRevisionsInput" class="block text-xs font-bold text-[#3d5a4c] mb-1">Revisions Included</label>
+                    <input id="adminRevisionsInput" type="text" placeholder="e.g. Unlimited" class="w-full px-3 py-2 rounded-lg bg-[#f4fbf7] border border-[#d4e6dc] focus:border-[#17b978] text-xs text-[#0f3325] outline-none" />
+                  </div>
+                </div>
+
+                <!-- Payoneer Link Input (Only visible when Payment Pending is selected) -->
+                <div id="payoneerInputWrapper" class="hidden p-3 rounded-xl bg-[#fffbeb] border border-[#fde68a] space-y-1.5">
+                  <label for="adminPaymentLinkInput" class="block text-xs font-bold text-[#92400e]">
+                    Payoneer Payment Link * <span class="font-normal text-[#b45309]">(Must start with https://...payoneer.com)</span>
+                  </label>
+                  <input id="adminPaymentLinkInput" type="url" placeholder="https://pay.payoneer.com/..." class="w-full px-3 py-2 rounded-lg bg-white border border-[#f59e0b] text-xs font-mono text-[#0f3325] outline-none" />
+                </div>
+
+                <!-- Status Update Summary Note -->
+                <div>
+                  <label for="adminSummaryInput" class="block text-xs font-bold text-[#3d5a4c] mb-1">Status Note / Summary (Sent to Client)</label>
+                  <input id="adminSummaryInput" type="text" placeholder="e.g. Brief approved. Production initiated." class="w-full px-3 py-2 rounded-lg bg-[#f4fbf7] border border-[#d4e6dc] focus:border-[#17b978] text-xs text-[#0f3325] outline-none" />
+                </div>
+
+                <div class="flex items-center justify-between pt-1">
+                  <div id="adminStatusFeedback" class="text-xs font-semibold"></div>
+                  <button id="saveStatusBtn" type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#095d39] hover:bg-[#07472b] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer">
+                    <i class="fa-solid fa-floppy-disk text-xs" aria-hidden="true"></i>
+                    <span>Apply &amp; Notify Client</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Section 3: Files & Deliverables Hub -->
+            <div class="p-5 sm:p-6 bg-[#fcfdfc] space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-[#0f3325] flex items-center gap-2">
+                  <i class="fa-solid fa-paperclip text-[#17b978]" aria-hidden="true"></i>
+                  <span>Files &amp; Print Deliverables</span>
+                </h3>
+                <span class="text-xs text-[#567365]">Storage bucket: <code class="font-mono text-[10px]">round-benefit-5zp2g</code></span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Box A: Client Reference Files -->
+                <div class="bg-white rounded-xl border border-[#d4e6dc] p-4 flex flex-col">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold text-[#3d5a4c]">Client Reference Files</span>
+                    <span id="refFilesCount" class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#f4fbf7] text-[#567365]">0 files</span>
+                  </div>
+                  <div id="clientReferenceFilesList" class="flex-1 space-y-2 overflow-y-auto max-h-48 text-xs text-[#567365]">
+                    <p class="text-xs text-[#719280] italic">No reference files uploaded by client.</p>
+                  </div>
+                </div>
+
+                <!-- Box B: Studio Deliverables (Admin Uploaded) -->
+                <div class="bg-white rounded-xl border border-[#d4e6dc] p-4 flex flex-col">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold text-[#095d39]">Production Deliverables</span>
+                    <span id="delivFilesCount" class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#e6f7ee] text-[#095d39]">0 files</span>
+                  </div>
+                  <div id="studioDeliverablesList" class="flex-1 space-y-2 overflow-y-auto max-h-48 text-xs text-[#567365]">
+                    <p class="text-xs text-[#719280] italic">No deliverables uploaded yet.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Deliverable Uploader Strip -->
+              <div class="bg-white rounded-xl border border-[#d4e6dc] p-4">
+                <span class="text-xs font-bold text-[#0f3325] block mb-2">Upload Print-Ready Deliverable (AI, PDF, EPS, SVG, PNG, PSD, ZIP up to 50MB)</span>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <input id="adminDeliverableInput" type="file" class="text-xs text-[#3d5a4c] file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#e6f7ee] file:text-[#095d39] hover:file:bg-[#d1fae5] cursor-pointer flex-1" />
+                  <label class="flex items-center gap-2 text-xs text-[#3d5a4c] cursor-pointer shrink-0">
+                    <input id="markDeliveredCheckbox" type="checkbox" checked class="rounded accent-[#17b978]" />
+                    <span>Auto-update status to "Order Delivered"</span>
+                  </label>
+                  <button id="adminUploadDeliverableBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#095d39] hover:bg-[#07472b] text-white text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0">
+                    <i class="fa-solid fa-cloud-arrow-up text-xs" aria-hidden="true"></i>
+                    <span>Upload &amp; Notify</span>
+                  </button>
+                </div>
+                <div id="deliverableUploadFeedback" class="mt-2 text-xs font-medium hidden"></div>
+              </div>
+            </div>
+
+            <!-- Section 4: Real-Time Chat & Client Messages -->
+            <div class="p-5 sm:p-6 bg-white space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-[#0f3325] flex items-center gap-2">
+                  <i class="fa-solid fa-comments text-[#17b978]" aria-hidden="true"></i>
+                  <span>Live Client Communication</span>
+                </h3>
+                <span class="text-xs text-[#567365]">Messages sync with client portal</span>
+              </div>
+
+              <!-- Message History Scrollbox -->
+              <div id="adminMessageHistory" class="p-4 rounded-xl bg-[#f8fcf9] border border-[#d4e6dc] min-h-[220px] max-h-[360px] overflow-y-auto space-y-3">
+                <p class="text-xs text-[#719280] italic text-center">Loading conversation...</p>
+              </div>
+
+              <!-- Admin Reply Box -->
+              <form id="adminMessageForm" class="flex items-center gap-3">
+                <input id="adminMessageInput" type="text" placeholder="Type a message or delivery update to the client..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#f4fbf7] border border-[#d4e6dc] focus:border-[#17b978] focus:bg-white text-xs text-[#0f3325] outline-none transition-colors" />
+                <button id="adminSendMsgBtn" type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#095d39] hover:bg-[#07472b] text-white text-xs font-semibold whitespace-nowrap shadow-sm transition-colors cursor-pointer">
+                  <i class="fa-solid fa-paper-plane text-xs" aria-hidden="true"></i>
+                  <span>Send</span>
+                </button>
+              </form>
+            </div>
+
+            <!-- Section 5: Client Review (if completed) -->
+            <div id="clientReviewSection" class="hidden p-5 sm:p-6 bg-[#fcfdfc]">
+              <h3 class="text-sm font-bold text-[#0f3325] mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-star text-amber-500" aria-hidden="true"></i>
+                <span>Client Rating &amp; Review</span>
+              </h3>
+              <div class="p-4 rounded-xl bg-white border border-[#d4e6dc] flex flex-col gap-2">
+                <div id="reviewStarsWrap" class="flex items-center gap-1 text-amber-500 text-sm"></div>
+                <h4 id="reviewHeadlineText" class="text-xs font-bold text-[#0f3325]"></h4>
+                <p id="reviewCommentText" class="text-xs text-[#567365] leading-relaxed"></p>
+                <span id="reviewDateText" class="text-[11px] text-[#719280]"></span>
+              </div>
+            </div>
+
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-auto border-t border-[#d4e6dc] bg-white py-4 px-6 text-center text-xs text-[#567365]">
+    <span>Press Ready Art &copy; Studio Administration Console &middot; Single source of truth Firestore DB</span>
+  </footer>
+
+  <script type="module" src="/src/admin.ts"></script>
+</body>
+</html>

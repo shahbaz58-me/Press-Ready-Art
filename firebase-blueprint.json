@@ -1,0 +1,470 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-configured administrator account record keyed by authenticated Firebase UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the administrator.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "description": "Studio role label for the administrator.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the admin record was created."
+        }
+      },
+      "required": ["uid", "label", "createdAt"]
+    },
+    "Brief": {
+      "title": "Brief",
+      "description": "Client print production brief and order lifecycle record.",
+      "type": "object",
+      "properties": {
+        "clientUid": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the brief owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clientName": {
+          "type": "string",
+          "description": "Display name of the authenticated client.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "clientEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email address of the authenticated client.",
+          "minLength": 3,
+          "maxLength": 180,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Concise human-readable title derived from the project description.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "description": "Full project brief description and production goals.",
+          "minLength": 10,
+          "maxLength": 3000
+        },
+        "serviceCategory": {
+          "type": "string",
+          "description": "Optional selected print/vector service category.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "printMethod": {
+          "type": "string",
+          "description": "Optional print method or color separation preference.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "specs": {
+          "type": "string",
+          "description": "Optional dimensions, dieline notes, or external reference link.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "numberOfItems": {
+          "type": "integer",
+          "description": "Positive whole number of items/artworks included in this brief.",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "artworkComplexity": {
+          "type": "string",
+          "description": "Complexity tier of the artwork files.",
+          "enum": ["Basic", "Medium", "Premium"]
+        },
+        "orderNumber": {
+          "type": "string",
+          "description": "Formatted studio order code (e.g. PRA-XXXX).",
+          "maxLength": 60
+        },
+        "deliveryTime": {
+          "type": "string",
+          "description": "Admin confirmed turnaround/delivery time.",
+          "maxLength": 120
+        },
+        "numberOfRevisions": {
+          "type": "string",
+          "description": "Admin confirmed revision policy.",
+          "maxLength": 60
+        },
+        "status": {
+          "type": "string",
+          "description": "Exact workflow status of the brief/order.",
+          "enum": [
+            "Brief Submitted",
+            "Brief Review",
+            "Payment Pending",
+            "Order in Progress",
+            "Delivered",
+            "Revision",
+            "Completed"
+          ]
+        },
+        "lastUpdateSummary": {
+          "type": "string",
+          "description": "Human-readable summary of the latest update on the brief.",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the brief was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the brief was last updated."
+        }
+      },
+      "required": [
+        "clientUid",
+        "clientName",
+        "clientEmail",
+        "title",
+        "description",
+        "serviceCategory",
+        "printMethod",
+        "specs",
+        "status",
+        "lastUpdateSummary",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BriefFile": {
+      "title": "BriefFile",
+      "description": "Metadata record for a client reference file or admin deliverable stored in Firebase Storage.",
+      "type": "object",
+      "properties": {
+        "briefId": {
+          "type": "string",
+          "description": "Parent brief document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clientUid": {
+          "type": "string",
+          "description": "UID of the client who owns the parent brief.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uploadedByUid": {
+          "type": "string",
+          "description": "UID of the authenticated user who uploaded the file.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uploadedByRole": {
+          "type": "string",
+          "description": "Role of the uploader.",
+          "enum": ["client", "admin"]
+        },
+        "category": {
+          "type": "string",
+          "description": "Whether the file is a client reference asset or an admin deliverable.",
+          "enum": ["reference", "deliverable"]
+        },
+        "name": {
+          "type": "string",
+          "description": "Original filename.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "description": "File size in bytes."
+        },
+        "contentType": {
+          "type": "string",
+          "description": "MIME content type of the uploaded file.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "downloadUrl": {
+          "type": "string",
+          "description": "Firebase Storage download URL.",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "storagePath": {
+          "type": "string",
+          "description": "Firebase Storage object path.",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the file record was created."
+        }
+      },
+      "required": [
+        "briefId",
+        "clientUid",
+        "uploadedByUid",
+        "uploadedByRole",
+        "category",
+        "name",
+        "sizeBytes",
+        "contentType",
+        "downloadUrl",
+        "storagePath",
+        "createdAt"
+      ]
+    },
+    "BriefMessage": {
+      "title": "BriefMessage",
+      "description": "Persistent client-admin conversation message or revision request belonging to a brief.",
+      "type": "object",
+      "properties": {
+        "briefId": {
+          "type": "string",
+          "description": "Parent brief document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clientUid": {
+          "type": "string",
+          "description": "UID of the client who owns the parent brief.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderUid": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the message author.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Display name of the message sender.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "senderRole": {
+          "type": "string",
+          "description": "Role of the message sender.",
+          "enum": ["client", "admin"]
+        },
+        "kind": {
+          "type": "string",
+          "description": "Message classification.",
+          "enum": ["message", "revision_request", "delivery_note", "status_update"]
+        },
+        "text": {
+          "type": "string",
+          "description": "Message body text.",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "attachmentName": {
+          "type": "string",
+          "description": "Optional attached filename.",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "attachmentUrl": {
+          "type": "string",
+          "description": "Optional attached file download URL.",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the message was sent."
+        }
+      },
+      "required": [
+        "briefId",
+        "clientUid",
+        "senderUid",
+        "senderName",
+        "senderRole",
+        "kind",
+        "text",
+        "attachmentName",
+        "attachmentUrl",
+        "createdAt"
+      ]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Real-time notification event for brief submissions, status updates, payment pending alerts, deliverables, messages, file uploads, and revisions.",
+      "type": "object",
+      "properties": {
+        "briefId": {
+          "type": "string",
+          "description": "Parent brief document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "briefTitle": {
+          "type": "string",
+          "description": "Human-readable brief title.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "clientUid": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the brief owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorUid": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the user who triggered the notification.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorName": {
+          "type": "string",
+          "description": "Display name of the actor.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "actorRole": {
+          "type": "string",
+          "description": "Role of the actor who triggered the event.",
+          "enum": ["client", "admin"]
+        },
+        "recipientRole": {
+          "type": "string",
+          "description": "Target audience role for this notification.",
+          "enum": ["client", "admin"]
+        },
+        "recipientUid": {
+          "type": "string",
+          "description": "Target client UID or studio_admin identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "description": "Category of activity notification.",
+          "enum": [
+            "brief_submitted",
+            "status_update",
+            "payment_pending",
+            "deliverable",
+            "message",
+            "revision_request",
+            "file_upload",
+            "delivery_accepted"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "description": "Associated workflow status.",
+          "enum": [
+            "Brief Submitted",
+            "Brief Review",
+            "Payment Pending",
+            "Order in Progress",
+            "Delivered",
+            "Revision",
+            "Completed"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "description": "Short notification headline.",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "body": {
+          "type": "string",
+          "description": "Detailed notification summary.",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "read": {
+          "type": "boolean",
+          "description": "Whether the recipient has marked the notification as read."
+        },
+        "link": {
+          "type": "string",
+          "description": "Relative navigation link for opening the related brief.",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the notification was created."
+        }
+      },
+      "required": [
+        "briefId",
+        "briefTitle",
+        "clientUid",
+        "actorUid",
+        "actorName",
+        "actorRole",
+        "recipientRole",
+        "recipientUid",
+        "type",
+        "status",
+        "title",
+        "body",
+        "read",
+        "link",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Server-managed administrator lookup collection."
+    },
+    "/briefs/{briefId}": {
+      "schema": { "$ref": "#/entities/Brief" },
+      "description": "Top-level client briefs and order status tracking documents."
+    },
+    "/briefs/{briefId}/files/{fileId}": {
+      "schema": { "$ref": "#/entities/BriefFile" },
+      "description": "Subcollection of client reference files and admin deliverables for a specific brief."
+    },
+    "/briefs/{briefId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/BriefMessage" },
+      "description": "Subcollection of persistent real-time conversation messages between the brief owner and studio admins."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Top-level real-time notifications for clients and studio admins covering all brief, status, payment, deliverable, file, revision, and message events."
+    }
+  }
+}

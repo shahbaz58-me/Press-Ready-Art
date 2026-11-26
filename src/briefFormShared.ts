@@ -1,0 +1,395 @@
+export type ArtworkComplexityLevel = 'Basic' | 'Medium' | 'Premium';
+
+export const ARTWORK_COMPLEXITY_OPTIONS: readonly ArtworkComplexityLevel[] = [
+  'Basic',
+  'Medium',
+  'Premium',
+] as const;
+
+export const MAX_BRIEF_ITEMS = 100000;
+
+export function isValidArtworkComplexity(value: unknown): value is ArtworkComplexityLevel {
+  return value === 'Basic' || value === 'Medium' || value === 'Premium';
+}
+
+export function normalizeArtworkComplexity(value: unknown): ArtworkComplexityLevel | '' {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  return isValidArtworkComplexity(trimmed) ? trimmed : '';
+}
+
+export function parsePositiveWholeNumber(value: unknown): number | null {
+  if (typeof value === 'number') {
+    return Number.isSafeInteger(value) && value >= 1 && value <= MAX_BRIEF_ITEMS ? value : null;
+  }
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!/^[1-9]\d*$/.test(trimmed)) return null;
+  const parsed = Number(trimmed);
+  return Number.isSafeInteger(parsed) && parsed >= 1 && parsed <= MAX_BRIEF_ITEMS ? parsed : null;
+}
+
+export function validateNumberOfItemsInput(input: HTMLInputElement | null): {
+  valid: boolean;
+  value: number | null;
+  error: string;
+} {
+  if (!input) {
+    return { valid: false, value: null, error: 'Number of Items is required.' };
+  }
+  if (input.validity?.badInput) {
+    return {
+      valid: false,
+      value: null,
+      error: 'Please enter a valid positive whole number (e.g., 1, 2, 5).',
+    };
+  }
+  const raw = input.value.trim();
+  if (!raw) {
+    return { valid: false, value: null, error: 'Please enter the number of items (minimum 1).' };
+  }
+  if (raw.includes('.') || raw.includes(',') || /[eE+-]/.test(raw.slice(1)) || raw.startsWith('-')) {
+    return {
+      valid: false,
+      value: null,
+      error: 'Number of Items must be a positive whole number without decimals or negatives.',
+    };
+  }
+  const parsed = parsePositiveWholeNumber(raw);
+  if (parsed === null) {
+    return {
+      valid: false,
+      value: null,
+      error: 'Please enter a positive whole number of 1 or more.',
+    };
+  }
+  return { valid: true, value: parsed, error: '' };
+}
+
+export function validateArtworkComplexityInput(select: HTMLSelectElement | null): {
+  valid: boolean;
+  value: ArtworkComplexityLevel | null;
+  error: string;
+} {
+  if (!select) {
+    return { valid: false, value: null, error: 'Please select an artwork complexity level.' };
+  }
+  const normalized = normalizeArtworkComplexity(select.value);
+  if (!normalized) {
+    return { valid: false, value: null, error: 'Please select an artwork complexity level.' };
+  }
+  return { valid: true, value: normalized, error: '' };
+}
+
+export interface BriefSubmissionFieldsInput {
+  clientUid: string;
+  clientName: string;
+  clientEmail: string;
+  title: string;
+  description: string;
+  serviceCategory: string;
+  printMethod?: string;
+  specs?: string;
+  numberOfItems: number;
+  artworkComplexity: ArtworkComplexityLevel;
+}
+
+export function buildBriefFirestorePayload(
+  input: BriefSubmissionFieldsInput
+): Omit<BriefSubmissionFieldsInput, 'printMethod' | 'specs'> & {
+  printMethod: string;
+  specs: string;
+  status: 'Brief Submitted';
+  lastUpdateSummary: string;
+} {
+  return {
+    clientUid: input.clientUid,
+    clientName: input.clientName.slice(0, 120),
+    clientEmail: input.clientEmail.slice(0, 180),
+    title: input.title.slice(0, 160),
+    description: input.description.slice(0, 3000),
+    serviceCategory: input.serviceCategory.slice(0, 120),
+    printMethod: (input.printMethod || '').slice(0, 120),
+    specs: (input.specs || '').slice(0, 500),
+    numberOfItems: input.numberOfItems,
+    artworkComplexity: input.artworkComplexity,
+    status: 'Brief Submitted',
+    lastUpdateSummary: `Brief submitted (${input.numberOfItems} ${
+      input.numberOfItems === 1 ? 'item' : 'items'
+    }, ${input.artworkComplexity} complexity).`,
+  };
+}
+
+export function formatBriefSummaryWithSpecs(
+  title: string,
+  clientName: string,
+  numberOfItems: number,
+  artworkComplexity: ArtworkComplexityLevel
+): string {
+  const itemWord = numberOfItems === 1 ? 'item' : 'items';
+  return `“${title}” submitted by ${clientName} (${numberOfItems} ${itemWord}, ${artworkComplexity} complexity).`;
+}
+
+export interface SharedBriefOrderFieldsController {
+  validateItems: () => number | null;
+  validateComplexity: () => ArtworkComplexityLevel | null;
+  clearErrors: () => void;
+  resetDefaults: () => void;
+  syncComplexityButtons: () => void;
+}
+
+export function bindSharedBriefOrderFields(params: {
+  itemsInput: HTMLInputElement | null;
+  itemsErrorEl: HTMLElement | null;
+  complexitySelect: HTMLSelectElement | null;
+  complexityErrorEl: HTMLElement | null;
+  complexityButtonsWrapEl: HTMLElement | null;
+  setFieldError: (input: HTMLElement | null, errorEl: HTMLElement | null, message: string) => void;
+  clearFieldError: (input: HTMLElement | null, errorEl: HTMLElement | null) => void;
+}): SharedBriefOrderFieldsController {
+  const {
+    itemsInput,
+    itemsErrorEl,
+    complexitySelect,
+    complexityErrorEl,
+    complexityButtonsWrapEl,
+    setFieldError,
+    clearFieldError,
+  } = params;
+
+  if (complexitySelect) {
+    const currentValue = complexitySelect.value;
+    complexitySelect.innerHTML = '';
+
+    const placeholderOpt = document.createElement('option');
+    placeholderOpt.value = '';
+    placeholderOpt.textContent = 'Select';
+    complexitySelect.appendChild(placeholderOpt);
+
+    ARTWORK_COMPLEXITY_OPTIONS.forEach((level) => {
+      const optionEl = document.createElement('option');
+      optionEl.value = level;
+      optionEl.textContent = level;
+      complexitySelect.appendChild(optionEl);
+    });
+
+    if (isValidArtworkComplexity(currentValue)) {
+      complexitySelect.value = currentValue;
+    }
+  }
+
+  const setButtonsGroupError = (hasError: boolean): void => {
+    if (!complexityButtonsWrapEl) return;
+    complexityButtonsWrapEl.classList.toggle('ring-1', hasError);
+    complexityButtonsWrapEl.classList.toggle('ring-[#ef4444]/40', hasError);
+    complexityButtonsWrapEl.classList.toggle('rounded-lg', hasError);
+  };
+
+  const syncComplexityButtons = (): void => {
+    if (!complexityButtonsWrapEl) return;
+    const selected = normalizeArtworkComplexity(complexitySelect?.value || '');
+    complexityButtonsWrapEl.innerHTML = '';
+
+    ARTWORK_COMPLEXITY_OPTIONS.forEach((level) => {
+      const isSelected = selected === level;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('role', 'radio');
+      btn.setAttribute('aria-checked', String(isSelected));
+      btn.dataset.complexityValue = level;
+      btn.textContent = level;
+      btn.className = `w-full px-2.5 py-2.5 rounded-lg border text-xs sm:text-sm text-center whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978] ${
+        isSelected
+          ? 'bg-[#e6f7ee] border-[#17b978] text-[#095d39] font-semibold'
+          : 'bg-white border-[#cde3d7] text-[#3d5a4c] hover:bg-[#f4fbf7] hover:border-[#8ccaa9] hover:text-[#0f3325] font-medium'
+      }`;
+
+      btn.addEventListener('click', () => {
+        if (!complexitySelect) return;
+        complexitySelect.value = level;
+        complexitySelect.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+
+      complexityButtonsWrapEl.appendChild(btn);
+    });
+  };
+
+  const validateItems = (): number | null => {
+    const res = validateNumberOfItemsInput(itemsInput);
+    if (!res.valid) {
+      setFieldError(itemsInput, itemsErrorEl, res.error);
+      return null;
+    }
+    clearFieldError(itemsInput, itemsErrorEl);
+    return res.value;
+  };
+
+  const validateComplexity = (): ArtworkComplexityLevel | null => {
+    const res = validateArtworkComplexityInput(complexitySelect);
+    if (!res.valid) {
+      setFieldError(null, complexityErrorEl, res.error);
+      setButtonsGroupError(true);
+      return null;
+    }
+    clearFieldError(null, complexityErrorEl);
+    setButtonsGroupError(false);
+    return res.value;
+  };
+
+  const clearErrors = (): void => {
+    clearFieldError(itemsInput, itemsErrorEl);
+    clearFieldError(null, complexityErrorEl);
+    setButtonsGroupError(false);
+  };
+
+  const resetDefaults = (): void => {
+    if (itemsInput) {
+      itemsInput.value = '1';
+    }
+    if (complexitySelect) {
+      complexitySelect.value = '';
+    }
+    clearErrors();
+    syncComplexityButtons();
+  };
+
+  if (itemsInput) {
+    if (!itemsInput.value.trim()) {
+      itemsInput.value = '1';
+    }
+    ['input', 'change', 'blur'].forEach((evt) => {
+      itemsInput.addEventListener(evt, () => {
+        validateItems();
+      });
+    });
+  }
+
+  if (complexitySelect) {
+    ['change', 'blur'].forEach((evt) => {
+      complexitySelect.addEventListener(evt, () => {
+        syncComplexityButtons();
+        if (evt === 'change' || complexitySelect.value) {
+          validateComplexity();
+        }
+      });
+    });
+  }
+
+  syncComplexityButtons();
+
+  return {
+    validateItems,
+    validateComplexity,
+    clearErrors,
+    resetDefaults,
+    syncComplexityButtons,
+  };
+}
+
+function readNestedField(source: Record<string, unknown>, keys: string[]): unknown {
+  for (const key of keys) {
+    if (key in source && source[key] !== undefined && source[key] !== null) {
+      const val = source[key];
+      if (typeof val !== 'string' || val.trim() !== '') {
+        return val;
+      }
+    }
+  }
+  const nestedContainers = ['adminReview', 'review', 'orderDetails'];
+  for (const containerKey of nestedContainers) {
+    const nested = source[containerKey];
+    if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+      const nestedRec = nested as Record<string, unknown>;
+      for (const key of keys) {
+        if (key in nestedRec && nestedRec[key] !== undefined && nestedRec[key] !== null) {
+          const val = nestedRec[key];
+          if (typeof val !== 'string' || val.trim() !== '') {
+            return val;
+          }
+        }
+      }
+    }
+  }
+  return undefined;
+}
+
+export function resolveBriefOrderNumber(
+  briefId: string,
+  docData: Record<string, unknown>
+): string {
+  const raw = readNestedField(docData, [
+    'orderNumber',
+    'orderNo',
+    'orderCode',
+    'praOrderNumber',
+  ]);
+  if (typeof raw === 'number' && Number.isFinite(raw) && raw > 0) {
+    return `PRA-${String(Math.floor(raw)).padStart(4, '0')}`;
+  }
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (trimmed) {
+      const praMatch = trimmed.match(/^PRA[-_\s]*([A-Za-z0-9-]+)$/i);
+      if (praMatch) {
+        return `PRA-${praMatch[1].toUpperCase()}`;
+      }
+      if (/^\d+$/.test(trimmed)) {
+        return `PRA-${trimmed.padStart(4, '0')}`;
+      }
+      return `PRA-${trimmed.toUpperCase()}`;
+    }
+  }
+
+  let hash = 2166136261;
+  for (let i = 0; i < briefId.length; i += 1) {
+    hash ^= briefId.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const num = 1000 + ((hash >>> 0) % 9000);
+  return `PRA-${num}`;
+}
+
+export function resolveBriefDeliveryTime(docData: Record<string, unknown>): string {
+  const raw = readNestedField(docData, [
+    'deliveryTime',
+    'turnaroundTime',
+    'estimatedDelivery',
+    'deliveryWindow',
+    'deliveryEta',
+  ]);
+  if (typeof raw === 'number' && Number.isFinite(raw) && raw > 0) {
+    const rounded = Math.round(raw);
+    return `${rounded} ${rounded === 1 ? 'day' : 'days'}`;
+  }
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim().slice(0, 120);
+    if (!trimmed || trimmed.toLowerCase() === 'pending confirmation') {
+      return '';
+    }
+    return trimmed;
+  }
+  return '';
+}
+
+export function resolveBriefNumberOfRevisions(docData: Record<string, unknown>): string {
+  const raw = readNestedField(docData, [
+    'numberOfRevisions',
+    'revisions',
+    'revisionLimit',
+    'revisionsIncluded',
+    'revisionCount',
+    'maxRevisions',
+  ]);
+  if (typeof raw === 'number' && Number.isFinite(raw) && raw >= 0) {
+    return String(Math.floor(raw));
+  }
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim().slice(0, 60);
+    if (!trimmed || trimmed.toLowerCase() === 'pending confirmation') {
+      return '';
+    }
+    return trimmed;
+  }
+  return '';
+}
+

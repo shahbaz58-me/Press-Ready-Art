@@ -1,0 +1,595 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pillar 4.1: Global Safety Net (Default-Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Hardened Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Admins are assigned only by a verified Auth custom claim or the owner account.
+    function isAdmin() {
+      return isVerifiedUser() && (
+        (request.auth.token.keys().hasAny(['admin']) && request.auth.token.admin == true) ||
+        request.auth.token.email == 'txrespect6@gmail.com'
+      );
+    }
+
+    function isValidStatus(status) {
+      return status is string && status.size() <= 40 && (
+        status == 'Brief Submitted' ||
+        status == 'Brief Reviewed' ||
+        status == 'Order In Progress' ||
+        status == 'Order Delivered' ||
+        status == 'Order Completed' ||
+        // Read-only compatibility for earlier order records.
+        status == 'Brief Review' ||
+        status == 'Payment Pending' ||
+        status == 'Order in Progress' ||
+        status == 'Delivered' ||
+        status == 'Revision' ||
+        status == 'Completed'
+      );
+    }
+
+    function isValidPayoneerLink(link) {
+      return link is string && link.size() <= 2000 && (
+        link == '' || link.matches('^https://([A-Za-z0-9-]+\\.)*payoneer\\.com([/?#].*)?$')
+      );
+    }
+
+    function isValidNotificationType(type) {
+      return type is string && type.size() <= 32 && (
+        type == 'brief_submitted' ||
+        type == 'status_update' ||
+        type == 'payment_pending' ||
+        type == 'deliverable' ||
+        type == 'message' ||
+        type == 'revision_request' ||
+        type == 'file_upload' ||
+        type == 'delivery_accepted' ||
+        type == 'client_review'
+      );
+    }
+
+    function isValidArtworkComplexity(c) {
+      return c is string && (c == 'Basic' || c == 'Medium' || c == 'Premium');
+    }
+
+    function isValidNumberOfItems(n) {
+      return n is int && n >= 1 && n <= 100000;
+    }
+
+    // Validation Blueprint: Brief
+    function isValidBrief(data) {
+      return data.keys().hasAll([
+        'clientUid',
+        'clientName',
+        'clientEmail',
+        'title',
+        'description',
+        'serviceCategory',
+        'printMethod',
+        'specs',
+        'status',
+        'lastUpdateSummary',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'clientUid',
+        'clientName',
+        'clientEmail',
+        'title',
+        'description',
+        'serviceCategory',
+        'printMethod',
+        'specs',
+        'status',
+        'lastUpdateSummary',
+        'createdAt',
+        'updatedAt',
+        'numberOfItems',
+        'artworkComplexity',
+        'orderNumber',
+        'deliveryTime',
+        'numberOfRevisions',
+        'paymentLink',
+        'clientDeletedAt'
+      ]) &&
+      isValidId(data.clientUid) &&
+      data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 120 &&
+      data.clientEmail is string && data.clientEmail.size() >= 3 && data.clientEmail.size() <= 180 &&
+      data.clientEmail.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+      data.title is string && data.title.size() >= 3 && data.title.size() <= 160 &&
+      data.description is string && data.description.size() >= 10 && data.description.size() <= 3000 &&
+      data.serviceCategory is string && data.serviceCategory.size() <= 120 &&
+      data.printMethod is string && data.printMethod.size() <= 120 &&
+      data.specs is string && data.specs.size() <= 500 &&
+      isValidStatus(data.status) &&
+      data.lastUpdateSummary is string && data.lastUpdateSummary.size() >= 1 && data.lastUpdateSummary.size() <= 300 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp &&
+      (!('numberOfItems' in data) || isValidNumberOfItems(data.numberOfItems)) &&
+      (!('artworkComplexity' in data) || isValidArtworkComplexity(data.artworkComplexity)) &&
+      (!('orderNumber' in data) || (data.orderNumber is string && data.orderNumber.size() <= 60)) &&
+      (!('deliveryTime' in data) || (data.deliveryTime is string && data.deliveryTime.size() <= 120)) &&
+      (!('numberOfRevisions' in data) || (data.numberOfRevisions is string && data.numberOfRevisions.size() <= 60)) &&
+      (!('paymentLink' in data) || isValidPayoneerLink(data.paymentLink)) &&
+      (!('paymentLink' in data) || data.paymentLink == '' || data.status == 'Payment Pending') &&
+      (data.status != 'Payment Pending' || ('paymentLink' in data && data.paymentLink != '')) &&
+      (!('clientDeletedAt' in data) || data.clientDeletedAt is timestamp);
+    }
+
+    // Validation Blueprint: BriefFile
+    function isValidBriefFile(data, parentBriefId) {
+      return data.keys().hasAll([
+        'briefId',
+        'clientUid',
+        'uploadedByUid',
+        'uploadedByRole',
+        'category',
+        'name',
+        'sizeBytes',
+        'contentType',
+        'downloadUrl',
+        'storagePath',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'briefId',
+        'clientUid',
+        'uploadedByUid',
+        'uploadedByRole',
+        'category',
+        'name',
+        'sizeBytes',
+        'contentType',
+        'downloadUrl',
+        'storagePath',
+        'createdAt'
+      ]) &&
+      data.briefId is string && data.briefId.size() <= 128 && data.briefId == parentBriefId &&
+      isValidId(data.clientUid) &&
+      isValidId(data.uploadedByUid) && data.uploadedByUid == request.auth.uid &&
+      data.uploadedByRole is string && data.uploadedByRole.size() <= 20 &&
+      (data.uploadedByRole == 'client' || data.uploadedByRole == 'admin') &&
+      data.category is string && data.category.size() <= 20 &&
+      (data.category == 'reference' || data.category == 'deliverable') &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 200 &&
+      data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 52428800 &&
+      data.contentType is string && data.contentType.size() >= 1 && data.contentType.size() <= 120 &&
+      data.downloadUrl is string && data.downloadUrl.size() >= 1 && data.downloadUrl.size() <= 2000 &&
+      data.storagePath is string && data.storagePath.size() >= 1 && data.storagePath.size() <= 500 &&
+      data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    // Validation Blueprint: BriefMessage
+    function isValidBriefMessage(data, parentBriefId) {
+      return data.keys().hasAll([
+        'briefId',
+        'clientUid',
+        'senderUid',
+        'senderName',
+        'senderRole',
+        'kind',
+        'text',
+        'attachmentName',
+        'attachmentUrl',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'briefId',
+        'clientUid',
+        'senderUid',
+        'senderName',
+        'senderRole',
+        'kind',
+        'text',
+        'attachmentName',
+        'attachmentUrl',
+        'createdAt'
+      ]) &&
+      data.briefId is string && data.briefId.size() <= 128 && data.briefId == parentBriefId &&
+      isValidId(data.clientUid) &&
+      isValidId(data.senderUid) && data.senderUid == request.auth.uid &&
+      data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 120 &&
+      data.senderRole is string && data.senderRole.size() <= 20 &&
+      (data.senderRole == 'client' || data.senderRole == 'admin') &&
+      data.kind is string && data.kind.size() <= 30 &&
+      (
+        data.kind == 'message' ||
+        data.kind == 'revision_request' ||
+        data.kind == 'delivery_note' ||
+        data.kind == 'status_update'
+      ) &&
+      data.text is string && data.text.size() >= 1 && data.text.size() <= 2000 &&
+      data.attachmentName is string && data.attachmentName.size() <= 200 &&
+      data.attachmentUrl is string && data.attachmentUrl.size() <= 2000 &&
+      data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    // Validation Blueprint: BriefReview
+    function isValidBriefReview(data, parentBriefId) {
+      return data.keys().hasAll([
+        'briefId',
+        'clientUid',
+        'clientName',
+        'rating',
+        'headline',
+        'comment',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'briefId',
+        'clientUid',
+        'clientName',
+        'rating',
+        'headline',
+        'comment',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.briefId is string && data.briefId.size() <= 128 && data.briefId == parentBriefId &&
+      isValidId(data.clientUid) &&
+      data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 120 &&
+      data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+      data.headline is string && data.headline.size() <= 120 &&
+      data.comment is string && data.comment.size() >= 10 && data.comment.size() <= 1500 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: Notification
+    function isValidNotification(data) {
+      return data.keys().hasAll([
+        'briefId',
+        'briefTitle',
+        'clientUid',
+        'actorUid',
+        'actorName',
+        'actorRole',
+        'recipientRole',
+        'recipientUid',
+        'type',
+        'status',
+        'title',
+        'body',
+        'read',
+        'link',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'briefId',
+        'briefTitle',
+        'clientUid',
+        'actorUid',
+        'actorName',
+        'actorRole',
+        'recipientRole',
+        'recipientUid',
+        'type',
+        'status',
+        'title',
+        'body',
+        'read',
+        'link',
+        'createdAt'
+      ]) &&
+      isValidId(data.briefId) &&
+      data.briefTitle is string && data.briefTitle.size() >= 1 && data.briefTitle.size() <= 160 &&
+      isValidId(data.clientUid) &&
+      isValidId(data.actorUid) &&
+      data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 120 &&
+      data.actorRole is string && data.actorRole.size() <= 20 &&
+      (data.actorRole == 'client' || data.actorRole == 'admin') &&
+      data.recipientRole is string && data.recipientRole.size() <= 20 &&
+      (data.recipientRole == 'client' || data.recipientRole == 'admin') &&
+      isValidId(data.recipientUid) &&
+      isValidNotificationType(data.type) &&
+      isValidStatus(data.status) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 180 &&
+      data.body is string && data.body.size() >= 1 && data.body.size() <= 500 &&
+      data.read is bool &&
+      data.link is string && data.link.size() >= 1 && data.link.size() <= 250 &&
+      data.createdAt is timestamp;
+    }
+
+    // Collection 1: /admins/{adminId}
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Collection 2: /briefs/{briefId}
+    match /briefs/{briefId} {
+      allow get: if isVerifiedUser() && isValidId(briefId) && (existing().clientUid == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser() && (resource.data.clientUid == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser() &&
+        isValidId(briefId) &&
+        isValidBrief(incoming()) &&
+        incoming().clientUid == request.auth.uid &&
+        !('clientDeletedAt' in incoming()) &&
+        incoming().status == 'Brief Submitted' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(briefId) &&
+        isValidBrief(incoming()) &&
+        incoming().clientUid == existing().clientUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Admin workflow transition & update
+          (
+            isAdmin() &&
+            !('clientDeletedAt' in existing()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'lastUpdateSummary',
+              'updatedAt',
+              'paymentLink',
+              'deliveryTime',
+              'numberOfRevisions',
+              'orderNumber'
+            ])
+          ) ||
+          // Action 2: Client accepts delivery when status is Delivered -> Completed
+          (
+            existing().clientUid == request.auth.uid &&
+            !('clientDeletedAt' in existing()) &&
+            (existing().status == 'Order Delivered' || existing().status == 'Delivered') &&
+            (incoming().status == 'Order Completed' || incoming().status == 'Completed') &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'lastUpdateSummary', 'updatedAt'])
+          ) ||
+          // Action 3: Client requests revision when status is Delivered -> Revision
+          (
+            existing().clientUid == request.auth.uid &&
+            !('clientDeletedAt' in existing()) &&
+            (existing().status == 'Order Delivered' || existing().status == 'Delivered') &&
+            (incoming().status == 'Order In Progress' || incoming().status == 'Revision') &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'lastUpdateSummary', 'updatedAt'])
+          ) ||
+          // Action 4: Client edits brief content within two hours of submission
+          (
+            existing().clientUid == request.auth.uid &&
+            !('clientDeletedAt' in existing()) &&
+            existing().status != 'Order Completed' && existing().status != 'Completed' &&
+            request.time >= existing().createdAt &&
+            request.time - existing().createdAt < duration.value(2, 'h') &&
+            incoming().status == existing().status &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title',
+              'description',
+              'serviceCategory',
+              'printMethod',
+              'specs',
+              'lastUpdateSummary',
+              'updatedAt',
+              'numberOfItems',
+              'artworkComplexity'
+            ])
+          ) ||
+          // Action 6: Client soft-deletes their brief from the portal during the first two hours, before production starts.
+          (
+            existing().clientUid == request.auth.uid &&
+            !('clientDeletedAt' in existing()) &&
+            (existing().status == 'Brief Submitted' || existing().status == 'Brief Reviewed') &&
+            request.time >= existing().createdAt &&
+            request.time - existing().createdAt < duration.value(2, 'h') &&
+            incoming().clientDeletedAt == request.time &&
+            incoming().lastUpdateSummary == 'Client deleted this brief within the 2-hour deletion window.' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['clientDeletedAt', 'lastUpdateSummary', 'updatedAt'])
+          ) ||
+          // Action 5: Client updates lastUpdateSummary when posting a message or file while not in terminal state
+          (
+            existing().clientUid == request.auth.uid &&
+            !('clientDeletedAt' in existing()) &&
+            existing().status != 'Order Completed' && existing().status != 'Completed' &&
+            incoming().status == existing().status &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['lastUpdateSummary', 'updatedAt'])
+          )
+        );
+
+      allow delete: if false;
+
+      // Subcollection 2A: /briefs/{briefId}/files/{fileId}
+      match /files/{fileId} {
+        allow get: if isVerifiedUser() && isValidId(briefId) && isValidId(fileId) && (existing().clientUid == request.auth.uid || isAdmin());
+        allow list: if isVerifiedUser() && (resource.data.clientUid == request.auth.uid || isAdmin());
+
+        allow create: if isVerifiedUser() &&
+          isValidId(briefId) &&
+          isValidId(fileId) &&
+          isValidBriefFile(incoming(), briefId) && (
+            // Client uploading reference file to their own active brief
+            (
+              incoming().uploadedByRole == 'client' &&
+              incoming().category == 'reference' &&
+              incoming().clientUid == request.auth.uid &&
+              get(/databases/$(database)/documents/briefs/$(briefId)).data.clientUid == request.auth.uid &&
+              !('clientDeletedAt' in get(/databases/$(database)/documents/briefs/$(briefId)).data) &&
+              get(/databases/$(database)/documents/briefs/$(briefId)).data.status != 'Completed' &&
+              get(/databases/$(database)/documents/briefs/$(briefId)).data.status != 'Order Completed'
+            ) ||
+            // Admin uploading deliverable or reference file to an existing brief
+            (
+              isAdmin() &&
+              incoming().uploadedByRole == 'admin' &&
+              get(/databases/$(database)/documents/briefs/$(briefId)).data.clientUid == incoming().clientUid
+            )
+          );
+
+        allow update, delete: if false;
+      }
+
+      // Subcollection 2B: /briefs/{briefId}/messages/{messageId}
+      match /messages/{messageId} {
+        allow get: if isVerifiedUser() && isValidId(briefId) && isValidId(messageId) && (existing().clientUid == request.auth.uid || isAdmin());
+        allow list: if isVerifiedUser() && (resource.data.clientUid == request.auth.uid || isAdmin());
+
+        allow create: if isVerifiedUser() &&
+          isValidId(briefId) &&
+          isValidId(messageId) &&
+          isValidBriefMessage(incoming(), briefId) && (
+            // Client posting a message or revision request on their own brief
+            (
+              incoming().senderRole == 'client' &&
+              (incoming().kind == 'message' || incoming().kind == 'revision_request') &&
+              incoming().clientUid == request.auth.uid &&
+              get(/databases/$(database)/documents/briefs/$(briefId)).data.clientUid == request.auth.uid &&
+              !('clientDeletedAt' in get(/databases/$(database)/documents/briefs/$(briefId)).data) &&
+              get(/databases/$(database)/documents/briefs/$(briefId)).data.status != 'Completed' &&
+              get(/databases/$(database)/documents/briefs/$(briefId)).data.status != 'Order Completed'
+            ) ||
+            // Admin posting a message, delivery note, or status update on an existing brief
+            (
+              isAdmin() &&
+              incoming().senderRole == 'admin' &&
+              get(/databases/$(database)/documents/briefs/$(briefId)).data.clientUid == incoming().clientUid
+            )
+          );
+
+        allow update, delete: if false;
+      }
+
+      // Subcollection 2C: /briefs/{briefId}/reviews/{reviewId}
+      match /reviews/{reviewId} {
+        allow get: if isVerifiedUser() && isValidId(briefId) && isValidId(reviewId) && (existing().clientUid == request.auth.uid || isAdmin());
+        allow list: if isVerifiedUser() && (resource.data.clientUid == request.auth.uid || isAdmin());
+
+        allow create: if isVerifiedUser() &&
+          isValidId(briefId) &&
+          isValidId(reviewId) &&
+          reviewId == request.auth.uid &&
+          isValidBriefReview(incoming(), briefId) &&
+          incoming().clientUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          get(/databases/$(database)/documents/briefs/$(briefId)).data.status == 'Order Completed' &&
+          get(/databases/$(database)/documents/briefs/$(briefId)).data.clientUid == request.auth.uid;
+
+        allow update: if isVerifiedUser() &&
+          isValidId(briefId) &&
+          isValidId(reviewId) &&
+          reviewId == request.auth.uid &&
+          isValidBriefReview(incoming(), briefId) &&
+          existing().clientUid == request.auth.uid &&
+          incoming().clientUid == existing().clientUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          get(/databases/$(database)/documents/briefs/$(briefId)).data.status == 'Order Completed' &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['rating', 'headline', 'comment', 'clientName', 'updatedAt']);
+
+        allow delete: if false;
+      }
+    }
+
+    // Collection 3: /notifications/{notificationId}
+    match /notifications/{notificationId} {
+      allow get: if isVerifiedUser() && isValidId(notificationId) && (
+        existing().recipientUid == request.auth.uid ||
+        (isAdmin() && existing().recipientRole == 'admin')
+      );
+
+      allow list: if isVerifiedUser() && (
+        resource.data.recipientUid == request.auth.uid ||
+        (isAdmin() && resource.data.recipientRole == 'admin')
+      );
+
+      allow create: if isVerifiedUser() &&
+        isValidId(notificationId) &&
+        isValidNotification(incoming()) &&
+        incoming().actorUid == request.auth.uid &&
+        incoming().read == false &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/briefs/$(incoming().briefId)) && (
+          // Client creating notification for studio admin or self-confirmation on their own brief
+          (
+            incoming().actorRole == 'client' &&
+            incoming().clientUid == request.auth.uid &&
+            get(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.clientUid == request.auth.uid && (
+              (incoming().recipientRole == 'admin' && incoming().recipientUid == 'studio_admin') ||
+              (incoming().recipientRole == 'client' && incoming().recipientUid == request.auth.uid)
+            )
+          ) ||
+          // Admin creating notification for a client or studio admin on an existing brief
+          (
+            isAdmin() &&
+            incoming().actorRole == 'admin' &&
+            get(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.clientUid == incoming().clientUid && (
+              (incoming().recipientRole == 'client' && incoming().recipientUid == incoming().clientUid) ||
+              (incoming().recipientRole == 'admin' && incoming().recipientUid == 'studio_admin')
+            )
+          )
+        );
+
+      allow update: if isVerifiedUser() &&
+        isValidId(notificationId) &&
+        isValidNotification(incoming()) &&
+        incoming().briefId == existing().briefId &&
+        incoming().clientUid == existing().clientUid &&
+        incoming().actorUid == existing().actorUid &&
+        incoming().recipientRole == existing().recipientRole &&
+        incoming().recipientUid == existing().recipientUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['read']) && (
+          (existing().recipientRole == 'client' && existing().recipientUid == request.auth.uid) ||
+          (isAdmin() && existing().recipientRole == 'admin')
+        );
+
+      allow delete: if false;
+    }
+
+    // Email jobs can only be queued by a verified admin for that brief's own client.
+    // Install Firebase's Trigger Email extension on the `mail` collection to deliver them.
+    match /mail/{mailId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(mailId) &&
+        incoming().keys().hasAll(['briefId', 'paymentLink', 'to', 'message', 'createdAt']) &&
+        incoming().keys().hasOnly(['briefId', 'paymentLink', 'to', 'message', 'createdAt']) &&
+        isValidId(incoming().briefId) &&
+        exists(/databases/$(database)/documents/briefs/$(incoming().briefId)) &&
+        getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.clientEmail == incoming().to &&
+        getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.clientUid is string &&
+        getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.status == 'Payment Pending' &&
+        getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.paymentLink == incoming().paymentLink &&
+        isValidPayoneerLink(incoming().paymentLink) && incoming().paymentLink != '' &&
+        incoming().to is string && incoming().to.size() >= 3 && incoming().to.size() <= 180 &&
+        incoming().message is map &&
+        incoming().message.keys().hasAll(['subject', 'text', 'html']) &&
+        incoming().message.keys().hasOnly(['subject', 'text', 'html']) &&
+        incoming().message.subject is string && incoming().message.subject.size() >= 1 && incoming().message.subject.size() <= 180 &&
+        incoming().message.text is string && incoming().message.text.size() >= 1 && incoming().message.text.size() <= 5000 &&
+        incoming().message.html is string && incoming().message.html.size() >= 1 && incoming().message.html.size() <= 10000 &&
+        incoming().createdAt is timestamp && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

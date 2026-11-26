@@ -1,0 +1,1259 @@
+import { initializeApp } from 'firebase/app';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged,
+  User,
+} from 'firebase/auth';
+import {
+  getFirestore,
+  collection,
+  doc,
+  getDocFromServer,
+  setDoc,
+  updateDoc,
+  query,
+  onSnapshot,
+  serverTimestamp,
+  Timestamp,
+  Unsubscribe,
+} from 'firebase/firestore';
+import {
+  getStorage,
+  ref as storageRef,
+  uploadBytes,
+  getDownloadURL,
+} from 'firebase/storage';
+import firebaseConfig from '../firebase-applet-config.json';
+import {
+  resolveBriefOrderNumber,
+  resolveBriefDeliveryTime,
+  resolveBriefNumberOfRevisions,
+  type ArtworkComplexityLevel,
+} from './briefFormShared';
+import {
+  type BriefWorkflowStatus,
+  type NotificationType,
+} from './notificationService';
+
+// ============================================================================
+// 1. FIREBASE INITIALIZATION (SINGLE SOURCE OF TRUTH)
+// ============================================================================
+const app = initializeApp(firebaseConfig);
+export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const auth = getAuth(app);
+export const storage = getStorage(app);
+const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+const ADMIN_EMAIL = 'txrespect6@gmail.com';
+
+function generateSafeId(prefix: string): string {
+  const ts = Date.now().toString(36);
+  const rnd = Math.random().toString(36).substring(2, 10);
+  return `${prefix}_${ts}_${rnd}`;
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes <= 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(1024));
+  return `${(bytes / Math.pow(1024, i)).toFixed(1)} ${units[i]}`;
+}
+
+function formatRelativeOrDate(ts: Timestamp | null | undefined): string {
+  if (!ts) return 'Just now';
+  const date = ts.toDate ? ts.toDate() : new Date();
+  const diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
+  if (diffSec < 60) return 'Just now';
+  if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+  return date.toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+
+// ============================================================================
+// 2. DATA INTERFACES
+// ============================================================================
+export interface AdminBrief {
+  id: string;
+  orderNumber: string;
+  clientUid: string;
+  clientName: string;
+  clientEmail: string;
+  title: string;
+  description: string;
+  serviceCategory: string;
+  printMethod: string;
+  specs: string;
+  numberOfItems?: number | null;
+  artworkComplexity?: ArtworkComplexityLevel | '';
+  deliveryTime?: string;
+  numberOfRevisions?: string;
+  paymentLink?: string;
+  status: BriefWorkflowStatus;
+  lastUpdateSummary: string;
+  createdAt: Timestamp | null;
+  updatedAt: Timestamp | null;
+  clientDeletedAt?: Timestamp | null;
+}
+
+export interface BriefFileRecord {
+  id: string;
+  briefId: string;
+  clientUid: string;
+  uploadedByUid: string;
+  uploadedByRole: 'client' | 'admin';
+  category: 'reference' | 'deliverable';
+  name: string;
+  sizeBytes: number;
+  contentType: string;
+  downloadUrl: string;
+  storagePath: string;
+  createdAt: Timestamp | null;
+}
+
+export interface BriefMessageRecord {
+  id: string;
+  briefId: string;
+  clientUid: string;
+  senderUid: string;
+  senderName: string;
+  senderRole: 'client' | 'admin';
+  kind: 'message' | 'revision_request' | 'delivery_note' | 'status_update';
+  text: string;
+  attachmentName: string;
+  attachmentUrl: string;
+  createdAt: Timestamp | null;
+}
+
+export interface BriefReviewRecord {
+  id: string;
+  rating: number;
+  headline?: string;
+  comment: string;
+  createdAt: Timestamp | null;
+}
+
+// ============================================================================
+// 3. APPLICATION STATE
+// ============================================================================
+let currentUser: User | null = null;
+let isAuthorizedAdmin = false;
+let allBriefs: AdminBrief[] = [];
+let selectedBriefId: string | null = null;
+let currentFilter: string = 'all';
+let currentSort: 'newest' | 'oldest' | 'updated' = 'newest';
+let searchQuery: string = '';
+
+let briefsUnsub: Unsubscribe | null = null;
+let filesUnsub: Unsubscribe | null = null;
+let messagesUnsub: Unsubscribe | null = null;
+let reviewUnsub: Unsubscribe | null = null;
+
+// ============================================================================
+// 4. DOM ELEMENTS
+// ============================================================================
+const adminAuthControls = document.getElementById('adminAuthControls');
+const viewUnauthenticated = document.getElementById('viewUnauthenticated');
+const viewUnauthorized = document.getElementById('viewUnauthorized');
+const viewDashboard = document.getElementById('viewDashboard');
+const adminLoginBtn = document.getElementById('adminLoginBtn');
+const switchAccountBtn = document.getElementById('switchAccountBtn');
+const unauthEmailSpan = document.getElementById('unauthEmailSpan');
+
+// KPI elements
+const kpiTotal = document.getElementById('kpiTotal');
+const kpiNew = document.getElementById('kpiNew');
+const kpiPaymentPending = document.getElementById('kpiPaymentPending');
+const kpiInProgress = document.getElementById('kpiInProgress');
+const kpiDelivered = document.getElementById('kpiDelivered');
+const kpiCompleted = document.getElementById('kpiCompleted');
+
+// Filter counts
+const filterCountAll = document.getElementById('filterCountAll');
+const filterCountNew = document.getElementById('filterCountNew');
+const filterCountPaymentPending = document.getElementById('filterCountPaymentPending');
+const filterCountInProgress = document.getElementById('filterCountInProgress');
+const filterCountDelivered = document.getElementById('filterCountDelivered');
+const filterCountRevision = document.getElementById('filterCountRevision');
+const filterCountCompleted = document.getElementById('filterCountCompleted');
+
+// Search & Sort
+const adminSearchInput = document.getElementById('adminSearchInput') as HTMLInputElement | null;
+const adminSortSelect = document.getElementById('adminSortSelect') as HTMLSelectElement | null;
+const briefsListContainer = document.getElementById('briefsListContainer');
+const listVisibleCount = document.getElementById('listVisibleCount');
+
+// Workbench Elements
+const workbenchEmptyState = document.getElementById('workbenchEmptyState');
+const workbenchContent = document.getElementById('workbenchContent');
+const wbOrderNumber = document.getElementById('wbOrderNumber');
+const wbStatusBadge = document.getElementById('wbStatusBadge');
+const wbCreatedDate = document.getElementById('wbCreatedDate');
+const wbBriefTitle = document.getElementById('wbBriefTitle');
+const wbClientName = document.getElementById('wbClientName');
+const wbClientEmailLink = document.getElementById('wbClientEmailLink') as HTMLAnchorElement | null;
+const wbClientUid = document.getElementById('wbClientUid');
+const wbServiceCategory = document.getElementById('wbServiceCategory');
+const wbPrintMethod = document.getElementById('wbPrintMethod');
+const wbItemsCount = document.getElementById('wbItemsCount');
+const wbComplexity = document.getElementById('wbComplexity');
+const wbSpecs = document.getElementById('wbSpecs');
+const wbDescription = document.getElementById('wbDescription');
+
+// Workflow & Status Elements
+const manualPaymentVerifyBanner = document.getElementById('manualPaymentVerifyBanner');
+const verifyPaymentQuickBtn = document.getElementById('verifyPaymentQuickBtn');
+const adminStatusForm = document.getElementById('adminStatusForm') as HTMLFormElement | null;
+const statusSelect = document.getElementById('statusSelect') as HTMLSelectElement | null;
+const adminOrderNumberInput = document.getElementById('adminOrderNumberInput') as HTMLInputElement | null;
+const adminDeliveryTimeInput = document.getElementById('adminDeliveryTimeInput') as HTMLInputElement | null;
+const adminRevisionsInput = document.getElementById('adminRevisionsInput') as HTMLInputElement | null;
+const payoneerInputWrapper = document.getElementById('payoneerInputWrapper');
+const adminPaymentLinkInput = document.getElementById('adminPaymentLinkInput') as HTMLInputElement | null;
+const adminSummaryInput = document.getElementById('adminSummaryInput') as HTMLInputElement | null;
+const adminStatusFeedback = document.getElementById('adminStatusFeedback');
+const saveStatusBtn = document.getElementById('saveStatusBtn') as HTMLButtonElement | null;
+
+// Files & Deliverables Elements
+const refFilesCount = document.getElementById('refFilesCount');
+const clientReferenceFilesList = document.getElementById('clientReferenceFilesList');
+const delivFilesCount = document.getElementById('delivFilesCount');
+const studioDeliverablesList = document.getElementById('studioDeliverablesList');
+const adminDeliverableInput = document.getElementById('adminDeliverableInput') as HTMLInputElement | null;
+const markDeliveredCheckbox = document.getElementById('markDeliveredCheckbox') as HTMLInputElement | null;
+const adminUploadDeliverableBtn = document.getElementById('adminUploadDeliverableBtn') as HTMLButtonElement | null;
+const deliverableUploadFeedback = document.getElementById('deliverableUploadFeedback');
+
+// Chat Elements
+const adminMessageHistory = document.getElementById('adminMessageHistory');
+const adminMessageForm = document.getElementById('adminMessageForm') as HTMLFormElement | null;
+const adminMessageInput = document.getElementById('adminMessageInput') as HTMLInputElement | null;
+const adminSendMsgBtn = document.getElementById('adminSendMsgBtn') as HTMLButtonElement | null;
+
+// Review Elements
+const clientReviewSection = document.getElementById('clientReviewSection');
+const reviewStarsWrap = document.getElementById('reviewStarsWrap');
+const reviewHeadlineText = document.getElementById('reviewHeadlineText');
+const reviewCommentText = document.getElementById('reviewCommentText');
+const reviewDateText = document.getElementById('reviewDateText');
+
+// ============================================================================
+// 5. AUTHENTICATION & ACCESS CONTROL
+// ============================================================================
+async function checkAdminStatus(user: User | null): Promise<boolean> {
+  if (!user) return false;
+  if (user.email === ADMIN_EMAIL) return true;
+  try {
+    const tokenResult = await user.getIdTokenResult();
+    return Boolean(tokenResult.claims.admin);
+  } catch {
+    return false;
+  }
+}
+
+function renderAuthHeader(user: User | null, isAdmin: boolean): void {
+  if (!adminAuthControls) return;
+  adminAuthControls.innerHTML = '';
+
+  if (!user) {
+    const loginBtn = document.createElement('button');
+    loginBtn.type = 'button';
+    loginBtn.className =
+      'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#095d39] hover:bg-[#07472b] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer';
+    loginBtn.innerHTML = '<i class="fa-brands fa-google text-xs"></i><span>Admin Sign In</span>';
+    loginBtn.addEventListener('click', () => void handleGoogleSignIn());
+    adminAuthControls.appendChild(loginBtn);
+    return;
+  }
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'flex items-center gap-2.5';
+
+  const avatar = document.createElement('span');
+  avatar.className =
+    'w-7 h-7 rounded-full bg-[#e6f7ee] border border-[#a7dfc0] text-[#095d39] text-xs font-bold flex items-center justify-center shrink-0';
+  avatar.textContent = (user.email?.charAt(0) || 'A').toUpperCase();
+
+  const emailText = document.createElement('span');
+  emailText.className = 'text-xs font-semibold text-[#0f3325] hidden sm:inline max-w-[160px] truncate';
+  emailText.textContent = user.email || 'Admin';
+
+  const signOutBtn = document.createElement('button');
+  signOutBtn.type = 'button';
+  signOutBtn.className =
+    'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#d4e6dc] hover:bg-[#fee2e2] hover:text-[#991b1b] hover:border-[#fca5a5] text-xs text-[#567365] transition-colors cursor-pointer';
+  signOutBtn.innerHTML = '<i class="fa-solid fa-arrow-right-from-bracket text-xs"></i><span class="hidden sm:inline">Sign Out</span>';
+  signOutBtn.addEventListener('click', () => void handleSignOut());
+
+  wrapper.append(avatar, emailText, signOutBtn);
+  adminAuthControls.appendChild(wrapper);
+}
+
+async function handleGoogleSignIn(): Promise<void> {
+  try {
+    await signInWithPopup(auth, googleProvider);
+  } catch (error) {
+    console.error('Admin Google sign-in failed:', error);
+  }
+}
+
+async function handleSignOut(): Promise<void> {
+  if (briefsUnsub) briefsUnsub();
+  if (filesUnsub) filesUnsub();
+  if (messagesUnsub) messagesUnsub();
+  if (reviewUnsub) reviewUnsub();
+  await signOut(auth);
+}
+
+onAuthStateChanged(auth, async (user) => {
+  currentUser = user;
+  isAuthorizedAdmin = await checkAdminStatus(user);
+
+  renderAuthHeader(user, isAuthorizedAdmin);
+
+  if (!user) {
+    viewUnauthenticated?.classList.remove('hidden');
+    viewUnauthorized?.classList.add('hidden');
+    viewDashboard?.classList.add('hidden');
+    if (briefsUnsub) briefsUnsub();
+  } else if (!isAuthorizedAdmin) {
+    viewUnauthenticated?.classList.add('hidden');
+    viewUnauthorized?.classList.remove('hidden');
+    viewDashboard?.classList.add('hidden');
+    if (unauthEmailSpan) {
+      unauthEmailSpan.textContent = user.email || 'Unknown';
+    }
+    if (briefsUnsub) briefsUnsub();
+  } else {
+    viewUnauthenticated?.classList.add('hidden');
+    viewUnauthorized?.classList.add('hidden');
+    viewDashboard?.classList.remove('hidden');
+    initAdminDataSync();
+  }
+});
+
+adminLoginBtn?.addEventListener('click', () => void handleGoogleSignIn());
+switchAccountBtn?.addEventListener('click', () => void handleGoogleSignIn());
+
+// ============================================================================
+// 6. FIRESTORE REAL-TIME BRIEF SYNCHRONIZATION
+// ============================================================================
+function initAdminDataSync(): void {
+  if (briefsUnsub) {
+    briefsUnsub();
+    briefsUnsub = null;
+  }
+
+  const briefsCol = collection(db, 'briefs');
+  // Admin rules permit unrestricted listing of briefs
+  briefsUnsub = onSnapshot(
+    briefsCol,
+    (snapshot) => {
+      const records: AdminBrief[] = [];
+      snapshot.forEach((docSnap) => {
+        const d = docSnap.data();
+        records.push({
+          id: docSnap.id,
+          orderNumber: resolveBriefOrderNumber(docSnap.id, d),
+          clientUid: d.clientUid || '',
+          clientName: d.clientName || 'Client',
+          clientEmail: d.clientEmail || '',
+          title: d.title || 'Untitled Brief',
+          description: d.description || '',
+          serviceCategory: d.serviceCategory || 'General Artwork',
+          printMethod: d.printMethod || '',
+          specs: d.specs || '',
+          numberOfItems: typeof d.numberOfItems === 'number' ? d.numberOfItems : null,
+          artworkComplexity: d.artworkComplexity || '',
+          deliveryTime: resolveBriefDeliveryTime(d),
+          numberOfRevisions: resolveBriefNumberOfRevisions(d),
+          paymentLink: d.paymentLink || '',
+          status: (d.status as BriefWorkflowStatus) || 'Brief Submitted',
+          lastUpdateSummary: d.lastUpdateSummary || '',
+          createdAt: d.createdAt || null,
+          updatedAt: d.updatedAt || null,
+          clientDeletedAt: d.clientDeletedAt || null,
+        });
+      });
+
+      allBriefs = records;
+      updateKpisAndFilters();
+      renderBriefsList();
+
+      // If the currently selected brief was updated, re-render workbench
+      if (selectedBriefId) {
+        const updated = allBriefs.find((b) => b.id === selectedBriefId);
+        if (updated) {
+          renderWorkbenchBrief(updated);
+        } else {
+          selectedBriefId = null;
+          showWorkbenchEmpty();
+        }
+      }
+    },
+    (error) => {
+      console.error('Admin briefs listener error:', error);
+    }
+  );
+}
+
+function updateKpisAndFilters(): void {
+  // Exclude soft-deleted briefs from active count metrics
+  const activeBriefs = allBriefs.filter((b) => !b.clientDeletedAt);
+
+  const total = activeBriefs.length;
+  const newCount = activeBriefs.filter((b) => b.status === 'Brief Submitted').length;
+  const paymentPendingCount = activeBriefs.filter((b) => b.status === 'Payment Pending').length;
+  const inProgressCount = activeBriefs.filter(
+    (b) => b.status === 'Order In Progress' || b.status === 'Brief Reviewed'
+  ).length;
+  const deliveredCount = activeBriefs.filter((b) => b.status === 'Order Delivered').length;
+  const revisionCount = activeBriefs.filter((b) => b.status === 'Revision').length;
+  const completedCount = activeBriefs.filter((b) => b.status === 'Order Completed').length;
+
+  if (kpiTotal) kpiTotal.textContent = String(total);
+  if (kpiNew) kpiNew.textContent = String(newCount);
+  if (kpiPaymentPending) kpiPaymentPending.textContent = String(paymentPendingCount);
+  if (kpiInProgress) kpiInProgress.textContent = String(inProgressCount + revisionCount);
+  if (kpiDelivered) kpiDelivered.textContent = String(deliveredCount);
+  if (kpiCompleted) kpiCompleted.textContent = String(completedCount);
+
+  if (filterCountAll) filterCountAll.textContent = String(total);
+  if (filterCountNew) filterCountNew.textContent = String(newCount);
+  if (filterCountPaymentPending) filterCountPaymentPending.textContent = String(paymentPendingCount);
+  if (filterCountInProgress) filterCountInProgress.textContent = String(inProgressCount);
+  if (filterCountDelivered) filterCountDelivered.textContent = String(deliveredCount);
+  if (filterCountRevision) filterCountRevision.textContent = String(revisionCount);
+  if (filterCountCompleted) filterCountCompleted.textContent = String(completedCount);
+}
+
+function getFilteredBriefs(): AdminBrief[] {
+  let list = allBriefs.filter((b) => !b.clientDeletedAt);
+
+  // Status Filter
+  if (currentFilter !== 'all') {
+    list = list.filter((b) => b.status === currentFilter);
+  }
+
+  // Search Filter
+  if (searchQuery.trim()) {
+    const q = searchQuery.toLowerCase().trim();
+    list = list.filter(
+      (b) =>
+        b.orderNumber.toLowerCase().includes(q) ||
+        b.title.toLowerCase().includes(q) ||
+        b.clientName.toLowerCase().includes(q) ||
+        b.clientEmail.toLowerCase().includes(q) ||
+        b.serviceCategory.toLowerCase().includes(q)
+    );
+  }
+
+  // Sort
+  list.sort((a, b) => {
+    if (currentSort === 'newest') {
+      const ta = a.createdAt?.toMillis() || 0;
+      const tb = b.createdAt?.toMillis() || 0;
+      return tb - ta;
+    }
+    if (currentSort === 'oldest') {
+      const ta = a.createdAt?.toMillis() || 0;
+      const tb = b.createdAt?.toMillis() || 0;
+      return ta - tb;
+    }
+    if (currentSort === 'updated') {
+      const ta = a.updatedAt?.toMillis() || 0;
+      const tb = b.updatedAt?.toMillis() || 0;
+      return tb - ta;
+    }
+    return 0;
+  });
+
+  return list;
+}
+
+function renderBriefsList(): void {
+  if (!briefsListContainer) return;
+  briefsListContainer.innerHTML = '';
+
+  const list = getFilteredBriefs();
+  if (listVisibleCount) {
+    listVisibleCount.textContent = `${list.length} ${list.length === 1 ? 'brief' : 'briefs'}`;
+  }
+
+  if (list.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'p-6 text-center text-xs text-[#719280]';
+    empty.textContent = searchQuery ? 'No briefs match your search filter.' : 'No briefs in this tab.';
+    briefsListContainer.appendChild(empty);
+    return;
+  }
+
+  list.forEach((brief) => {
+    const isSelected = brief.id === selectedBriefId;
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = `w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer flex flex-col gap-1.5 focus-visible:outline-2 focus-visible:outline-[#17b978] ${
+      isSelected
+        ? 'bg-[#e6f7ee] border-[#17b978] shadow-xs ring-1 ring-[#17b978]'
+        : 'bg-white border-[#d4e6dc] hover:border-[#a7dfc0] hover:bg-[#fcfdfc]'
+    }`;
+
+    // Header row: orderNumber + status badge
+    const headerRow = document.createElement('div');
+    headerRow.className = 'flex items-center justify-between gap-2';
+
+    const orderSpan = document.createElement('span');
+    orderSpan.className = 'font-mono text-xs font-bold text-[#095d39]';
+    orderSpan.textContent = brief.orderNumber;
+
+    const badge = createStatusBadge(brief.status);
+    headerRow.append(orderSpan, badge);
+
+    // Title
+    const titleEl = document.createElement('h3');
+    titleEl.className = 'text-xs font-bold text-[#0f3325] truncate';
+    titleEl.textContent = brief.title;
+
+    // Client & Date
+    const metaRow = document.createElement('div');
+    metaRow.className = 'flex items-center justify-between text-[11px] text-[#567365] gap-2';
+
+    const clientSpan = document.createElement('span');
+    clientSpan.className = 'truncate max-w-[150px]';
+    clientSpan.textContent = brief.clientName;
+
+    const timeSpan = document.createElement('span');
+    timeSpan.className = 'shrink-0 text-[#719280]';
+    timeSpan.textContent = formatRelativeOrDate(brief.createdAt);
+
+    metaRow.append(clientSpan, timeSpan);
+
+    // Footer info: items & complexity
+    const footerRow = document.createElement('div');
+    footerRow.className = 'flex items-center gap-2 text-[10px] text-[#719280] pt-1 border-t border-[#e2eee7]';
+    footerRow.innerHTML = `<span>${brief.serviceCategory}</span><span>&middot;</span><span>${
+      brief.numberOfItems || 1
+    } item</span><span>&middot;</span><span>${brief.artworkComplexity || 'Standard'}</span>`;
+
+    card.append(headerRow, titleEl, metaRow, footerRow);
+
+    card.addEventListener('click', () => {
+      selectedBriefId = brief.id;
+      renderBriefsList();
+      renderWorkbenchBrief(brief);
+    });
+
+    briefsListContainer.appendChild(card);
+  });
+}
+
+function createStatusBadge(status: BriefWorkflowStatus): HTMLElement {
+  const badge = document.createElement('span');
+  badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-md inline-flex items-center gap-1';
+
+  switch (status) {
+    case 'Brief Submitted':
+      badge.className += ' bg-[#e6f7ee] text-[#095d39] border border-[#a7dfc0]';
+      badge.textContent = 'New Brief';
+      break;
+    case 'Brief Reviewed':
+      badge.className += ' bg-[#e0f2fe] text-[#0369a1] border border-[#bae6fd]';
+      badge.textContent = 'Reviewed';
+      break;
+    case 'Payment Pending':
+      badge.className += ' bg-[#fef3c7] text-[#92400e] border border-[#fde68a]';
+      badge.textContent = 'Unpaid';
+      break;
+    case 'Order In Progress':
+      badge.className += ' bg-[#dbeafe] text-[#1e40af] border border-[#bfdbfe]';
+      badge.textContent = 'In Progress';
+      break;
+    case 'Order Delivered':
+      badge.className += ' bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4]';
+      badge.textContent = 'Delivered';
+      break;
+    case 'Revision':
+      badge.className += ' bg-[#fee2e2] text-[#991b1b] border border-[#fecaca]';
+      badge.textContent = 'Revision';
+      break;
+    case 'Order Completed':
+      badge.className += ' bg-[#dcfce7] text-[#15803d] border border-[#bbf7d0]';
+      badge.textContent = 'Completed';
+      break;
+    default:
+      badge.className += ' bg-gray-100 text-gray-700';
+      badge.textContent = status;
+  }
+  return badge;
+}
+
+// ============================================================================
+// 7. ACTIVE BRIEF WORKBENCH RENDERING & ACTIONS
+// ============================================================================
+function showWorkbenchEmpty(): void {
+  workbenchEmptyState?.classList.remove('hidden');
+  workbenchContent?.classList.add('hidden');
+}
+
+function renderWorkbenchBrief(brief: AdminBrief): void {
+  workbenchEmptyState?.classList.add('hidden');
+  workbenchContent?.classList.remove('hidden');
+
+  if (wbOrderNumber) wbOrderNumber.textContent = brief.orderNumber;
+  if (wbStatusBadge) {
+    wbStatusBadge.replaceWith(createStatusBadge(brief.status));
+  }
+  if (wbCreatedDate) wbCreatedDate.textContent = `Submitted ${formatRelativeOrDate(brief.createdAt)}`;
+  if (wbBriefTitle) wbBriefTitle.textContent = brief.title;
+  if (wbClientName) wbClientName.textContent = brief.clientName;
+  if (wbClientEmailLink) {
+    wbClientEmailLink.href = `mailto:${brief.clientEmail}`;
+    wbClientEmailLink.textContent = brief.clientEmail;
+  }
+  if (wbClientUid) wbClientUid.textContent = brief.clientUid;
+  if (wbServiceCategory) wbServiceCategory.textContent = brief.serviceCategory;
+  if (wbPrintMethod) wbPrintMethod.textContent = brief.printMethod || 'Standard';
+  if (wbItemsCount) {
+    const n = brief.numberOfItems || 1;
+    wbItemsCount.textContent = `${n} ${n === 1 ? 'item' : 'items'}`;
+  }
+  if (wbComplexity) wbComplexity.textContent = brief.artworkComplexity || 'Standard';
+  if (wbSpecs) wbSpecs.textContent = brief.specs || 'None provided';
+  if (wbDescription) wbDescription.textContent = brief.description;
+
+  // Status form values
+  if (statusSelect) statusSelect.value = brief.status;
+  if (adminOrderNumberInput) adminOrderNumberInput.value = brief.orderNumber;
+  if (adminDeliveryTimeInput) adminDeliveryTimeInput.value = brief.deliveryTime || '';
+  if (adminRevisionsInput) adminRevisionsInput.value = brief.numberOfRevisions || '';
+  if (adminPaymentLinkInput) adminPaymentLinkInput.value = brief.paymentLink || '';
+  if (adminSummaryInput) adminSummaryInput.value = brief.lastUpdateSummary || '';
+
+  // Show/Hide Payoneer link container
+  togglePayoneerVisibility(brief.status === 'Payment Pending');
+
+  // Manual payment verification quick banner
+  if (manualPaymentVerifyBanner) {
+    if (brief.status === 'Payment Pending') {
+      manualPaymentVerifyBanner.classList.remove('hidden');
+    } else {
+      manualPaymentVerifyBanner.classList.add('hidden');
+    }
+  }
+
+  if (adminStatusFeedback) {
+    adminStatusFeedback.textContent = '';
+  }
+
+  // Load Subcollections
+  subscribeBriefFiles(brief);
+  subscribeBriefMessages(brief);
+  subscribeBriefReview(brief);
+}
+
+function togglePayoneerVisibility(show: boolean): void {
+  if (!payoneerInputWrapper) return;
+  if (show) {
+    payoneerInputWrapper.classList.remove('hidden');
+  } else {
+    payoneerInputWrapper.classList.add('hidden');
+  }
+}
+
+statusSelect?.addEventListener('change', () => {
+  togglePayoneerVisibility(statusSelect.value === 'Payment Pending');
+});
+
+// ============================================================================
+// 8. STATUS UPDATE & MANUAL PAYMENT VERIFICATION
+// ============================================================================
+adminStatusForm?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const brief = allBriefs.find((b) => b.id === selectedBriefId);
+  if (!brief || !currentUser || !isAuthorizedAdmin) return;
+
+  const targetStatus = (statusSelect?.value || brief.status) as BriefWorkflowStatus;
+  const targetOrderNo = adminOrderNumberInput?.value.trim().slice(0, 60) || brief.orderNumber;
+  const targetDeliveryTime = adminDeliveryTimeInput?.value.trim().slice(0, 120) || '';
+  const targetRevisions = adminRevisionsInput?.value.trim().slice(0, 60) || '';
+  let targetPaymentLink = adminPaymentLinkInput?.value.trim() || '';
+  const summary = (adminSummaryInput?.value.trim() || `Studio updated order status to ${targetStatus}`).slice(0, 300);
+
+  // Validate Payoneer link rules
+  if (targetStatus === 'Payment Pending') {
+    if (!targetPaymentLink) {
+      showFeedback('Payoneer payment link is required for Payment Pending status.', true);
+      adminPaymentLinkInput?.focus();
+      return;
+    }
+    const payoneerRegex = /^https:\/\/([A-Za-z0-9-]+\.)*payoneer\.com([/?#].*)?$/;
+    if (!payoneerRegex.test(targetPaymentLink)) {
+      showFeedback('Payment link must be a valid https://...payoneer.com URL.', true);
+      adminPaymentLinkInput?.focus();
+      return;
+    }
+  } else {
+    // If not Payment Pending, paymentLink must be empty to comply with firestore.rules
+    targetPaymentLink = '';
+  }
+
+  if (saveStatusBtn) saveStatusBtn.disabled = true;
+  showFeedback('Updating brief and notifying client...', false);
+
+  try {
+    const briefRef = doc(db, 'briefs', brief.id);
+    const updatePayload: Record<string, unknown> = {
+      status: targetStatus,
+      orderNumber: targetOrderNo,
+      lastUpdateSummary: summary,
+      updatedAt: serverTimestamp(),
+    };
+
+    if (targetPaymentLink) {
+      updatePayload.paymentLink = targetPaymentLink;
+    } else {
+      updatePayload.paymentLink = '';
+    }
+
+    if (targetDeliveryTime) {
+      updatePayload.deliveryTime = targetDeliveryTime;
+    }
+    if (targetRevisions) {
+      updatePayload.numberOfRevisions = targetRevisions;
+    }
+
+    await updateDoc(briefRef, updatePayload);
+
+    // Emit Real-Time Notification to Client
+    let notifType: NotificationType = 'status_update';
+    if (targetStatus === 'Payment Pending') notifType = 'payment_pending';
+    else if (targetStatus === 'Order Delivered') notifType = 'deliverable';
+
+    await emitClientNotification({
+      briefId: brief.id,
+      briefTitle: brief.title,
+      clientUid: brief.clientUid,
+      type: notifType,
+      status: targetStatus,
+      title: `Order Status: ${targetStatus}`,
+      body: summary,
+    });
+
+    showFeedback('Status updated successfully and client notified!', false);
+  } catch (error) {
+    console.error('Failed to update status:', error);
+    showFeedback('Error updating status. Please verify permissions.', true);
+  } finally {
+    if (saveStatusBtn) saveStatusBtn.disabled = false;
+  }
+});
+
+// Quick Action: Verify Payment Manually
+verifyPaymentQuickBtn?.addEventListener('click', async () => {
+  const brief = allBriefs.find((b) => b.id === selectedBriefId);
+  if (!brief || !currentUser || !isAuthorizedAdmin) return;
+
+  const confirmed = window.confirm(
+    `Confirm manual payment verification for ${brief.orderNumber} (${brief.clientName})? This will start production and allow the client to submit new briefs.`
+  );
+  if (!confirmed) return;
+
+  if (verifyPaymentQuickBtn) (verifyPaymentQuickBtn as HTMLButtonElement).disabled = true;
+
+  try {
+    const briefRef = doc(db, 'briefs', brief.id);
+    const summary = 'Payment verified manually by Studio Admin. Production started.';
+
+    await updateDoc(briefRef, {
+      status: 'Order In Progress',
+      paymentLink: '',
+      lastUpdateSummary: summary,
+      updatedAt: serverTimestamp(),
+    });
+
+    await emitClientNotification({
+      briefId: brief.id,
+      briefTitle: brief.title,
+      clientUid: brief.clientUid,
+      type: 'status_update',
+      status: 'Order In Progress',
+      title: 'Payment Verified — Production Started',
+      body: `Your payment for “${brief.title}” has been verified. Production is now underway.`,
+    });
+
+    showFeedback('Payment verified! Order transitioned to In Progress.', false);
+  } catch (error) {
+    console.error('Payment verification error:', error);
+    showFeedback('Could not verify payment. Check network or permissions.', true);
+  } finally {
+    if (verifyPaymentQuickBtn) (verifyPaymentQuickBtn as HTMLButtonElement).disabled = false;
+  }
+});
+
+function showFeedback(msg: string, isError: boolean): void {
+  if (!adminStatusFeedback) return;
+  adminStatusFeedback.textContent = msg;
+  adminStatusFeedback.className = isError
+    ? 'text-xs font-semibold text-[#dc2626]'
+    : 'text-xs font-semibold text-[#095d39]';
+}
+
+// Notification Helper
+async function emitClientNotification(params: {
+  briefId: string;
+  briefTitle: string;
+  clientUid: string;
+  type: NotificationType;
+  status: BriefWorkflowStatus;
+  title: string;
+  body: string;
+}): Promise<void> {
+  if (!currentUser) return;
+  const notifId = generateSafeId('notif');
+  await setDoc(doc(db, 'notifications', notifId), {
+    briefId: params.briefId,
+    briefTitle: params.briefTitle.slice(0, 160),
+    clientUid: params.clientUid,
+    actorUid: currentUser.uid,
+    actorName: (currentUser.displayName || 'Press Ready Art Admin').slice(0, 120),
+    actorRole: 'admin',
+    recipientRole: 'client',
+    recipientUid: params.clientUid,
+    type: params.type,
+    status: params.status,
+    title: params.title.slice(0, 180),
+    body: params.body.slice(0, 500),
+    read: false,
+    link: `brief.html?brief=${params.briefId}`,
+    createdAt: serverTimestamp(),
+  });
+}
+
+// ============================================================================
+// 9. FILES & DELIVERABLES REAL-TIME SYNC
+// ============================================================================
+function subscribeBriefFiles(brief: AdminBrief): void {
+  if (filesUnsub) {
+    filesUnsub();
+    filesUnsub = null;
+  }
+
+  const filesCol = collection(db, 'briefs', brief.id, 'files');
+  filesUnsub = onSnapshot(
+    filesCol,
+    (snapshot) => {
+      const referenceFiles: BriefFileRecord[] = [];
+      const deliverableFiles: BriefFileRecord[] = [];
+
+      snapshot.forEach((docSnap) => {
+        const d = docSnap.data();
+        const item: BriefFileRecord = {
+          id: docSnap.id,
+          briefId: brief.id,
+          clientUid: d.clientUid,
+          uploadedByUid: d.uploadedByUid,
+          uploadedByRole: d.uploadedByRole || 'client',
+          category: d.category || 'reference',
+          name: d.name || 'File',
+          sizeBytes: d.sizeBytes || 0,
+          contentType: d.contentType || '',
+          downloadUrl: d.downloadUrl || '',
+          storagePath: d.storagePath || '',
+          createdAt: d.createdAt || null,
+        };
+        if (item.category === 'deliverable') {
+          deliverableFiles.push(item);
+        } else {
+          referenceFiles.push(item);
+        }
+      });
+
+      renderFilesList(clientReferenceFilesList, refFilesCount, referenceFiles, false);
+      renderFilesList(studioDeliverablesList, delivFilesCount, deliverableFiles, true);
+    },
+    (err) => {
+      console.error('Error fetching files:', err);
+    }
+  );
+}
+
+function renderFilesList(
+  container: HTMLElement | null,
+  countEl: HTMLElement | null,
+  files: BriefFileRecord[],
+  isDeliverable: boolean
+): void {
+  if (!container) return;
+  container.innerHTML = '';
+  if (countEl) countEl.textContent = `${files.length} ${files.length === 1 ? 'file' : 'files'}`;
+
+  if (files.length === 0) {
+    const emptyP = document.createElement('p');
+    emptyP.className = 'text-xs text-[#719280] italic';
+    emptyP.textContent = isDeliverable ? 'No deliverables uploaded yet.' : 'No reference files uploaded by client.';
+    container.appendChild(emptyP);
+    return;
+  }
+
+  files.forEach((f) => {
+    const row = document.createElement('div');
+    row.className =
+      'p-2.5 rounded-lg border border-[#d4e6dc] bg-[#fcfdfc] flex items-center justify-between gap-2';
+
+    const infoDiv = document.createElement('div');
+    infoDiv.className = 'flex items-center gap-2 truncate';
+
+    const icon = document.createElement('i');
+    icon.className = isDeliverable
+      ? 'fa-solid fa-box-open text-xs text-[#095d39]'
+      : 'fa-regular fa-file text-xs text-[#567365]';
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'font-semibold text-[#0f3325] truncate max-w-[180px] sm:max-w-[240px]';
+    nameSpan.textContent = f.name;
+
+    const sizeSpan = document.createElement('span');
+    sizeSpan.className = 'text-[11px] text-[#719280] font-mono shrink-0';
+    sizeSpan.textContent = formatBytes(f.sizeBytes);
+
+    infoDiv.append(icon, nameSpan, sizeSpan);
+
+    const downloadLink = document.createElement('a');
+    downloadLink.href = f.downloadUrl;
+    downloadLink.target = '_blank';
+    downloadLink.rel = 'noopener noreferrer';
+    downloadLink.className =
+      'px-2 py-1 rounded bg-[#e6f7ee] hover:bg-[#d1fae5] text-[#095d39] text-[11px] font-semibold transition-colors shrink-0';
+    downloadLink.innerHTML = '<i class="fa-solid fa-download mr-1"></i>Download';
+
+    row.append(infoDiv, downloadLink);
+    container.appendChild(row);
+  });
+}
+
+// Upload Deliverable
+adminUploadDeliverableBtn?.addEventListener('click', async () => {
+  const brief = allBriefs.find((b) => b.id === selectedBriefId);
+  const file = adminDeliverableInput?.files?.[0];
+  if (!brief || !currentUser || !isAuthorizedAdmin) return;
+  if (!file) {
+    showDeliverableFeedback('Please select a file to upload.', true);
+    return;
+  }
+  if (file.size > 52428800) {
+    showDeliverableFeedback('File size exceeds the 50MB limit.', true);
+    return;
+  }
+
+  adminUploadDeliverableBtn.disabled = true;
+  showDeliverableFeedback('Uploading deliverable to Firebase Storage...', false);
+
+  try {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 200);
+    const storagePath = `briefs/${brief.clientUid}/${brief.id}/deliverables/${safeName}`;
+    const fileRef = storageRef(storage, storagePath);
+
+    await uploadBytes(fileRef, file, {
+      contentType: file.type || 'application/octet-stream',
+    });
+
+    const downloadUrl = await getDownloadURL(fileRef);
+
+    const fileId = generateSafeId('deliv');
+    await setDoc(doc(db, 'briefs', brief.id, 'files', fileId), {
+      briefId: brief.id,
+      clientUid: brief.clientUid,
+      uploadedByUid: currentUser.uid,
+      uploadedByRole: 'admin',
+      category: 'deliverable',
+      name: safeName,
+      sizeBytes: file.size,
+      contentType: (file.type || 'application/octet-stream').slice(0, 120),
+      downloadUrl,
+      storagePath,
+      createdAt: serverTimestamp(),
+    });
+
+    // Auto-update status to Delivered if checked
+    const autoDeliver = markDeliveredCheckbox?.checked;
+    if (autoDeliver) {
+      await updateDoc(doc(db, 'briefs', brief.id), {
+        status: 'Order Delivered',
+        lastUpdateSummary: `Studio delivered print file: ${safeName}`,
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    // Emit deliverable notification to client
+    await emitClientNotification({
+      briefId: brief.id,
+      briefTitle: brief.title,
+      clientUid: brief.clientUid,
+      type: 'deliverable',
+      status: autoDeliver ? 'Order Delivered' : brief.status,
+      title: 'Print Deliverable Ready',
+      body: `Press Ready Art uploaded “${safeName}”. Please inspect and review.`,
+    });
+
+    showDeliverableFeedback('Deliverable uploaded and client notified!', false);
+    if (adminDeliverableInput) adminDeliverableInput.value = '';
+  } catch (error) {
+    console.error('Deliverable upload error:', error);
+    showDeliverableFeedback('Upload failed. Check file size and network connection.', true);
+  } finally {
+    adminUploadDeliverableBtn.disabled = false;
+  }
+});
+
+function showDeliverableFeedback(msg: string, isError: boolean): void {
+  if (!deliverableUploadFeedback) return;
+  deliverableUploadFeedback.textContent = msg;
+  deliverableUploadFeedback.className = isError
+    ? 'mt-2 text-xs font-semibold text-[#dc2626] block'
+    : 'mt-2 text-xs font-semibold text-[#095d39] block';
+}
+
+// ============================================================================
+// 10. REAL-TIME CLIENT-ADMIN CHAT
+// ============================================================================
+function subscribeBriefMessages(brief: AdminBrief): void {
+  if (messagesUnsub) {
+    messagesUnsub();
+    messagesUnsub = null;
+  }
+
+  const msgsCol = collection(db, 'briefs', brief.id, 'messages');
+  messagesUnsub = onSnapshot(
+    msgsCol,
+    (snapshot) => {
+      const messages: BriefMessageRecord[] = [];
+      snapshot.forEach((docSnap) => {
+        const d = docSnap.data();
+        messages.push({
+          id: docSnap.id,
+          briefId: brief.id,
+          clientUid: d.clientUid,
+          senderUid: d.senderUid,
+          senderName: d.senderName || 'Sender',
+          senderRole: d.senderRole || 'client',
+          kind: d.kind || 'message',
+          text: d.text || '',
+          attachmentName: d.attachmentName || '',
+          attachmentUrl: d.attachmentUrl || '',
+          createdAt: d.createdAt || null,
+        });
+      });
+
+      // Sort chronological
+      messages.sort((a, b) => {
+        const ta = a.createdAt?.toMillis() || 0;
+        const tb = b.createdAt?.toMillis() || 0;
+        return ta - tb;
+      });
+
+      renderMessageHistory(messages);
+    },
+    (err) => {
+      console.error('Messages sync error:', err);
+    }
+  );
+}
+
+function renderMessageHistory(messages: BriefMessageRecord[]): void {
+  if (!adminMessageHistory) return;
+  adminMessageHistory.innerHTML = '';
+
+  if (messages.length === 0) {
+    const emptyP = document.createElement('p');
+    emptyP.className = 'text-xs text-[#719280] italic text-center py-4';
+    emptyP.textContent = 'No messages in this brief yet. Start the conversation below.';
+    adminMessageHistory.appendChild(emptyP);
+    return;
+  }
+
+  messages.forEach((m) => {
+    const isAdmin = m.senderRole === 'admin';
+    const isRevision = m.kind === 'revision_request';
+
+    const msgWrap = document.createElement('div');
+    msgWrap.className = `flex flex-col ${isAdmin ? 'items-end' : 'items-start'} max-w-full`;
+
+    const metaSpan = document.createElement('span');
+    metaSpan.className = 'text-[10px] text-[#719280] mb-1 px-1';
+    metaSpan.textContent = `${m.senderName} &middot; ${formatRelativeOrDate(m.createdAt)}`;
+
+    const bubble = document.createElement('div');
+    if (isRevision) {
+      bubble.className =
+        'p-3 rounded-xl bg-[#fee2e2] border border-[#fecaca] text-[#991b1b] text-xs max-w-[85%]';
+      bubble.innerHTML = `<div class="font-bold flex items-center gap-1.5 mb-1"><i class="fa-solid fa-rotate-left"></i><span>Client Revision Request</span></div><p class="whitespace-pre-wrap">${m.text}</p>`;
+    } else if (isAdmin) {
+      bubble.className =
+        'p-3 rounded-xl bg-[#095d39] text-white text-xs max-w-[85%] rounded-br-none whitespace-pre-wrap';
+      bubble.textContent = m.text;
+    } else {
+      bubble.className =
+        'p-3 rounded-xl bg-white border border-[#d4e6dc] text-[#0f3325] text-xs max-w-[85%] rounded-bl-none whitespace-pre-wrap';
+      bubble.textContent = m.text;
+    }
+
+    if (m.attachmentUrl) {
+      const attA = document.createElement('a');
+      attA.href = m.attachmentUrl;
+      attA.target = '_blank';
+      attA.rel = 'noopener noreferrer';
+      attA.className = 'mt-2 inline-flex items-center gap-1.5 text-[11px] underline font-semibold';
+      attA.innerHTML = `<i class="fa-solid fa-paperclip"></i><span>${m.attachmentName || 'Attachment'}</span>`;
+      bubble.appendChild(attA);
+    }
+
+    msgWrap.append(metaSpan, bubble);
+    adminMessageHistory.appendChild(msgWrap);
+  });
+
+  // Auto-scroll to bottom
+  adminMessageHistory.scrollTop = adminMessageHistory.scrollHeight;
+}
+
+adminMessageForm?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const brief = allBriefs.find((b) => b.id === selectedBriefId);
+  const text = adminMessageInput?.value.trim() || '';
+  if (!brief || !currentUser || !isAuthorizedAdmin || !text) return;
+
+  if (adminSendMsgBtn) adminSendMsgBtn.disabled = true;
+
+  try {
+    const msgId = generateSafeId('msg');
+    await setDoc(doc(db, 'briefs', brief.id, 'messages', msgId), {
+      briefId: brief.id,
+      clientUid: brief.clientUid,
+      senderUid: currentUser.uid,
+      senderName: (currentUser.displayName || 'Press Ready Art Admin').slice(0, 120),
+      senderRole: 'admin',
+      kind: 'message',
+      text: text.slice(0, 2000),
+      attachmentName: '',
+      attachmentUrl: '',
+      createdAt: serverTimestamp(),
+    });
+
+    // Update brief lastUpdateSummary
+    await updateDoc(doc(db, 'briefs', brief.id), {
+      lastUpdateSummary: `Studio: "${text.slice(0, 110)}${text.length > 110 ? '...' : ''}"`,
+      updatedAt: serverTimestamp(),
+    });
+
+    // Emit message notification to client
+    await emitClientNotification({
+      briefId: brief.id,
+      briefTitle: brief.title,
+      clientUid: brief.clientUid,
+      type: 'message',
+      status: brief.status,
+      title: 'New Message from Studio',
+      body: text.slice(0, 140),
+    });
+
+    if (adminMessageInput) adminMessageInput.value = '';
+  } catch (err) {
+    console.error('Failed to send admin message:', err);
+  } finally {
+    if (adminSendMsgBtn) adminSendMsgBtn.disabled = false;
+  }
+});
+
+// ============================================================================
+// 11. CLIENT REVIEW RETRIEVAL
+// ============================================================================
+function subscribeBriefReview(brief: AdminBrief): void {
+  if (reviewUnsub) {
+    reviewUnsub();
+    reviewUnsub = null;
+  }
+
+  const reviewsCol = collection(db, 'briefs', brief.id, 'reviews');
+  reviewUnsub = onSnapshot(
+    reviewsCol,
+    (snapshot) => {
+      if (!snapshot.empty) {
+        const d = snapshot.docs[0].data();
+        const rev: BriefReviewRecord = {
+          id: snapshot.docs[0].id,
+          rating: typeof d.rating === 'number' ? d.rating : 5,
+          headline: d.headline || '',
+          comment: d.comment || '',
+          createdAt: d.createdAt || null,
+        };
+        renderReview(rev);
+      } else {
+        clientReviewSection?.classList.add('hidden');
+      }
+    },
+    (err) => {
+      console.warn('Reviews listener warning:', err);
+    }
+  );
+}
+
+function renderReview(rev: BriefReviewRecord): void {
+  if (!clientReviewSection) return;
+  clientReviewSection.classList.remove('hidden');
+
+  if (reviewStarsWrap) {
+    reviewStarsWrap.innerHTML = '';
+    for (let i = 1; i <= 5; i++) {
+      const star = document.createElement('i');
+      star.className = `fa-solid fa-star text-xs ${i <= rev.rating ? 'text-amber-500' : 'text-gray-300'}`;
+      reviewStarsWrap.appendChild(star);
+    }
+    const score = document.createElement('span');
+    score.className = 'ml-1.5 text-xs font-bold text-[#0f3325]';
+    score.textContent = `${rev.rating} / 5`;
+    reviewStarsWrap.appendChild(score);
+  }
+
+  if (reviewHeadlineText) {
+    reviewHeadlineText.textContent = rev.headline || 'Client Rating';
+  }
+  if (reviewCommentText) {
+    reviewCommentText.textContent = rev.comment;
+  }
+  if (reviewDateText) {
+    reviewDateText.textContent = `Submitted ${formatRelativeOrDate(rev.createdAt)}`;
+  }
+}
+
+// ============================================================================
+// 12. FILTER & SEARCH CONTROLS EVENT WIRING
+// ============================================================================
+document.querySelectorAll<HTMLButtonElement>('.admin-filter-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.admin-filter-btn').forEach((b) => {
+      b.classList.remove('bg-[#095d39]', 'text-white', 'font-semibold');
+      b.classList.add('text-[#3d5a4c]', 'font-medium');
+    });
+    btn.classList.add('bg-[#095d39]', 'text-white', 'font-semibold');
+    btn.classList.remove('text-[#3d5a4c]', 'font-medium');
+
+    currentFilter = btn.dataset.filter || 'all';
+    renderBriefsList();
+  });
+});
+
+adminSearchInput?.addEventListener('input', () => {
+  searchQuery = adminSearchInput.value;
+  renderBriefsList();
+});
+
+adminSortSelect?.addEventListener('change', () => {
+  currentSort = (adminSortSelect.value as 'newest' | 'oldest' | 'updated') || 'newest';
+  renderBriefsList();
+});

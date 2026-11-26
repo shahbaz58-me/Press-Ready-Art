@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Press Ready Art | Art-to-Print &amp; Prepress Studio</title>
+  <meta name="description" content="International art-to-print and prepress studio. Manual vector tracing, apparel graphics, packaging dielines, fabric patterns, prepress, and color separations." />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:site_name" content="Press Ready Art" />
+  <meta property="og:title" content="Press Ready Art | Art-to-Print &amp; Prepress Studio" />
+  <meta property="og:description" content="Skilled production artists transforming AI concepts and rough artwork into print-ready vectors, apparel graphics, packaging dielines, fabric patterns, and color separations." />
+  <meta property="og:image" content="/logo-1.png" />
+  <meta property="og:image:alt" content="Press Ready Art logo" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Press Ready Art | Art-to-Print &amp; Prepress Studio" />
+  <meta name="twitter:description" content="Manual vector tracing, apparel and merch artwork, packaging dielines, fabric patterns, prepress, and color separations." />
+  <meta name="twitter:image" content="/assets/hero-showcase.png" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" type="image/svg+xml" href="/assets/Art%20Logo.svg" />
+  <link rel="apple-touch-icon" href="/assets/Art%20Logo.svg" />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": ["Organization", "ProfessionalService"],
+      "name": "Press Ready Art",
+      "description": "International art-to-print studio established in 2022, providing manual vector tracing, apparel and merch artwork, packaging dielines, fabric patterns, prepress, and color separations.",
+      "foundingDate": "2022",
+      "areaServed": "Worldwide",
+      "knowsAbout": [
+        "Manual Vector Tracing",
+        "Apparel and Merch Artwork",
+        "Packaging Dielines and Prepress",
+        "Fabric Pattern Design",
+        "Prepress and Color Separations",
+        "Print-Ready Brand Collateral"
+      ]
+    }
+  </script>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet" />
+
+  <!-- FontAwesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            emeraldBrand: {
+              DEFAULT: '#2cd48b',
+              bright: '#5ceba9',
+              deep: '#17b978',
+              ink: '#032215'
+            }
+          },
+          fontFamily: {
+            primary: ["'Plus Jakarta Sans'", 'sans-serif'],
+            display: ["'Plus Jakarta Sans'", 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            jakarta: ['Plus Jakarta Sans', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Studio Theme & Motion Styles -->
+  <link rel="stylesheet" href="/agency-styles.css" />
+</head>
+<body class="bg-[#f7fbf9] text-[#0f3325] font-sans antialiased selection:bg-[#2cd48b] selection:text-[#032215] overflow-x-clip">
+
+  <!-- Slim Top Scroll Progress Indicator Bar -->
+  <div id="scrollProgressBar" class="fixed top-0 left-0 h-[3px] w-0 z-[999999] pointer-events-none" aria-hidden="true"></div>
+
+  <!-- ==================== HEADER & NAVIGATION ==================== -->
+  <header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 backdrop-blur-xl bg-[#f7fbf9]/95 border-b border-[#d4e6dc]">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between gap-6 h-16 lg:h-20">
+
+        <!-- Zone 1: Brand Lockup -->
+        <a href="#home" class="flex items-center gap-2.5 group cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978] rounded-lg whitespace-nowrap shrink-0" aria-label="Press Ready Art Home">
+          <img src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" loading="eager" decoding="async" class="h-[3.3rem] sm:h-[4rem] w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]" />
+        </a>
+
+        <!-- Zone 2: Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-7 text-[15px] font-medium text-[#3d5a4c]" aria-label="Primary Navigation">
+          <a href="#about" class="hover:text-[#0b7a4b] transition-colors py-2 whitespace-nowrap shrink-0">Workflow</a>
+          <a href="#services" class="hover:text-[#0b7a4b] transition-colors py-2 whitespace-nowrap shrink-0">Services</a>
+          <a href="#faq" class="hover:text-[#0b7a4b] transition-colors py-2 whitespace-nowrap shrink-0">FAQ</a>
+          <a href="brief.html" class="hover:text-[#0b7a4b] transition-colors py-2 whitespace-nowrap shrink-0">Your Order</a>
+        </nav>
+
+        <!-- Zone 3: Notifications, Auth & Primary Action -->
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div data-portal-notif-slot class="relative flex items-center"></div>
+          <div class="hidden sm:flex items-center gap-2.5 shrink-0">
+            <div data-portal-auth-slot class="flex items-center"></div>
+            <a href="#contact" class="inline-flex items-center justify-center px-5 h-10 rounded-full font-sans font-semibold text-xs btn-emerald-gradient whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#17b978]">
+              Submit Brief
+            </a>
+          </div>
+          <div class="flex lg:hidden items-center shrink-0">
+            <button id="mobileMenuBtn" type="button" class="w-11 h-11 rounded-xl bg-[#ffffff] hover:bg-[#f3faf6] border border-[#cde3d7] text-[#0f3325] hover:text-[#0b7a4b] flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+              <i id="menuIcon" class="fa-solid fa-bars text-base"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-[#ffffff] border-t border-[#d4e6dc] px-6 py-6 transition-all duration-200">
+      <nav class="flex flex-col space-y-2 font-sans text-sm font-medium" aria-label="Mobile Navigation">
+        <a href="#home" class="mobile-nav-item py-2.5 text-[#0f3325] hover:text-[#0b7a4b]">Home</a>
+        <a href="#about" class="mobile-nav-item py-2.5 text-[#0f3325] hover:text-[#0b7a4b]">Workflow</a>
+        <a href="#services" class="mobile-nav-item py-2.5 text-[#0f3325] hover:text-[#0b7a4b]">Services</a>
+        <a href="#faq" class="mobile-nav-item py-2.5 text-[#0f3325] hover:text-[#0b7a4b]">FAQ</a>
+        <a href="brief.html" class="mobile-nav-item py-2.5 text-[#0f3325] hover:text-[#0b7a4b] font-semibold">Your Order</a>
+        <a href="#contact" class="mobile-nav-item mt-1 inline-flex items-center justify-center px-5 py-2.5 rounded-full btn-emerald-gradient font-semibold text-xs">Submit Brief</a>
+        <div class="pt-4 mt-2 border-t border-[#d4e6dc] flex flex-wrap items-center justify-between gap-4">
+          <div data-portal-auth-slot class="flex items-center"></div>
+          <a href="privacy.html" class="text-xs text-[#3d5a4c] hover:text-[#0b7a4b]">Privacy Policy</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section id="home" class="relative pt-28 pb-16 sm:pt-36 sm:pb-24 overflow-hidden z-10 bg-[#f7fbf9]">
+    <div class="hero-soft-wash" aria-hidden="true"></div>
+
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+
+        <!-- Hero Copy & Primary Actions -->
+        <div class="lg:col-span-6 text-center lg:text-left">
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-[56px] text-[#0f3325] tracking-tight leading-[1.08] font-extrabold">
+            Artwork built right, <span class="text-emerald-gradient">made press-ready.</span>
+          </h1>
+
+          <p class="mt-5 max-w-xl mx-auto lg:mx-0 text-[#3d5a4c] text-base sm:text-[17px] font-normal leading-relaxed">
+            Our production artists manually refine AI concepts, sketches, and low-resolution graphics into clean vector artwork, color separations, packaging dielines, apparel print files, and seamless fabric patterns—calibrated to your printer’s exact specifications.
+          </p>
+
+          <div class="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+            <a href="#contact" class="w-full sm:w-auto px-7 py-3.5 rounded-full font-sans font-semibold text-sm btn-emerald-gradient inline-flex items-center justify-center gap-2.5 whitespace-nowrap">
+              <span>Submit Project Brief</span>
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </a>
+            <a href="brief.html" class="w-full sm:w-auto px-6 py-3.5 rounded-full font-sans font-semibold text-sm text-[#0f3325] bg-[#ffffff] hover:bg-[#f3faf6] border border-[#b6dcc8] hover:border-[#17b978] inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap">
+              <i class="fa-solid fa-folder-open text-xs text-[#0b7a4b]"></i>
+              <span>Your Order</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Hero Visual Showcase -->
+        <div class="lg:col-span-6">
+          <div class="blur-up-container aspect-[16/10] rounded-3xl overflow-hidden bg-[#f3faf6] border border-[#d4e6dc] shadow-md">
+            <img src="/assets/hero-showcase.png" alt="Artwork built right, made press-ready" loading="eager" decoding="async" class="blur-up-img w-full h-full object-cover" />
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MARQUEE ==================== -->
+  <div class="py-4 bg-[#f3faf6] border-y border-[#d4e6dc] overflow-hidden relative z-20" aria-hidden="true">
+    <div class="animate-marquee-left flex items-center gap-10 font-display text-sm sm:text-base text-[#0f3325] font-semibold">
+      <span class="flex items-center gap-4">Manual Vector Tracing <i class="fa-solid fa-asterisk text-[9px] text-[#17b978]"></i></span>
+      <span class="flex items-center gap-4">Apparel &amp; Merch Artwork <i class="fa-solid fa-asterisk text-[9px] text-[#17b978]"></i></span>
+      <span class="flex items-center gap-4">Packaging Dielines <i class="fa-solid fa-asterisk text-[9px] text-[#17b978]"></i></span>
+      <span class="flex items-center gap-4">Fabric Patterns <i class="fa-solid fa-asterisk text-[9px] text-[#17b978]"></i></span>
+      <span class="flex items-center gap-4">Prepress &amp; Separations <i class="fa-solid fa-asterisk text-[9px] text-[#17b978]"></i></span>
+      <span class="flex items-center gap-4">Color Separations <i class="fa-solid fa-asterisk text-[9px] text-[#17b978]"></i></span>
+      <span class="flex items-center gap-4">Manual Vector Tracing <i class="fa-solid fa-asterisk text-[9px] text-[#17b978]"></i></span>
+      <span class="flex items-center gap-4">Apparel &amp; Merch Artwork <i class="fa-solid fa-asterisk text-[9px] text-[#17b978]"></i></span>
+      <span class="flex items-center gap-4">Packaging Dielines <i class="fa-solid fa-asterisk text-[9px] text-[#17b978]"></i></span>
+      <span class="flex items-center gap-4">Fabric Patterns <i class="fa-solid fa-asterisk text-[9px] text-[#17b978]"></i></span>
+      <span class="flex items-center gap-4">Prepress &amp; Separations <i class="fa-solid fa-asterisk text-[9px] text-[#17b978]"></i></span>
+    </div>
+  </div>
+
+  <!-- ==================== WORKFLOW SECTION ==================== -->
+  <section id="about" class="py-16 sm:py-24 bg-[#f7fbf9] border-b border-[#d4e6dc] relative z-20 scroll-mt-20">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 reveal-on-scroll">
+      <div class="max-w-2xl mx-auto text-center mb-12 sm:mb-14">
+        <h2 class="font-display text-3xl sm:text-4xl lg:text-[44px] text-[#0f3325] tracking-tight leading-[1.12] font-bold">
+          From brief review to <span class="text-emerald-gradient">press-ready files</span>
+        </h2>
+        <p class="mt-4 text-base sm:text-[17px] text-[#3d5a4c] leading-relaxed">
+          Every project is reviewed individually before production so turnaround timing and final pricing match your exact deliverables.
+        </p>
+      </div>
+
+      <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+        <!-- Step 01 -->
+        <li class="flex flex-col p-6 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] hover:border-[#7ecaa2] hover:bg-[#e5f7ed] transition-colors">
+          <div class="flex items-center justify-between gap-3 mb-5">
+            <span class="w-11 h-11 rounded-xl bg-[#ffffff] border border-[#bce3cd] text-[#0b7a4b] flex items-center justify-center shrink-0" aria-hidden="true">
+              <i class="fa-regular fa-paper-plane text-base"></i>
+            </span>
+            <span class="font-display text-sm font-bold text-[#0b7a4b] tabular-nums">01</span>
+          </div>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-[#0f3325] leading-snug mb-2">
+            Send your brief
+          </h3>
+          <p class="text-sm text-[#3d5a4c] leading-relaxed">
+            Share artwork and print requirements.
+          </p>
+        </li>
+
+        <!-- Step 02 -->
+        <li class="flex flex-col p-6 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] hover:border-[#7ecaa2] hover:bg-[#e5f7ed] transition-colors">
+          <div class="flex items-center justify-between gap-3 mb-5">
+            <span class="w-11 h-11 rounded-xl bg-[#ffffff] border border-[#bce3cd] text-[#0b7a4b] flex items-center justify-center shrink-0" aria-hidden="true">
+              <i class="fa-solid fa-clipboard-check text-base"></i>
+            </span>
+            <span class="font-display text-sm font-bold text-[#0b7a4b] tabular-nums">02</span>
+          </div>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-[#0f3325] leading-snug mb-2">
+            Review &amp; quote
+          </h3>
+          <p class="text-sm text-[#3d5a4c] leading-relaxed">
+            We confirm scope, price, and timing.
+          </p>
+        </li>
+
+        <!-- Step 03 -->
+        <li class="flex flex-col p-6 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] hover:border-[#7ecaa2] hover:bg-[#e5f7ed] transition-colors">
+          <div class="flex items-center justify-between gap-3 mb-5">
+            <span class="w-11 h-11 rounded-xl bg-[#ffffff] border border-[#bce3cd] text-[#0b7a4b] flex items-center justify-center shrink-0" aria-hidden="true">
+              <i class="fa-solid fa-bezier-curve text-base"></i>
+            </span>
+            <span class="font-display text-sm font-bold text-[#0b7a4b] tabular-nums">03</span>
+          </div>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-[#0f3325] leading-snug mb-2">
+            Design &amp; prepare
+          </h3>
+          <p class="text-sm text-[#3d5a4c] leading-relaxed">
+            Work starts after quote approval and payment; we prepare files to your specs.
+          </p>
+        </li>
+
+        <!-- Step 04 -->
+        <li class="flex flex-col p-6 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] hover:border-[#7ecaa2] hover:bg-[#e5f7ed] transition-colors">
+          <div class="flex items-center justify-between gap-3 mb-5">
+            <span class="w-11 h-11 rounded-xl bg-[#ffffff] border border-[#bce3cd] text-[#0b7a4b] flex items-center justify-center shrink-0" aria-hidden="true">
+              <i class="fa-solid fa-arrows-rotate text-base"></i>
+            </span>
+            <span class="font-display text-sm font-bold text-[#0b7a4b] tabular-nums">04</span>
+          </div>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-[#0f3325] leading-snug mb-2">
+            Review &amp; refine
+          </h3>
+          <p class="text-sm text-[#3d5a4c] leading-relaxed">
+            Share feedback; we make agreed revisions.
+          </p>
+        </li>
+
+        <!-- Step 05 -->
+        <li class="sm:col-span-2 lg:col-span-1 flex flex-col p-6 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] hover:border-[#7ecaa2] hover:bg-[#e5f7ed] transition-colors">
+          <div class="flex items-center justify-between gap-3 mb-5">
+            <span class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#17b978] via-[#2cd48b] to-[#5ceba9] text-[#032215] flex items-center justify-center shrink-0 shadow-sm" aria-hidden="true">
+              <i class="fa-solid fa-circle-check text-base"></i>
+            </span>
+            <span class="font-display text-sm font-bold text-[#0b7a4b] tabular-nums">05</span>
+          </div>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-[#0f3325] leading-snug mb-2">
+            Receive your files
+          </h3>
+          <p class="text-sm text-[#3d5a4c] leading-relaxed">
+            Get approved, print-ready files.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ==================== PRODUCTION SERVICES ==================== -->
+  <section id="services" class="py-16 sm:py-24 bg-[#f7fbf9] relative z-20 border-b border-[#d4e6dc] scroll-mt-20">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="max-w-2xl mb-12 sm:mb-16 reveal-on-scroll">
+        <h2 class="font-display text-3xl sm:text-4xl lg:text-[42px] text-[#0f3325] tracking-tight leading-[1.15] font-bold">
+          Our Specialized Services
+        </h2>
+        <p class="mt-3.5 text-base sm:text-[17px] text-[#3d5a4c] leading-relaxed">
+          Positioning Art Press Studio as a specialist in print production, prepress, merchandise design, and production-ready artwork for POD sellers and merchandise businesses.
+        </p>
+      </div>
+
+      <div class="space-y-16 sm:space-y-20 reveal-on-scroll">
+
+        <!-- 01. Vector & Artwork Engineering -->
+        <article class="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-12 items-center group">
+          <div class="md:col-span-6">
+            <div class="blur-up-container aspect-[16/10] rounded-2xl overflow-hidden bg-[#f3faf6] border border-[#d4e6dc]">
+              <img src="/assets/vector-engineering.png" alt="Vector & Artwork Engineering - Manual Vector Tracing and Cleanups" loading="eager" decoding="async" class="blur-up-img w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
+            </div>
+          </div>
+          <div class="md:col-span-6 space-y-4">
+            <div class="flex items-center gap-3">
+              <span class="font-display text-sm font-bold text-[#0b7a4b] tracking-wider uppercase">01 / Core Expertise</span>
+            </div>
+            <h3 class="font-display text-2xl sm:text-[28px] text-[#0f3325] font-bold leading-snug group-hover:text-[#0b7a4b] transition-colors">
+              Vector &amp; Artwork Engineering
+            </h3>
+            <p class="text-base text-[#3d5a4c] leading-relaxed">
+              Transform low-resolution images, raster graphics, and AI-generated artwork into clean, scalable, production-ready vector files. We specialize in manual vector tracing, artwork reconstruction, image cleanup, and preparing precise graphics for professional printing.
+            </p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">Manual Vector Tracing</span>
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">Raster to Vector Conversion</span>
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">AI Artwork Cleanup</span>
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">Image to SVG / AI / EPS</span>
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">Artwork Restoration</span>
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">Scalable Print Graphics</span>
+            </div>
+            <div class="pt-2">
+              <a href="#contact" class="inline-flex items-center gap-2 text-sm font-semibold text-[#0b7a4b] hover:text-[#065333] transition-colors">
+                <span>Explore Services &amp; Brief</span>
+                <i class="fa-solid fa-arrow-right text-xs"></i>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 02. Color Separation & Print Production -->
+        <article class="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-12 items-center group">
+          <div class="md:col-span-6 md:order-2">
+            <div class="blur-up-container aspect-[16/10] rounded-2xl overflow-hidden bg-[#f3faf6] border border-[#d4e6dc]">
+              <img src="/assets/prepress-separations.png" alt="Color Separation & Print Production - CMYK and Spot Color Separations" loading="eager" decoding="async" class="blur-up-img w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
+            </div>
+          </div>
+          <div class="md:col-span-6 md:order-1 space-y-4">
+            <div class="flex items-center gap-3">
+              <span class="font-display text-sm font-bold text-[#0b7a4b] tracking-wider uppercase">02 / Core Expertise</span>
+            </div>
+            <h3 class="font-display text-2xl sm:text-[28px] text-[#0f3325] font-bold leading-snug group-hover:text-[#0b7a4b] transition-colors">
+              Color Separation &amp; Print Production
+            </h3>
+            <p class="text-base text-[#3d5a4c] leading-relaxed">
+              Get your artwork professionally prepared for different printing processes. We provide accurate color separation, CMYK and spot color preparation, DTF artwork setup, screen printing separations, and technical prepress solutions to help achieve consistent, high-quality print results.
+            </p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">CMYK Color Separation</span>
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">Pantone / Spot Color Separation</span>
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">Screen Printing Separations</span>
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">DTF Print Preparation</span>
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">Sublimation Artwork Setup</span>
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">Print Prepress &amp; File Preparation</span>
+            </div>
+            <div class="pt-2">
+              <a href="#contact" class="inline-flex items-center gap-2 text-sm font-semibold text-[#0b7a4b] hover:text-[#065333] transition-colors">
+                <span>Explore Services &amp; Brief</span>
+                <i class="fa-solid fa-arrow-right text-xs"></i>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 03. Merchandise & Pattern Design -->
+        <article class="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-12 items-center group">
+          <div class="md:col-span-6">
+            <div class="blur-up-container aspect-[16/10] rounded-2xl overflow-hidden bg-[#f3faf6] border border-[#d4e6dc]">
+              <img src="/assets/merchandise-pattern.png" alt="Merchandise & Pattern Design - Seamless Repeat Patterns and Apparel Graphics" loading="eager" decoding="async" class="blur-up-img w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
+            </div>
+          </div>
+          <div class="md:col-span-6 space-y-4">
+            <div class="flex items-center gap-3">
+              <span class="font-display text-sm font-bold text-[#0b7a4b] tracking-wider uppercase">03 / Core Expertise</span>
+            </div>
+            <h3 class="font-display text-2xl sm:text-[28px] text-[#0f3325] font-bold leading-snug group-hover:text-[#0b7a4b] transition-colors">
+              Merchandise &amp; Pattern Design
+            </h3>
+            <p class="text-base text-[#3d5a4c] leading-relaxed">
+              Create distinctive, print-ready merchandise designs for POD brands and e-commerce sellers. From apparel graphics and product artwork to seamless repeat patterns and all-over-print designs, we prepare creative assets tailored to different products and printing requirements.
+            </p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">T-Shirt &amp; Hoodie Design</span>
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">Custom Merchandise Graphics</span>
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">All-Over Print (AOP) Design</span>
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">Seamless Pattern Design</span>
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">Repeat Pattern Creation</span>
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">Sublimation Product Design</span>
+            </div>
+            <div class="pt-2">
+              <a href="#contact" class="inline-flex items-center gap-2 text-sm font-semibold text-[#0b7a4b] hover:text-[#065333] transition-colors">
+                <span>Explore Services &amp; Brief</span>
+                <i class="fa-solid fa-arrow-right text-xs"></i>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 04. Packaging & Production Engineering -->
+        <article class="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-12 items-center group">
+          <div class="md:col-span-6 md:order-2">
+            <div class="blur-up-container aspect-[16/10] rounded-2xl overflow-hidden bg-[#f3faf6] border border-[#d4e6dc]">
+              <img src="/assets/packaging-dielines.png" alt="Packaging & Production Engineering - Dielines and Print-Ready Files" loading="eager" decoding="async" class="blur-up-img w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
+            </div>
+          </div>
+          <div class="md:col-span-6 md:order-1 space-y-4">
+            <div class="flex items-center gap-3">
+              <span class="font-display text-sm font-bold text-[#0b7a4b] tracking-wider uppercase">04 / Core Expertise</span>
+            </div>
+            <h3 class="font-display text-2xl sm:text-[28px] text-[#0f3325] font-bold leading-snug group-hover:text-[#0b7a4b] transition-colors">
+              Packaging &amp; Production Engineering
+            </h3>
+            <p class="text-base text-[#3d5a4c] leading-relaxed">
+              Turn creative concepts and AI-generated packaging designs into accurate, production-ready files. We create packaging dielines, prepare artwork with correct bleed and dimensions, and organize technical production files for professional manufacturing and printing.
+            </p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">AI Artwork to Packaging Dieline</span>
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">Custom Packaging Design</span>
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">Dieline Creation &amp; Setup</span>
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">Box &amp; Label Artwork</span>
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">Bleed and Cutline Setup</span>
+              <span class="px-3 py-1 rounded-full bg-[#eefaf3] border border-[#b9e6cc] text-xs font-medium text-[#0b7a4b]">Print-Ready Packaging Files</span>
+            </div>
+            <div class="pt-2">
+              <a href="#contact" class="inline-flex items-center gap-2 text-sm font-semibold text-[#0b7a4b] hover:text-[#065333] transition-colors">
+                <span>Explore Services &amp; Brief</span>
+                <i class="fa-solid fa-arrow-right text-xs"></i>
+              </a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== SUBMIT BRIEF SECTION ==================== -->
+  <section id="contact" class="py-16 sm:py-24 bg-[#f3faf6] text-[#0f3325] relative z-20 border-b border-[#d4e6dc] scroll-mt-20">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+
+      <div class="max-w-2xl mx-auto text-center mb-12 reveal-on-scroll">
+        <h2 class="font-display text-3xl sm:text-4xl lg:text-[42px] text-[#0f3325] tracking-tight leading-[1.15] font-bold">
+          Submit your project brief
+        </h2>
+        <p class="mt-3.5 text-base sm:text-[17px] text-[#3d5a4c] leading-relaxed">
+          Share your artwork files and print specifications. Timing and pricing are confirmed after we review your brief.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+
+        <!-- Left Column: Hourly Rate & Single Long-Term WhatsApp Contact -->
+        <div class="lg:col-span-5 space-y-5 reveal-on-scroll">
+          <div class="p-6 sm:p-7 rounded-2xl bg-[#ffffff] border border-[#d4e6dc] shadow-sm space-y-3">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="font-display text-lg sm:text-xl font-bold text-[#0f3325]">Hourly Studio Rate</h3>
+              <span class="font-display text-2xl sm:text-3xl font-extrabold text-[#0b7a4b] tabular-nums">Starting at $25/hr</span>
+            </div>
+            <p class="text-sm text-[#3d5a4c] leading-relaxed">
+              Applies across manual vector tracing, apparel graphics, packaging dielines, fabric patterns, prepress, and color separations. Final timing and total pricing are confirmed in writing after brief review.
+            </p>
+          </div>
+
+          <div class="p-6 sm:p-7 rounded-2xl bg-[#ffffff] border border-[#d4e6dc] shadow-sm space-y-4">
+            <div class="space-y-2">
+              <h3 class="font-display text-lg sm:text-xl font-bold text-[#0f3325]">Long-term company projects</h3>
+              <p class="text-sm text-[#3d5a4c] leading-relaxed">
+                Need recurring prepress support or ongoing production capacity for your team? Start a direct discussion with our studio on WhatsApp.
+              </p>
+            </div>
+            <a href="https://wa.me/923100666795" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-6 rounded-full font-sans font-semibold text-sm btn-emerald-gradient inline-flex items-center justify-center gap-2.5 focus-visible:outline-2 focus-visible:outline-[#17b978]">
+              <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
+              <span>Chat on WhatsApp</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Project Brief Form -->
+        <div class="lg:col-span-7 bg-[#ffffff] border border-[#d4e6dc] rounded-2xl p-6 sm:p-8 shadow-sm reveal-on-scroll">
+          <div class="mb-5 pb-4 border-b border-[#e3efe8] flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display text-lg sm:text-xl font-bold text-[#0f3325]">Submit Project Brief</h3>
+              <p class="text-xs text-[#567365] mt-0.5">Share specs and artwork files for review</p>
+            </div>
+            <span class="text-xs font-medium text-[#3d5a4c] bg-[#f4fbf7] px-2.5 py-1 rounded-full border border-[#d4e6dc]">Pricing confirmed after review</span>
+          </div>
+
+          <div id="briefFormFeedback" class="hidden mb-6 p-4 rounded-2xl text-xs font-medium" role="status" aria-live="polite"></div>
+
+          <form id="projectBriefForm" class="space-y-4" novalidate>
+            <div>
+              <label class="block text-xs font-semibold text-[#0f3325] mb-1.5" for="briefTitleInput">Brief Title *</label>
+              <input type="text" id="briefTitleInput" name="title" required minlength="3" maxlength="160" aria-required="true" aria-describedby="briefTitleError" placeholder="e.g., Vector Redraw for Merch Printing" class="w-full px-4 py-3 rounded-xl bg-[#ffffff] border border-[#b9d7c7] text-[#0f3325] text-sm focus:outline-none focus:border-[#17b978] transition-colors" />
+              <p id="briefTitleError" class="hidden mt-1.5 text-xs font-medium text-[#dc2626] items-center gap-1.5" role="alert"></p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-[#0f3325] mb-1.5" for="clientNameInput">Name *</label>
+                <input type="text" id="clientNameInput" name="clientName" required aria-required="true" aria-describedby="clientNameError" placeholder="Your name or company" class="w-full px-4 py-3 rounded-xl bg-[#ffffff] border border-[#b9d7c7] text-[#0f3325] text-sm focus:outline-none focus:border-[#17b978] transition-colors" />
+                <p id="clientNameError" class="hidden mt-1.5 text-xs font-medium text-[#dc2626] items-center gap-1.5" role="alert"></p>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#0f3325] mb-1.5" for="briefProductBtn">Service needed</label>
+                <div class="relative" data-service-dropdown>
+                  <select id="briefProduct" name="service" class="sr-only" tabindex="-1" aria-hidden="true">
+                    <option value="">Select a service (optional)</option>
+                    <option value="Manual Vector Tracing">Manual Vector Tracing</option>
+                    <option value="Sublimation for Print">Sublimation for Print</option>
+                    <option value="AI generated to DTF">AI generated to DTF</option>
+                    <option value="Merchandise Design">Merchandise Design</option>
+                    <option value="Custom Artwork">Custom Artwork</option>
+                    <option value="Print Production Ready">Print Production Ready</option>
+                    <option value="Seamless Pattern Design">Seamless Pattern Design</option>
+                    <option value="Color Separation">Color Separation</option>
+                    <option value="Textile Artwork">Textile Artwork</option>
+                    <option value="Artwork Cleanup">Artwork Cleanup</option>
+                    <option value="Pending Confirmation">Pending Confirmation</option>
+                  </select>
+                  <button type="button" id="briefProductBtn" data-service-trigger aria-haspopup="listbox" aria-expanded="false" class="w-full px-4 py-3 rounded-xl bg-[#ffffff] border border-[#b9d7c7] hover:border-[#8ccaa9] focus:outline-none focus:border-[#17b978] text-sm flex items-center justify-between gap-3 transition-colors cursor-pointer text-left">
+                    <span data-service-label class="truncate text-[#6b8779]">Select a service (optional)</span>
+                    <i data-service-chevron class="fa-solid fa-chevron-down text-xs text-[#3d5a4c] shrink-0 transition-transform duration-150" aria-hidden="true"></i>
+                  </button>
+                  <ul role="listbox" aria-labelledby="briefProductBtn" data-service-menu class="hidden absolute left-0 right-0 top-full mt-1.5 rounded-xl bg-[#ffffff] border border-[#b9d7c7] shadow-lg py-1.5 z-40 max-h-64 overflow-y-auto">
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+              <div>
+                <label class="block text-xs font-semibold text-[#0f3325] mb-1.5" for="briefNumberOfItems">Number of Items *</label>
+                <input type="number" id="briefNumberOfItems" name="numberOfItems" min="1" step="1" value="1" inputmode="numeric" required aria-required="true" aria-describedby="briefNumberOfItemsError" class="w-full px-4 py-3 rounded-xl bg-[#ffffff] border border-[#b9d7c7] text-[#0f3325] text-sm focus:outline-none focus:border-[#17b978] transition-colors tabular-nums" />
+                <p id="briefNumberOfItemsError" class="hidden mt-1.5 text-xs font-medium text-[#dc2626] items-center gap-1.5" role="alert"></p>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#0f3325] mb-1.5" for="briefArtworkComplexity">Artwork Complexity</label>
+                <select id="briefArtworkComplexity" name="artworkComplexity" class="sr-only" tabindex="-1" aria-hidden="true">
+                  <option value="">Select</option>
+                  <option value="Basic">Basic</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Premium">Premium</option>
+                </select>
+                <div id="briefComplexityButtons" role="radiogroup" aria-label="Artwork Complexity" class="grid grid-cols-3 gap-2"></div>
+                <p id="briefArtworkComplexityError" class="hidden mt-1.5 text-xs font-medium text-[#dc2626] items-center gap-1.5" role="alert"></p>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-[#0f3325] mb-1.5" for="projectScopeDesc">Project description &amp; print specs *</label>
+              <textarea id="projectScopeDesc" name="description" rows="4" required aria-required="true" aria-describedby="projectScopeDescError" placeholder="Describe your source file, print method (screen, offset, DTF, sublimation), dimensions, color count, and target deliverables..." class="w-full px-4 py-3 rounded-xl bg-[#ffffff] border border-[#b9d7c7] text-[#0f3325] text-sm focus:outline-none focus:border-[#17b978] transition-colors leading-relaxed"></textarea>
+              <p id="projectScopeDescError" class="hidden mt-1.5 text-xs font-medium text-[#dc2626] items-center gap-1.5" role="alert"></p>
+            </div>
+
+            <!-- Reference File Upload -->
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <label class="block text-xs font-semibold text-[#0f3325]" for="briefFileAttachment">Reference files (optional)</label>
+                <button type="button" id="briefFilesClearAllBtn" class="hidden text-xs font-medium text-[#3d5a4c] hover:text-[#dc2626] cursor-pointer transition-colors">Clear all</button>
+              </div>
+              <label id="briefFileDropzone" for="briefFileAttachment" class="w-full px-4 py-3 rounded-xl bg-[#f4fbf7] hover:bg-[#eaf6ef] border border-dashed border-[#8ccaa9] hover:border-[#17b978] text-[#3d5a4c] text-xs flex items-center justify-between gap-2.5 cursor-pointer transition-colors">
+                <span class="flex items-center gap-2 min-w-0">
+                  <i class="fa-solid fa-paperclip text-[#0b7a4b] text-xs shrink-0"></i>
+                  <span id="briefFileLabelText" class="truncate text-[#3d5a4c]">Attach artwork, sketches, or printer dielines</span>
+                </span>
+                <span class="px-3 py-1 rounded-lg bg-[#ffffff] border border-[#b9d7c7] text-xs font-semibold text-[#0f3325] shrink-0">Browse</span>
+              </label>
+              <input type="file" id="briefFileAttachment" name="attachment" multiple accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.svg,.ai,.eps,.pdf,.psd,.zip" class="sr-only" aria-describedby="briefFileHelperText briefFileError" />
+              <p id="briefFileHelperText" class="mt-1.5 text-[11px] text-[#567365]">
+                Supported: PNG, JPG, WEBP, GIF, SVG, AI, EPS, PDF, PSD, ZIP · Max 50 MB per file (up to 10 files)
+              </p>
+              <div id="briefFileError" class="hidden mt-2 p-2.5 rounded-xl bg-[#fef2f2] border border-[#ef4444]/60 text-xs font-medium text-[#b91c1c] items-start gap-2" role="alert" aria-live="assertive"></div>
+              <div id="briefUploadProgressWrap" class="hidden mt-2.5 p-3 rounded-xl bg-[#eefaf3] border border-[#b9e6cc] space-y-1.5" aria-live="polite">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span id="briefUploadProgressLabel" class="font-semibold text-[#0f3325] truncate">Uploading reference files...</span>
+                  <span id="briefUploadProgressPct" class="font-semibold text-[#0b7a4b] tabular-nums shrink-0">0%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-[#d7efe1] overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="briefUploadProgressTrack">
+                  <div id="briefUploadProgressBar" class="h-full rounded-full bg-gradient-to-r from-[#17b978] to-[#2cd48b] transition-all duration-150" style="width: 0%"></div>
+                </div>
+              </div>
+              <div id="briefAttachedFilesList" class="hidden mt-2.5 grid-cols-1 sm:grid-cols-2 gap-2.5" aria-live="polite"></div>
+            </div>
+
+            <button id="submitBriefBtn" type="submit" class="w-full py-3.5 rounded-full font-sans font-semibold text-sm btn-emerald-gradient flex items-center justify-center gap-2.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978]">
+              <span id="submitBtnText">Submit Brief</span>
+              <i id="submitBtnIcon" class="fa-solid fa-paper-plane text-xs"></i>
+            </button>
+            <p class="text-xs text-[#3d5a4c] text-center leading-relaxed">
+              Sign in with Apple or Google when prompted to track quotes, deliverables, and live messages in <a href="brief.html" class="text-[#0b7a4b] hover:underline font-semibold">Your Order</a>. <a href="privacy.html" class="text-[#0b7a4b] hover:underline font-medium">Privacy Policy</a>
+            </p>
+          </form>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== FAQ SECTION ==================== -->
+  <section id="faq" class="py-16 sm:py-24 bg-[#f7fbf9] relative z-20 scroll-mt-20">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "@id": "#faq",
+        "name": "Frequently Asked Questions",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What source artwork files can I send?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can send AI-generated artwork, PNG or JPEG images, PSDs, PDFs, manufacturer CAD dielines, or sketches. We inspect every source file alongside your printer’s specifications before confirming scope."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do you use auto-trace or redraw vector artwork manually?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Every vector file is built manually by experienced artists using clean Bezier paths, welded shapes, and accurate typography so artwork scales cleanly without auto-trace artifacts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which print files and separations do you deliver?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Depending on your press requirements, we deliver editable AI, EPS, SVG, and press-ready PDF files, CMYK and spot Pantone color separations, halftone screens with registration marks, packaging dielines with bleed, seamless textile pattern tiles, and print-scale apparel PNGs for screen, DTG, or DTF."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How are pricing and turnaround timing determined?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Hourly studio work starts at $25/hr. After you submit your brief, we review the artwork complexity and production specs and share a confirmed quote and delivery schedule before work begins."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do proofs, revisions, and payment approval work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Digital proofs are shared inside Your Order for review before final handoff, and no payment information is collected on this site. Agreed pricing, payment arrangements, and revision details are confirmed directly prior to production."
+            }
+          }
+        ]
+      }
+    </script>
+    <div class="max-w-[960px] mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="text-center mb-10 sm:mb-12 reveal-on-scroll">
+        <h2 class="font-display text-3xl sm:text-4xl lg:text-[42px] text-[#0f3325] tracking-tight leading-[1.15] font-bold">
+          Frequently asked questions
+        </h2>
+        <p class="mt-3 text-base sm:text-[17px] text-[#3d5a4c] leading-relaxed">
+          Clear answers on file formats, manual production standards, quotes, and scheduling.
+        </p>
+      </div>
+
+      <div class="space-y-3.5 reveal-on-scroll" data-faq-accordion>
+
+        <!-- FAQ 01 -->
+        <div class="faq-item rounded-2xl bg-[#ffffff] border border-[#d4e6dc] transition-colors">
+          <button type="button" class="faq-trigger w-full px-5 sm:px-6 py-5 flex items-center justify-between gap-4 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978] rounded-2xl" aria-expanded="false" aria-controls="faq-panel-1">
+            <span class="font-display text-base sm:text-lg font-semibold text-[#0f3325]">What source artwork files can I send?</span>
+            <span class="faq-icon w-8 h-8 rounded-lg bg-[#f3faf6] border border-[#d4e6dc] flex items-center justify-center text-[#0f3325] shrink-0 transition-transform duration-200" aria-hidden="true">
+              <i class="fa-solid fa-plus text-xs"></i>
+            </span>
+          </button>
+          <div id="faq-panel-1" class="faq-panel grid grid-rows-[0fr] transition-[grid-template-rows] duration-200 ease-out" aria-hidden="true">
+            <div class="overflow-hidden">
+              <p class="px-5 sm:px-6 pb-5 text-sm sm:text-[15px] text-[#3d5a4c] leading-relaxed">
+                You can send AI-generated artwork, PNG or JPEG images, PSDs, PDFs, manufacturer CAD dielines, or sketches. We inspect every source file alongside your printer’s specifications before confirming scope.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ 02 -->
+        <div class="faq-item rounded-2xl bg-[#ffffff] border border-[#d4e6dc] transition-colors">
+          <button type="button" class="faq-trigger w-full px-5 sm:px-6 py-5 flex items-center justify-between gap-4 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978] rounded-2xl" aria-expanded="false" aria-controls="faq-panel-2">
+            <span class="font-display text-base sm:text-lg font-semibold text-[#0f3325]">Do you use auto-trace or redraw vector artwork manually?</span>
+            <span class="faq-icon w-8 h-8 rounded-lg bg-[#f3faf6] border border-[#d4e6dc] flex items-center justify-center text-[#0f3325] shrink-0 transition-transform duration-200" aria-hidden="true">
+              <i class="fa-solid fa-plus text-xs"></i>
+            </span>
+          </button>
+          <div id="faq-panel-2" class="faq-panel grid grid-rows-[0fr] transition-[grid-template-rows] duration-200 ease-out" aria-hidden="true">
+            <div class="overflow-hidden">
+              <p class="px-5 sm:px-6 pb-5 text-sm sm:text-[15px] text-[#3d5a4c] leading-relaxed">
+                Every vector file is built manually by experienced artists using clean Bezier paths, welded shapes, and accurate typography so artwork scales cleanly without auto-trace artifacts.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ 03 -->
+        <div class="faq-item rounded-2xl bg-[#ffffff] border border-[#d4e6dc] transition-colors">
+          <button type="button" class="faq-trigger w-full px-5 sm:px-6 py-5 flex items-center justify-between gap-4 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978] rounded-2xl" aria-expanded="false" aria-controls="faq-panel-3">
+            <span class="font-display text-base sm:text-lg font-semibold text-[#0f3325]">Which print files and separations do you deliver?</span>
+            <span class="faq-icon w-8 h-8 rounded-lg bg-[#f3faf6] border border-[#d4e6dc] flex items-center justify-center text-[#0f3325] shrink-0 transition-transform duration-200" aria-hidden="true">
+              <i class="fa-solid fa-plus text-xs"></i>
+            </span>
+          </button>
+          <div id="faq-panel-3" class="faq-panel grid grid-rows-[0fr] transition-[grid-template-rows] duration-200 ease-out" aria-hidden="true">
+            <div class="overflow-hidden">
+              <p class="px-5 sm:px-6 pb-5 text-sm sm:text-[15px] text-[#3d5a4c] leading-relaxed">
+                Depending on your press requirements, we deliver editable AI, EPS, SVG, and press-ready PDF files, CMYK and spot Pantone color separations, halftone screens with registration marks, packaging dielines with bleed, seamless textile pattern tiles, and print-scale apparel PNGs for screen, DTG, or DTF.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ 04 -->
+        <div class="faq-item rounded-2xl bg-[#ffffff] border border-[#d4e6dc] transition-colors">
+          <button type="button" class="faq-trigger w-full px-5 sm:px-6 py-5 flex items-center justify-between gap-4 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978] rounded-2xl" aria-expanded="false" aria-controls="faq-panel-4">
+            <span class="font-display text-base sm:text-lg font-semibold text-[#0f3325]">How are pricing and turnaround timing determined?</span>
+            <span class="faq-icon w-8 h-8 rounded-lg bg-[#f3faf6] border border-[#d4e6dc] flex items-center justify-center text-[#0f3325] shrink-0 transition-transform duration-200" aria-hidden="true">
+              <i class="fa-solid fa-plus text-xs"></i>
+            </span>
+          </button>
+          <div id="faq-panel-4" class="faq-panel grid grid-rows-[0fr] transition-[grid-template-rows] duration-200 ease-out" aria-hidden="true">
+            <div class="overflow-hidden">
+              <p class="px-5 sm:px-6 pb-5 text-sm sm:text-[15px] text-[#3d5a4c] leading-relaxed">
+                Hourly studio work starts at $25/hr. After you submit your brief, we review the artwork complexity and production specs and share a confirmed quote and delivery schedule before work begins.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ 05 -->
+        <div class="faq-item rounded-2xl bg-[#ffffff] border border-[#d4e6dc] transition-colors">
+          <button type="button" class="faq-trigger w-full px-5 sm:px-6 py-5 flex items-center justify-between gap-4 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978] rounded-2xl" aria-expanded="false" aria-controls="faq-panel-5">
+            <span class="font-display text-base sm:text-lg font-semibold text-[#0f3325]">How do proofs, revisions, and payment approval work?</span>
+            <span class="faq-icon w-8 h-8 rounded-lg bg-[#f3faf6] border border-[#d4e6dc] flex items-center justify-center text-[#0f3325] shrink-0 transition-transform duration-200" aria-hidden="true">
+              <i class="fa-solid fa-plus text-xs"></i>
+            </span>
+          </button>
+          <div id="faq-panel-5" class="faq-panel grid grid-rows-[0fr] transition-[grid-template-rows] duration-200 ease-out" aria-hidden="true">
+            <div class="overflow-hidden">
+              <p class="px-5 sm:px-6 pb-5 text-sm sm:text-[15px] text-[#3d5a4c] leading-relaxed">
+                Digital proofs are shared inside Your Order for review before final handoff, and no payment information is collected on this site. Agreed pricing, payment arrangements, and revision details are confirmed directly prior to production.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER (FOREST GREEN FOOTER ONLY) ==================== -->
+  <footer class="bg-[#1c3228] border-t border-[#2d4a3d] py-14 relative z-20 text-sm sm:text-[15px] text-white">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-10 border-b border-[#2d4a3d]">
+        <!-- Brand Column -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5">
+            <img src="/assets/Art_White%20text.svg" alt="Press Ready Art" loading="lazy" decoding="async" class="h-16 w-auto object-contain" />
+
+          </div>
+          <p class="text-white leading-relaxed font-medium">
+            Art-to-print and commercial prepress studio · Est. 2022.
+          </p>
+          <p class="text-white leading-relaxed">
+            Manual vector tracing, apparel artwork, packaging dielines, fabric patterns, and color separations.
+          </p>
+        </div>
+
+        <!-- Services Links -->
+        <div>
+          <h3 class="font-display text-base font-semibold text-white mb-3.5">Services</h3>
+          <ul class="space-y-2 text-white">
+            <li><a href="#services" class="hover:text-white transition-colors">Vector &amp; Artwork Engineering</a></li>
+            <li><a href="#services" class="hover:text-white transition-colors">Color Separation &amp; Print Production</a></li>
+            <li><a href="#services" class="hover:text-white transition-colors">Merchandise &amp; Pattern Design</a></li>
+            <li><a href="#services" class="hover:text-white transition-colors">Packaging &amp; Production Engineering</a></li>
+          </ul>
+        </div>
+
+        <!-- Navigation & Legal -->
+        <div>
+          <h3 class="font-display text-base font-semibold text-white mb-3.5">Studio</h3>
+          <ul class="space-y-2 text-white">
+            <li><a href="#about" class="hover:text-white transition-colors">Workflow</a></li>
+            <li><a href="#faq" class="hover:text-white transition-colors">FAQ</a></li>
+            <li><a href="brief.html" class="hover:text-white transition-colors">Your Order</a></li>
+            <li><a href="#contact" class="hover:text-white transition-colors">Submit Brief</a></li>
+            <li><a href="privacy.html" class="hover:text-white transition-colors">Privacy Policy</a></li>
+          </ul>
+        </div>
+
+        <!-- Project Brief Link -->
+        <div class="space-y-3.5">
+          <h3 class="font-display text-base font-semibold text-white">Client Portal</h3>
+          <div class="space-y-2 text-white">
+            <p>Submit project specs and track delivery in Your Order:</p>
+            <a href="#contact" class="inline-block text-white hover:underline font-semibold">Start a project brief</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-white">
+        <p>&copy; 2026 Press Ready Art. All rights reserved.</p>
+        <div class="flex items-center gap-5">
+          <a href="privacy.html" class="hover:text-white transition-colors">Privacy Policy</a>
+          <a href="#home" class="hover:text-white inline-flex items-center gap-1.5 transition-colors">
+            <span>Back to top</span>
+            <i class="fa-solid fa-arrow-up text-[10px]"></i>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- Studio Interactive Engine & Firebase Client Portal -->
+  <script src="/agency-animations.js"></script>
+  <script type="module" src="/src/portal.ts"></script>
+</body>
+</html>

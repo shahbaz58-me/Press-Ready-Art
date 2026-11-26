@@ -1,0 +1,8 @@
+{
+  "name": "Press Ready Art | Art-to-Print & Prepress Studio",
+  "description": "Press-ready artwork and prepress production, including manual vector tracing, color separations, packaging dielines, apparel graphics, fabric patterns, and production-ready print files.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
