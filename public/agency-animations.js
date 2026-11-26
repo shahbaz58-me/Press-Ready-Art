@@ -358,23 +358,31 @@ function initMobileNav() {
   function setMenuState(open) {
     if (open) {
       mobileMenu.classList.remove('hidden');
+      void mobileMenu.offsetWidth;
+      mobileMenu.classList.add('mobile-menu-open');
       mobileBtn.setAttribute('aria-expanded', 'true');
       if (menuIcon) {
         menuIcon.classList.remove('fa-bars');
         menuIcon.classList.add('fa-xmark');
       }
     } else {
-      mobileMenu.classList.add('hidden');
+      mobileMenu.classList.remove('mobile-menu-open');
       mobileBtn.setAttribute('aria-expanded', 'false');
       if (menuIcon) {
         menuIcon.classList.remove('fa-xmark');
         menuIcon.classList.add('fa-bars');
       }
+      setTimeout(() => {
+        if (!mobileMenu.classList.contains('mobile-menu-open')) {
+          mobileMenu.classList.add('hidden');
+        }
+      }, 300);
     }
   }
 
   mobileBtn.addEventListener('click', () => {
-    setMenuState(mobileMenu.classList.contains('hidden'));
+    const isOpen = mobileMenu.classList.contains('mobile-menu-open');
+    setMenuState(!isOpen);
   });
 
   mobileLinks.forEach((link) => {

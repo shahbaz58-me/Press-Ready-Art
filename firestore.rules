@@ -41,12 +41,15 @@ service cloud.firestore {
       return status is string && status.size() <= 40 && (
         status == 'Brief Submitted' ||
         status == 'Brief Reviewed' ||
+        status == 'Quote Ready' ||
+        status == 'Payment Pending' ||
         status == 'Order In Progress' ||
         status == 'Order Delivered' ||
+        status == 'Files Delivered' ||
+        status == 'Revision' ||
         status == 'Order Completed' ||
         // Read-only compatibility for earlier order records.
         status == 'Brief Review' ||
-        status == 'Payment Pending' ||
         status == 'Order in Progress' ||
         status == 'Delivered' ||
         status == 'Revision' ||
@@ -572,15 +575,31 @@ service cloud.firestore {
       allow get, list: if isAdmin();
       allow create: if isAdmin() &&
         isValidId(mailId) &&
-        incoming().keys().hasAll(['briefId', 'paymentLink', 'to', 'message', 'createdAt']) &&
-        incoming().keys().hasOnly(['briefId', 'paymentLink', 'to', 'message', 'createdAt']) &&
+        incoming().keys().hasAll(['briefId', 'to', 'message', 'createdAt']) &&
+        (
+          incoming().keys().hasOnly(['briefId', 'paymentLink', 'to', 'message', 'createdAt']) ||
+          incoming().keys().hasOnly(['briefId', 'to', 'message', 'createdAt'])
+        ) &&
         isValidId(incoming().briefId) &&
         exists(/databases/$(database)/documents/briefs/$(incoming().briefId)) &&
         getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.clientEmail == incoming().to &&
         getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.clientUid is string &&
-        getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.status == 'Payment Pending' &&
-        getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.paymentLink == incoming().paymentLink &&
-        isValidPayoneerLink(incoming().paymentLink) && incoming().paymentLink != '' &&
+        (
+          (
+            getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.status == 'Payment Pending' &&
+            'paymentLink' in incoming() &&
+            getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.paymentLink == incoming().paymentLink &&
+            isValidPayoneerLink(incoming().paymentLink) && incoming().paymentLink != ''
+          ) ||
+          (
+            getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.status == 'Quote Ready' &&
+            (!('paymentLink' in incoming()) || incoming().paymentLink == '')
+          ) ||
+          (
+            getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.status == 'Files Delivered' &&
+            (!('paymentLink' in incoming()) || incoming().paymentLink == '')
+          )
+        ) &&
         incoming().to is string && incoming().to.size() >= 3 && incoming().to.size() <= 180 &&
         incoming().message is map &&
         incoming().message.keys().hasAll(['subject', 'text', 'html']) &&

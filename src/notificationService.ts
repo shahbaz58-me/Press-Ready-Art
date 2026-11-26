@@ -16,9 +16,11 @@ import {
 export type BriefWorkflowStatus =
   | 'Brief Submitted'
   | 'Brief Reviewed'
+  | 'Quote Ready'
   | 'Payment Pending'
   | 'Order In Progress'
   | 'Order Delivered'
+  | 'Files Delivered'
   | 'Revision'
   | 'Order Completed';
 

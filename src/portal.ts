@@ -130,18 +130,22 @@ void testConnection();
 export type BriefStatus =
   | 'Brief Submitted'
   | 'Brief Reviewed'
+  | 'Quote Ready'
   | 'Payment Pending'
   | 'Order In Progress'
   | 'Order Delivered'
+  | 'Files Delivered'
   | 'Revision'
   | 'Order Completed';
 
 export const WORKFLOW_STATUSES: BriefStatus[] = [
   'Brief Submitted',
   'Brief Reviewed',
+  'Quote Ready',
   'Payment Pending',
   'Order In Progress',
   'Order Delivered',
+  'Files Delivered',
   'Revision',
   'Order Completed',
 ];

@@ -14,6 +14,7 @@ import {
   getDocFromServer,
   setDoc,
   updateDoc,
+  writeBatch,
   query,
   onSnapshot,
   serverTimestamp,
@@ -567,6 +568,10 @@ function createStatusBadge(status: BriefWorkflowStatus): HTMLElement {
       badge.className += ' bg-[#e0f2fe] text-[#0369a1] border border-[#bae6fd]';
       badge.textContent = 'Reviewed';
       break;
+    case 'Quote Ready':
+      badge.className += ' bg-[#e0f2fe] text-[#0369a1] border border-[#bae6fd]';
+      badge.textContent = 'Quote Ready';
+      break;
     case 'Payment Pending':
       badge.className += ' bg-[#fef3c7] text-[#92400e] border border-[#fde68a]';
       badge.textContent = 'Unpaid';
@@ -578,6 +583,10 @@ function createStatusBadge(status: BriefWorkflowStatus): HTMLElement {
     case 'Order Delivered':
       badge.className += ' bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4]';
       badge.textContent = 'Delivered';
+      break;
+    case 'Files Delivered':
+      badge.className += ' bg-[#dcfce7] text-[#15803d] border border-[#bbf7d0]';
+      badge.textContent = 'Files Delivered';
       break;
     case 'Revision':
       badge.className += ' bg-[#fee2e2] text-[#991b1b] border border-[#fecaca]';
@@ -708,6 +717,7 @@ adminStatusForm?.addEventListener('submit', async (e) => {
   showFeedback('Updating brief and notifying client...', false);
 
   try {
+    const batch = writeBatch(db);
     const briefRef = doc(db, 'briefs', brief.id);
     const updatePayload: Record<string, unknown> = {
       status: targetStatus,
@@ -729,7 +739,28 @@ adminStatusForm?.addEventListener('submit', async (e) => {
       updatePayload.numberOfRevisions = targetRevisions;
     }
 
-    await updateDoc(briefRef, updatePayload);
+    batch.update(briefRef, updatePayload);
+
+    // Trigger email notification by queueing job in /mail if status is Quote Ready, Files Delivered, or Payment Pending
+    if (targetStatus === 'Quote Ready' || targetStatus === 'Files Delivered' || targetStatus === 'Payment Pending') {
+      const mailId = generateSafeId('mail');
+      const mailPayload: Record<string, unknown> = {
+        briefId: brief.id,
+        to: brief.clientEmail,
+        message: {
+          subject: `Press Ready Art Update: ${targetStatus} — ${brief.title}`,
+          text: `Hello ${brief.clientName},\n\nYour project brief "${brief.title}" (${brief.orderNumber}) status has been updated to "${targetStatus}".\n\nStudio Note: ${summary}\n\nPlease visit your Client Portal to view details and proceed.\n\nBest regards,\nPress Ready Art Studio`,
+          html: `<p>Hello <strong>${brief.clientName}</strong>,</p><p>Your project brief <strong>"${brief.title}"</strong> (<code>${brief.orderNumber}</code>) status has been updated to <strong>${targetStatus}</strong>.</p><p><em>${summary}</em></p><p>Please log in to your <a href="brief.html?brief=${brief.id}">Client Portal</a> to view details.</p><p>Best regards,<br>Press Ready Art Studio</p>`,
+        },
+        createdAt: serverTimestamp(),
+      };
+      if (targetStatus === 'Payment Pending' && targetPaymentLink) {
+        mailPayload.paymentLink = targetPaymentLink;
+      }
+      batch.set(doc(db, 'mail', mailId), mailPayload);
+    }
+
+    await batch.commit();
 
     // Emit Real-Time Notification to Client
     let notifType: NotificationType = 'status_update';

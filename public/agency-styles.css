@@ -282,4 +282,28 @@ h1, h2 {
     opacity: 1 !important;
     transition: none !important;
   }
+  #mobileMenu {
+    transition: none !important;
+  }
 }
+
+/* Mobile Navigation Drawer Slide-In Animation */
+#mobileMenu {
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: max-height 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease-out, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), padding 0.3s ease;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+#mobileMenu.mobile-menu-open {
+  max-height: 520px;
+  opacity: 1;
+  transform: translateY(0);
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+
