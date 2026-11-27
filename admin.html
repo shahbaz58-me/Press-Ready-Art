@@ -211,6 +211,9 @@
           <button type="button" data-filter="Order In Progress" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#eefaf3] whitespace-nowrap cursor-pointer">
             In Progress (<span id="filterCountInProgress" class="font-mono">0</span>)
           </button>
+          <button type="button" data-filter="Ready for Review" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#eefaf3] whitespace-nowrap cursor-pointer">
+            Ready for Review (<span id="filterCountReadyForReview" class="font-mono">0</span>)
+          </button>
           <button type="button" data-filter="Order Delivered" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#eefaf3] whitespace-nowrap cursor-pointer">
             Delivered (<span id="filterCountDelivered" class="font-mono">0</span>)
           </button>
@@ -281,6 +284,9 @@
                   <div class="flex items-center gap-2.5 mb-1.5 flex-wrap">
                     <span id="wbOrderNumber" class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-[#095d39] text-white">PRA-0000</span>
                     <span id="wbStatusBadge" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-[#e6f7ee] text-[#095d39] border border-[#a7dfc0]">Brief Submitted</span>
+                    <span id="wbPaidBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#fef3c7] text-[#92400e] border border-[#fde68a]">Unpaid</span>
+                    <span id="wbProofBadge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#e0f2fe] text-[#0369a1] border border-[#bae6fd]">Proof Approved</span>
+                    <span id="wbTurnaroundBadge" class="hidden"></span>
                     <span id="wbCreatedDate" class="text-xs text-[#567365]">Submitted just now</span>
                   </div>
                   <h2 id="wbBriefTitle" class="text-lg sm:text-xl font-bold text-[#0f3325] leading-snug">Project Title</h2>
@@ -332,6 +338,15 @@
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#719280] block mb-1">Project Scope &amp; Instructions</span>
                 <p id="wbDescription" class="text-xs sm:text-sm text-[#0f3325] leading-relaxed whitespace-pre-wrap">Scope description will appear here.</p>
               </div>
+
+              <!-- Client Proof Revision Feedback Banner (shown when client requests changes) -->
+              <div id="wbRevisionFeedbackWrap" class="hidden mt-3 p-3.5 rounded-xl bg-[#fef2f2] border border-[#fecaca]">
+                <div class="flex items-center gap-2 text-xs font-bold text-[#991b1b] mb-1">
+                  <i class="fa-solid fa-rotate-left text-[11px]" aria-hidden="true"></i>
+                  <span>Client Proof Revision Feedback</span>
+                </div>
+                <p id="wbRevisionFeedbackText" class="text-xs text-[#7f1d1d] leading-relaxed whitespace-pre-wrap"></p>
+              </div>
             </div>
 
             <!-- Section 2: Workflow & Status Management Action Strip -->
@@ -375,6 +390,7 @@
                       <option value="Quote Ready">Quote Ready (Pricing Sent)</option>
                       <option value="Payment Pending">Payment Pending (Requires Link)</option>
                       <option value="Order In Progress">Order In Progress (Paid)</option>
+                      <option value="Ready for Review">Ready for Review (Proof Approval)</option>
                       <option value="Order Delivered">Order Delivered (Review Files)</option>
                       <option value="Files Delivered">Files Delivered (Final Files)</option>
                       <option value="Revision">Revision (In Progress)</option>
@@ -407,6 +423,25 @@
                     Payoneer Payment Link * <span class="font-normal text-[#b45309]">(Must start with https://...payoneer.com)</span>
                   </label>
                   <input id="adminPaymentLinkInput" type="url" placeholder="https://pay.payoneer.com/..." class="w-full px-3 py-2 rounded-lg bg-white border border-[#f59e0b] text-xs font-mono text-[#0f3325] outline-none" />
+                </div>
+
+                <!-- Proof & Payment Release Controls -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 p-3.5 rounded-xl bg-[#f8fcf9] border border-[#d4e6dc]">
+                  <div>
+                    <label for="adminProofUrlInput" class="block text-xs font-bold text-[#3d5a4c] mb-1">
+                      Watermarked Proof Preview URL <span class="font-normal text-[#719280]">(https://...)</span>
+                    </label>
+                    <input id="adminProofUrlInput" type="url" placeholder="https://... (auto-filled when uploading proof below)" class="w-full px-3 py-2 rounded-lg bg-white border border-[#d4e6dc] focus:border-[#17b978] font-mono text-xs text-[#0f3325] outline-none" />
+                  </div>
+                  <div class="flex items-center">
+                    <label class="flex items-start gap-2.5 text-xs text-[#0f3325] cursor-pointer select-none pt-1">
+                      <input id="adminPaidCheckbox" type="checkbox" class="mt-0.5 rounded accent-[#17b978] w-4 h-4 shrink-0" />
+                      <span>
+                        <strong class="block text-[#095d39]">Order Paid (Unlock Final Downloads)</strong>
+                        <span class="text-[11px] text-[#567365]">Client must approve the proof AND have Paid checked before final print-ready download buttons unlock.</span>
+                      </span>
+                    </label>
+                  </div>
                 </div>
 
                 <!-- Status Update Summary Note -->
@@ -457,6 +492,31 @@
                     <p class="text-xs text-[#719280] italic">No deliverables uploaded yet.</p>
                   </div>
                 </div>
+              </div>
+
+              <!-- Watermarked Proof Preview Uploader Strip -->
+              <div class="bg-white rounded-xl border border-[#a7dfc0] p-4 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-[#095d39] flex items-center gap-1.5">
+                    <i class="fa-solid fa-eye text-[11px] text-[#17b978]" aria-hidden="true"></i>
+                    <span>Upload Watermarked Proof Preview (PNG, JPG, WebP up to 20MB)</span>
+                  </span>
+                  <a id="wbProofCurrentLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-[11px] font-semibold text-[#0b7a4b] hover:underline">
+                    <i class="fa-solid fa-arrow-up-right-from-square mr-1 text-[10px]" aria-hidden="true"></i>View Active Proof
+                  </a>
+                </div>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <input id="adminProofImageInput" type="file" accept="image/png,image/jpeg,image/webp" class="text-xs text-[#3d5a4c] file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#e0f2fe] file:text-[#0369a1] hover:file:bg-[#bae6fd] cursor-pointer flex-1" />
+                  <label class="flex items-center gap-2 text-xs text-[#3d5a4c] cursor-pointer shrink-0">
+                    <input id="markReadyForReviewCheckbox" type="checkbox" checked class="rounded accent-[#17b978]" />
+                    <span>Set status to "Ready for Review"</span>
+                  </label>
+                  <button id="adminProofUploadBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#0369a1] hover:bg-[#075985] text-white text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0">
+                    <i class="fa-solid fa-stamp text-xs" aria-hidden="true"></i>
+                    <span>Send Proof for Review</span>
+                  </button>
+                </div>
+                <div id="proofUploadFeedback" class="text-xs font-medium hidden"></div>
               </div>
 
               <!-- Deliverable Uploader Strip -->

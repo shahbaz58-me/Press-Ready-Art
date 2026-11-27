@@ -108,16 +108,113 @@
           "description": "Admin confirmed revision policy.",
           "maxLength": 60
         },
+        "paymentLink": {
+          "type": "string",
+          "description": "Optional external HTTPS payment URL active while status is Payment Pending or Quote Ready.",
+          "maxLength": 2000,
+          "pattern": "^https://.*$"
+        },
+        "clientDeletedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when client soft-deleted the brief within the 2-hour window."
+        },
+        "paid": {
+          "type": "boolean",
+          "description": "Server/admin-verified payment flag required alongside proof approval to unlock final print files."
+        },
+        "paymentVerified": {
+          "type": "boolean",
+          "description": "Alternate admin-verified payment flag required alongside proof approval to unlock final print files."
+        },
+        "paymentStatus": {
+          "type": "string",
+          "description": "Admin-controlled payment lifecycle state.",
+          "enum": ["unpaid", "pending", "paid", "refunded"]
+        },
+        "quotedPrice": {
+          "type": "number",
+          "description": "Admin-set order quote amount."
+        },
+        "currency": {
+          "type": "string",
+          "description": "Three-letter ISO currency code for quotedPrice.",
+          "minLength": 3,
+          "maxLength": 3,
+          "pattern": "^[A-Z]{3}$"
+        },
+        "proofApproved": {
+          "type": "boolean",
+          "description": "Whether the client approved the watermarked proof preview."
+        },
+        "acceptanceStatus": {
+          "type": "string",
+          "description": "Delivery acceptance status ('accepted', 'pending', etc.).",
+          "enum": ["accepted", "pending", "rejected"]
+        },
+        "proofApprovedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the client approved the proof."
+        },
+        "proofImageUrl": {
+          "type": "string",
+          "description": "Watermarked proof preview image URL shown during Ready for Review.",
+          "maxLength": 2000
+        },
+        "proofUrl": {
+          "type": "string",
+          "description": "Watermarked proof preview URL displayed during Ready for Review.",
+          "maxLength": 2000
+        },
+        "finalFileUrl": {
+          "type": "string",
+          "description": "Admin-set final print-ready delivery URL or archive link.",
+          "maxLength": 2000
+        },
+        "finalFilesUrl": {
+          "type": "string",
+          "description": "Admin-set final print-ready deliverables download URL unlocked after approval and payment.",
+          "maxLength": 2000
+        },
+        "trackingToken": {
+          "type": "string",
+          "description": "High-entropy capability token linking to the public /orderTracking/{trackingToken} projection.",
+          "minLength": 24,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "revisionFeedback": {
+          "type": "string",
+          "description": "Concise revision note submitted by the client during Proof & Approval.",
+          "maxLength": 1000
+        },
+        "revisionNote": {
+          "type": "string",
+          "description": "Revision note saved by the client when requesting a proof revision.",
+          "maxLength": 1000
+        },
         "status": {
           "type": "string",
           "description": "Exact workflow status of the brief/order.",
           "enum": [
             "Brief Submitted",
-            "Brief Review",
+            "Brief Received",
+            "Brief Reviewed",
+            "Brief Under Review",
+            "Quote Ready",
             "Payment Pending",
+            "Order In Progress",
+            "In Progress",
+            "Ready for Review",
+            "Order Delivered",
+            "Files Delivered",
+            "Revision",
+            "Revision Requested",
+            "Order Completed",
+            "Brief Review",
             "Order in Progress",
             "Delivered",
-            "Revision",
             "Completed"
           ]
         },
@@ -131,6 +228,11 @@
           "type": "string",
           "format": "date-time",
           "description": "Server timestamp when the brief was created."
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when studio production started for the 24-hour turnaround SLA."
         },
         "updatedAt": {
           "type": "string",
@@ -186,8 +288,8 @@
         },
         "category": {
           "type": "string",
-          "description": "Whether the file is a client reference asset or an admin deliverable.",
-          "enum": ["reference", "deliverable"]
+          "description": "Whether the file is a client reference asset, watermarked proof preview, or an admin deliverable.",
+          "enum": ["reference", "proof_preview", "deliverable"]
         },
         "name": {
           "type": "string",
@@ -316,6 +418,69 @@
         "createdAt"
       ]
     },
+    "BriefReview": {
+      "title": "BriefReview",
+      "description": "Client review and rating submitted after order completion.",
+      "type": "object",
+      "properties": {
+        "briefId": {
+          "type": "string",
+          "description": "Parent brief document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clientUid": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the brief owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clientName": {
+          "type": "string",
+          "description": "Display name of the client reviewer.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating from 1 to 5."
+        },
+        "headline": {
+          "type": "string",
+          "description": "Optional short review headline.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "comment": {
+          "type": "string",
+          "description": "Detailed client review comment.",
+          "minLength": 10,
+          "maxLength": 1500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the review was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the review was last updated."
+        }
+      },
+      "required": [
+        "briefId",
+        "clientUid",
+        "clientName",
+        "rating",
+        "headline",
+        "comment",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
     "Notification": {
       "title": "Notification",
       "description": "Real-time notification event for brief submissions, status updates, payment pending alerts, deliverables, messages, file uploads, and revisions.",
@@ -382,7 +547,8 @@
             "message",
             "revision_request",
             "file_upload",
-            "delivery_accepted"
+            "delivery_accepted",
+            "client_review"
           ]
         },
         "status": {
@@ -390,11 +556,22 @@
           "description": "Associated workflow status.",
           "enum": [
             "Brief Submitted",
-            "Brief Review",
+            "Brief Received",
+            "Brief Reviewed",
+            "Brief Under Review",
+            "Quote Ready",
             "Payment Pending",
+            "Order In Progress",
+            "In Progress",
+            "Ready for Review",
+            "Order Delivered",
+            "Files Delivered",
+            "Revision",
+            "Revision Requested",
+            "Order Completed",
+            "Brief Review",
             "Order in Progress",
             "Delivered",
-            "Revision",
             "Completed"
           ]
         },
@@ -443,6 +620,188 @@
         "link",
         "createdAt"
       ]
+    },
+    "MailJob": {
+      "title": "MailJob",
+      "description": "Admin-queued outbound email job processed by the Firebase Trigger Email extension.",
+      "type": "object",
+      "properties": {
+        "briefId": {
+          "type": "string",
+          "description": "Related brief document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "to": {
+          "type": "string",
+          "format": "email",
+          "description": "Recipient client email address.",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "paymentLink": {
+          "type": "string",
+          "description": "Optional Payoneer link when status is Payment Pending.",
+          "maxLength": 2000
+        },
+        "message": {
+          "type": "object",
+          "description": "Email subject, plain text, and HTML payload."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the mail job was queued."
+        }
+      },
+      "required": ["briefId", "to", "message", "createdAt"]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "PII-free public order status projection keyed by exact high-entropy trackingToken for read-only tracking pages.",
+      "type": "object",
+      "properties": {
+        "briefId": {
+          "type": "string",
+          "description": "Linked parent brief document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "trackingToken": {
+          "type": "string",
+          "description": "Exact high-entropy tracking token matching the document ID.",
+          "minLength": 24,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderNumber": {
+          "type": "string",
+          "description": "Public studio order code (e.g. PRA-1042).",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "title": {
+          "type": "string",
+          "description": "Project brief title shown on the tracking view.",
+          "maxLength": 160
+        },
+        "status": {
+          "type": "string",
+          "description": "Current workflow status.",
+          "enum": [
+            "Brief Submitted",
+            "Brief Reviewed",
+            "Quote Ready",
+            "Payment Pending",
+            "Order In Progress",
+            "Ready for Review",
+            "Order Delivered",
+            "Files Delivered",
+            "Revision",
+            "Order Completed"
+          ]
+        },
+        "lastUpdateSummary": {
+          "type": "string",
+          "description": "Latest non-PII status update summary.",
+          "maxLength": 300
+        },
+        "serviceCategory": {
+          "type": "string",
+          "description": "Print/vector service category.",
+          "maxLength": 120
+        },
+        "printMethod": {
+          "type": "string",
+          "description": "Selected print method or separation spec.",
+          "maxLength": 120
+        },
+        "numberOfItems": {
+          "type": "integer",
+          "description": "Number of artwork items."
+        },
+        "artworkComplexity": {
+          "type": "string",
+          "description": "Artwork complexity tier.",
+          "enum": ["Basic", "Medium", "Premium"]
+        },
+        "deliveryTime": {
+          "type": "string",
+          "description": "Estimated turnaround window.",
+          "maxLength": 120
+        },
+        "numberOfRevisions": {
+          "type": "string",
+          "description": "Included revisions label.",
+          "maxLength": 60
+        },
+        "proofUrl": {
+          "type": "string",
+          "description": "Watermarked proof preview URL.",
+          "maxLength": 2000
+        },
+        "proofImageUrl": {
+          "type": "string",
+          "description": "Fallback watermarked proof preview URL.",
+          "maxLength": 2000
+        },
+        "proofApproved": {
+          "type": "boolean",
+          "description": "Whether the proof preview has been approved."
+        },
+        "proofApprovedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when proof was approved."
+        },
+        "revisionNote": {
+          "type": "string",
+          "description": "Latest client revision note.",
+          "maxLength": 1000
+        },
+        "paid": {
+          "type": "boolean",
+          "description": "Whether payment has been verified."
+        },
+        "paymentStatus": {
+          "type": "string",
+          "description": "Admin-controlled payment state.",
+          "enum": ["unpaid", "pending", "paid", "refunded"]
+        },
+        "paymentLink": {
+          "type": "string",
+          "description": "Optional Payoneer payment URL.",
+          "maxLength": 2000
+        },
+        "finalFilesUrl": {
+          "type": "string",
+          "description": "Admin-set final files download URL revealed once approved and paid.",
+          "maxLength": 2000
+        },
+        "finalFileUrl": {
+          "type": "string",
+          "description": "Fallback final file URL.",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the order was created."
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when production started for 24-hour SLA countdown."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last tracking projection update."
+        }
+      },
+      "required": ["briefId", "trackingToken", "orderNumber", "status", "updatedAt"]
     }
   },
   "firestore": {
@@ -462,9 +821,21 @@
       "schema": { "$ref": "#/entities/BriefMessage" },
       "description": "Subcollection of persistent real-time conversation messages between the brief owner and studio admins."
     },
+    "/briefs/{briefId}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/BriefReview" },
+      "description": "Subcollection of verified client reviews submitted on completed briefs."
+    },
     "/notifications/{notificationId}": {
       "schema": { "$ref": "#/entities/Notification" },
-      "description": "Top-level real-time notifications for clients and studio admins covering all brief, status, payment, deliverable, file, revision, and message events."
+      "description": "Top-level real-time notifications for clients and studio admins covering all brief, status, payment, deliverable, file, revision, review, and message events."
+    },
+    "/mail/{mailId}": {
+      "schema": { "$ref": "#/entities/MailJob" },
+      "description": "Admin-queued outbound email notifications for Quote Ready, Payment Pending, and Files Delivered events."
+    },
+    "/orderTracking/{trackingToken}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "PII-free public order tracking lookup keyed strictly by exact trackingToken (single-doc get only; listing disabled)."
     }
   }
 }

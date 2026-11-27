@@ -608,12 +608,21 @@
 
   <!-- ==================== FAQ SECTION ==================== -->
   <section id="faq" class="py-16 sm:py-24 bg-[#f7fbf9] relative z-20 scroll-mt-20">
-    <script type="application/ld+json">
+    <script id="faqJsonLd" type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "@id": "#faq",
         "name": "Frequently Asked Questions",
+        "url": "https://ais-pre-nvqfd26nowrs5nkbdsw4ep-125886533352.asia-southeast1.run.app/#faq",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": {
+            "@type": "EntryPoint",
+            "urlTemplate": "https://ais-pre-nvqfd26nowrs5nkbdsw4ep-125886533352.asia-southeast1.run.app/?q={search_term_string}#faq"
+          },
+          "query-input": "required name=search_term_string"
+        },
         "mainEntity": [
           {
             "@type": "Question",

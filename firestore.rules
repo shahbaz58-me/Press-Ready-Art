@@ -13,6 +13,10 @@ service cloud.firestore {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidTrackingToken(token) {
+      return token is string && token.size() >= 24 && token.size() <= 128 && token.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
     function incoming() {
       return request.resource.data;
     }
@@ -29,37 +33,52 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
 
-    // Admins are assigned only by a verified Auth custom claim or the owner account.
+    function isAuthorizedAdminEmail() {
+      return request.auth.token.email == 'txrespect6@gmail.com';
+    }
+
+    // Only authorized admin emails (or verified admin custom claim) can modify pricing, payment status, and file URLs.
     function isAdmin() {
       return isVerifiedUser() && (
         (request.auth.token.keys().hasAny(['admin']) && request.auth.token.admin == true) ||
-        request.auth.token.email == 'txrespect6@gmail.com'
+        isAuthorizedAdminEmail()
       );
+    }
+
+    function isValidHttpsUrl(url) {
+      return url is string && url.size() <= 2000 && (url == '' || url.matches('^https://.*'));
     }
 
     function isValidStatus(status) {
       return status is string && status.size() <= 40 && (
         status == 'Brief Submitted' ||
+        status == 'Brief Received' ||
         status == 'Brief Reviewed' ||
+        status == 'Brief Under Review' ||
         status == 'Quote Ready' ||
         status == 'Payment Pending' ||
         status == 'Order In Progress' ||
+        status == 'In Progress' ||
+        status == 'Ready for Review' ||
         status == 'Order Delivered' ||
         status == 'Files Delivered' ||
         status == 'Revision' ||
+        status == 'Revision Requested' ||
         status == 'Order Completed' ||
         // Read-only compatibility for earlier order records.
         status == 'Brief Review' ||
         status == 'Order in Progress' ||
         status == 'Delivered' ||
-        status == 'Revision' ||
         status == 'Completed'
       );
     }
 
-    function isValidPayoneerLink(link) {
-      return link is string && link.size() <= 2000 && (
-        link == '' || link.matches('^https://([A-Za-z0-9-]+\\.)*payoneer\\.com([/?#].*)?$')
+    function isValidPaymentStatus(paymentStatus) {
+      return paymentStatus is string && (
+        paymentStatus == 'unpaid' ||
+        paymentStatus == 'pending' ||
+        paymentStatus == 'paid' ||
+        paymentStatus == 'refunded'
       );
     }
 
@@ -113,6 +132,7 @@ service cloud.firestore {
         'status',
         'lastUpdateSummary',
         'createdAt',
+        'startedAt',
         'updatedAt',
         'numberOfItems',
         'artworkComplexity',
@@ -120,7 +140,22 @@ service cloud.firestore {
         'deliveryTime',
         'numberOfRevisions',
         'paymentLink',
-        'clientDeletedAt'
+        'clientDeletedAt',
+        'paid',
+        'paymentVerified',
+        'paymentStatus',
+        'quotedPrice',
+        'currency',
+        'proofApproved',
+        'acceptanceStatus',
+        'proofApprovedAt',
+        'proofImageUrl',
+        'proofUrl',
+        'finalFileUrl',
+        'finalFilesUrl',
+        'trackingToken',
+        'revisionFeedback',
+        'revisionNote'
       ]) &&
       isValidId(data.clientUid) &&
       data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 120 &&
@@ -134,16 +169,31 @@ service cloud.firestore {
       isValidStatus(data.status) &&
       data.lastUpdateSummary is string && data.lastUpdateSummary.size() >= 1 && data.lastUpdateSummary.size() <= 300 &&
       data.createdAt is timestamp &&
+      (!('startedAt' in data) || data.startedAt is timestamp) &&
       data.updatedAt is timestamp &&
       (!('numberOfItems' in data) || isValidNumberOfItems(data.numberOfItems)) &&
       (!('artworkComplexity' in data) || isValidArtworkComplexity(data.artworkComplexity)) &&
       (!('orderNumber' in data) || (data.orderNumber is string && data.orderNumber.size() <= 60)) &&
       (!('deliveryTime' in data) || (data.deliveryTime is string && data.deliveryTime.size() <= 120)) &&
       (!('numberOfRevisions' in data) || (data.numberOfRevisions is string && data.numberOfRevisions.size() <= 60)) &&
-      (!('paymentLink' in data) || isValidPayoneerLink(data.paymentLink)) &&
-      (!('paymentLink' in data) || data.paymentLink == '' || data.status == 'Payment Pending') &&
-      (data.status != 'Payment Pending' || ('paymentLink' in data && data.paymentLink != '')) &&
-      (!('clientDeletedAt' in data) || data.clientDeletedAt is timestamp);
+      (!('paymentLink' in data) || isValidHttpsUrl(data.paymentLink)) &&
+      (!('paymentLink' in data) || data.paymentLink == '' || data.status == 'Payment Pending' || data.status == 'Quote Ready') &&
+      (!('clientDeletedAt' in data) || data.clientDeletedAt is timestamp) &&
+      (!('paid' in data) || data.paid is bool) &&
+      (!('paymentVerified' in data) || data.paymentVerified is bool) &&
+      (!('paymentStatus' in data) || isValidPaymentStatus(data.paymentStatus)) &&
+      (!('quotedPrice' in data) || ((data.quotedPrice is int || data.quotedPrice is float) && data.quotedPrice >= 0 && data.quotedPrice <= 1000000)) &&
+      (!('currency' in data) || (data.currency is string && data.currency.size() == 3 && data.currency.matches('^[A-Z]{3}$'))) &&
+      (!('proofApproved' in data) || data.proofApproved is bool) &&
+      (!('acceptanceStatus' in data) || (data.acceptanceStatus is string && data.acceptanceStatus.size() <= 32)) &&
+      (!('proofApprovedAt' in data) || data.proofApprovedAt is timestamp) &&
+      (!('proofImageUrl' in data) || isValidHttpsUrl(data.proofImageUrl)) &&
+      (!('proofUrl' in data) || isValidHttpsUrl(data.proofUrl)) &&
+      (!('finalFileUrl' in data) || isValidHttpsUrl(data.finalFileUrl)) &&
+      (!('finalFilesUrl' in data) || isValidHttpsUrl(data.finalFilesUrl)) &&
+      (!('trackingToken' in data) || (data.trackingToken is string && (data.trackingToken == '' || isValidTrackingToken(data.trackingToken)))) &&
+      (!('revisionFeedback' in data) || (data.revisionFeedback is string && data.revisionFeedback.size() <= 1000)) &&
+      (!('revisionNote' in data) || (data.revisionNote is string && data.revisionNote.size() <= 1000));
     }
 
     // Validation Blueprint: BriefFile
@@ -180,7 +230,7 @@ service cloud.firestore {
       data.uploadedByRole is string && data.uploadedByRole.size() <= 20 &&
       (data.uploadedByRole == 'client' || data.uploadedByRole == 'admin') &&
       data.category is string && data.category.size() <= 20 &&
-      (data.category == 'reference' || data.category == 'deliverable') &&
+      (data.category == 'reference' || data.category == 'proof_preview' || data.category == 'deliverable') &&
       data.name is string && data.name.size() >= 1 && data.name.size() <= 200 &&
       data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 52428800 &&
       data.contentType is string && data.contentType.size() >= 1 && data.contentType.size() <= 120 &&
@@ -321,6 +371,98 @@ service cloud.firestore {
       data.createdAt is timestamp;
     }
 
+    // Validation Blueprint: MailJob
+    function isValidMailJob(data) {
+      return data.keys().hasAll(['briefId', 'to', 'message', 'createdAt']) &&
+      data.keys().hasOnly(['briefId', 'paymentLink', 'to', 'message', 'createdAt']) &&
+      isValidId(data.briefId) &&
+      data.to is string && data.to.size() >= 3 && data.to.size() <= 180 &&
+      data.to.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+      (!('paymentLink' in data) || isValidHttpsUrl(data.paymentLink)) &&
+      data.message is map &&
+      data.message.keys().hasAll(['subject', 'text', 'html']) &&
+      data.message.keys().hasOnly(['subject', 'text', 'html']) &&
+      data.message.subject is string && data.message.subject.size() >= 1 && data.message.subject.size() <= 180 &&
+      data.message.text is string && data.message.text.size() >= 1 && data.message.text.size() <= 5000 &&
+      data.message.html is string && data.message.html.size() >= 1 && data.message.html.size() <= 10000 &&
+      data.createdAt is timestamp &&
+      data.createdAt == request.time;
+    }
+
+    function isBriefDeliverableUnlocked(briefId) {
+      let brief = get(/databases/$(database)/documents/briefs/$(briefId)).data;
+      return (
+        (('proofApproved' in brief) && brief.proofApproved == true) ||
+        brief.status == 'Order Completed' ||
+        brief.status == 'Completed' ||
+        brief.status == 'Files Delivered'
+      );
+    }
+
+    // Validation Blueprint: OrderTracking (PII-free public tracking projection keyed by exact trackingToken)
+    function isValidOrderTracking(data, tokenId) {
+      return data.keys().hasAll([
+        'briefId',
+        'trackingToken',
+        'orderNumber',
+        'status',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'briefId',
+        'trackingToken',
+        'orderNumber',
+        'title',
+        'status',
+        'lastUpdateSummary',
+        'serviceCategory',
+        'printMethod',
+        'numberOfItems',
+        'artworkComplexity',
+        'deliveryTime',
+        'numberOfRevisions',
+        'proofUrl',
+        'proofImageUrl',
+        'proofApproved',
+        'proofApprovedAt',
+        'revisionNote',
+        'paid',
+        'paymentStatus',
+        'paymentLink',
+        'finalFilesUrl',
+        'finalFileUrl',
+        'createdAt',
+        'startedAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.briefId) &&
+      isValidTrackingToken(data.trackingToken) &&
+      data.trackingToken == tokenId &&
+      data.orderNumber is string && data.orderNumber.size() >= 1 && data.orderNumber.size() <= 60 &&
+      (!('title' in data) || (data.title is string && data.title.size() <= 160)) &&
+      isValidStatus(data.status) &&
+      (!('lastUpdateSummary' in data) || (data.lastUpdateSummary is string && data.lastUpdateSummary.size() <= 300)) &&
+      (!('serviceCategory' in data) || (data.serviceCategory is string && data.serviceCategory.size() <= 120)) &&
+      (!('printMethod' in data) || (data.printMethod is string && data.printMethod.size() <= 120)) &&
+      (!('numberOfItems' in data) || isValidNumberOfItems(data.numberOfItems)) &&
+      (!('artworkComplexity' in data) || data.artworkComplexity == '' || isValidArtworkComplexity(data.artworkComplexity)) &&
+      (!('deliveryTime' in data) || (data.deliveryTime is string && data.deliveryTime.size() <= 120)) &&
+      (!('numberOfRevisions' in data) || (data.numberOfRevisions is string && data.numberOfRevisions.size() <= 60)) &&
+      (!('proofUrl' in data) || isValidHttpsUrl(data.proofUrl)) &&
+      (!('proofImageUrl' in data) || isValidHttpsUrl(data.proofImageUrl)) &&
+      (!('proofApproved' in data) || data.proofApproved is bool) &&
+      (!('proofApprovedAt' in data) || data.proofApprovedAt is timestamp) &&
+      (!('revisionNote' in data) || (data.revisionNote is string && data.revisionNote.size() <= 1000)) &&
+      (!('paid' in data) || data.paid is bool) &&
+      (!('paymentStatus' in data) || isValidPaymentStatus(data.paymentStatus)) &&
+      (!('paymentLink' in data) || isValidHttpsUrl(data.paymentLink)) &&
+      (!('finalFilesUrl' in data) || isValidHttpsUrl(data.finalFilesUrl)) &&
+      (!('finalFileUrl' in data) || isValidHttpsUrl(data.finalFileUrl)) &&
+      (!('createdAt' in data) || data.createdAt is timestamp) &&
+      (!('startedAt' in data) || data.startedAt is timestamp) &&
+      data.updatedAt is timestamp;
+    }
+
     // Collection 1: /admins/{adminId}
     match /admins/{adminId} {
       allow get: if isVerifiedUser() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
@@ -330,15 +472,32 @@ service cloud.firestore {
 
     // Collection 2: /briefs/{briefId}
     match /briefs/{briefId} {
+      // Authenticated clients can only read their own briefs/orders; verified studio admins can read all.
       allow get: if isVerifiedUser() && isValidId(briefId) && (existing().clientUid == request.auth.uid || isAdmin());
       allow list: if isVerifiedUser() && (resource.data.clientUid == request.auth.uid || isAdmin());
 
+      // Creating briefs requires verified authentication, strict ownership, initial status, and zero admin-controlled commercial/file fields.
       allow create: if isVerifiedUser() &&
         isValidId(briefId) &&
         isValidBrief(incoming()) &&
         incoming().clientUid == request.auth.uid &&
         !('clientDeletedAt' in incoming()) &&
-        incoming().status == 'Brief Submitted' &&
+        !('startedAt' in incoming()) &&
+        !('paid' in incoming()) &&
+        !('paymentVerified' in incoming()) &&
+        !('paymentStatus' in incoming()) &&
+        !('quotedPrice' in incoming()) &&
+        !('currency' in incoming()) &&
+        !('proofApproved' in incoming()) &&
+        !('proofApprovedAt' in incoming()) &&
+        !('proofImageUrl' in incoming()) &&
+        !('proofUrl' in incoming()) &&
+        !('finalFileUrl' in incoming()) &&
+        !('finalFilesUrl' in incoming()) &&
+        !('trackingToken' in incoming()) &&
+        !('revisionFeedback' in incoming()) &&
+        !('revisionNote' in incoming()) &&
+        (incoming().status == 'Brief Submitted' || incoming().status == 'Brief Received') &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
 
@@ -348,37 +507,82 @@ service cloud.firestore {
         incoming().clientUid == existing().clientUid &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time && (
-          // Action 1: Admin workflow transition & update
+          // Tier 1 (Authorized Admin Email / Claim): Only admin emails can edit pricing, payment status, file URLs, tracking & transitions
           (
             isAdmin() &&
             !('clientDeletedAt' in existing()) &&
             incoming().diff(existing()).affectedKeys().hasOnly([
               'status',
+              'startedAt',
               'lastUpdateSummary',
               'updatedAt',
               'paymentLink',
               'deliveryTime',
               'numberOfRevisions',
-              'orderNumber'
+              'orderNumber',
+              'paid',
+              'paymentVerified',
+              'paymentStatus',
+              'quotedPrice',
+              'currency',
+              'proofApproved',
+              'proofImageUrl',
+              'proofUrl',
+              'finalFileUrl',
+              'finalFilesUrl',
+              'trackingToken'
             ])
           ) ||
-          // Action 2: Client accepts delivery when status is Delivered -> Completed
+          // Tier 2A (Client Owner): Proof approval flags ONLY (pricing, payment, file URLs strictly immutable)
           (
             existing().clientUid == request.auth.uid &&
             !('clientDeletedAt' in existing()) &&
-            (existing().status == 'Order Delivered' || existing().status == 'Delivered') &&
+            (
+              existing().status == 'Ready for Review' ||
+              existing().status == 'Order Delivered' ||
+              existing().status == 'Files Delivered' ||
+              existing().status == 'Delivered'
+            ) &&
             (incoming().status == 'Order Completed' || incoming().status == 'Completed') &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'lastUpdateSummary', 'updatedAt'])
+            (!('proofApproved' in incoming()) || incoming().proofApproved == true) &&
+            (!('acceptanceStatus' in incoming()) || incoming().acceptanceStatus == 'accepted') &&
+            (!('proofApprovedAt' in incoming()) || incoming().proofApprovedAt == request.time) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'proofApproved',
+              'acceptanceStatus',
+              'proofApprovedAt',
+              'lastUpdateSummary',
+              'updatedAt'
+            ])
           ) ||
-          // Action 3: Client requests revision when status is Delivered -> Revision
+          // Tier 2B (Client Owner): Revision note & resetting proof approval ONLY (pricing, payment, file URLs strictly immutable)
           (
             existing().clientUid == request.auth.uid &&
             !('clientDeletedAt' in existing()) &&
-            (existing().status == 'Order Delivered' || existing().status == 'Delivered') &&
-            (incoming().status == 'Order In Progress' || incoming().status == 'Revision') &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'lastUpdateSummary', 'updatedAt'])
+            (
+              existing().status == 'Ready for Review' ||
+              existing().status == 'Order Delivered' ||
+              existing().status == 'Files Delivered' ||
+              existing().status == 'Delivered'
+            ) &&
+            (
+              incoming().status == 'Order In Progress' ||
+              incoming().status == 'In Progress' ||
+              incoming().status == 'Revision' ||
+              incoming().status == 'Revision Requested'
+            ) &&
+            (!('proofApproved' in incoming()) || incoming().proofApproved == false) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'proofApproved',
+              'revisionFeedback',
+              'revisionNote',
+              'lastUpdateSummary',
+              'updatedAt'
+            ])
           ) ||
-          // Action 4: Client edits brief content within two hours of submission
+          // Tier 2C (Client Owner): Edit brief scope content within two hours of submission
           (
             existing().clientUid == request.auth.uid &&
             !('clientDeletedAt' in existing()) &&
@@ -398,18 +602,23 @@ service cloud.firestore {
               'artworkComplexity'
             ])
           ) ||
-          // Action 6: Client soft-deletes their brief from the portal during the first two hours, before production starts.
+          // Tier 2D (Client Owner): Soft-delete brief within two hours before production starts
           (
             existing().clientUid == request.auth.uid &&
             !('clientDeletedAt' in existing()) &&
-            (existing().status == 'Brief Submitted' || existing().status == 'Brief Reviewed') &&
+            (
+              existing().status == 'Brief Submitted' ||
+              existing().status == 'Brief Received' ||
+              existing().status == 'Brief Reviewed' ||
+              existing().status == 'Brief Under Review'
+            ) &&
             request.time >= existing().createdAt &&
             request.time - existing().createdAt < duration.value(2, 'h') &&
             incoming().clientDeletedAt == request.time &&
             incoming().lastUpdateSummary == 'Client deleted this brief within the 2-hour deletion window.' &&
             incoming().diff(existing()).affectedKeys().hasOnly(['clientDeletedAt', 'lastUpdateSummary', 'updatedAt'])
           ) ||
-          // Action 5: Client updates lastUpdateSummary when posting a message or file while not in terminal state
+          // Tier 2E (Client Owner): Sync lastUpdateSummary when posting a message, payment confirmation, or uploading reference asset
           (
             existing().clientUid == request.auth.uid &&
             !('clientDeletedAt' in existing()) &&
@@ -422,9 +631,29 @@ service cloud.firestore {
       allow delete: if false;
 
       // Subcollection 2A: /briefs/{briefId}/files/{fileId}
+      // Server-side download gating: clients can read reference & proof_preview files,
+      // and can ONLY read/list deliverable files after delivery acceptance AND verified payment.
       match /files/{fileId} {
-        allow get: if isVerifiedUser() && isValidId(briefId) && isValidId(fileId) && (existing().clientUid == request.auth.uid || isAdmin());
-        allow list: if isVerifiedUser() && (resource.data.clientUid == request.auth.uid || isAdmin());
+        allow get: if isVerifiedUser() && isValidId(briefId) && isValidId(fileId) && (
+          isAdmin() ||
+          (
+            existing().clientUid == request.auth.uid && (
+              existing().category == 'reference' ||
+              existing().category == 'proof_preview' ||
+              (existing().category == 'deliverable' && isBriefDeliverableUnlocked(briefId))
+            )
+          )
+        );
+        allow list: if isVerifiedUser() && (
+          isAdmin() ||
+          (
+            resource.data.clientUid == request.auth.uid && (
+              resource.data.category == 'reference' ||
+              resource.data.category == 'proof_preview' ||
+              (resource.data.category == 'deliverable' && isBriefDeliverableUnlocked(briefId))
+            )
+          )
+        );
 
         allow create: if isVerifiedUser() &&
           isValidId(briefId) &&
@@ -440,7 +669,7 @@ service cloud.firestore {
               get(/databases/$(database)/documents/briefs/$(briefId)).data.status != 'Completed' &&
               get(/databases/$(database)/documents/briefs/$(briefId)).data.status != 'Order Completed'
             ) ||
-            // Admin uploading deliverable or reference file to an existing brief
+            // Authorized admin uploading proof preview or final deliverable file URL to an existing brief
             (
               isAdmin() &&
               incoming().uploadedByRole == 'admin' &&
@@ -460,15 +689,28 @@ service cloud.firestore {
           isValidId(briefId) &&
           isValidId(messageId) &&
           isValidBriefMessage(incoming(), briefId) && (
-            // Client posting a message or revision request on their own brief
+            // Client posting a message, revision request, or delivery acceptance note on their own brief
             (
               incoming().senderRole == 'client' &&
-              (incoming().kind == 'message' || incoming().kind == 'revision_request') &&
               incoming().clientUid == request.auth.uid &&
               get(/databases/$(database)/documents/briefs/$(briefId)).data.clientUid == request.auth.uid &&
-              !('clientDeletedAt' in get(/databases/$(database)/documents/briefs/$(briefId)).data) &&
-              get(/databases/$(database)/documents/briefs/$(briefId)).data.status != 'Completed' &&
-              get(/databases/$(database)/documents/briefs/$(briefId)).data.status != 'Order Completed'
+              !('clientDeletedAt' in get(/databases/$(database)/documents/briefs/$(briefId)).data) && (
+                (
+                  (incoming().kind == 'message' || incoming().kind == 'revision_request') &&
+                  get(/databases/$(database)/documents/briefs/$(briefId)).data.status != 'Completed' &&
+                  get(/databases/$(database)/documents/briefs/$(briefId)).data.status != 'Order Completed'
+                ) ||
+                (
+                  incoming().kind == 'delivery_note' && (
+                    get(/databases/$(database)/documents/briefs/$(briefId)).data.status == 'Order Completed' ||
+                    get(/databases/$(database)/documents/briefs/$(briefId)).data.status == 'Completed' ||
+                    get(/databases/$(database)/documents/briefs/$(briefId)).data.status == 'Ready for Review' ||
+                    get(/databases/$(database)/documents/briefs/$(briefId)).data.status == 'Order Delivered' ||
+                    get(/databases/$(database)/documents/briefs/$(briefId)).data.status == 'Files Delivered' ||
+                    get(/databases/$(database)/documents/briefs/$(briefId)).data.status == 'Delivered'
+                  )
+                )
+              )
             ) ||
             // Admin posting a message, delivery note, or status update on an existing brief
             (
@@ -489,24 +731,28 @@ service cloud.firestore {
         allow create: if isVerifiedUser() &&
           isValidId(briefId) &&
           isValidId(reviewId) &&
-          reviewId == request.auth.uid &&
           isValidBriefReview(incoming(), briefId) &&
           incoming().clientUid == request.auth.uid &&
           incoming().createdAt == request.time &&
           incoming().updatedAt == request.time &&
-          get(/databases/$(database)/documents/briefs/$(briefId)).data.status == 'Order Completed' &&
+          (
+            get(/databases/$(database)/documents/briefs/$(briefId)).data.status == 'Order Completed' ||
+            get(/databases/$(database)/documents/briefs/$(briefId)).data.status == 'Completed'
+          ) &&
           get(/databases/$(database)/documents/briefs/$(briefId)).data.clientUid == request.auth.uid;
 
         allow update: if isVerifiedUser() &&
           isValidId(briefId) &&
           isValidId(reviewId) &&
-          reviewId == request.auth.uid &&
           isValidBriefReview(incoming(), briefId) &&
           existing().clientUid == request.auth.uid &&
           incoming().clientUid == existing().clientUid &&
           incoming().createdAt == existing().createdAt &&
           incoming().updatedAt == request.time &&
-          get(/databases/$(database)/documents/briefs/$(briefId)).data.status == 'Order Completed' &&
+          (
+            get(/databases/$(database)/documents/briefs/$(briefId)).data.status == 'Order Completed' ||
+            get(/databases/$(database)/documents/briefs/$(briefId)).data.status == 'Completed'
+          ) &&
           incoming().diff(existing()).affectedKeys().hasOnly(['rating', 'headline', 'comment', 'clientName', 'updatedAt']);
 
         allow delete: if false;
@@ -532,14 +778,13 @@ service cloud.firestore {
         incoming().read == false &&
         incoming().createdAt == request.time &&
         exists(/databases/$(database)/documents/briefs/$(incoming().briefId)) && (
-          // Client creating notification for studio admin or self-confirmation on their own brief
+          // Client actions only notify studio_admin (never trigger client notifications).
           (
             incoming().actorRole == 'client' &&
             incoming().clientUid == request.auth.uid &&
-            get(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.clientUid == request.auth.uid && (
-              (incoming().recipientRole == 'admin' && incoming().recipientUid == 'studio_admin') ||
-              (incoming().recipientRole == 'client' && incoming().recipientUid == request.auth.uid)
-            )
+            incoming().recipientRole == 'admin' &&
+            incoming().recipientUid == 'studio_admin' &&
+            get(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.clientUid == request.auth.uid
           ) ||
           // Admin creating notification for a client or studio admin on an existing brief
           (
@@ -569,46 +814,107 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Email jobs can only be queued by a verified admin for that brief's own client.
-    // Install Firebase's Trigger Email extension on the `mail` collection to deliver them.
+    // Collection 4: /mail/{mailId}
+    // Email jobs can only be queued atomically by a verified admin for that brief's own client.
     match /mail/{mailId} {
-      allow get, list: if isAdmin();
+      allow get: if isAdmin() && isValidId(mailId);
+      allow list: if isAdmin();
+
       allow create: if isAdmin() &&
         isValidId(mailId) &&
-        incoming().keys().hasAll(['briefId', 'to', 'message', 'createdAt']) &&
-        (
-          incoming().keys().hasOnly(['briefId', 'paymentLink', 'to', 'message', 'createdAt']) ||
-          incoming().keys().hasOnly(['briefId', 'to', 'message', 'createdAt'])
-        ) &&
-        isValidId(incoming().briefId) &&
+        isValidMailJob(incoming()) &&
         exists(/databases/$(database)/documents/briefs/$(incoming().briefId)) &&
         getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.clientEmail == incoming().to &&
-        getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.clientUid is string &&
-        (
+        getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.clientUid is string && (
           (
-            getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.status == 'Payment Pending' &&
-            'paymentLink' in incoming() &&
-            getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.paymentLink == incoming().paymentLink &&
-            isValidPayoneerLink(incoming().paymentLink) && incoming().paymentLink != ''
+            getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.status == 'Payment Pending' && (
+              (!('paymentLink' in incoming()) || incoming().paymentLink == '') ||
+              (
+                'paymentLink' in incoming() &&
+                'paymentLink' in getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data &&
+                getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.paymentLink == incoming().paymentLink
+              )
+            )
           ) ||
           (
             getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.status == 'Quote Ready' &&
             (!('paymentLink' in incoming()) || incoming().paymentLink == '')
           ) ||
           (
-            getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.status == 'Files Delivered' &&
+            (
+              getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.status == 'Files Delivered' ||
+              getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.status == 'Order Delivered' ||
+              getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.status == 'Delivered'
+            ) &&
             (!('paymentLink' in incoming()) || incoming().paymentLink == '')
           )
-        ) &&
-        incoming().to is string && incoming().to.size() >= 3 && incoming().to.size() <= 180 &&
-        incoming().message is map &&
-        incoming().message.keys().hasAll(['subject', 'text', 'html']) &&
-        incoming().message.keys().hasOnly(['subject', 'text', 'html']) &&
-        incoming().message.subject is string && incoming().message.subject.size() >= 1 && incoming().message.subject.size() <= 180 &&
-        incoming().message.text is string && incoming().message.text.size() >= 1 && incoming().message.text.size() <= 5000 &&
-        incoming().message.html is string && incoming().message.html.size() >= 1 && incoming().message.html.size() <= 10000 &&
-        incoming().createdAt is timestamp && incoming().createdAt == request.time;
+        );
+
       allow update, delete: if false;
+    }
+
+    // Collection 5: /orderTracking/{trackingToken}
+    // /track queries only work via an exact 24+ char trackingToken single-document get (listing disabled for non-admins).
+    // Authenticated order owners can sync ONLY approval/revisionNote status; pricing, payment status, and file URLs remain admin-only.
+    match /orderTracking/{trackingToken} {
+      allow get: if isValidTrackingToken(trackingToken) &&
+        existing().trackingToken == trackingToken;
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidTrackingToken(trackingToken) &&
+        isValidOrderTracking(incoming(), trackingToken) &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/briefs/$(incoming().briefId));
+
+      allow update: if isValidTrackingToken(trackingToken) &&
+        isValidOrderTracking(incoming(), trackingToken) &&
+        incoming().briefId == existing().briefId &&
+        incoming().trackingToken == existing().trackingToken &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            isVerifiedUser() &&
+            get(/databases/$(database)/documents/briefs/$(existing().briefId)).data.clientUid == request.auth.uid &&
+            (
+              existing().status == 'Ready for Review' ||
+              existing().status == 'Order Delivered' ||
+              existing().status == 'Files Delivered' ||
+              existing().status == 'Delivered'
+            ) && (
+              (
+                (incoming().status == 'Order Completed' || incoming().status == 'Completed') &&
+                (!('proofApproved' in incoming()) || incoming().proofApproved == true) &&
+                (!('proofApprovedAt' in incoming()) || incoming().proofApprovedAt == request.time) &&
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'status',
+                  'proofApproved',
+                  'proofApprovedAt',
+                  'lastUpdateSummary',
+                  'updatedAt'
+                ])
+              ) ||
+              (
+                (
+                  incoming().status == 'Order In Progress' ||
+                  incoming().status == 'In Progress' ||
+                  incoming().status == 'Revision' ||
+                  incoming().status == 'Revision Requested'
+                ) &&
+                (!('proofApproved' in incoming()) || incoming().proofApproved == false) &&
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'status',
+                  'proofApproved',
+                  'revisionNote',
+                  'lastUpdateSummary',
+                  'updatedAt'
+                ])
+              )
+            )
+          )
+        );
+
+      allow delete: if false;
     }
   }
 }

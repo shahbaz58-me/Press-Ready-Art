@@ -15,14 +15,21 @@ import {
 
 export type BriefWorkflowStatus =
   | 'Brief Submitted'
+  | 'Brief Received'
   | 'Brief Reviewed'
+  | 'Brief Under Review'
   | 'Quote Ready'
   | 'Payment Pending'
   | 'Order In Progress'
+  | 'In Progress'
+  | 'Ready for Review'
   | 'Order Delivered'
+  | 'Delivered'
   | 'Files Delivered'
   | 'Revision'
-  | 'Order Completed';
+  | 'Revision Requested'
+  | 'Order Completed'
+  | 'Completed';
 
 export type NotificationType =
   | 'brief_submitted'
@@ -143,19 +150,23 @@ export function getNotificationMeta(n: NotificationRecord): NotificationVisualMe
         isUrgent: false,
       };
     case 'status_update':
-    default:
+    default: {
+      const isDeliveryStatus =
+        n.status === 'Order Delivered' ||
+        n.status === 'Ready for Review' ||
+        n.status === 'Delivered' ||
+        n.status === 'Files Delivered';
       return {
-        iconClass:
-          n.status === 'Order Delivered'
-            ? 'fa-solid fa-box-open text-[#0b7a4b]'
-            : 'fa-solid fa-signal text-[#0b7a4b]',
-        iconWrapClass:
-          n.status === 'Order Delivered'
-            ? 'bg-[#dcfce7] border-[#4ade80]'
-            : 'bg-[#f3faf6] border-[#cde3d7]',
-        typeLabel: 'Status Update',
+        iconClass: isDeliveryStatus
+          ? 'fa-solid fa-box-open text-[#0b7a4b]'
+          : 'fa-solid fa-signal text-[#0b7a4b]',
+        iconWrapClass: isDeliveryStatus
+          ? 'bg-[#dcfce7] border-[#4ade80]'
+          : 'bg-[#f3faf6] border-[#cde3d7]',
+        typeLabel: isDeliveryStatus ? 'Delivery Update' : 'Status Update',
         filterBucket: 'status',
-        isUrgent: n.status === 'Order Delivered',
+        isUrgent: isDeliveryStatus,
       };
+    }
   }
 }

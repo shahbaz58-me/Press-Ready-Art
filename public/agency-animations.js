@@ -437,6 +437,37 @@ function initFaqAccordion() {
       }
     });
   });
+
+  // Keep FAQ SearchAction JSON-LD target aligned with active origin and expand matching ?q= query
+  const faqSchemaScript = document.getElementById('faqJsonLd');
+  if (faqSchemaScript && typeof window !== 'undefined' && window.location.origin) {
+    try {
+      const schemaData = JSON.parse(faqSchemaScript.textContent || '{}');
+      const baseUrl = window.location.origin + window.location.pathname;
+      schemaData.url = `${baseUrl}#faq`;
+      if (schemaData.potentialAction && schemaData.potentialAction.target) {
+        schemaData.potentialAction.target.urlTemplate = `${baseUrl}?q={search_term_string}#faq`;
+      }
+      faqSchemaScript.textContent = JSON.stringify(schemaData, null, 2);
+    } catch (_e) {
+      // Ignore JSON-LD parse errors
+    }
+  }
+
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const q = (params.get('q') || '').trim().toLowerCase();
+    if (q) {
+      const match = items.find((item) => (item.textContent || '').toLowerCase().includes(q));
+      if (match) {
+        items.forEach((other) => setItemState(other, false));
+        setItemState(match, true);
+        match.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+  } catch (_e) {
+    // Ignore URL search parsing errors
+  }
 }
 
 /* ==========================================================================

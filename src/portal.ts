@@ -37,11 +37,14 @@ import {
   type NotificationType,
 } from './notificationService';
 import {
+  applyTurnaroundBadgeElement,
   bindSharedBriefOrderFields,
   buildBriefFirestorePayload,
   formatBriefSummaryWithSpecs,
+  isActiveTurnaroundOrderStatus,
   normalizeArtworkComplexity,
   parsePositiveWholeNumber,
+  refreshLiveTurnaroundTimers,
   resolveBriefDeliveryTime,
   resolveBriefNumberOfRevisions,
   resolveBriefOrderNumber,
@@ -49,6 +52,30 @@ import {
   validateNumberOfItemsInput,
   type ArtworkComplexityLevel,
 } from './briefFormShared';
+import { showToastNotification } from './toastNotification';
+import { sendBriefReceivedEmail } from './emailjsService';
+import {
+  buildClientAcceptDeliveryPayload,
+  buildClientPaymentConfirmationMessage,
+  buildClientRevisionUpdatePayload,
+  canDownloadFinalFiles,
+  computeRevisionAllowance,
+  isClientRecordOwner,
+  isDeliveryAccepted,
+  isOrderPaymentVerified,
+  isReviewStageStatus,
+  isRevisionStageStatus,
+  isValidExternalHttpsUrl,
+  isVerifiedClientIdentity,
+  normalizeWorkflowStatus,
+  resolveFinalFilesUrl,
+  resolveProofPreviewUrl,
+  resolveQuotedPrice,
+  sanitizePaymentConfirmationInput,
+  sanitizeRevisionNote,
+  shouldShowQuotePaymentPanel,
+  validateClientUploadFile,
+} from './clientWorkflow';
 import firebaseConfig from '../firebase-applet-config.json';
 
 // ============================================================================
@@ -133,6 +160,7 @@ export type BriefStatus =
   | 'Quote Ready'
   | 'Payment Pending'
   | 'Order In Progress'
+  | 'Ready for Review'
   | 'Order Delivered'
   | 'Files Delivered'
   | 'Revision'
@@ -144,6 +172,7 @@ export const WORKFLOW_STATUSES: BriefStatus[] = [
   'Quote Ready',
   'Payment Pending',
   'Order In Progress',
+  'Ready for Review',
   'Order Delivered',
   'Files Delivered',
   'Revision',
@@ -165,10 +194,25 @@ export interface BriefRecord {
   artworkComplexity?: ArtworkComplexityLevel | '';
   deliveryTime: string;
   numberOfRevisions: string;
+  quotedPrice: number | null;
+  currency: string;
   paymentLink: string;
+  paid: boolean;
+  paymentVerified: boolean;
+  paymentStatus: string;
+  proofApproved: boolean;
+  acceptanceStatus: string;
+  proofApprovedAt?: Timestamp | null;
+  proofUrl: string;
+  proofImageUrl: string;
+  finalFileUrl: string;
+  finalFilesUrl: string;
+  revisionFeedback: string;
+  revisionNote: string;
   status: BriefStatus;
   lastUpdateSummary: string;
   createdAt: Timestamp | null;
+  startedAt: Timestamp | null;
   updatedAt: Timestamp | null;
   clientDeletedAt: Timestamp | null;
 }
@@ -179,7 +223,7 @@ export interface BriefFileRecord {
   clientUid: string;
   uploadedByUid: string;
   uploadedByRole: 'client' | 'admin';
-  category: 'reference' | 'deliverable';
+  category: 'reference' | 'proof_preview' | 'deliverable';
   name: string;
   sizeBytes: number;
   contentType: string;
@@ -216,6 +260,7 @@ export function getStatusAppearance(status: BriefStatus): {
         dotClass: 'bg-[#17b978]',
       };
     case 'Brief Reviewed':
+    case 'Quote Ready':
       return {
         badgeClass: 'bg-[#f0fbf5] border-[#b9e6cc] text-[#0e633d]',
         dotClass: 'bg-[#2cd48b]',
@@ -230,6 +275,7 @@ export function getStatusAppearance(status: BriefStatus): {
         badgeClass: 'bg-[#f0f9ff] border-[#bae6fd] text-[#0369a1] font-semibold',
         dotClass: 'bg-[#0ea5e9]',
       };
+    case 'Ready for Review':
     case 'Order Delivered':
       return {
         badgeClass: 'bg-[#fefce8] border-[#fde047] text-[#854d0e] font-bold shadow-xs',
@@ -240,6 +286,7 @@ export function getStatusAppearance(status: BriefStatus): {
         badgeClass: 'bg-[#faf5ff] border-[#e9d5ff] text-[#7e22ce] font-semibold',
         dotClass: 'bg-[#a855f7]',
       };
+    case 'Files Delivered':
     case 'Order Completed':
       return {
         badgeClass: 'bg-[#eefaf3] border-[#86d5ab] text-[#0f603d] font-bold',
@@ -251,17 +298,23 @@ export function getStatusAppearance(status: BriefStatus): {
 export function getBriefCardStatusLabel(status: BriefStatus): string {
   switch (status) {
     case 'Brief Submitted':
-      return 'Brief Submitted';
+      return 'Brief Received';
     case 'Brief Reviewed':
-      return 'Under Review';
+      return 'Brief Under Review';
+    case 'Quote Ready':
+      return 'Quote Ready';
     case 'Payment Pending':
       return 'Payment Pending';
     case 'Order In Progress':
-      return 'In Progress';
+      return 'Order In Progress';
+    case 'Ready for Review':
+      return 'Ready for Review';
     case 'Order Delivered':
       return 'Delivered';
+    case 'Files Delivered':
+      return 'Files Delivered';
     case 'Revision':
-      return 'In Revision';
+      return 'Revision Requested';
     case 'Order Completed':
       return 'Completed';
   }
@@ -331,31 +384,12 @@ export function formatFileSize(bytes: number): string {
   return kb > 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`;
 }
 
-function isPayoneerPaymentLink(value: string): boolean {
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' && !url.username && !url.password && !url.port &&
-      (url.hostname === 'payoneer.com' || url.hostname.endsWith('.payoneer.com'));
-  } catch {
-    return false;
-  }
+function isValidPaymentUrl(value: string): boolean {
+  return isValidExternalHttpsUrl(value);
 }
 
 function normalizeBriefStatus(status: unknown): BriefStatus {
-  const aliases: Record<string, BriefStatus> = {
-    'Brief Review': 'Brief Reviewed',
-    'Under Review': 'Brief Reviewed',
-    'Order in Progress': 'Order In Progress',
-    'In Progress': 'Order In Progress',
-    Delivered: 'Order Delivered',
-    'In Revision': 'Revision',
-    Completed: 'Order Completed',
-    Revision: 'Revision',
-  };
-  if (typeof status === 'string' && WORKFLOW_STATUSES.includes(status as BriefStatus)) {
-    return status as BriefStatus;
-  }
-  return typeof status === 'string' ? aliases[status] || 'Brief Submitted' : 'Brief Submitted';
+  return normalizeWorkflowStatus(status);
 }
 
 async function uploadFileToPortalStorage(
@@ -648,21 +682,6 @@ function renderHeaderAuthControls(): void {
       alignLeft ? 'left-0' : 'right-0'
     } top-12 z-[110] w-52 rounded-2xl bg-white border border-[#d4e6dc] shadow-xl py-1.5`;
 
-    const isAdminUser = currentUser.email === 'txrespect6@gmail.com';
-    let adminLink: HTMLAnchorElement | null = null;
-    if (isAdminUser) {
-      adminLink = document.createElement('a');
-      adminLink.href = 'admin.html';
-      adminLink.setAttribute('role', 'menuitem');
-      adminLink.className =
-        'flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#095d39] hover:bg-[#eefaf3] transition-colors border-b border-[#e2eee7]';
-      adminLink.innerHTML =
-        '<i class="fa-solid fa-gauge-high text-xs text-[#17b978]" aria-hidden="true"></i><span>Studio Admin Panel</span>';
-      adminLink.addEventListener('click', () => {
-        closeMenu();
-      });
-    }
-
     const orderListLink = document.createElement('a');
     orderListLink.href = 'brief.html';
     orderListLink.setAttribute('role', 'menuitem');
@@ -731,11 +750,7 @@ function renderHeaderAuthControls(): void {
       { signal }
     );
 
-    if (adminLink) {
-      menu.append(adminLink, orderListLink, logoutBtn);
-    } else {
-      menu.append(orderListLink, logoutBtn);
-    }
+    menu.append(orderListLink, logoutBtn);
     wrapper.append(triggerBtn, menu);
     slot.appendChild(wrapper);
   });
@@ -909,7 +924,7 @@ export interface OutstandingBriefInfo {
 }
 
 export async function checkOutstandingPayment(clientUid: string): Promise<OutstandingBriefInfo | null> {
-  if (!clientUid) return null;
+  if (!clientUid || !isVerifiedClientIdentity(currentUser)) return null;
   try {
     const q = query(
       collection(db, 'briefs'),
@@ -918,15 +933,20 @@ export async function checkOutstandingPayment(clientUid: string): Promise<Outsta
     );
     const snap = await getDocs(q);
     if (snap.empty) return null;
-    const docSnap = snap.docs[0];
-    const data = docSnap.data();
-    return {
-      id: docSnap.id,
-      orderNumber: resolveBriefOrderNumber(docSnap.id, data),
-      title: (data.title as string) || 'Project Brief',
-      status: 'Payment Pending',
-      paymentLink: (data.paymentLink as string) || '',
-    };
+    for (const docSnap of snap.docs) {
+      const data = docSnap.data() as Record<string, unknown>;
+      if (!isClientRecordOwner(data, currentUser)) continue;
+      if (isOrderPaymentVerified(data)) continue;
+      const rawLink = typeof data.paymentLink === 'string' ? data.paymentLink.trim() : '';
+      return {
+        id: docSnap.id,
+        orderNumber: resolveBriefOrderNumber(docSnap.id, data),
+        title: (data.title as string) || 'Project Brief',
+        status: 'Payment Pending',
+        paymentLink: isValidPaymentUrl(rawLink) ? rawLink : '',
+      };
+    }
+    return null;
   } catch (err) {
     console.warn('Outstanding payment check warning:', err);
     return null;
@@ -998,14 +1018,14 @@ export function showOutstandingPaymentModal(unpaidBrief: OutstandingBriefInfo): 
   const actionsDiv = document.createElement('div');
   actionsDiv.className = 'flex flex-col sm:flex-row items-center gap-2.5 pt-1';
 
-  if (unpaidBrief.paymentLink) {
+  if (unpaidBrief.paymentLink && isValidPaymentUrl(unpaidBrief.paymentLink)) {
     const payBtn = document.createElement('a');
     payBtn.href = unpaidBrief.paymentLink;
     payBtn.target = '_blank';
     payBtn.rel = 'noopener noreferrer';
     payBtn.className =
       'w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#095d39] hover:bg-[#07472b] text-white text-xs font-semibold shadow-xs transition-colors';
-    payBtn.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i><span>Pay via Payoneer</span>';
+    payBtn.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i><span>Pay Now</span>';
     actionsDiv.appendChild(payBtn);
   }
 
@@ -1377,79 +1397,98 @@ function renderHeaderNotifications(user: User | null): void {
   let initialBriefWatchDone = false;
   const briefStateCache = new Map<
     string,
-    { status: BriefWorkflowStatus; lastUpdateSummary: string; title: string }
+    { status: BriefWorkflowStatus; lastUpdateSummary: string; title: string; paid: boolean }
   >();
-  briefUpdatesWatcherUnsub = onSnapshot(
-    query(collection(db, 'briefs'), where('clientUid', '==', user.uid)),
-    (snap) => {
-      if (!initialBriefWatchDone) {
-        snap.docs.forEach((d) => {
-          const data = d.data();
-          briefStateCache.set(d.id, {
-            status: normalizeBriefStatus(data.status),
-            lastUpdateSummary: String(data.lastUpdateSummary || ''),
-            title: String(data.title || 'Project Brief'),
+  if (isVerifiedClientIdentity(user)) {
+    briefUpdatesWatcherUnsub = onSnapshot(
+      query(collection(db, 'briefs'), where('clientUid', '==', user.uid)),
+      (snap) => {
+        if (!initialBriefWatchDone) {
+          snap.docs.forEach((d) => {
+            const data = d.data() as Record<string, unknown>;
+            if (!isClientRecordOwner(data, user)) return;
+            briefStateCache.set(d.id, {
+              status: normalizeBriefStatus(data.status),
+              lastUpdateSummary: String(data.lastUpdateSummary || ''),
+              title: String(data.title || 'Project Brief'),
+              paid: isOrderPaymentVerified(data),
+            });
           });
-        });
-        initialBriefWatchDone = true;
-        return;
-      }
-
-      snap.docChanges().forEach((change) => {
-        const d = change.doc.data();
-        const nextStatus = normalizeBriefStatus(d.status);
-        const nextSummary = String(d.lastUpdateSummary || '');
-        const nextTitle = String(d.title || 'Project Brief');
-        const prev = briefStateCache.get(change.doc.id);
-        briefStateCache.set(change.doc.id, {
-          status: nextStatus,
-          lastUpdateSummary: nextSummary,
-          title: nextTitle,
-        });
-
-        if (change.type === 'modified' && prev) {
-          const statusChanged = prev.status !== nextStatus;
-          const summaryChanged = prev.lastUpdateSummary !== nextSummary;
-          if (!statusChanged && !summaryChanged) return;
-
-          let notifType: NotificationType = 'status_update';
-          let toastTitle = `${nextTitle} · ${nextStatus}`;
-          if (nextStatus === 'Payment Pending') {
-            notifType = 'payment_pending';
-            toastTitle = 'Payment pending for your order';
-          } else if (nextStatus === 'Order Delivered') {
-            notifType = 'deliverable';
-            toastTitle = 'Deliverables ready for review';
-          } else if (nextStatus === 'Order Completed') {
-            notifType = 'delivery_accepted';
-            toastTitle = 'Order completed · Files unlocked';
-          } else if (nextStatus === 'Revision') {
-            notifType = 'revision_request';
-            toastTitle = `Revision update · ${nextTitle}`;
-          } else if (nextSummary.startsWith('Studio reply:')) {
-            notifType = 'message';
-            toastTitle = `New studio message · ${nextTitle}`;
-          } else if (nextStatus === 'Brief Reviewed') {
-            toastTitle = `Brief reviewed · ${nextTitle}`;
-          } else if (nextStatus === 'Order In Progress') {
-            toastTitle = `Work in progress · ${nextTitle}`;
-          }
-
-          showPortalToastNotification({
-            title: toastTitle,
-            body: nextSummary || `Order status is now ${nextStatus}.`,
-            type: notifType,
-            status: nextStatus,
-            briefId: change.doc.id,
-            dedupeKey: `brief-update:${change.doc.id}:${nextStatus}:${notifType}`,
-          });
+          initialBriefWatchDone = true;
+          return;
         }
-      });
-    },
-    (error) => {
-      console.warn('Live brief watcher warning:', error);
-    }
-  );
+
+        snap.docChanges().forEach((change) => {
+          const d = change.doc.data() as Record<string, unknown>;
+          if (!isClientRecordOwner(d, user)) return;
+          const nextStatus = normalizeBriefStatus(d.status);
+          const nextSummary = String(d.lastUpdateSummary || '');
+          const nextTitle = String(d.title || 'Project Brief');
+          const nextPaid = isOrderPaymentVerified(d);
+          const prev = briefStateCache.get(change.doc.id);
+          briefStateCache.set(change.doc.id, {
+            status: nextStatus,
+            lastUpdateSummary: nextSummary,
+            title: nextTitle,
+            paid: nextPaid,
+          });
+
+          if (change.type === 'modified' && prev) {
+            const statusChanged = prev.status !== nextStatus;
+            const summaryChanged = prev.lastUpdateSummary !== nextSummary;
+            const paidChanged = prev.paid !== nextPaid && nextPaid === true;
+            if (!statusChanged && !summaryChanged && !paidChanged) return;
+
+            let notifType: NotificationType = 'status_update';
+            let toastTitle = `${nextTitle} · ${nextStatus}`;
+            if (paidChanged && nextStatus !== 'Order Completed') {
+              notifType = 'status_update';
+              toastTitle = `Payment verified · ${nextTitle}`;
+            } else if (nextStatus === 'Quote Ready') {
+              notifType = 'status_update';
+              toastTitle = `Quote ready for review · ${nextTitle}`;
+            } else if (nextStatus === 'Payment Pending') {
+              notifType = 'payment_pending';
+              toastTitle = 'Payment pending for your order';
+            } else if (nextStatus === 'Ready for Review' || nextStatus === 'Order Delivered') {
+              notifType = 'deliverable';
+              toastTitle = 'Watermarked proof ready for review';
+            } else if (nextStatus === 'Files Delivered') {
+              notifType = 'deliverable';
+              toastTitle = 'Final files delivered';
+            } else if (nextStatus === 'Order Completed') {
+              notifType = 'delivery_accepted';
+              toastTitle = nextPaid
+                ? 'Order completed · Final files unlocked'
+                : 'Delivery accepted · Awaiting payment verification';
+            } else if (nextStatus === 'Revision') {
+              notifType = 'revision_request';
+              toastTitle = `Revision update · ${nextTitle}`;
+            } else if (nextSummary.startsWith('Studio reply:') || nextSummary.startsWith('Studio:')) {
+              notifType = 'message';
+              toastTitle = `New studio message · ${nextTitle}`;
+            } else if (nextStatus === 'Brief Reviewed') {
+              toastTitle = `Brief reviewed · ${nextTitle}`;
+            } else if (nextStatus === 'Order In Progress') {
+              toastTitle = `Work in progress · ${nextTitle}`;
+            }
+
+            showPortalToastNotification({
+              title: toastTitle,
+              body: nextSummary || `Order status is now ${nextStatus}.`,
+              type: notifType,
+              status: nextStatus,
+              briefId: change.doc.id,
+              dedupeKey: `brief-update:${change.doc.id}:${nextStatus}:${notifType}:${nextPaid ? 'paid' : 'unpaid'}`,
+            });
+          }
+        });
+      },
+      (error) => {
+        console.warn('Live brief watcher warning:', error);
+      }
+    );
+  }
 }
 
 onAuthStateChanged(auth, (user) => {
@@ -1501,10 +1540,12 @@ function initBriefSubmissionForm(): void {
   const fileInput = document.getElementById('briefFileAttachment') as HTMLInputElement | null;
   const fileDropzone = document.getElementById('briefFileDropzone');
   const fileLabelText = document.getElementById('briefFileLabelText');
+  const fileErrorEl = document.getElementById('briefFileError');
   const attachedFilesList = document.getElementById('briefAttachedFilesList');
   const clearAllFilesBtn = document.getElementById('briefFilesClearAllBtn');
 
   let selectedFiles: SelectedAttachment[] = [];
+  let isSubmittingBrief = false;
 
   // Custom Service Dropdown is fully managed and polished by agency-animations.js
 
@@ -1651,6 +1692,107 @@ function initBriefSubmissionForm(): void {
     clearFieldError,
   });
 
+  // ==========================================
+  // LOCALSTORAGE AUTO-SAVE DRAFT FEATURE
+  // ==========================================
+  const AUTOSAVE_KEY = 'press_ready_art_brief_autosave';
+
+  function saveBriefDraftToLocalStorage(): void {
+    try {
+      const draft = {
+        title: titleInput?.value || '',
+        clientName: clientNameInput?.value || '',
+        description: descInput?.value || '',
+        service: serviceInput?.value || '',
+        numberOfItems: itemsInput?.value || '1',
+        artworkComplexity: complexitySelect?.value || '',
+        printMethod: methodInput?.value || '',
+        specs: specsInput?.value || '',
+        savedAt: Date.now(),
+      };
+      localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(draft));
+    } catch (_e) {
+      // Ignore
+    }
+  }
+
+  function restoreBriefDraftFromLocalStorage(): void {
+    try {
+      const raw = localStorage.getItem(AUTOSAVE_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft || typeof draft !== 'object') return;
+
+      if (titleInput && !titleInput.value.trim() && draft.title) {
+        titleInput.value = draft.title;
+      }
+      if (clientNameInput && !clientNameInput.value.trim() && draft.clientName) {
+        clientNameInput.value = draft.clientName;
+      }
+      if (descInput && !descInput.value.trim() && draft.description) {
+        descInput.value = draft.description;
+      }
+      if (serviceInput && draft.service) {
+        serviceInput.value = draft.service;
+        serviceInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (itemsInput && draft.numberOfItems) {
+        itemsInput.value = draft.numberOfItems;
+      }
+      if (complexitySelect && draft.artworkComplexity) {
+        complexitySelect.value = draft.artworkComplexity;
+        orderFields.syncComplexityButtons();
+      }
+      if (methodInput && !methodInput.value.trim() && draft.printMethod) {
+        methodInput.value = draft.printMethod;
+      }
+      if (specsInput && !specsInput.value.trim() && draft.specs) {
+        specsInput.value = draft.specs;
+      }
+
+      if (feedback && (draft.title || draft.description)) {
+        feedback.className =
+          'mb-6 p-3.5 rounded-2xl text-xs font-medium bg-[#eefaf3] text-[#0b7a4b] border border-[#a7dfc0] flex items-center justify-between gap-2';
+        feedback.innerHTML = `
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-cloud-arrow-down text-sm text-[#17b978]" aria-hidden="true"></i>
+            <span>Restored your previously saved project brief draft from local storage.</span>
+          </div>
+          <button type="button" id="clearAutoSaveDraftBtn" class="text-[11px] underline text-[#567365] hover:text-[#dc2626] cursor-pointer">Discard Draft</button>
+        `;
+        document.getElementById('clearAutoSaveDraftBtn')?.addEventListener('click', () => {
+          localStorage.removeItem(AUTOSAVE_KEY);
+          form.reset();
+          orderFields.resetDefaults();
+          feedback.className = 'hidden';
+        });
+      }
+    } catch (_e) {
+      // Ignore
+    }
+  }
+
+  const autoSaveInputs = [
+    titleInput,
+    clientNameInput,
+    descInput,
+    serviceInput,
+    itemsInput,
+    complexitySelect,
+    methodInput,
+    specsInput,
+  ];
+  autoSaveInputs.forEach((el) => {
+    if (!el) return;
+    ['input', 'change', 'blur'].forEach((evt) => {
+      el.addEventListener(evt, () => {
+        saveBriefDraftToLocalStorage();
+      });
+    });
+  });
+
+  restoreBriefDraftFromLocalStorage();
+
   function renderAuthBanner(user: User | null): void {
     if (!authGateBanner) return;
     authGateBanner.innerHTML = '';
@@ -1700,6 +1842,11 @@ function initBriefSubmissionForm(): void {
 
       authGateBanner.appendChild(infoDiv);
       authGateBanner.appendChild(btnGroup);
+    } else if (!isVerifiedClientIdentity(user)) {
+      authGateBanner.className =
+        'mb-5 p-4 rounded-2xl bg-[#fffaf0] border border-[#ead7a8] text-xs text-[#513b0b] space-y-1';
+      authGateBanner.innerHTML =
+        '<p class="font-semibold">Verified email required before submitting a brief</p><p class="text-[11px] text-[#6d5a2d]">Please sign in with a verified Google or Apple account matching your email address.</p>';
     } else {
       authGateBanner.className =
         'mb-5 px-4 py-3 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] flex flex-wrap items-center justify-between gap-2 text-xs';
@@ -1890,11 +2037,41 @@ function initBriefSubmissionForm(): void {
     });
   }
 
+  function showBriefFileError(msg: string): void {
+    if (!fileErrorEl) return;
+    if (!msg) {
+      fileErrorEl.textContent = '';
+      fileErrorEl.classList.add('hidden');
+      fileErrorEl.classList.remove('flex');
+      return;
+    }
+    fileErrorEl.innerHTML = '';
+    const icon = document.createElement('i');
+    icon.className = 'fa-solid fa-circle-exclamation text-xs mt-0.5 shrink-0';
+    icon.setAttribute('aria-hidden', 'true');
+    const span = document.createElement('span');
+    span.textContent = msg;
+    fileErrorEl.append(icon, span);
+    fileErrorEl.classList.remove('hidden');
+    fileErrorEl.classList.add('flex');
+  }
+
   function handleIncomingFiles(fileList: FileList | null): void {
     const incoming = Array.from(fileList || []);
     if (!incoming.length) return;
+    showBriefFileError('');
 
-    incoming.slice(0, 10).forEach((f) => {
+    const rejectedMessages: string[] = [];
+    for (const f of incoming) {
+      if (selectedFiles.length >= 10) {
+        rejectedMessages.push('Maximum of 10 reference files allowed per brief.');
+        break;
+      }
+      const check = validateClientUploadFile(f);
+      if (!check.valid) {
+        rejectedMessages.push(check.error);
+        continue;
+      }
       const isImg = isPreviewableImage(f);
       selectedFiles.push({
         file: f,
@@ -1905,7 +2082,10 @@ function initBriefSubmissionForm(): void {
         objectUrl: isImg ? URL.createObjectURL(f) : null,
         dimensions: '',
       });
-    });
+    }
+    if (rejectedMessages.length) {
+      showBriefFileError(rejectedMessages[0]);
+    }
     renderSelectedFiles();
   }
 
@@ -1919,6 +2099,7 @@ function initBriefSubmissionForm(): void {
     clearAllFilesBtn.addEventListener('click', () => {
       revokeUrls();
       selectedFiles = [];
+      showBriefFileError('');
       if (fileInput) fileInput.value = '';
       renderSelectedFiles();
     });
@@ -1949,8 +2130,9 @@ function initBriefSubmissionForm(): void {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (isSubmittingBrief) return;
 
-    if (!currentUser) {
+    if (!isVerifiedClientIdentity(currentUser)) {
       try {
         sessionStorage.setItem(
           'pending_brief_draft',
@@ -1966,12 +2148,15 @@ function initBriefSubmissionForm(): void {
       } catch (_e) {
         // Ignore session storage errors
       }
-      showAuthModal();
+      if (!currentUser) {
+        showAuthModal();
+      }
       if (feedback) {
         feedback.className =
           'mb-6 p-4 rounded-2xl text-xs font-medium bg-[#eefaf3] text-[#0f3325] border border-[#2cd48b] flex items-center gap-2.5';
-        feedback.textContent =
-          'Please sign in with Google or Apple to submit your project brief.';
+        feedback.textContent = currentUser
+          ? 'A verified email account is required to submit a project brief.'
+          : 'Please sign in with Google or Apple to submit your project brief.';
       }
       return;
     }
@@ -2024,174 +2209,204 @@ function initBriefSubmissionForm(): void {
     const briefId = generateSafeId('brief');
     const briefPath = `briefs/${briefId}`;
 
+    isSubmittingBrief = true;
     if (submitBtn) submitBtn.disabled = true;
     if (submitBtnText) submitBtnText.textContent = 'Submitting Brief...';
     if (submitBtnIcon) submitBtnIcon.className = 'fa-solid fa-circle-notch fa-spin text-xs';
     if (feedback) feedback.className = 'hidden';
 
-    // Business Rule: One-active-unpaid-brief restriction
-    const unpaidBrief = await checkOutstandingPayment(currentUser.uid);
-    if (unpaidBrief) {
-      if (submitBtn) submitBtn.disabled = false;
-      if (submitBtnText) submitBtnText.textContent = 'Submit Brief';
-      if (submitBtnIcon) submitBtnIcon.className = 'fa-solid fa-paper-plane text-xs';
-      showOutstandingPaymentModal(unpaidBrief);
-      return;
-    }
-
-    const briefPayload = buildBriefFirestorePayload({
-      clientUid: currentUser.uid,
-      clientName,
-      clientEmail,
-      title,
-      description,
-      serviceCategory,
-      printMethod,
-      specs,
-      numberOfItems: itemsVal,
-      artworkComplexity: complexityVal,
-    });
-
     try {
-      await setDoc(doc(db, 'briefs', briefId), {
-        ...briefPayload,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    } catch (error) {
-      if (submitBtn) submitBtn.disabled = false;
-      if (submitBtnText) submitBtnText.textContent = 'Submit Brief';
-      if (submitBtnIcon) submitBtnIcon.className = 'fa-solid fa-paper-plane text-xs';
-      if (feedback) {
-        feedback.className =
-          'mb-6 p-4 rounded-2xl text-xs font-medium bg-[#fef2f2] text-[#991b1b] border border-[#ef4444]/60 block';
-        feedback.textContent =
-          'Could not save your brief. Please check your connection and try again.';
+      // Business Rule: One-active-unpaid-brief restriction
+      const unpaidBrief = await checkOutstandingPayment(currentUser.uid);
+      if (unpaidBrief) {
+        showOutstandingPaymentModal(unpaidBrief);
+        return;
       }
-      handleFirestoreError(error, OperationType.CREATE, briefPath);
-      return;
-    }
 
-    // Upload any attached reference files to Firebase Storage
-    let storageWarning = '';
-    for (const item of selectedFiles) {
+      const briefPayload = buildBriefFirestorePayload({
+        clientUid: currentUser.uid,
+        clientName,
+        clientEmail,
+        title,
+        description,
+        serviceCategory,
+        printMethod,
+        specs,
+        numberOfItems: itemsVal,
+        artworkComplexity: complexityVal,
+      });
+
       try {
-        const { downloadUrl, storagePath } = await uploadFileToPortalStorage(
-          item.file,
-          currentUser.uid,
+        await setDoc(doc(db, 'briefs', briefId), {
+          ...briefPayload,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        void sendBriefReceivedEmail({
           briefId,
-          'reference'
-        );
-        const fileId = generateSafeId('file');
-        await setDoc(doc(db, 'briefs', briefId, 'files', fileId), {
+          title,
+          description,
+          clientName,
+          clientEmail,
+          serviceCategory,
+          printMethod,
+          specs,
+          numberOfItems: itemsVal,
+          artworkComplexity: complexityVal,
+        });
+        try {
+          localStorage.removeItem('press_ready_art_brief_autosave');
+        } catch (_e) {
+          // Ignore
+        }
+      } catch (error) {
+        if (feedback) {
+          feedback.className =
+            'mb-6 p-4 rounded-2xl text-xs font-medium bg-[#fef2f2] text-[#991b1b] border border-[#ef4444]/60 block';
+          feedback.textContent =
+            'Could not save your brief. Please check your connection and try again.';
+        }
+        handleFirestoreError(error, OperationType.CREATE, briefPath);
+        return;
+      }
+
+      // Upload any attached reference files to Firebase Storage
+      let storageWarning = '';
+      for (const item of selectedFiles) {
+        try {
+          const { downloadUrl, storagePath } = await uploadFileToPortalStorage(
+            item.file,
+            currentUser.uid,
+            briefId,
+            'reference'
+          );
+          const fileId = generateSafeId('file');
+          await setDoc(doc(db, 'briefs', briefId, 'files', fileId), {
+            briefId,
+            clientUid: currentUser.uid,
+            uploadedByUid: currentUser.uid,
+            uploadedByRole: 'client',
+            category: 'reference',
+            name: item.name.slice(0, 200),
+            sizeBytes: Math.min(52428800, Math.max(0, item.file.size || 0)),
+            contentType: (item.file.type || 'application/octet-stream').slice(0, 120),
+            downloadUrl: downloadUrl.slice(0, 2000),
+            storagePath: storagePath.slice(0, 500),
+            createdAt: serverTimestamp(),
+          });
+        } catch (storageErr) {
+          console.warn('Reference file upload issue:', storageErr);
+          storageWarning =
+            'Note: One or more reference files could not be uploaded to Firebase Storage. You can also share file links in the brief conversation.';
+        }
+      }
+
+      // Create initial conversation message on the brief
+      try {
+        const msgId = generateSafeId('msg');
+        await setDoc(doc(db, 'briefs', briefId, 'messages', msgId), {
           briefId,
           clientUid: currentUser.uid,
-          uploadedByUid: currentUser.uid,
-          uploadedByRole: 'client',
-          category: 'reference',
-          name: item.name.slice(0, 200),
-          sizeBytes: Math.min(52428800, Math.max(0, item.file.size || 0)),
-          contentType: (item.file.type || 'application/octet-stream').slice(0, 120),
-          downloadUrl: downloadUrl.slice(0, 2000),
-          storagePath: storagePath.slice(0, 500),
+          senderUid: currentUser.uid,
+          senderName: clientName,
+          senderRole: 'client',
+          kind: 'message',
+          text: description,
+          attachmentName: '',
+          attachmentUrl: '',
           createdAt: serverTimestamp(),
         });
-      } catch (storageErr) {
-        console.warn('Reference file upload issue:', storageErr);
-        storageWarning =
-          'Note: One or more reference files could not be uploaded to Firebase Storage. You can also share file links in the brief conversation.';
+      } catch (msgErr) {
+        console.warn('Initial message creation warning:', msgErr);
       }
-    }
 
-    // Create initial conversation message on the brief
-    try {
-      const msgId = generateSafeId('msg');
-      await setDoc(doc(db, 'briefs', briefId, 'messages', msgId), {
+      // Notify studio admin + save client confirmation notification
+      await emitPortalNotification({
         briefId,
+        briefTitle: title,
         clientUid: currentUser.uid,
-        senderUid: currentUser.uid,
-        senderName: clientName,
-        senderRole: 'client',
-        kind: 'message',
-        text: description,
-        attachmentName: '',
-        attachmentUrl: '',
-        createdAt: serverTimestamp(),
+        actorRole: 'client',
+        recipientRole: 'admin',
+        recipientUid: 'studio_admin',
+        type: 'brief_submitted',
+        status: 'Brief Submitted',
+        title: 'New brief submitted',
+        body: formatBriefSummaryWithSpecs(title, clientName, itemsVal, complexityVal),
       });
-    } catch (msgErr) {
-      console.warn('Initial message creation warning:', msgErr);
-    }
 
-    // Notify studio admin + save client confirmation notification
-    await emitPortalNotification({
-      briefId,
-      briefTitle: title,
-      clientUid: currentUser.uid,
-      actorRole: 'client',
-      recipientRole: 'admin',
-      recipientUid: 'studio_admin',
-      type: 'brief_submitted',
-      status: 'Brief Submitted',
-      title: 'New brief submitted',
-      body: formatBriefSummaryWithSpecs(title, clientName, itemsVal, complexityVal),
-    });
+      form.reset();
+      clearFieldError(titleInput, titleErrorEl);
+      clearFieldError(clientNameInput, clientNameErrorEl);
+      clearFieldError(descInput, descErrorEl);
+      orderFields.resetDefaults();
+      revokeUrls();
+      selectedFiles = [];
+      showBriefFileError('');
+      renderSelectedFiles();
 
-    form.reset();
-    clearFieldError(titleInput, titleErrorEl);
-    clearFieldError(clientNameInput, clientNameErrorEl);
-    clearFieldError(descInput, descErrorEl);
-    orderFields.resetDefaults();
-    revokeUrls();
-    selectedFiles = [];
-    renderSelectedFiles();
-
-    const dlLabel = form.querySelector('[data-service-label]');
-    if (dlLabel) {
-      dlLabel.textContent = 'Select a service (optional)';
-      dlLabel.classList.remove('text-[#0f3325]');
-      dlLabel.classList.add('text-[#6b8779]');
-    }
-
-    if (submitBtn) submitBtn.disabled = false;
-    if (submitBtnText) submitBtnText.textContent = 'Submit Brief';
-    if (submitBtnIcon) submitBtnIcon.className = 'fa-solid fa-paper-plane text-xs';
-
-    if (feedback) {
-      feedback.className =
-        'mb-6 p-5 rounded-2xl text-xs font-medium bg-[#eefaf3] text-[#0f3325] border border-[#2cd48b] block';
-      feedback.innerHTML = '';
-
-      const titleP = document.createElement('p');
-      titleP.className = 'font-semibold text-sm text-[#0f3325]';
-      titleP.textContent = `Brief Submitted: “${title}”`;
-
-      const subP = document.createElement('p');
-      subP.className = 'text-xs text-[#3d5a4c] mt-1';
-      subP.textContent =
-        'Your brief has been submitted successfully and is under review by the studio.';
-
-      const actionsDiv = document.createElement('div');
-      actionsDiv.className = 'mt-3 flex flex-wrap items-center gap-2.5';
-
-      const openLink = document.createElement('a');
-      openLink.href = `brief.html?brief=${encodeURIComponent(briefId)}`;
-      openLink.className =
-        'inline-flex items-center gap-2 px-4 py-2 rounded-full btn-emerald-gradient font-semibold text-xs';
-      openLink.innerHTML =
-        '<i class="fa-solid fa-folder-open text-xs"></i><span>Open Brief & Conversation</span>';
-
-      actionsDiv.appendChild(openLink);
-      feedback.appendChild(titleP);
-      feedback.appendChild(subP);
-
-      if (storageWarning) {
-        const warnP = document.createElement('p');
-        warnP.className = 'mt-2 text-[11px] text-[#854d0e]';
-        warnP.textContent = storageWarning;
-        feedback.appendChild(warnP);
+      const dlLabel = form.querySelector('[data-service-label]');
+      if (dlLabel) {
+        dlLabel.textContent = 'Select a service (optional)';
+        dlLabel.classList.remove('text-[#0f3325]');
+        dlLabel.classList.add('text-[#6b8779]');
       }
 
-      feedback.appendChild(actionsDiv);
+      if (feedback) {
+        feedback.className =
+          'mb-6 p-5 rounded-2xl text-xs font-medium bg-[#eefaf3] text-[#0f3325] border border-[#2cd48b] block';
+        feedback.innerHTML = '';
+
+        const titleP = document.createElement('p');
+        titleP.className = 'font-semibold text-sm text-[#0f3325]';
+        titleP.textContent = `Brief Submitted: “${title}”`;
+
+        const subP = document.createElement('p');
+        subP.className = 'text-xs text-[#3d5a4c] mt-1';
+        subP.textContent =
+          'Your brief has been submitted successfully and is under review by the studio.';
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'mt-3 flex flex-wrap items-center gap-2.5';
+
+        const openLink = document.createElement('a');
+        openLink.href = `brief.html?brief=${encodeURIComponent(briefId)}`;
+        openLink.className =
+          'inline-flex items-center gap-2 px-4 py-2 rounded-full btn-emerald-gradient font-semibold text-xs';
+        openLink.innerHTML =
+          '<i class="fa-solid fa-folder-open text-xs"></i><span>Open Brief & Conversation</span>';
+
+        actionsDiv.appendChild(openLink);
+        feedback.appendChild(titleP);
+        feedback.appendChild(subP);
+
+        if (storageWarning) {
+          const warnP = document.createElement('p');
+          warnP.className = 'mt-2 text-[11px] text-[#854d0e]';
+          warnP.textContent = storageWarning;
+          feedback.appendChild(warnP);
+        }
+
+        feedback.appendChild(actionsDiv);
+      }
+
+      showToastNotification({
+        id: `brief-submitted-${briefId}`,
+        variant: storageWarning ? 'warning' : 'success',
+        title: `Brief submitted: ${title}`,
+        message: storageWarning
+          ? storageWarning
+          : 'Your project brief has been received and is now under studio review.',
+        durationMs: 7000,
+        action: {
+          label: 'Open Brief & Conversation',
+          href: `brief.html?brief=${encodeURIComponent(briefId)}`,
+        },
+      });
+    } finally {
+      isSubmittingBrief = false;
+      if (submitBtn) submitBtn.disabled = false;
+      if (submitBtnText) submitBtnText.textContent = 'Submit Brief';
+      if (submitBtnIcon) submitBtnIcon.className = 'fa-solid fa-paper-plane text-xs';
     }
   });
 }
@@ -2204,6 +2419,7 @@ function initClientPortalDashboard(): void {
   if (!portalRoot) return;
 
   const authPromptSection = document.getElementById('portalAuthRequiredSection');
+  const authVerificationNotice = document.getElementById('portalAuthVerificationNotice');
   const portalGoogleSignInBtn = document.getElementById('portalGoogleSignInBtn');
   const workspaceSection = document.getElementById('portalWorkspaceSection');
   const statusFilterSelect = document.getElementById(
@@ -2227,6 +2443,10 @@ function initClientPortalDashboard(): void {
   const detailClientNameEl = document.getElementById('detailBriefClientName');
   const detailOrderNumberEl = document.getElementById('detailBriefOrderNumber');
   const detailTitleEl = document.getElementById('detailBriefTitle');
+  const detailStatusBadgeEl = document.getElementById('detailBriefStatusBadge');
+  const detailPaymentBadgeEl = document.getElementById('detailBriefPaymentBadge');
+  const detailTurnaroundBadgeEl = document.getElementById('detailBriefTurnaroundBadge');
+  const detailStatusSummaryEl = document.getElementById('detailBriefStatusSummary');
   const clientEditBriefWrap = document.getElementById('clientEditBriefWrap');
   const clientEditBriefBtn = document.getElementById('clientEditBriefBtn') as HTMLButtonElement | null;
   const clientEditBriefForm = document.getElementById('clientEditBriefForm') as HTMLFormElement | null;
@@ -2246,6 +2466,8 @@ function initClientPortalDashboard(): void {
   const clientDeleteBriefFeedback = document.getElementById('clientDeleteBriefFeedback');
   const detailDescriptionEl = document.getElementById('detailBriefDescription');
   const detailServiceEl = document.getElementById('detailBriefService');
+  const detailQuoteAmountEl = document.getElementById('detailBriefQuoteAmount');
+  const detailPaymentStatusTextEl = document.getElementById('detailBriefPaymentStatusText');
   const detailDeliveryTimeEl = document.getElementById('detailBriefDeliveryTime');
   const detailRevisionsEl = document.getElementById('detailBriefRevisions');
 
@@ -2329,17 +2551,72 @@ function initClientPortalDashboard(): void {
   const messageErrorEl = document.getElementById('detailMessageError');
   const messageSendBtn = document.getElementById('detailMessageSendBtn') as HTMLButtonElement | null;
 
+  const detailFilesErrorEl = document.getElementById('detailFilesError');
+  const detailMessagesErrorEl = document.getElementById('detailMessagesError');
+  const connectionBannerEl = document.getElementById('portalConnectionBanner');
+  const connectionBannerTextEl = document.getElementById('portalConnectionBannerText');
+  const retryConnectionBtn = document.getElementById('portalRetryConnectionBtn') as HTMLButtonElement | null;
+
+  // Optional Payment Confirmation Elements
+  const togglePaymentConfirmBtn = document.getElementById('togglePaymentConfirmBtn') as HTMLButtonElement | null;
+  const paymentConfirmedNotice = document.getElementById('clientPaymentConfirmedNotice');
+  const paymentConfirmedNoticeText = document.getElementById('clientPaymentConfirmedNoticeText');
+  const paymentConfirmForm = document.getElementById('clientPaymentConfirmForm') as HTMLFormElement | null;
+  const paymentConfirmRefInput = document.getElementById('paymentConfirmRefInput') as HTMLInputElement | null;
+  const paymentConfirmFileInput = document.getElementById('paymentConfirmFileInput') as HTMLInputElement | null;
+  const paymentConfirmNoteInput = document.getElementById('paymentConfirmNoteInput') as HTMLTextAreaElement | null;
+  const paymentConfirmErrorEl = document.getElementById('paymentConfirmError');
+  const paymentConfirmCancelBtn = document.getElementById('paymentConfirmCancelBtn') as HTMLButtonElement | null;
+  const paymentConfirmSubmitBtn = document.getElementById('paymentConfirmSubmitBtn') as HTMLButtonElement | null;
+  const paymentConfirmSubmitLabel = document.getElementById('paymentConfirmSubmitLabel');
+
   let statusFilter: string = 'all';
   let briefs: BriefRecord[] = [];
   let currentDeliverablesList: BriefFileRecord[] = [];
+  let currentProofPreviewFiles: BriefFileRecord[] = [];
   let currentReferenceFilesList: BriefFileRecord[] = [];
+  let currentRevisionRequestCount = 0;
   let selectedBriefId: string | null = new URLSearchParams(window.location.search).get('brief');
   let subscribedBriefId: string | null = null;
+  let subscribedDeliverablesBriefId: string | null = null;
 
   let briefsUnsub: Unsubscribe | null = null;
   let filesUnsub: Unsubscribe | null = null;
+  let proofPreviewUnsub: Unsubscribe | null = null;
+  let deliverablesUnsub: Unsubscribe | null = null;
   let messagesUnsub: Unsubscribe | null = null;
   const messageNodeMap = new Map<string, { el: HTMLElement; ts: number }>();
+
+  let isSubmittingRevision = false;
+  let isAcceptingDelivery = false;
+  let isSubmittingPaymentConfirmation = false;
+  let isSendingMessage = false;
+
+  function logSnapshotErrorSafely(
+    error: unknown,
+    operationType: OperationType,
+    path: string
+  ): void {
+    try {
+      handleFirestoreError(error, operationType, path);
+    } catch (_logged) {
+      // Structured error logged via handleFirestoreError; keep UI resilient
+    }
+  }
+
+  function updateConnectionBanner(isOffline: boolean, customMessage?: string): void {
+    if (!connectionBannerEl) return;
+    if (!isOffline && navigator.onLine) {
+      connectionBannerEl.classList.add('hidden');
+      return;
+    }
+    if (connectionBannerTextEl) {
+      connectionBannerTextEl.textContent =
+        customMessage ||
+        'You appear to be offline or experiencing a connection interruption. Real-time updates will resume when reconnected.';
+    }
+    connectionBannerEl.classList.remove('hidden');
+  }
 
   function cleanupSubscriptions(): void {
     if (briefsUnsub) {
@@ -2350,6 +2627,14 @@ function initClientPortalDashboard(): void {
       filesUnsub();
       filesUnsub = null;
     }
+    if (proofPreviewUnsub) {
+      proofPreviewUnsub();
+      proofPreviewUnsub = null;
+    }
+    if (deliverablesUnsub) {
+      deliverablesUnsub();
+      deliverablesUnsub = null;
+    }
     if (messagesUnsub) {
       messagesUnsub();
       messagesUnsub = null;
@@ -2359,6 +2644,10 @@ function initClientPortalDashboard(): void {
       reviewsUnsub = null;
     }
     subscribedBriefId = null;
+    subscribedDeliverablesBriefId = null;
+    currentDeliverablesList = [];
+    currentProofPreviewFiles = [];
+    currentReferenceFilesList = [];
     messageNodeMap.clear();
   }
 
@@ -2375,12 +2664,32 @@ function initClientPortalDashboard(): void {
     });
   }
 
+  window.addEventListener('online', () => {
+    updateConnectionBanner(false);
+    if (isVerifiedClientIdentity(currentUser)) {
+      subscribeToBriefsList();
+    }
+  });
+
+  window.addEventListener('offline', () => {
+    updateConnectionBanner(true);
+  });
+
+  retryConnectionBtn?.addEventListener('click', () => {
+    updateConnectionBanner(!navigator.onLine);
+    if (isVerifiedClientIdentity(currentUser)) {
+      subscribedBriefId = null;
+      subscribedDeliverablesBriefId = null;
+      subscribeToBriefsList();
+    }
+  });
+
   function subscribeToBriefsList(): void {
     if (briefsUnsub) {
       briefsUnsub();
       briefsUnsub = null;
     }
-    if (!currentUser) return;
+    if (!isVerifiedClientIdentity(currentUser)) return;
 
     if (briefsLoadingEl) briefsLoadingEl.classList.remove('hidden');
     if (briefsErrorEl) briefsErrorEl.classList.add('hidden');
@@ -2398,6 +2707,8 @@ function initClientPortalDashboard(): void {
           const d = docSnap.data();
           if (d.clientDeletedAt) return;
           const docRecord = d as Record<string, unknown>;
+          if (!isClientRecordOwner(docRecord, currentUser)) return;
+          const quoteInfo = resolveQuotedPrice(docRecord);
           items.push({
             id: docSnap.id,
             orderNumber: resolveBriefOrderNumber(docSnap.id, docRecord),
@@ -2413,10 +2724,25 @@ function initClientPortalDashboard(): void {
             artworkComplexity: normalizeArtworkComplexity(d.artworkComplexity),
             deliveryTime: resolveBriefDeliveryTime(docRecord),
             numberOfRevisions: resolveBriefNumberOfRevisions(docRecord),
-            paymentLink: typeof d.paymentLink === 'string' ? d.paymentLink : '',
+            quotedPrice: quoteInfo.amount,
+            currency: quoteInfo.currency,
+            paymentLink: typeof d.paymentLink === 'string' ? d.paymentLink.trim() : '',
+            paid: isOrderPaymentVerified(docRecord),
+            paymentVerified: d.paymentVerified === true,
+            paymentStatus: typeof d.paymentStatus === 'string' ? d.paymentStatus : '',
+            proofApproved: d.proofApproved === true,
+            acceptanceStatus: typeof d.acceptanceStatus === 'string' ? d.acceptanceStatus : (d.proofApproved === true ? 'accepted' : 'pending'),
+            proofApprovedAt: d.proofApprovedAt || null,
+            proofUrl: typeof d.proofUrl === 'string' ? d.proofUrl.trim() : '',
+            proofImageUrl: typeof d.proofImageUrl === 'string' ? d.proofImageUrl.trim() : '',
+            finalFileUrl: typeof d.finalFileUrl === 'string' ? d.finalFileUrl.trim() : '',
+            finalFilesUrl: typeof d.finalFilesUrl === 'string' ? d.finalFilesUrl.trim() : '',
+            revisionFeedback: typeof d.revisionFeedback === 'string' ? d.revisionFeedback : '',
+            revisionNote: typeof d.revisionNote === 'string' ? d.revisionNote : '',
             status: normalizeBriefStatus(d.status),
             lastUpdateSummary: d.lastUpdateSummary || 'Brief submitted.',
             createdAt: d.createdAt || null,
+            startedAt: d.startedAt || null,
             updatedAt: d.updatedAt || null,
             clientDeletedAt: d.clientDeletedAt || null,
           });
@@ -2430,9 +2756,10 @@ function initClientPortalDashboard(): void {
         });
 
         briefs = items;
+        updateConnectionBanner(false);
         renderBriefsList();
 
-        const defaultBrief = briefs.find((brief) => brief.status !== 'Order Completed');
+        const defaultBrief = briefs.find((brief) => brief.status !== 'Order Completed') || briefs[0];
         if (selectedBriefId) {
           const found = briefs.find((b) => b.id === selectedBriefId);
           if (found) {
@@ -2453,9 +2780,10 @@ function initClientPortalDashboard(): void {
         if (briefsErrorEl) {
           briefsErrorEl.classList.remove('hidden');
           briefsErrorEl.textContent =
-            'Unable to load briefs right now. Please verify your permissions or refresh.';
+            'Unable to load briefs right now. Please check your connection or retry sync.';
         }
-        handleFirestoreError(error, OperationType.LIST, 'briefs');
+        updateConnectionBanner(true, 'Unable to sync your briefs right now. Click Retry Sync when ready.');
+        logSnapshotErrorSafely(error, OperationType.LIST, 'briefs');
       }
     );
   }
@@ -2475,11 +2803,16 @@ function initClientPortalDashboard(): void {
     }
     if (completedCountEl) completedCountEl.textContent = completedBriefs.length ? `(${completedBriefs.length})` : '';
     if (completedBriefsListEl) {
+      if (activeBriefs.length === 0 && completedBriefs.length > 0) {
+        completedHistoryExpanded = true;
+        if (completedToggleBtn) completedToggleBtn.setAttribute('aria-expanded', 'true');
+        if (completedChevron) completedChevron.classList.add('rotate-180');
+      }
       completedBriefsListEl.classList.toggle('hidden', !completedHistoryExpanded);
       completedBriefs.forEach((brief) => renderBriefCard(brief, completedBriefsListEl));
     }
 
-    if (!activeBriefs.length) {
+    if (!visibleBriefs.length) {
       if (briefsEmptyEl) {
         briefsEmptyEl.classList.remove('hidden');
       }
@@ -2540,12 +2873,33 @@ function initClientPortalDashboard(): void {
       itemBtn.appendChild(topRow);
       itemBtn.appendChild(updateRow);
 
+      if (isActiveTurnaroundOrderStatus(brief.status) && !brief.clientDeletedAt) {
+        const slaRow = document.createElement('div');
+        slaRow.className = 'mt-2.5 pt-2 border-t border-[#e8f2ec] flex items-center justify-between gap-2';
+
+        const orderCodeEl = document.createElement('span');
+        orderCodeEl.className = 'font-mono text-[11px] font-semibold text-[#567365]';
+        orderCodeEl.textContent = brief.orderNumber;
+
+        const anchorTs = brief.startedAt || brief.createdAt;
+        const startMs = anchorTs?.toMillis ? anchorTs.toMillis() : Date.now();
+        const timerBadge = document.createElement('span');
+        applyTurnaroundBadgeElement(timerBadge, startMs);
+
+        slaRow.append(orderCodeEl, timerBadge);
+        itemBtn.appendChild(slaRow);
+      }
+
       itemBtn.addEventListener('click', () => {
         selectBrief(brief.id);
       });
 
       target.appendChild(itemBtn);
   }
+
+  window.setInterval(() => {
+    refreshLiveTurnaroundTimers();
+  }, 10_000);
 
   if (completedToggleBtn) {
     completedToggleBtn.addEventListener('click', () => {
@@ -2559,10 +2913,23 @@ function initClientPortalDashboard(): void {
   function clearSelectedBriefDetail(): void {
     selectedBriefId = null;
     subscribedBriefId = null;
+    subscribedDeliverablesBriefId = null;
+    currentDeliverablesList = [];
+    currentProofPreviewFiles = [];
+    currentReferenceFilesList = [];
+    currentRevisionRequestCount = 0;
     messageNodeMap.clear();
     if (filesUnsub) {
       filesUnsub();
       filesUnsub = null;
+    }
+    if (proofPreviewUnsub) {
+      proofPreviewUnsub();
+      proofPreviewUnsub = null;
+    }
+    if (deliverablesUnsub) {
+      deliverablesUnsub();
+      deliverablesUnsub = null;
     }
     if (messagesUnsub) {
       messagesUnsub();
@@ -2573,6 +2940,8 @@ function initClientPortalDashboard(): void {
       reviewsUnsub = null;
     }
     currentBriefReview = null;
+    paymentConfirmForm?.classList.add('hidden');
+    paymentConfirmedNotice?.classList.add('hidden');
     if (detailEmptyPlaceholder) detailEmptyPlaceholder.classList.remove('hidden');
     if (detailContainer) detailContainer.classList.add('hidden');
     if (reviewSection) reviewSection.classList.add('hidden');
@@ -2583,7 +2952,15 @@ function initClientPortalDashboard(): void {
     if (!brief) return;
 
     const previousBriefId = selectedBriefId;
-    if (previousBriefId !== briefId && clientEditBriefForm) clientEditBriefForm.classList.add('hidden');
+    if (previousBriefId !== briefId) {
+      if (clientEditBriefForm) clientEditBriefForm.classList.add('hidden');
+      if (paymentConfirmForm) {
+        paymentConfirmForm.reset();
+        paymentConfirmForm.classList.add('hidden');
+      }
+      if (paymentConfirmErrorEl) paymentConfirmErrorEl.classList.add('hidden');
+      if (paymentConfirmedNotice) paymentConfirmedNotice.classList.add('hidden');
+    }
     selectedBriefId = briefId;
     renderBriefsList();
     renderSelectedBriefDetail(brief);
@@ -2601,6 +2978,11 @@ function initClientPortalDashboard(): void {
   });
 
   function renderSelectedBriefDetail(brief: BriefRecord): void {
+    if (!isClientRecordOwner(brief, currentUser)) {
+      clearSelectedBriefDetail();
+      return;
+    }
+
     if (detailEmptyPlaceholder) detailEmptyPlaceholder.classList.add('hidden');
     if (detailContainer) detailContainer.classList.remove('hidden');
 
@@ -2609,7 +2991,62 @@ function initClientPortalDashboard(): void {
     if (detailTitleEl) detailTitleEl.textContent = brief.title;
     if (clientDeleteBriefFeedback) clientDeleteBriefFeedback.classList.add('hidden');
 
-    const isOwner = currentUser && brief.clientUid === currentUser.uid;
+    const isPaid = isOrderPaymentVerified(brief);
+    const isFinalFilesUnlocked = canDownloadFinalFiles(brief);
+    const quoteInfo = resolveQuotedPrice(brief as unknown as Record<string, unknown>);
+
+    if (detailStatusBadgeEl) {
+      const appearance = getStatusAppearance(brief.status);
+      detailStatusBadgeEl.className = `px-2.5 py-1 rounded-full border text-[11px] font-semibold inline-flex items-center gap-1.5 ${appearance.badgeClass}`;
+      detailStatusBadgeEl.replaceChildren();
+      const dot = document.createElement('span');
+      dot.className = `w-1.5 h-1.5 rounded-full ${appearance.dotClass}`;
+      const label = document.createElement('span');
+      label.textContent = getBriefCardStatusLabel(brief.status);
+      detailStatusBadgeEl.append(dot, label);
+    }
+
+    if (detailPaymentBadgeEl) {
+      if (isPaid) {
+        detailPaymentBadgeEl.className =
+          'px-2.5 py-1 rounded-full border border-[#86d5ab] bg-[#eefaf3] text-[#0b7a4b] text-[11px] font-semibold inline-flex items-center gap-1';
+        detailPaymentBadgeEl.innerHTML =
+          '<i class="fa-solid fa-circle-check text-[10px]" aria-hidden="true"></i><span>Paid (Verified)</span>';
+      } else if (
+        brief.status === 'Payment Pending' ||
+        brief.status === 'Quote Ready' ||
+        quoteInfo.amount !== null ||
+        isValidPaymentUrl(brief.paymentLink)
+      ) {
+        detailPaymentBadgeEl.className =
+          'px-2.5 py-1 rounded-full border border-[#fed7aa] bg-[#fff7ed] text-[#c2410c] text-[11px] font-semibold inline-flex items-center gap-1';
+        detailPaymentBadgeEl.innerHTML =
+          '<i class="fa-solid fa-clock text-[10px]" aria-hidden="true"></i><span>Payment Pending</span>';
+      } else {
+        detailPaymentBadgeEl.className = 'hidden';
+        detailPaymentBadgeEl.textContent = '';
+      }
+    }
+
+    if (detailTurnaroundBadgeEl) {
+      if (isActiveTurnaroundOrderStatus(brief.status) && !brief.clientDeletedAt) {
+        const anchorTs = brief.startedAt || brief.createdAt;
+        const startMs = anchorTs?.toMillis ? anchorTs.toMillis() : Date.now();
+        applyTurnaroundBadgeElement(detailTurnaroundBadgeEl, startMs);
+      } else {
+        detailTurnaroundBadgeEl.className = 'hidden';
+        detailTurnaroundBadgeEl.removeAttribute('data-turnaround-timer');
+        detailTurnaroundBadgeEl.textContent = '';
+      }
+    }
+
+    if (detailStatusSummaryEl) {
+      const statusTime = formatRelativeOrDate(brief.updatedAt || brief.createdAt);
+      const summaryBody = brief.lastUpdateSummary || `Order status: ${brief.status}`;
+      detailStatusSummaryEl.textContent = `${summaryBody} · Updated ${statusTime}`;
+    }
+
+    const isOwner = isClientRecordOwner(brief, currentUser);
     const createdAtMs = brief.createdAt?.toMillis ? brief.createdAt.toMillis() : 0;
     const withinEditWindow =
       createdAtMs > 0 && Date.now() >= createdAtMs && Date.now() - createdAtMs < 2 * 60 * 60 * 1000;
@@ -2634,22 +3071,64 @@ function initClientPortalDashboard(): void {
     if (clientDeleteBriefHint) clientDeleteBriefHint.classList.toggle('hidden', !canClientDelete);
 
     const paymentPanel = document.getElementById('clientPaymentPanel');
+    const paymentHeading = document.getElementById('clientPaymentPanelHeading');
+    const paymentMsg = document.getElementById('clientPaymentLinkMessage');
+    const paymentStatusTag = document.getElementById('clientPaymentPanelStatusTag');
+    const paymentQuoteEl = document.getElementById('clientPaymentQuoteAmount');
+    const paymentDeliveryEl = document.getElementById('clientPaymentDeliveryTime');
+    const paymentRevisionsEl = document.getElementById('clientPaymentRevisions');
     const payNowButton = document.getElementById('clientPayNowBtn') as HTMLAnchorElement | null;
     if (paymentPanel && payNowButton) {
-      const showPayment = brief.status === 'Payment Pending';
+      const showPayment = shouldShowQuotePaymentPanel(brief);
       paymentPanel.classList.toggle('hidden', !showPayment);
-      if (showPayment && isPayoneerPaymentLink(brief.paymentLink)) {
-        payNowButton.href = brief.paymentLink;
-        payNowButton.classList.remove('hidden');
+      if (showPayment) {
+        const hasValidPayUrl = isValidPaymentUrl(brief.paymentLink);
+        if (paymentHeading) {
+          paymentHeading.textContent =
+            brief.status === 'Quote Ready' ? 'Quote Ready — Payment Pending' : 'Payment Pending';
+        }
+        if (paymentStatusTag) {
+          paymentStatusTag.textContent =
+            brief.status === 'Quote Ready' ? 'Quote Ready' : 'Payment Pending';
+        }
+        if (paymentQuoteEl) {
+          paymentQuoteEl.textContent = quoteInfo.formatted || 'Quoted on payment link';
+        }
+        if (paymentDeliveryEl) {
+          paymentDeliveryEl.textContent = brief.deliveryTime || 'Pending confirmation';
+        }
+        if (paymentRevisionsEl) {
+          paymentRevisionsEl.textContent = brief.numberOfRevisions || 'Pending confirmation';
+        }
+        if (hasValidPayUrl) {
+          payNowButton.href = brief.paymentLink;
+          payNowButton.classList.remove('hidden');
+          if (paymentMsg) {
+            paymentMsg.textContent =
+              'Review your quote and delivery terms above, then click Pay Now to pay securely. Work moves to Order In Progress once the admin manually verifies payment.';
+          }
+        } else {
+          payNowButton.removeAttribute('href');
+          payNowButton.classList.add('hidden');
+          if (paymentMsg) {
+            paymentMsg.textContent =
+              'Your quote details are ready. Complete payment once the studio attaches your external payment link, or submit payment confirmation if already arranged.';
+          }
+        }
+        const alreadyConfirmed =
+          typeof brief.lastUpdateSummary === 'string' &&
+          brief.lastUpdateSummary.toLowerCase().includes('payment confirmation');
+        if (paymentConfirmedNotice) {
+          paymentConfirmedNotice.classList.toggle('hidden', !alreadyConfirmed);
+          if (alreadyConfirmed && paymentConfirmedNoticeText) {
+            paymentConfirmedNoticeText.textContent = `${brief.lastUpdateSummary} Studio admin will verify your payment manually.`;
+          }
+        }
       } else {
         payNowButton.removeAttribute('href');
         payNowButton.classList.add('hidden');
-        const message = paymentPanel.querySelector('p');
-        if (message) message.textContent = 'The studio will add the secure Payoneer payment link here shortly.';
-      }
-      if (showPayment && isPayoneerPaymentLink(brief.paymentLink)) {
-        const message = paymentPanel.querySelector('p');
-        if (message) message.textContent = 'Use the secure Payoneer link from Press Ready Art to complete payment.';
+        paymentConfirmForm?.classList.add('hidden');
+        paymentConfirmedNotice?.classList.add('hidden');
       }
     }
 
@@ -2668,6 +3147,29 @@ function initClientPortalDashboard(): void {
       }
     }
 
+    if (detailQuoteAmountEl) {
+      if (quoteInfo.formatted) {
+        detailQuoteAmountEl.textContent = quoteInfo.formatted;
+        detailQuoteAmountEl.className = 'mt-0.5 text-sm sm:text-[15px] font-semibold text-[#0f3325] tabular-nums';
+      } else {
+        detailQuoteAmountEl.textContent = 'Pending quote';
+        detailQuoteAmountEl.className = 'mt-0.5 text-sm font-normal text-[#6b8779]';
+      }
+    }
+
+    if (detailPaymentStatusTextEl) {
+      if (isPaid) {
+        detailPaymentStatusTextEl.textContent = 'Verified & Paid';
+        detailPaymentStatusTextEl.className = 'mt-0.5 text-sm sm:text-[15px] font-semibold text-[#0b7a4b]';
+      } else if (shouldShowQuotePaymentPanel(brief)) {
+        detailPaymentStatusTextEl.textContent = 'Payment Pending (Admin Verification)';
+        detailPaymentStatusTextEl.className = 'mt-0.5 text-sm font-semibold text-[#c2410c]';
+      } else {
+        detailPaymentStatusTextEl.textContent = 'Awaiting studio quote';
+        detailPaymentStatusTextEl.className = 'mt-0.5 text-sm font-normal text-[#6b8779]';
+      }
+    }
+
     if (detailDeliveryTimeEl) {
       if (brief.deliveryTime) {
         detailDeliveryTimeEl.textContent = brief.deliveryTime;
@@ -2678,9 +3180,14 @@ function initClientPortalDashboard(): void {
       }
     }
 
+    const revAllowance = computeRevisionAllowance(
+      brief.numberOfRevisions,
+      currentRevisionRequestCount,
+      isRevisionStageStatus(brief.status) || Boolean(brief.revisionNote || brief.revisionFeedback)
+    );
     if (detailRevisionsEl) {
       if (brief.numberOfRevisions) {
-        detailRevisionsEl.textContent = brief.numberOfRevisions;
+        detailRevisionsEl.textContent = revAllowance.displayText;
         detailRevisionsEl.className = 'mt-0.5 text-sm sm:text-[15px] font-medium text-[#0f3325]';
       } else {
         detailRevisionsEl.textContent = 'Pending confirmation';
@@ -2688,39 +3195,51 @@ function initClientPortalDashboard(): void {
       }
     }
 
-    // Exact 3-Step Deliverables Workflow UI States:
+    // Legacy decision box remains hidden; Ready for Review & Order Delivered both use unified Proof & Delivery Review panel
+    if (deliveryDecisionBox) deliveryDecisionBox.classList.add('hidden');
+
+    syncDeliverablesSubscription(brief);
+    renderProofApprovalSection(brief);
+    renderDeliverablesCollection(deliverableFilesListEl, isFinalFilesUnlocked ? currentDeliverablesList : [], brief);
+
     const stageBadge = document.getElementById('deliverablesStageBadge');
     const reviewActionsWrap = document.getElementById('deliverablesReviewActionsWrap');
     const downloadAllWrap = document.getElementById('deliverablesDownloadAllWrap');
+    const paymentGateNote = document.getElementById('deliverablesPaymentGateNote');
+    const directFinalCard = document.getElementById('directFinalFilesUrlCard');
+    const directFinalLink = document.getElementById('directFinalFilesLink') as HTMLAnchorElement | null;
+    const directFinalUrl = resolveFinalFilesUrl(brief);
 
-    if (brief.status === 'Order Delivered') {
-      // Step 2: After admin delivers files
+    if (isFinalFilesUnlocked) {
+      // Strictly unlock final-file panel ONLY after BOTH admin manual payment verification AND client delivery acceptance
       if (studioDeliverablesPanel) studioDeliverablesPanel.classList.remove('hidden');
-      if (deliveryDecisionBox) deliveryDecisionBox.classList.remove('hidden');
+      if (reviewActionsWrap) reviewActionsWrap.classList.add('hidden');
       if (stageBadge) {
-        stageBadge.textContent = 'Ready for Review';
-        stageBadge.className =
-          'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#fefce8] text-[#854d0e] border border-[#fde047]';
-      }
-      if (reviewActionsWrap) reviewActionsWrap.classList.remove('hidden');
-      if (downloadAllWrap) downloadAllWrap.classList.add('hidden');
-    } else if (brief.status === 'Order Completed') {
-      // Step 3: After client accepts delivery
-      if (studioDeliverablesPanel) studioDeliverablesPanel.classList.remove('hidden');
-      if (deliveryDecisionBox) deliveryDecisionBox.classList.add('hidden');
-      if (stageBadge) {
-        stageBadge.textContent = 'Approved & Completed';
+        stageBadge.textContent = 'Verified & Unlocked';
         stageBadge.className =
           'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#eefaf3] text-[#0b7a4b] border border-[#b9e6cc]';
       }
-      if (reviewActionsWrap) reviewActionsWrap.classList.add('hidden');
-      if (downloadAllWrap) downloadAllWrap.classList.remove('hidden');
+      if (downloadAllWrap) {
+        downloadAllWrap.classList.toggle('hidden', currentDeliverablesList.length === 0);
+      }
+      if (directFinalCard && directFinalLink) {
+        if (directFinalUrl) {
+          directFinalLink.href = directFinalUrl;
+          directFinalCard.classList.remove('hidden');
+        } else {
+          directFinalLink.removeAttribute('href');
+          directFinalCard.classList.add('hidden');
+        }
+      }
+      if (paymentGateNote) paymentGateNote.classList.add('hidden');
     } else {
-      // Step 1: Before delivery (Client can only see uploaded reference files)
+      // Hide & deny all final-file download panels until paid AND delivery accepted
       if (studioDeliverablesPanel) studioDeliverablesPanel.classList.add('hidden');
-      if (deliveryDecisionBox) deliveryDecisionBox.classList.add('hidden');
       if (reviewActionsWrap) reviewActionsWrap.classList.add('hidden');
       if (downloadAllWrap) downloadAllWrap.classList.add('hidden');
+      if (directFinalCard) directFinalCard.classList.add('hidden');
+      if (directFinalLink) directFinalLink.removeAttribute('href');
+      if (paymentGateNote) paymentGateNote.classList.add('hidden');
     }
 
     // Client Review Section (ONLY when status is Order Completed)
@@ -2902,32 +3421,153 @@ function initClientPortalDashboard(): void {
     });
   }
 
+  function mapBriefFileDoc(
+    docSnapId: string,
+    d: Record<string, unknown>,
+    brief: BriefRecord
+  ): BriefFileRecord {
+    const rawCat = d.category;
+    const category: BriefFileRecord['category'] =
+      rawCat === 'deliverable'
+        ? 'deliverable'
+        : rawCat === 'proof_preview'
+        ? 'proof_preview'
+        : 'reference';
+    return {
+      id: docSnapId,
+      briefId: (d.briefId as string) || brief.id,
+      clientUid: (d.clientUid as string) || brief.clientUid,
+      uploadedByUid: (d.uploadedByUid as string) || '',
+      uploadedByRole: d.uploadedByRole === 'admin' ? 'admin' : 'client',
+      category,
+      name: (d.name as string) || 'File',
+      sizeBytes: typeof d.sizeBytes === 'number' ? d.sizeBytes : 0,
+      contentType: (d.contentType as string) || '',
+      downloadUrl: (d.downloadUrl as string) || '#',
+      storagePath: (d.storagePath as string) || '',
+      createdAt: (d.createdAt as Timestamp | null) || null,
+    };
+  }
+
+  function syncDeliverablesSubscription(brief: BriefRecord): void {
+    const unlocked = canDownloadFinalFiles(brief);
+    if (!unlocked || !isVerifiedClientIdentity(currentUser) || !isClientRecordOwner(brief, currentUser)) {
+      if (deliverablesUnsub) {
+        deliverablesUnsub();
+        deliverablesUnsub = null;
+      }
+      subscribedDeliverablesBriefId = null;
+      currentDeliverablesList = [];
+      return;
+    }
+
+    if (subscribedDeliverablesBriefId === brief.id && deliverablesUnsub) {
+      return;
+    }
+
+    if (deliverablesUnsub) {
+      deliverablesUnsub();
+      deliverablesUnsub = null;
+    }
+
+    subscribedDeliverablesBriefId = brief.id;
+    const filesCol = collection(db, 'briefs', brief.id, 'files');
+    const delivQuery = query(
+      filesCol,
+      where('clientUid', '==', currentUser.uid),
+      where('category', '==', 'deliverable')
+    );
+
+    deliverablesUnsub = onSnapshot(
+      delivQuery,
+      (snap) => {
+        const files: BriefFileRecord[] = [];
+        snap.forEach((docSnap) => {
+          files.push(mapBriefFileDoc(docSnap.id, docSnap.data() as Record<string, unknown>, brief));
+        });
+        files.sort((a, b) => {
+          const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+          const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+          return tB - tA;
+        });
+        currentDeliverablesList = files;
+
+        const activeBrief = briefs.find((b) => b.id === brief.id) || brief;
+        const stillUnlocked = canDownloadFinalFiles(activeBrief);
+        renderDeliverablesCollection(
+          deliverableFilesListEl,
+          stillUnlocked ? currentDeliverablesList : [],
+          activeBrief
+        );
+        if (studioDeliverablesPanel) {
+          studioDeliverablesPanel.classList.toggle('hidden', !stillUnlocked);
+        }
+        const downloadAllWrap = document.getElementById('deliverablesDownloadAllWrap');
+        if (downloadAllWrap) {
+          downloadAllWrap.classList.toggle(
+            'hidden',
+            !stillUnlocked || currentDeliverablesList.length === 0
+          );
+        }
+      },
+      (error) => {
+        if (detailFilesErrorEl) {
+          detailFilesErrorEl.classList.remove('hidden');
+          detailFilesErrorEl.textContent =
+            'Unable to load final deliverables right now. Please refresh or retry sync.';
+        }
+        logSnapshotErrorSafely(error, OperationType.LIST, `briefs/${brief.id}/files(deliverable)`);
+      }
+    );
+  }
+
   function subscribeToBriefFilesAndMessages(brief: BriefRecord): void {
     if (filesUnsub) {
       filesUnsub();
       filesUnsub = null;
+    }
+    if (proofPreviewUnsub) {
+      proofPreviewUnsub();
+      proofPreviewUnsub = null;
+    }
+    if (deliverablesUnsub) {
+      deliverablesUnsub();
+      deliverablesUnsub = null;
     }
     if (messagesUnsub) {
       messagesUnsub();
       messagesUnsub = null;
     }
     subscribedBriefId = null;
+    subscribedDeliverablesBriefId = null;
+    currentDeliverablesList = [];
+    currentProofPreviewFiles = [];
+    currentReferenceFilesList = [];
+    currentRevisionRequestCount = 0;
     messageNodeMap.clear();
+    if (detailFilesErrorEl) detailFilesErrorEl.classList.add('hidden');
+    if (detailMessagesErrorEl) detailMessagesErrorEl.classList.add('hidden');
     if (messagesListEl) {
-      messagesListEl.innerHTML = '';
+      messagesListEl.innerHTML =
+        '<div data-loading-messages="true" class="p-6 text-center text-xs text-[#567365]"><i class="fa-solid fa-circle-notch fa-spin mr-1.5 text-[#17b978]" aria-hidden="true"></i>Loading messages...</div>';
     }
-    if (!currentUser) return;
+    if (!isVerifiedClientIdentity(currentUser) || !isClientRecordOwner(brief, currentUser)) return;
 
     subscribedBriefId = brief.id;
 
-    // 1. Files Subcollection Listener
+    // 1A. Reference Files Listener (client-accessible reference attachments only)
     let initialFilesSnapshotDone = false;
     const filesCol = collection(db, 'briefs', brief.id, 'files');
-    const filesQuery = query(filesCol, where('clientUid', '==', currentUser.uid));
+    const refFilesQuery = query(
+      filesCol,
+      where('clientUid', '==', currentUser.uid),
+      where('category', '==', 'reference')
+    );
 
     filesUnsub = onSnapshot(
-      filesQuery,
+      refFilesQuery,
       (snap) => {
+        if (detailFilesErrorEl) detailFilesErrorEl.classList.add('hidden');
         if (!initialFilesSnapshotDone) {
           initialFilesSnapshotDone = true;
         } else {
@@ -2935,71 +3575,84 @@ function initClientPortalDashboard(): void {
             if (change.type === 'added') {
               const fd = change.doc.data();
               if (fd.uploadedByUid && currentUser && fd.uploadedByUid !== currentUser.uid) {
-                const isDeliv = fd.category === 'deliverable';
-                const notifType: NotificationType = isDeliv ? 'deliverable' : 'file_upload';
                 showPortalToastNotification({
-                  title: isDeliv ? 'New deliverable uploaded' : 'New file shared',
+                  title: 'New file shared',
                   body: `${fd.name || 'Artwork file'} added to “${brief.title}”.`,
-                  type: notifType,
+                  type: 'file_upload',
                   status: normalizeBriefStatus(brief.status),
                   briefId: brief.id,
-                  dedupeKey: `brief-update:${brief.id}:${brief.status}:${notifType}`,
+                  dedupeKey: `brief-update:${brief.id}:${brief.status}:file_upload`,
                 });
               }
             }
           });
         }
 
-        const allFiles: BriefFileRecord[] = [];
+        const referenceFiles: BriefFileRecord[] = [];
         snap.forEach((docSnap) => {
-          const d = docSnap.data();
-          allFiles.push({
-            id: docSnap.id,
-            briefId: d.briefId || brief.id,
-            clientUid: d.clientUid || brief.clientUid,
-            uploadedByUid: d.uploadedByUid || '',
-            uploadedByRole: d.uploadedByRole === 'admin' ? 'admin' : 'client',
-            category: d.category === 'deliverable' ? 'deliverable' : 'reference',
-            name: d.name || 'File',
-            sizeBytes: d.sizeBytes || 0,
-            contentType: d.contentType || '',
-            downloadUrl: d.downloadUrl || '#',
-            storagePath: d.storagePath || '',
-            createdAt: d.createdAt || null,
-          });
+          referenceFiles.push(
+            mapBriefFileDoc(docSnap.id, docSnap.data() as Record<string, unknown>, brief)
+          );
         });
-
-        allFiles.sort((a, b) => {
+        referenceFiles.sort((a, b) => {
           const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
           const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
           return tB - tA;
         });
 
-        const referenceFiles = allFiles.filter((f) => f.category === 'reference');
-        currentDeliverablesList = allFiles.filter((f) => f.category === 'deliverable');
         currentReferenceFilesList = referenceFiles;
-
         renderReferenceFilesCollection(
           referenceFilesListEl,
           referenceFiles,
           'No reference files uploaded yet.'
         );
-        renderDeliverablesCollection(
-          deliverableFilesListEl,
-          currentDeliverablesList,
-          brief.status
-        );
-        if (studioDeliverablesPanel) {
-          studioDeliverablesPanel.classList.toggle(
-            'hidden',
-            brief.status !== 'Order Delivered' && brief.status !== 'Order Completed'
-          );
-        }
       },
       (error) => {
-        handleFirestoreError(error, OperationType.LIST, `briefs/${brief.id}/files`);
+        if (detailFilesErrorEl) {
+          detailFilesErrorEl.classList.remove('hidden');
+          detailFilesErrorEl.textContent =
+            'Unable to load reference files right now. Please check your connection.';
+        }
+        logSnapshotErrorSafely(error, OperationType.LIST, `briefs/${brief.id}/files(reference)`);
       }
     );
+
+    // 1B. Watermarked Proof Preview Listener (proof_preview docs only; NEVER raw deliverables)
+    const proofPreviewQuery = query(
+      filesCol,
+      where('clientUid', '==', currentUser.uid),
+      where('category', '==', 'proof_preview')
+    );
+
+    proofPreviewUnsub = onSnapshot(
+      proofPreviewQuery,
+      (snap) => {
+        const previews: BriefFileRecord[] = [];
+        snap.forEach((docSnap) => {
+          previews.push(
+            mapBriefFileDoc(docSnap.id, docSnap.data() as Record<string, unknown>, brief)
+          );
+        });
+        previews.sort((a, b) => {
+          const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+          const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+          return tB - tA;
+        });
+        currentProofPreviewFiles = previews;
+        const activeBrief = briefs.find((b) => b.id === brief.id) || brief;
+        renderProofApprovalSection(activeBrief);
+      },
+      (error) => {
+        logSnapshotErrorSafely(
+          error,
+          OperationType.LIST,
+          `briefs/${brief.id}/files(proof_preview)`
+        );
+      }
+    );
+
+    // 1C. Gated Deliverables Listener (attached ONLY once delivery accepted + payment verified)
+    syncDeliverablesSubscription(brief);
 
     // 2. Real-Time Messages Subcollection Listener (incremental docChanges append)
     let initialMessagesSnapshotDone = false;
@@ -3009,6 +3662,29 @@ function initClientPortalDashboard(): void {
     messagesUnsub = onSnapshot(
       msgsQuery,
       (snap) => {
+        if (detailMessagesErrorEl) detailMessagesErrorEl.classList.add('hidden');
+        if (messagesListEl) {
+          messagesListEl.querySelector('[data-loading-messages]')?.remove();
+        }
+        currentRevisionRequestCount = snap.docs.filter(
+          (docSnap) => docSnap.data().kind === 'revision_request'
+        ).length;
+
+        const activeBrief = briefs.find((b) => b.id === brief.id) || brief;
+        if (detailRevisionsEl) {
+          const allowance = computeRevisionAllowance(
+            activeBrief.numberOfRevisions,
+            currentRevisionRequestCount,
+            isRevisionStageStatus(activeBrief.status) ||
+              Boolean(activeBrief.revisionNote || activeBrief.revisionFeedback)
+          );
+          if (activeBrief.numberOfRevisions) {
+            detailRevisionsEl.textContent = allowance.displayText;
+            detailRevisionsEl.className = 'mt-0.5 text-sm sm:text-[15px] font-medium text-[#0f3325]';
+          }
+        }
+        renderProofApprovalSection(activeBrief);
+
         if (!messagesListEl) return;
 
         let hasNewAddition = false;
@@ -3096,7 +3772,15 @@ function initClientPortalDashboard(): void {
         }
       },
       (error) => {
-        handleFirestoreError(error, OperationType.LIST, `briefs/${brief.id}/messages`);
+        if (messagesListEl) {
+          messagesListEl.querySelector('[data-loading-messages]')?.remove();
+        }
+        if (detailMessagesErrorEl) {
+          detailMessagesErrorEl.classList.remove('hidden');
+          detailMessagesErrorEl.textContent =
+            'Unable to load messages right now. Please check your connection and try again.';
+        }
+        logSnapshotErrorSafely(error, OperationType.LIST, `briefs/${brief.id}/messages`);
       }
     );
   }
@@ -3153,15 +3837,25 @@ function initClientPortalDashboard(): void {
   function renderDeliverablesCollection(
     container: HTMLElement | null,
     files: BriefFileRecord[],
-    status: string
+    briefOrStatus: BriefRecord | string
   ): void {
     if (!container) return;
     container.innerHTML = '';
 
-    if (!files.length) {
+    const briefObj = typeof briefOrStatus === 'string' ? null : briefOrStatus;
+    const status = briefObj ? briefObj.status : (briefOrStatus as string);
+    const isApproved = briefObj
+      ? isDeliveryAccepted(briefObj)
+      : status === 'Order Completed' || status === 'Files Delivered';
+    const isPaid = briefObj ? isOrderPaymentVerified(briefObj) : false;
+    const isUnlocked = briefObj ? canDownloadFinalFiles(briefObj) : false;
+
+    if (!isUnlocked || !files.length) {
       const emptyP = document.createElement('p');
       emptyP.className = 'text-xs text-[#567365] py-2';
-      emptyP.textContent = 'Deliverables will appear here when ready.';
+      emptyP.textContent = isUnlocked
+        ? 'Final print-ready files will appear here once uploaded by the studio.'
+        : 'Final file downloads remain hidden until admin verifies payment and you accept delivery.';
       container.appendChild(emptyP);
       return;
     }
@@ -3173,31 +3867,43 @@ function initClientPortalDashboard(): void {
 
       const left = document.createElement('div');
       left.className = 'flex items-center gap-3 min-w-0 cursor-pointer flex-1';
-      left.innerHTML = `
-        <div class="w-10 h-10 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
-          <i class="fa-solid fa-box-archive text-sm"></i>
-        </div>
-        <div class="min-w-0 flex-1">
-          <p class="font-bold text-[#0f3325] truncate">${f.name}</p>
-          <p class="text-[10px] text-[#567365] mt-0.5">${formatFileSize(f.sizeBytes)} · Final Print Deliverable</p>
-        </div>
-      `;
+
+      const iconWrap = document.createElement('div');
+      iconWrap.className =
+        'w-10 h-10 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0';
+      iconWrap.innerHTML = '<i class="fa-solid fa-box-archive text-sm"></i>';
+
+      const infoWrap = document.createElement('div');
+      infoWrap.className = 'min-w-0 flex-1';
+      const titleP = document.createElement('p');
+      titleP.className = 'font-bold text-[#0f3325] truncate';
+      titleP.textContent = f.name;
+      const metaP = document.createElement('p');
+      metaP.className = 'text-[10px] text-[#567365] mt-0.5';
+      metaP.textContent = isUnlocked
+        ? `${formatFileSize(f.sizeBytes)} · Print-Ready Final File`
+        : isApproved && !isPaid
+        ? `${formatFileSize(f.sizeBytes)} · Locked until admin verifies payment`
+        : `${formatFileSize(f.sizeBytes)} · Watermarked Proof Preview`;
+      infoWrap.append(titleP, metaP);
+      left.append(iconWrap, infoWrap);
+
       left.addEventListener('click', () => {
-        openFilePreviewModal(f, status);
+        openFilePreviewModal(f, briefObj || status);
       });
 
       const rightActions = document.createElement('div');
       rightActions.className = 'flex items-center gap-2 shrink-0';
 
-      if (status === 'Order Completed') {
-        // Step 3: Direct download button + view button
+      if (isUnlocked) {
+        // Unlocked ONLY once proof is approved AND order is marked paid in Firestore
         const viewBtn = document.createElement('button');
         viewBtn.type = 'button';
         viewBtn.className =
           'px-3 py-1.5 rounded-full bg-[#f4fbf7] hover:bg-[#eefaf3] border border-[#b9d7c7] text-[#0f3325] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer';
         viewBtn.innerHTML = '<i class="fa-solid fa-eye text-[11px] text-[#0b7a4b]"></i><span>View</span>';
         viewBtn.addEventListener('click', () => {
-          openFilePreviewModal(f, status);
+          openFilePreviewModal(f, briefObj || status);
         });
 
         const dlBtn = document.createElement('a');
@@ -3212,14 +3918,14 @@ function initClientPortalDashboard(): void {
         rightActions.appendChild(viewBtn);
         rightActions.appendChild(dlBtn);
       } else {
-        // Step 2: Previews only! Show "View File" option
+        // Watermarked preview only until approved + marked paid
         const viewBtn = document.createElement('button');
         viewBtn.type = 'button';
         viewBtn.className =
           'px-3.5 py-1.5 rounded-full bg-[#ffffff] hover:bg-[#eefaf3] border border-[#8ccaa9] hover:border-[#17b978] text-[#0f3325] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978]';
-        viewBtn.innerHTML = '<i class="fa-solid fa-eye text-[11px] text-[#0b7a4b]"></i><span>View File</span>';
+        viewBtn.innerHTML = '<i class="fa-solid fa-eye text-[11px] text-[#0b7a4b]"></i><span>View Proof</span>';
         viewBtn.addEventListener('click', () => {
-          openFilePreviewModal(f, status);
+          openFilePreviewModal(f, briefObj || status);
         });
         rightActions.appendChild(viewBtn);
       }
@@ -3319,7 +4025,193 @@ function initClientPortalDashboard(): void {
   // Deliverables 3-Step Workflow & Modal Controllers
   // ==========================================================================
 
-  function openFilePreviewModal(file: BriefFileRecord, status: string): void {
+  function renderProofApprovalSection(brief: BriefRecord): void {
+    const section = document.getElementById('clientProofApprovalSection');
+    const subtextEl = document.getElementById('proofApprovalSubtext');
+    const stateLabelEl = document.getElementById('proofApprovalStateLabel');
+    const revisionsBadgeEl = document.getElementById('proofRevisionsRemainingBadge');
+    const previewStage = document.getElementById('proofPreviewStage');
+    const proofImg = document.getElementById('proofWatermarkedImg') as HTMLImageElement | null;
+    const proofFallback = document.getElementById('proofPreviewFallback');
+    const fallbackTitle = document.getElementById('proofFallbackTitle');
+    const fallbackMeta = document.getElementById('proofFallbackMeta');
+    const watermarkOverlay = document.getElementById('proofWatermarkOverlay');
+    const expandBtn = document.getElementById('proofExpandModalBtn') as HTMLButtonElement | null;
+    const actionsWrap = document.getElementById('proofReviewActions');
+    const requestRevBtn = document.getElementById('proofRequestRevisionBtn') as HTMLButtonElement | null;
+    const revisionFormEl = document.getElementById('proofRevisionForm') as HTMLFormElement | null;
+    const paymentBanner = document.getElementById('proofPaymentStatusBanner');
+    const paymentTitle = document.getElementById('proofPaymentStatusTitle');
+    const paymentDesc = document.getElementById('proofPaymentStatusDesc');
+    const payNowLink = document.getElementById('proofPayNowLink') as HTMLAnchorElement | null;
+    const feedbackEl = document.getElementById('proofActionFeedback');
+    if (!section) return;
+
+    const isReadyForReview = isReviewStageStatus(brief.status);
+    const isApproved = isDeliveryAccepted(brief);
+    const isUnlocked = canDownloadFinalFiles(brief);
+    const revAllowance = computeRevisionAllowance(
+      brief.numberOfRevisions,
+      currentRevisionRequestCount,
+      isRevisionStageStatus(brief.status) || Boolean(brief.revisionNote || brief.revisionFeedback)
+    );
+
+    if (revisionsBadgeEl) {
+      if (revAllowance.remainingLabel) {
+        revisionsBadgeEl.textContent = revAllowance.remainingLabel;
+        revisionsBadgeEl.classList.remove('hidden');
+      } else {
+        revisionsBadgeEl.textContent = '';
+        revisionsBadgeEl.classList.add('hidden');
+      }
+    }
+
+    if (!isReadyForReview && !isApproved) {
+      section.classList.add('hidden');
+      revisionFormEl?.classList.add('hidden');
+      paymentBanner?.classList.add('hidden');
+      if (feedbackEl) feedbackEl.classList.add('hidden');
+      return;
+    }
+
+    section.classList.remove('hidden');
+
+    // Locate watermarked proof preview source ONLY (proofUrl / proofImageUrl OR proof_preview subcollection files).
+    // NEVER fall back to unwatermarked original deliverable files pre-acceptance.
+    const dedicatedProofUrl = resolveProofPreviewUrl(brief);
+    const proofPreviewDocUrl = currentProofPreviewFiles.find((f) =>
+      isValidExternalHttpsUrl(f.downloadUrl)
+    )?.downloadUrl;
+    const safeProofUrl = dedicatedProofUrl || proofPreviewDocUrl || '';
+
+    if (previewStage) {
+      if (isReadyForReview || safeProofUrl) {
+        previewStage.classList.remove('hidden');
+        if (proofImg && safeProofUrl) {
+          proofImg.src = safeProofUrl;
+          proofImg.alt = `Watermarked proof preview for ${brief.title}`;
+          proofImg.oncontextmenu = () => false;
+          proofImg.classList.remove('hidden');
+          proofFallback?.classList.add('hidden');
+        } else {
+          proofImg?.classList.add('hidden');
+          if (proofImg) proofImg.removeAttribute('src');
+          proofFallback?.classList.remove('hidden');
+          if (fallbackTitle) {
+            fallbackTitle.textContent = 'Watermarked Proof Ready for Review';
+          }
+          if (fallbackMeta) {
+            fallbackMeta.textContent =
+              'Inspect the watermarked proof preview before accepting delivery or requesting a revision. Final files remain locked until delivery is accepted and payment is verified.';
+          }
+        }
+        watermarkOverlay?.classList.toggle('hidden', isUnlocked);
+
+        if (expandBtn) {
+          const canExpand = Boolean(safeProofUrl);
+          expandBtn.classList.toggle('hidden', !canExpand);
+          expandBtn.onclick = () => {
+            if (!safeProofUrl) return;
+            openFilePreviewModal(
+              {
+                id: 'proof_preview',
+                briefId: brief.id,
+                clientUid: brief.clientUid,
+                uploadedByUid: '',
+                uploadedByRole: 'admin',
+                category: 'proof_preview',
+                name: `${brief.orderNumber} Watermarked Proof Preview`,
+                sizeBytes: 0,
+                contentType: 'image/png',
+                downloadUrl: safeProofUrl,
+                storagePath: '',
+                createdAt: brief.updatedAt,
+              },
+              brief
+            );
+          };
+        }
+      } else {
+        previewStage.classList.add('hidden');
+      }
+    }
+
+    if (isReadyForReview) {
+      if (stateLabelEl) {
+        stateLabelEl.textContent = getBriefCardStatusLabel(brief.status);
+        stateLabelEl.className = 'text-xs font-semibold text-[#854d0e] whitespace-nowrap shrink-0';
+      }
+      if (subtextEl) {
+        subtextEl.textContent =
+          'Inspect only the watermarked proof preview below, then Accept Delivery or Request Revision.';
+      }
+      actionsWrap?.classList.remove('hidden');
+      if (requestRevBtn) {
+        const disabled = !revAllowance.canRequestRevision || isRevisionStageStatus(brief.status);
+        requestRevBtn.disabled = disabled;
+        requestRevBtn.classList.toggle('opacity-50', disabled);
+        requestRevBtn.classList.toggle('cursor-not-allowed', disabled);
+        requestRevBtn.title = disabled
+          ? 'All included revisions for this order have been used.'
+          : 'Request changes to this proof';
+      }
+      if (!revAllowance.canRequestRevision) {
+        revisionFormEl?.classList.add('hidden');
+      }
+      paymentBanner?.classList.add('hidden');
+    } else {
+      actionsWrap?.classList.add('hidden');
+      revisionFormEl?.classList.add('hidden');
+
+      if (isUnlocked) {
+        if (stateLabelEl) {
+          stateLabelEl.textContent = 'Completed & Paid';
+          stateLabelEl.className = 'text-xs font-semibold text-[#0b7a4b] whitespace-nowrap shrink-0';
+        }
+        if (subtextEl) {
+          subtextEl.textContent =
+            'Delivery accepted and payment verified. Your final print-ready files are unlocked below.';
+        }
+        if (paymentBanner && paymentTitle && paymentDesc) {
+          paymentBanner.className =
+            'p-4 rounded-2xl border border-[#86d5ab] bg-[#eefaf3] text-xs space-y-1.5';
+          paymentTitle.textContent = 'Final Print-Ready Files Unlocked';
+          paymentDesc.textContent =
+            'Payment has been verified by the admin and delivery has been accepted. Download your final files below.';
+          payNowLink?.classList.add('hidden');
+        }
+      } else {
+        if (stateLabelEl) {
+          stateLabelEl.textContent = 'Payment Pending';
+          stateLabelEl.className = 'text-xs font-semibold text-[#c2410c] whitespace-nowrap shrink-0';
+        }
+        if (subtextEl) {
+          subtextEl.textContent =
+            'Delivery accepted. Final print-ready downloads remain locked until admin manually verifies payment.';
+        }
+        if (paymentBanner && paymentTitle && paymentDesc) {
+          paymentBanner.className =
+            'p-4 rounded-2xl border border-[#ead7a8] bg-[#fffaf0] text-xs space-y-2.5';
+          paymentTitle.textContent = 'Delivery Accepted — Awaiting Admin Payment Verification';
+          paymentDesc.textContent =
+            'Your delivery acceptance is recorded. Final file downloads stay hidden until the studio admin manually verifies payment.';
+          if (payNowLink) {
+            if (isValidPaymentUrl(brief.paymentLink)) {
+              payNowLink.href = brief.paymentLink;
+              const payLabel = payNowLink.querySelector('span');
+              if (payLabel) payLabel.textContent = 'Pay Now';
+              payNowLink.classList.remove('hidden');
+            } else {
+              payNowLink.removeAttribute('href');
+              payNowLink.classList.add('hidden');
+            }
+          }
+        }
+      }
+    }
+  }
+
+  function openFilePreviewModal(file: BriefFileRecord, briefOrStatus: BriefRecord | string): void {
     const modal = document.getElementById('filePreviewModal');
     const nameEl = document.getElementById('modalPreviewFileName');
     const metaEl = document.getElementById('modalPreviewMeta');
@@ -3327,17 +4219,21 @@ function initClientPortalDashboard(): void {
     const dlLink = document.getElementById('modalPreviewDownloadLink') as HTMLAnchorElement | null;
     if (!modal || !nameEl || !bodyEl) return;
 
+    const briefObj = typeof briefOrStatus === 'string' ? null : briefOrStatus;
+    const isUnlocked = briefObj ? canDownloadFinalFiles(briefObj) : false;
+
     nameEl.textContent = file.name;
     if (metaEl) {
       metaEl.textContent = `${formatFileSize(file.sizeBytes)} · ${formatRelativeOrDate(file.createdAt)}`;
     }
 
     if (dlLink) {
-      if (status === 'Order Completed') {
+      if (isUnlocked && isValidExternalHttpsUrl(file.downloadUrl)) {
         dlLink.href = file.downloadUrl;
         dlLink.setAttribute('download', file.name);
         dlLink.classList.remove('hidden');
       } else {
+        dlLink.removeAttribute('href');
         dlLink.classList.add('hidden');
       }
     }
@@ -3351,12 +4247,18 @@ function initClientPortalDashboard(): void {
 
     bodyEl.innerHTML = '';
     if (isImg) {
+      const stage = document.createElement('div');
+      stage.className = 'relative inline-block max-w-full overflow-hidden rounded-xl select-none';
       const img = document.createElement('img');
       img.src = file.downloadUrl;
       img.alt = file.name;
-      img.className = 'max-h-[65vh] max-w-full object-contain rounded-xl shadow-md';
-      bodyEl.appendChild(img);
-    } else if (isPdf) {
+      img.referrerPolicy = 'no-referrer';
+      img.draggable = false;
+      img.oncontextmenu = () => false;
+      img.className = 'max-h-[65vh] max-w-full object-contain rounded-xl shadow-md pointer-events-none select-none';
+      stage.appendChild(img);
+      bodyEl.appendChild(stage);
+    } else if (isPdf && isUnlocked) {
       const iframe = document.createElement('iframe');
       iframe.src = `${file.downloadUrl}#toolbar=0`;
       iframe.className = 'w-full h-[65vh] rounded-xl border border-[#d4e6dc]';
@@ -3364,20 +4266,19 @@ function initClientPortalDashboard(): void {
     } else {
       const card = document.createElement('div');
       card.className = 'p-8 text-center space-y-3';
-      card.innerHTML = `
-        <div class="w-16 h-16 rounded-2xl bg-[#eefaf3] border border-[#a7dfc0] text-[#0b7a4b] mx-auto flex items-center justify-center">
-          <i class="fa-solid fa-box-archive text-2xl"></i>
-        </div>
-        <h4 class="font-display text-base font-bold text-[#0f3325]">${file.name}</h4>
-        <p class="text-xs text-[#567365] max-w-sm mx-auto">
-          Production artwork file (${formatFileSize(file.sizeBytes)}).
-          ${
-            status === 'Order Completed'
-              ? 'Click the Download button above to download and inspect this file in your design software.'
-              : 'File preview is ready. Accept the delivery to unlock full-resolution production file download.'
-          }
-        </p>
-      `;
+      const iconBox = document.createElement('div');
+      iconBox.className =
+        'w-16 h-16 rounded-2xl bg-[#eefaf3] border border-[#a7dfc0] text-[#0b7a4b] mx-auto flex items-center justify-center';
+      iconBox.innerHTML = '<i class="fa-solid fa-box-archive text-2xl"></i>';
+      const heading = document.createElement('h4');
+      heading.className = 'font-display text-base font-bold text-[#0f3325]';
+      heading.textContent = file.name;
+      const descP = document.createElement('p');
+      descP.className = 'text-xs text-[#567365] max-w-sm mx-auto';
+      descP.textContent = isUnlocked
+        ? `Production artwork file (${formatFileSize(file.sizeBytes)}). Click the Download button above to inspect this file.`
+        : 'Proof preview only. Final print-ready downloads stay locked until admin verifies payment and you accept delivery.';
+      card.append(iconBox, heading, descP);
       bodyEl.appendChild(card);
     }
 
@@ -3386,7 +4287,20 @@ function initClientPortalDashboard(): void {
   }
 
   function openRequestRevisionModal(brief: BriefRecord): void {
-    if (brief.status !== 'Order Delivered') return;
+    if (!isReviewStageStatus(brief.status)) return;
+    const revAllowance = computeRevisionAllowance(
+      brief.numberOfRevisions,
+      currentRevisionRequestCount,
+      Boolean(brief.revisionNote || brief.revisionFeedback)
+    );
+    if (!revAllowance.canRequestRevision) {
+      const feedbackEl = document.getElementById('proofActionFeedback');
+      if (feedbackEl) {
+        feedbackEl.textContent = 'No included revisions remain on this order.';
+        feedbackEl.className = 'text-xs font-medium text-[#b91c1c] block';
+      }
+      return;
+    }
     const modal = document.getElementById('requestRevisionModal');
     const briefName = document.getElementById('modalRevisionBriefName');
     const statusBadge = document.getElementById('modalRevisionStatusBadge');
@@ -3399,7 +4313,7 @@ function initClientPortalDashboard(): void {
     if (briefName) briefName.textContent = brief.title;
     if (statusBadge) statusBadge.textContent = brief.status;
     if (textarea) textarea.value = '';
-    if (counter) counter.textContent = '0 / 2000 characters';
+    if (counter) counter.textContent = '0 / 1000 characters';
     if (fileInput) fileInput.value = '';
     if (errorEl) {
       errorEl.textContent = '';
@@ -3412,7 +4326,7 @@ function initClientPortalDashboard(): void {
   }
 
   function openAcceptDeliveryModal(brief: BriefRecord): void {
-    if (brief.status !== 'Order Delivered') return;
+    if (!isReviewStageStatus(brief.status)) return;
     const modal = document.getElementById('acceptDeliveryModal');
     const briefName = document.getElementById('modalAcceptBriefName');
     const checkbox = document.getElementById('modalAcceptCheckbox') as HTMLInputElement | null;
@@ -3434,6 +4348,10 @@ function initClientPortalDashboard(): void {
 
   async function downloadAllDeliverableFiles(): Promise<void> {
     if (!currentDeliverablesList || !currentDeliverablesList.length) return;
+    const activeBrief = briefs.find((b) => b.id === selectedBriefId);
+    if (!activeBrief || !canDownloadFinalFiles(activeBrief)) {
+      return;
+    }
     const label = document.getElementById('downloadAllBtnLabel');
     const btn = document.getElementById('downloadAllDeliverablesBtn') as HTMLButtonElement | null;
     if (btn) btn.disabled = true;
@@ -3476,8 +4394,35 @@ function initClientPortalDashboard(): void {
   // Trigger handlers for "View File", "Request Revision", and "Accept Delivery"
   const handleViewDeliverables = () => {
     const brief = briefs.find((b) => b.id === selectedBriefId);
-    if (!brief || !currentDeliverablesList.length) return;
-    openFilePreviewModal(currentDeliverablesList[0], brief.status);
+    if (!brief) return;
+    if (canDownloadFinalFiles(brief) && currentDeliverablesList.length > 0) {
+      openFilePreviewModal(currentDeliverablesList[0], brief);
+      return;
+    }
+    if (currentProofPreviewFiles.length > 0) {
+      openFilePreviewModal(currentProofPreviewFiles[0], brief);
+      return;
+    }
+    const safeProofUrl = resolveProofPreviewUrl(brief);
+    if (safeProofUrl) {
+      openFilePreviewModal(
+        {
+          id: 'proof_preview',
+          briefId: brief.id,
+          clientUid: brief.clientUid,
+          uploadedByUid: '',
+          uploadedByRole: 'admin',
+          category: 'proof_preview',
+          name: `${brief.orderNumber} Watermarked Proof Preview`,
+          sizeBytes: 0,
+          contentType: 'image/png',
+          downloadUrl: safeProofUrl,
+          storagePath: '',
+          createdAt: brief.updatedAt,
+        },
+        brief
+      );
+    }
   };
   previewDeliverablesBtn?.addEventListener('click', handleViewDeliverables);
   document.getElementById('panelPreviewDeliverablesBtn')?.addEventListener('click', handleViewDeliverables);
@@ -3499,7 +4444,438 @@ function initClientPortalDashboard(): void {
   document.getElementById('panelAcceptDeliveryBtn')?.addEventListener('click', handleOpenAccept);
 
   document.getElementById('downloadAllDeliverablesBtn')?.addEventListener('click', () => {
-    downloadAllDeliverableFiles();
+    void downloadAllDeliverableFiles();
+  });
+
+  // Optional Payment Confirmation Form Handlers (client cannot verify payment status)
+  togglePaymentConfirmBtn?.addEventListener('click', () => {
+    if (!paymentConfirmForm) return;
+    const isHidden = paymentConfirmForm.classList.contains('hidden');
+    paymentConfirmForm.classList.toggle('hidden', !isHidden);
+    if (paymentConfirmErrorEl) paymentConfirmErrorEl.classList.add('hidden');
+    if (isHidden) {
+      paymentConfirmRefInput?.focus();
+    }
+  });
+
+  paymentConfirmCancelBtn?.addEventListener('click', () => {
+    paymentConfirmForm?.classList.add('hidden');
+    if (paymentConfirmErrorEl) paymentConfirmErrorEl.classList.add('hidden');
+  });
+
+  paymentConfirmForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (isSubmittingPaymentConfirmation) return;
+
+    const brief = briefs.find((b) => b.id === selectedBriefId);
+    if (!brief || !isClientRecordOwner(brief, currentUser) || isOrderPaymentVerified(brief)) {
+      return;
+    }
+    const activeUser = currentUser;
+    if (!activeUser) return;
+
+    const receiptFile = paymentConfirmFileInput?.files?.[0] || null;
+    if (receiptFile) {
+      const fileCheck = validateClientUploadFile(receiptFile, { allowedKinds: 'receipt' });
+      if (!fileCheck.valid) {
+        if (paymentConfirmErrorEl) {
+          paymentConfirmErrorEl.textContent = fileCheck.error;
+          paymentConfirmErrorEl.classList.remove('hidden');
+        }
+        return;
+      }
+    }
+
+    const sanitized = sanitizePaymentConfirmationInput(
+      paymentConfirmRefInput?.value || '',
+      paymentConfirmNoteInput?.value || '',
+      Boolean(receiptFile)
+    );
+    if (!sanitized.valid) {
+      if (paymentConfirmErrorEl) {
+        paymentConfirmErrorEl.textContent = sanitized.error;
+        paymentConfirmErrorEl.classList.remove('hidden');
+      }
+      paymentConfirmRefInput?.focus();
+      return;
+    }
+
+    isSubmittingPaymentConfirmation = true;
+    if (paymentConfirmSubmitBtn) paymentConfirmSubmitBtn.disabled = true;
+    if (paymentConfirmSubmitLabel) paymentConfirmSubmitLabel.textContent = 'Submitting...';
+    if (paymentConfirmErrorEl) paymentConfirmErrorEl.classList.add('hidden');
+
+    try {
+      let attachmentName = '';
+      let attachmentUrl = '';
+      if (receiptFile) {
+        const uploaded = await uploadFileToPortalStorage(
+          receiptFile,
+          brief.clientUid,
+          brief.id,
+          'reference'
+        );
+        attachmentName = receiptFile.name.slice(0, 200);
+        attachmentUrl = uploaded.downloadUrl.slice(0, 2000);
+
+        const fileId = generateSafeId('file');
+        await setDoc(doc(db, 'briefs', brief.id, 'files', fileId), {
+          briefId: brief.id,
+          clientUid: brief.clientUid,
+          uploadedByUid: activeUser.uid,
+          uploadedByRole: 'client',
+          category: 'reference',
+          name: attachmentName,
+          sizeBytes: Math.min(52428800, Math.max(0, receiptFile.size || 0)),
+          contentType: (receiptFile.type || 'application/octet-stream').slice(0, 120),
+          downloadUrl: attachmentUrl,
+          storagePath: uploaded.storagePath.slice(0, 500),
+          createdAt: serverTimestamp(),
+        });
+      }
+
+      const { messageText, lastUpdateSummary } = buildClientPaymentConfirmationMessage(
+        sanitized.reference,
+        sanitized.note,
+        attachmentName
+      );
+
+      const msgId = generateSafeId('msg');
+      const batch = writeBatch(db);
+      batch.set(doc(db, 'briefs', brief.id, 'messages', msgId), {
+        briefId: brief.id,
+        clientUid: brief.clientUid,
+        senderUid: activeUser.uid,
+        senderName: (activeUser.displayName || 'Client').slice(0, 120),
+        senderRole: 'client',
+        kind: 'message',
+        text: messageText,
+        attachmentName,
+        attachmentUrl,
+        createdAt: serverTimestamp(),
+      });
+      if (brief.status !== 'Order Completed') {
+        batch.update(doc(db, 'briefs', brief.id), {
+          lastUpdateSummary,
+          updatedAt: serverTimestamp(),
+        });
+      }
+      await batch.commit();
+
+      await emitPortalNotification({
+        briefId: brief.id,
+        briefTitle: brief.title,
+        clientUid: brief.clientUid,
+        actorRole: 'client',
+        recipientRole: 'admin',
+        recipientUid: 'studio_admin',
+        type: 'status_update',
+        status: normalizeBriefStatus(brief.status),
+        title: 'Payment confirmation submitted',
+        body: `“${brief.title}”: ${lastUpdateSummary}`,
+      });
+
+      paymentConfirmForm.reset();
+      paymentConfirmForm.classList.add('hidden');
+      if (paymentConfirmedNotice) {
+        paymentConfirmedNotice.classList.remove('hidden');
+        if (paymentConfirmedNoticeText) {
+          paymentConfirmedNoticeText.textContent = `${lastUpdateSummary} Studio admin will manually verify your payment before production begins.`;
+        }
+      }
+      showToastNotification({
+        id: `payment-confirm-${brief.id}-${Date.now()}`,
+        variant: 'success',
+        title: 'Payment confirmation sent',
+        message: 'Your confirmation has been shared with the admin for manual verification.',
+        durationMs: 6000,
+      });
+    } catch (err) {
+      if (paymentConfirmErrorEl) {
+        paymentConfirmErrorEl.textContent =
+          'Could not submit payment confirmation. Please check your connection and try again.';
+        paymentConfirmErrorEl.classList.remove('hidden');
+      }
+      logSnapshotErrorSafely(err, OperationType.WRITE, `briefs/${brief.id}/messages`);
+    } finally {
+      isSubmittingPaymentConfirmation = false;
+      if (paymentConfirmSubmitBtn) paymentConfirmSubmitBtn.disabled = false;
+      if (paymentConfirmSubmitLabel) paymentConfirmSubmitLabel.textContent = 'Send Payment Confirmation';
+    }
+  });
+
+  // Inline Proof & Approval Workflow Handlers (Ready for Review)
+  const proofApproveUnlockBtn = document.getElementById('proofApproveUnlockBtn') as HTMLButtonElement | null;
+  const proofApproveUnlockLabel = document.getElementById('proofApproveUnlockLabel');
+  const proofRequestRevisionBtn = document.getElementById('proofRequestRevisionBtn') as HTMLButtonElement | null;
+  const proofRevisionForm = document.getElementById('proofRevisionForm') as HTMLFormElement | null;
+  const proofRevisionNoteInput = document.getElementById('proofRevisionNoteInput') as HTMLTextAreaElement | null;
+  const proofRevisionAttachment = document.getElementById('proofRevisionAttachment') as HTMLInputElement | null;
+  const proofRevisionCharCount = document.getElementById('proofRevisionCharCount');
+  const proofRevisionError = document.getElementById('proofRevisionError');
+  const proofRevisionCancelBtn = document.getElementById('proofRevisionCancelBtn') as HTMLButtonElement | null;
+  const proofRevisionSubmitBtn = document.getElementById('proofRevisionSubmitBtn') as HTMLButtonElement | null;
+  const proofRevisionSubmitLabel = document.getElementById('proofRevisionSubmitLabel');
+  const proofActionFeedback = document.getElementById('proofActionFeedback');
+
+  proofRequestRevisionBtn?.addEventListener('click', () => {
+    if (!proofRevisionForm) return;
+    const brief = briefs.find((b) => b.id === selectedBriefId);
+    if (brief) {
+      if (!isReviewStageStatus(brief.status) || isRevisionStageStatus(brief.status)) {
+        if (proofActionFeedback) {
+          proofActionFeedback.textContent = 'A revision is already in progress or not available at this stage.';
+          proofActionFeedback.className = 'text-xs font-medium text-[#dc2626] block';
+        }
+        return;
+      }
+      const allowance = computeRevisionAllowance(
+        brief.numberOfRevisions,
+        currentRevisionRequestCount,
+        isRevisionStageStatus(brief.status) || Boolean(brief.revisionNote || brief.revisionFeedback)
+      );
+      if (!allowance.canRequestRevision) {
+        if (proofActionFeedback) {
+          proofActionFeedback.textContent = 'No included revisions remain on this order.';
+          proofActionFeedback.className = 'text-xs font-medium text-[#dc2626] block';
+        }
+        return;
+      }
+    }
+    const isHidden = proofRevisionForm.classList.contains('hidden');
+    proofRevisionForm.classList.toggle('hidden', !isHidden);
+    if (proofRevisionError) proofRevisionError.classList.add('hidden');
+    if (isHidden) {
+      proofRevisionNoteInput?.focus();
+    }
+  });
+
+  proofRevisionCancelBtn?.addEventListener('click', () => {
+    proofRevisionForm?.classList.add('hidden');
+    if (proofRevisionError) proofRevisionError.classList.add('hidden');
+  });
+
+  proofRevisionNoteInput?.addEventListener('input', () => {
+    const len = proofRevisionNoteInput.value.length;
+    if (proofRevisionCharCount) proofRevisionCharCount.textContent = `${len} / 1000`;
+    if (len >= 5 && proofRevisionError) proofRevisionError.classList.add('hidden');
+  });
+
+  proofRevisionForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (isSubmittingRevision) return;
+    const brief = briefs.find((b) => b.id === selectedBriefId);
+    if (
+      !brief ||
+      !isClientRecordOwner(brief, currentUser) ||
+      !isReviewStageStatus(brief.status) ||
+      isRevisionStageStatus(brief.status)
+    ) {
+      return;
+    }
+    const activeUser = currentUser;
+    if (!activeUser) return;
+
+    const allowance = computeRevisionAllowance(
+      brief.numberOfRevisions,
+      currentRevisionRequestCount,
+      Boolean(brief.revisionNote || brief.revisionFeedback)
+    );
+    if (!allowance.canRequestRevision) {
+      if (proofRevisionError) {
+        proofRevisionError.textContent = 'All included revisions for this order have already been used.';
+        proofRevisionError.classList.remove('hidden');
+      }
+      return;
+    }
+
+    const sanitized = sanitizeRevisionNote(proofRevisionNoteInput?.value || '');
+    if (!sanitized.valid) {
+      if (proofRevisionError) {
+        proofRevisionError.textContent = sanitized.error;
+        proofRevisionError.classList.remove('hidden');
+      }
+      proofRevisionNoteInput?.focus();
+      return;
+    }
+
+    const revFile = proofRevisionAttachment?.files?.[0] || null;
+    if (revFile) {
+      const fileCheck = validateClientUploadFile(revFile);
+      if (!fileCheck.valid) {
+        if (proofRevisionError) {
+          proofRevisionError.textContent = fileCheck.error;
+          proofRevisionError.classList.remove('hidden');
+        }
+        return;
+      }
+    }
+
+    isSubmittingRevision = true;
+    if (proofRevisionSubmitBtn) proofRevisionSubmitBtn.disabled = true;
+    if (proofRevisionSubmitLabel) proofRevisionSubmitLabel.textContent = 'Submitting...';
+    if (proofRevisionError) proofRevisionError.classList.add('hidden');
+
+    try {
+      let attachmentUrl = '';
+      let attachmentName = '';
+      if (revFile) {
+        const uploadRes = await uploadFileToPortalStorage(
+          revFile,
+          brief.clientUid,
+          brief.id,
+          'reference'
+        );
+        attachmentUrl = uploadRes.downloadUrl.slice(0, 2000);
+        attachmentName = revFile.name.slice(0, 200);
+        const fileId = generateSafeId('file');
+        await setDoc(doc(db, 'briefs', brief.id, 'files', fileId), {
+          briefId: brief.id,
+          clientUid: brief.clientUid,
+          uploadedByUid: activeUser.uid,
+          uploadedByRole: 'client',
+          category: 'reference',
+          name: attachmentName,
+          sizeBytes: Math.min(52428800, Math.max(0, revFile.size || 0)),
+          contentType: (revFile.type || 'application/octet-stream').slice(0, 120),
+          downloadUrl: attachmentUrl,
+          storagePath: uploadRes.storagePath.slice(0, 500),
+          createdAt: serverTimestamp(),
+        });
+      }
+
+      const msgId = generateSafeId('msg');
+      const batch = writeBatch(db);
+      batch.update(doc(db, 'briefs', brief.id), {
+        ...buildClientRevisionUpdatePayload(sanitized.note),
+        updatedAt: serverTimestamp(),
+      });
+      batch.set(doc(db, 'briefs', brief.id, 'messages', msgId), {
+        briefId: brief.id,
+        clientUid: brief.clientUid,
+        senderUid: activeUser.uid,
+        senderName: (activeUser.displayName || 'Client').slice(0, 120),
+        senderRole: 'client',
+        kind: 'revision_request',
+        text: sanitized.note,
+        attachmentName,
+        attachmentUrl,
+        createdAt: serverTimestamp(),
+      });
+      await batch.commit();
+
+      await emitPortalNotification({
+        briefId: brief.id,
+        briefTitle: brief.title,
+        clientUid: brief.clientUid,
+        actorRole: 'client',
+        recipientRole: 'admin',
+        recipientUid: 'studio_admin',
+        type: 'revision_request',
+        status: 'Revision',
+        title: 'Proof revision requested',
+        body: `“${brief.title}” revision note: ${sanitized.note.slice(0, 140)}`,
+      });
+
+      proofRevisionForm.reset();
+      proofRevisionForm.classList.add('hidden');
+      if (proofRevisionCharCount) proofRevisionCharCount.textContent = '0 / 1000';
+      if (proofActionFeedback) {
+        proofActionFeedback.textContent = 'Revision request sent to Press Ready Art.';
+        proofActionFeedback.className = 'text-xs font-medium text-[#0b7a4b] block';
+      }
+      showToastNotification({
+        id: `proof-revision-${brief.id}-${Date.now()}`,
+        variant: 'info',
+        title: 'Revision requested',
+        message: 'Your feedback note was saved and sent to the studio team.',
+        durationMs: 5500,
+      });
+    } catch (err) {
+      if (proofRevisionError) {
+        proofRevisionError.textContent = 'Could not submit revision note. Please check your connection and retry.';
+        proofRevisionError.classList.remove('hidden');
+      }
+      logSnapshotErrorSafely(err, OperationType.UPDATE, `briefs/${brief.id}`);
+    } finally {
+      isSubmittingRevision = false;
+      if (proofRevisionSubmitBtn) proofRevisionSubmitBtn.disabled = false;
+      if (proofRevisionSubmitLabel) proofRevisionSubmitLabel.textContent = 'Submit Revision';
+    }
+  });
+
+  proofApproveUnlockBtn?.addEventListener('click', async () => {
+    if (isAcceptingDelivery) return;
+    const brief = briefs.find((b) => b.id === selectedBriefId);
+    if (!brief || !isClientRecordOwner(brief, currentUser) || !isReviewStageStatus(brief.status)) {
+      return;
+    }
+    const activeUser = currentUser;
+    if (!activeUser) return;
+
+    const isPaid = isOrderPaymentVerified(brief);
+    isAcceptingDelivery = true;
+    proofApproveUnlockBtn.disabled = true;
+    if (proofApproveUnlockLabel) proofApproveUnlockLabel.textContent = 'Accepting Delivery...';
+    if (proofActionFeedback) proofActionFeedback.classList.add('hidden');
+
+    try {
+      const msgId = generateSafeId('msg');
+      const batch = writeBatch(db);
+      batch.update(doc(db, 'briefs', brief.id), {
+        ...buildClientAcceptDeliveryPayload(isPaid),
+        proofApprovedAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      batch.set(doc(db, 'briefs', brief.id, 'messages', msgId), {
+        briefId: brief.id,
+        clientUid: brief.clientUid,
+        senderUid: activeUser.uid,
+        senderName: (activeUser.displayName || 'Client').slice(0, 120),
+        senderRole: 'client',
+        kind: 'delivery_note',
+        text: isPaid
+          ? 'Delivery accepted by client. Final print-ready files unlocked.'
+          : 'Delivery accepted by client. Final files remain locked until admin verifies payment.',
+        attachmentName: '',
+        attachmentUrl: '',
+        createdAt: serverTimestamp(),
+      });
+      await batch.commit();
+
+      await emitPortalNotification({
+        briefId: brief.id,
+        briefTitle: brief.title,
+        clientUid: brief.clientUid,
+        actorRole: 'client',
+        recipientRole: 'admin',
+        recipientUid: 'studio_admin',
+        type: 'delivery_accepted',
+        status: 'Order Completed',
+        title: 'Delivery accepted by client',
+        body: `“${brief.title}” delivery was accepted${isPaid ? ' (paid — final files unlocked).' : ' (awaiting payment verification).'}.`,
+      });
+
+      showToastNotification({
+        id: `proof-approved-${brief.id}`,
+        variant: 'success',
+        title: isPaid ? 'Delivery accepted & final files unlocked' : 'Delivery accepted',
+        message: isPaid
+          ? 'Your final print-ready files are now unlocked for download below.'
+          : 'Your acceptance is saved. Final downloads will unlock once admin verifies payment.',
+        durationMs: 6500,
+      });
+    } catch (err) {
+      if (proofActionFeedback) {
+        proofActionFeedback.textContent = 'Could not accept delivery. Please check your connection and retry.';
+        proofActionFeedback.className = 'text-xs font-medium text-[#dc2626] block';
+      }
+      logSnapshotErrorSafely(err, OperationType.UPDATE, `briefs/${brief.id}`);
+    } finally {
+      isAcceptingDelivery = false;
+      proofApproveUnlockBtn.disabled = false;
+      if (proofApproveUnlockLabel) proofApproveUnlockLabel.textContent = 'Accept Delivery';
+    }
   });
 
   // Modal 1: Request Revision Form Submission
@@ -3514,35 +4890,65 @@ function initClientPortalDashboard(): void {
   revisionModalText?.addEventListener('input', () => {
     const len = revisionModalText.value.length;
     if (revisionModalCount) {
-      revisionModalCount.textContent = `${len} / 2000 characters`;
+      revisionModalCount.textContent = `${len} / 1000 characters`;
     }
-    if (len >= 10 && revisionModalError) {
+    if (len >= 5 && revisionModalError) {
       revisionModalError.classList.add('hidden');
     }
   });
 
   revisionModalForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (isSubmittingRevision) return;
     const brief = briefs.find((b) => b.id === selectedBriefId);
-    if (!brief || !currentUser) return;
-    if (brief.status !== 'Order Delivered') {
+    if (!brief || !isClientRecordOwner(brief, currentUser)) return;
+    const activeUser = currentUser;
+    if (!activeUser) return;
+
+    if (!isReviewStageStatus(brief.status) || isRevisionStageStatus(brief.status)) {
       if (revisionModalError) {
-        revisionModalError.textContent = 'Revisions can only be requested after deliverables are ready for review.';
+        revisionModalError.textContent = 'Revisions can only be requested when the order is Delivered or Ready for Review.';
         revisionModalError.classList.remove('hidden');
       }
       return;
     }
 
-    const revText = revisionModalText?.value.trim() || '';
-    if (revText.length < 10) {
+    const allowance = computeRevisionAllowance(
+      brief.numberOfRevisions,
+      currentRevisionRequestCount,
+      Boolean(brief.revisionNote || brief.revisionFeedback)
+    );
+    if (!allowance.canRequestRevision) {
       if (revisionModalError) {
-        revisionModalError.textContent = 'Please provide at least 10 characters detailing the adjustments needed.';
+        revisionModalError.textContent = 'All included revisions for this order have already been used.';
+        revisionModalError.classList.remove('hidden');
+      }
+      return;
+    }
+
+    const sanitized = sanitizeRevisionNote(revisionModalText?.value || '');
+    if (!sanitized.valid) {
+      if (revisionModalError) {
+        revisionModalError.textContent = sanitized.error;
         revisionModalError.classList.remove('hidden');
       }
       revisionModalText?.focus();
       return;
     }
 
+    const file = revisionModalAttachment?.files?.[0] || null;
+    if (file) {
+      const fileCheck = validateClientUploadFile(file);
+      if (!fileCheck.valid) {
+        if (revisionModalError) {
+          revisionModalError.textContent = fileCheck.error;
+          revisionModalError.classList.remove('hidden');
+        }
+        return;
+      }
+    }
+
+    isSubmittingRevision = true;
     if (revisionModalSubmitBtn) revisionModalSubmitBtn.disabled = true;
     if (revisionModalSubmitText) revisionModalSubmitText.textContent = 'Submitting Revision...';
     if (revisionModalError) revisionModalError.classList.add('hidden');
@@ -3550,33 +4956,45 @@ function initClientPortalDashboard(): void {
     try {
       let attachmentUrl = '';
       let attachmentName = '';
-      const file = revisionModalAttachment?.files?.[0];
       if (file) {
-        const uploadRes = await uploadFileToPortalStorage(file, currentUser.uid, brief.id, 'reference');
-        attachmentUrl = uploadRes.downloadUrl;
-        attachmentName = file.name;
+        const uploadRes = await uploadFileToPortalStorage(file, activeUser.uid, brief.id, 'reference');
+        attachmentUrl = uploadRes.downloadUrl.slice(0, 2000);
+        attachmentName = file.name.slice(0, 200);
+        const fileId = generateSafeId('file');
+        await setDoc(doc(db, 'briefs', brief.id, 'files', fileId), {
+          briefId: brief.id,
+          clientUid: brief.clientUid,
+          uploadedByUid: activeUser.uid,
+          uploadedByRole: 'client',
+          category: 'reference',
+          name: attachmentName,
+          sizeBytes: Math.min(52428800, Math.max(0, file.size || 0)),
+          contentType: (file.type || 'application/octet-stream').slice(0, 120),
+          downloadUrl: attachmentUrl,
+          storagePath: uploadRes.storagePath.slice(0, 500),
+          createdAt: serverTimestamp(),
+        });
       }
 
-      const summary = `Client requested revision: ${revText.slice(0, 100)}`;
-      await updateDoc(doc(db, 'briefs', brief.id), {
-        status: 'Revision',
-        lastUpdateSummary: summary.slice(0, 300),
+      const msgId = generateSafeId('msg');
+      const batch = writeBatch(db);
+      batch.update(doc(db, 'briefs', brief.id), {
+        ...buildClientRevisionUpdatePayload(sanitized.note),
         updatedAt: serverTimestamp(),
       });
-
-      const msgId = generateSafeId('msg');
-      await setDoc(doc(db, 'briefs', brief.id, 'messages', msgId), {
+      batch.set(doc(db, 'briefs', brief.id, 'messages', msgId), {
         briefId: brief.id,
         clientUid: brief.clientUid,
-        senderUid: currentUser.uid,
-        senderName: currentUser.displayName || 'Client',
+        senderUid: activeUser.uid,
+        senderName: (activeUser.displayName || 'Client').slice(0, 120),
         senderRole: 'client',
         kind: 'revision_request',
-        text: revText.slice(0, 2000),
-        attachmentName: attachmentName.slice(0, 200),
-        attachmentUrl: attachmentUrl.slice(0, 2000),
+        text: sanitized.note,
+        attachmentName,
+        attachmentUrl,
         createdAt: serverTimestamp(),
       });
+      await batch.commit();
 
       await emitPortalNotification({
         briefId: brief.id,
@@ -3588,7 +5006,7 @@ function initClientPortalDashboard(): void {
         type: 'revision_request',
         status: 'Revision',
         title: 'Revision requested',
-        body: `“${brief.title}” revision: ${revText.slice(0, 120)}`,
+        body: `“${brief.title}” revision: ${sanitized.note.slice(0, 120)}`,
       });
       showPortalToastNotification({
         title: 'Revision request sent',
@@ -3611,8 +5029,9 @@ function initClientPortalDashboard(): void {
         revisionModalError.textContent = 'Could not submit revision request. Please check your connection and retry.';
         revisionModalError.classList.remove('hidden');
       }
-      handleFirestoreError(err, OperationType.UPDATE, `briefs/${brief.id}`);
+      logSnapshotErrorSafely(err, OperationType.UPDATE, `briefs/${brief.id}`);
     } finally {
+      isSubmittingRevision = false;
       if (revisionModalSubmitBtn) revisionModalSubmitBtn.disabled = false;
       if (revisionModalSubmitText) revisionModalSubmitText.textContent = 'Submit Revision Request';
     }
@@ -3628,11 +5047,15 @@ function initClientPortalDashboard(): void {
 
   acceptModalForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (isAcceptingDelivery) return;
     const brief = briefs.find((b) => b.id === selectedBriefId);
-    if (!brief || !currentUser) return;
-    if (brief.status !== 'Order Delivered') {
+    if (!brief || !isClientRecordOwner(brief, currentUser)) return;
+    const activeUser = currentUser;
+    if (!activeUser) return;
+
+    if (!isReviewStageStatus(brief.status)) {
       if (acceptModalError) {
-        acceptModalError.textContent = 'Order can only be accepted when deliverables are ready for review.';
+        acceptModalError.textContent = 'Order can only be accepted when deliverables are Delivered or Ready for Review.';
         acceptModalError.classList.remove('hidden');
       }
       return;
@@ -3640,41 +5063,45 @@ function initClientPortalDashboard(): void {
 
     if (!acceptModalCheckbox?.checked) {
       if (acceptModalError) {
-        acceptModalError.textContent = 'Please confirm that you have inspected the delivered artwork by checking the box.';
+        acceptModalError.textContent = 'Please confirm that you have inspected the watermarked artwork preview by checking the box.';
         acceptModalError.classList.remove('hidden');
       }
       return;
     }
 
+    isAcceptingDelivery = true;
     if (acceptModalSubmitBtn) acceptModalSubmitBtn.disabled = true;
     if (acceptModalSubmitText) acceptModalSubmitText.textContent = 'Confirming Approval...';
     if (acceptModalError) acceptModalError.classList.add('hidden');
 
+    const isPaid = isOrderPaymentVerified(brief);
+
     try {
       const notes = acceptModalNotes?.value.trim() || '';
-      const summary = 'Client accepted delivery. Order completed.';
-
-      await updateDoc(doc(db, 'briefs', brief.id), {
-        status: 'Order Completed',
-        lastUpdateSummary: summary,
+      const msgId = generateSafeId('msg');
+      const batch = writeBatch(db);
+      batch.update(doc(db, 'briefs', brief.id), {
+        ...buildClientAcceptDeliveryPayload(isPaid),
+        proofApprovedAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
-
-      const msgId = generateSafeId('msg');
-      await setDoc(doc(db, 'briefs', brief.id, 'messages', msgId), {
+      batch.set(doc(db, 'briefs', brief.id, 'messages', msgId), {
         briefId: brief.id,
         clientUid: brief.clientUid,
-        senderUid: currentUser.uid,
-        senderName: currentUser.displayName || 'Client',
+        senderUid: activeUser.uid,
+        senderName: (activeUser.displayName || 'Client').slice(0, 120),
         senderRole: 'client',
         kind: 'delivery_note',
         text: notes
           ? `Delivery accepted and approved by client: ${notes.slice(0, 1800)}`
-          : 'Delivery accepted and approved by client. All print files confirmed.',
+          : isPaid
+          ? 'Delivery accepted and approved by client. Final print files unlocked.'
+          : 'Delivery accepted by client. Final files remain locked until admin verifies payment.',
         attachmentName: '',
         attachmentUrl: '',
         createdAt: serverTimestamp(),
       });
+      await batch.commit();
 
       await emitPortalNotification({
         briefId: brief.id,
@@ -3706,8 +5133,9 @@ function initClientPortalDashboard(): void {
         acceptModalError.textContent = 'Could not accept delivery. Please check your connection and retry.';
         acceptModalError.classList.remove('hidden');
       }
-      handleFirestoreError(err, OperationType.UPDATE, `briefs/${brief.id}`);
+      logSnapshotErrorSafely(err, OperationType.UPDATE, `briefs/${brief.id}`);
     } finally {
+      isAcceptingDelivery = false;
       if (acceptModalSubmitBtn) acceptModalSubmitBtn.disabled = false;
       if (acceptModalSubmitText) acceptModalSubmitText.textContent = 'Confirm & Accept Delivery';
     }
@@ -3796,6 +5224,7 @@ function initClientPortalDashboard(): void {
     if (!modal || !form) return;
 
     let modalSelectedFiles: File[] = [];
+    let isSubmittingModalBrief = false;
 
     const setModalFieldError = (
       input: HTMLElement | null,
@@ -3965,11 +5394,28 @@ function initClientPortalDashboard(): void {
 
     const addFiles = (files: FileList | null) => {
       if (!files) return;
+      let rejectedMsg = '';
       Array.from(files).forEach((f) => {
-        if (modalSelectedFiles.length < 10) {
-          modalSelectedFiles.push(f);
+        if (modalSelectedFiles.length >= 10) {
+          rejectedMsg = 'Maximum of 10 reference files allowed per brief.';
+          return;
         }
+        const check = validateClientUploadFile(f);
+        if (!check.valid) {
+          rejectedMsg = check.error;
+          return;
+        }
+        modalSelectedFiles.push(f);
       });
+      if (feedbackEl) {
+        if (rejectedMsg) {
+          feedbackEl.className =
+            'p-3 rounded-xl text-xs font-medium bg-[#fef2f2] text-[#991b1b] border border-[#ef4444]/60 block';
+          feedbackEl.textContent = rejectedMsg;
+        } else {
+          feedbackEl.classList.add('hidden');
+        }
+      }
       renderModalFiles();
     };
 
@@ -3980,6 +5426,7 @@ function initClientPortalDashboard(): void {
     clearFilesBtn?.addEventListener('click', () => {
       modalSelectedFiles = [];
       if (fileInput) fileInput.value = '';
+      if (feedbackEl) feedbackEl.classList.add('hidden');
       renderModalFiles();
     });
 
@@ -4008,8 +5455,15 @@ function initClientPortalDashboard(): void {
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!currentUser) {
-        triggerGoogleSignIn();
+      if (isSubmittingModalBrief) return;
+      if (!isVerifiedClientIdentity(currentUser)) {
+        if (!currentUser) {
+          triggerGoogleSignIn();
+        } else if (feedbackEl) {
+          feedbackEl.className =
+            'p-3 rounded-xl text-xs font-medium bg-[#fff7ed] text-[#9a3412] border border-[#fed7aa] block';
+          feedbackEl.textContent = 'A verified email account is required before submitting a brief.';
+        }
         return;
       }
 
@@ -4059,44 +5513,55 @@ function initClientPortalDashboard(): void {
         return;
       }
 
+      isSubmittingModalBrief = true;
       if (submitBtn) submitBtn.disabled = true;
       if (submitText) submitText.textContent = 'Submitting Brief...';
       if (submitIcon) submitIcon.className = 'fa-solid fa-circle-notch fa-spin text-xs';
       if (feedbackEl) feedbackEl.classList.add('hidden');
 
-      // Business Rule: One-active-unpaid-brief restriction
-      const unpaidBrief = await checkOutstandingPayment(currentUser.uid);
-      if (unpaidBrief) {
-        if (submitBtn) submitBtn.disabled = false;
-        if (submitText) submitText.textContent = 'Submit Brief';
-        if (submitIcon) submitIcon.className = 'fa-solid fa-paper-plane text-xs';
-        closeModal();
-        showOutstandingPaymentModal(unpaidBrief);
-        return;
-      }
-
-      const rawTitle = titleInput?.value.trim() || '';
-      const title = (rawTitle || (service ? `${service} - ${clientName}` : `Print Production - ${clientName}`)).slice(0, 160);
-      const briefId = generateSafeId('brief');
-
-      const modalBriefPayload = buildBriefFirestorePayload({
-        clientUid: currentUser.uid,
-        clientName,
-        clientEmail: currentUser.email || '',
-        title: title.slice(0, 160),
-        description: desc.slice(0, 3000),
-        serviceCategory: service.slice(0, 120),
-        printMethod: '',
-        specs: '',
-        numberOfItems: itemsVal,
-        artworkComplexity: complexityVal,
-      });
-
+      let briefId = '';
       try {
+        // Business Rule: One-active-unpaid-brief restriction
+        const unpaidBrief = await checkOutstandingPayment(currentUser.uid);
+        if (unpaidBrief) {
+          closeModal();
+          showOutstandingPaymentModal(unpaidBrief);
+          return;
+        }
+
+        const rawTitle = titleInput?.value.trim() || '';
+        const title = (rawTitle || (service ? `${service} - ${clientName}` : `Print Production - ${clientName}`)).slice(0, 160);
+        briefId = generateSafeId('brief');
+
+        const modalBriefPayload = buildBriefFirestorePayload({
+          clientUid: currentUser.uid,
+          clientName,
+          clientEmail: currentUser.email || '',
+          title: title.slice(0, 160),
+          description: desc.slice(0, 3000),
+          serviceCategory: service.slice(0, 120),
+          printMethod: '',
+          specs: '',
+          numberOfItems: itemsVal,
+          artworkComplexity: complexityVal,
+        });
+
         await setDoc(doc(db, 'briefs', briefId), {
           ...modalBriefPayload,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
+        });
+        void sendBriefReceivedEmail({
+          briefId,
+          title: title.slice(0, 160),
+          description: desc.slice(0, 3000),
+          clientName,
+          clientEmail: (currentUser.email || '').slice(0, 180),
+          serviceCategory: service.slice(0, 120),
+          printMethod: '',
+          specs: '',
+          numberOfItems: itemsVal,
+          artworkComplexity: complexityVal,
         });
 
         // Upload reference files
@@ -4156,7 +5621,7 @@ function initClientPortalDashboard(): void {
           // Ignore
         }
 
-        // Notify studio admin + client self-confirmation
+        // Notify studio admin
         await emitPortalNotification({
           briefId,
           briefTitle: title.slice(0, 160),
@@ -4173,14 +5638,26 @@ function initClientPortalDashboard(): void {
         selectedBriefId = briefId;
         window.history.replaceState({}, '', `brief.html?brief=${briefId}`);
         closeModal();
+        showToastNotification({
+          id: `brief-submitted-${briefId}`,
+          variant: 'success',
+          title: `Brief submitted: ${title}`,
+          message: 'Your project brief has been saved and is now under studio review.',
+          durationMs: 6500,
+          action: {
+            label: 'View Brief',
+            onClick: () => navigateToBriefOrder(briefId),
+          },
+        });
       } catch (err) {
         if (feedbackEl) {
           feedbackEl.className =
             'p-3 rounded-xl text-xs font-medium bg-[#fef2f2] text-[#991b1b] border border-[#ef4444]/60 block';
           feedbackEl.textContent = 'Could not save brief. Please check your connection and retry.';
         }
-        handleFirestoreError(err, OperationType.CREATE, `briefs/${briefId}`);
+        handleFirestoreError(err, OperationType.CREATE, briefId ? `briefs/${briefId}` : 'briefs');
       } finally {
+        isSubmittingModalBrief = false;
         if (submitBtn) submitBtn.disabled = false;
         if (submitText) submitText.textContent = 'Submit Brief';
         if (submitIcon) submitIcon.className = 'fa-solid fa-paper-plane text-xs';
@@ -4445,6 +5922,19 @@ function initClientPortalDashboard(): void {
   if (messageAttachInput && messageAttachLabel) {
     messageAttachInput.addEventListener('change', () => {
       const f = messageAttachInput.files?.[0];
+      if (f) {
+        const check = validateClientUploadFile(f);
+        if (!check.valid) {
+          if (messageErrorEl) {
+            messageErrorEl.textContent = check.error;
+            messageErrorEl.classList.remove('hidden');
+          }
+          messageAttachInput.value = '';
+          messageAttachLabel.textContent = 'Attach';
+          return;
+        }
+        if (messageErrorEl) messageErrorEl.classList.add('hidden');
+      }
       messageAttachLabel.textContent = f ? f.name.slice(0, 24) : 'Attach';
     });
   }
@@ -4452,8 +5942,9 @@ function initClientPortalDashboard(): void {
   if (messageForm && messageInput) {
     messageForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (isSendingMessage) return;
       const brief = briefs.find((b) => b.id === selectedBriefId);
-      if (!brief || !currentUser) return;
+      if (!brief || !currentUser || !isClientRecordOwner(brief, currentUser)) return;
 
       const text = messageInput.value.trim();
       const attachedFile = messageAttachInput?.files?.[0] || null;
@@ -4467,14 +5958,26 @@ function initClientPortalDashboard(): void {
         return;
       }
 
+      if (attachedFile) {
+        const check = validateClientUploadFile(attachedFile);
+        if (!check.valid) {
+          if (messageErrorEl) {
+            messageErrorEl.textContent = check.error;
+            messageErrorEl.classList.remove('hidden');
+          }
+          return;
+        }
+      }
+
+      isSendingMessage = true;
       if (messageErrorEl) messageErrorEl.classList.add('hidden');
       if (messageSendBtn) messageSendBtn.disabled = true;
 
       let attachmentName = '';
       let attachmentUrl = '';
 
-      if (attachedFile) {
-        try {
+      try {
+        if (attachedFile) {
           const uploaded = await uploadFileToPortalStorage(
             attachedFile,
             brief.clientUid,
@@ -4498,15 +6001,11 @@ function initClientPortalDashboard(): void {
             storagePath: uploaded.storagePath.slice(0, 500),
             createdAt: serverTimestamp(),
           });
-        } catch (err) {
-          console.warn('Chat file attachment upload failed:', err);
         }
-      }
 
-      const senderName = (currentUser.displayName || 'Client').slice(0, 120);
-      const bodyText = (text || `Attached file: ${attachedFile?.name || 'file'}`).slice(0, 2000);
+        const senderName = (currentUser.displayName || 'Client').slice(0, 120);
+        const bodyText = (text || `Attached file: ${attachedFile?.name || 'file'}`).slice(0, 2000);
 
-      try {
         const msgId = generateSafeId('msg');
         await setDoc(doc(db, 'briefs', brief.id, 'messages', msgId), {
           briefId: brief.id,
@@ -4523,7 +6022,6 @@ function initClientPortalDashboard(): void {
 
         if (brief.status !== 'Order Completed') {
           await updateDoc(doc(db, 'briefs', brief.id), {
-            status: brief.status,
             lastUpdateSummary: `Client message: "${bodyText.slice(0, 110)}${
               bodyText.length > 110 ? '...' : ''
             }"`,
@@ -4548,8 +6046,14 @@ function initClientPortalDashboard(): void {
         if (messageAttachInput) messageAttachInput.value = '';
         if (messageAttachLabel) messageAttachLabel.textContent = 'Attach';
       } catch (err) {
-        handleFirestoreError(err, OperationType.CREATE, `briefs/${brief.id}/messages`);
+        if (messageErrorEl) {
+          messageErrorEl.textContent =
+            'Could not send message or upload attachment. Please check your connection and try again.';
+          messageErrorEl.classList.remove('hidden');
+        }
+        logSnapshotErrorSafely(err, OperationType.CREATE, `briefs/${brief.id}/messages`);
       } finally {
+        isSendingMessage = false;
         if (messageSendBtn) messageSendBtn.disabled = false;
       }
     });
@@ -4558,11 +6062,21 @@ function initClientPortalDashboard(): void {
   onPortalAuthChange((user) => {
     if (!user) {
       cleanupSubscriptions();
+      if (authVerificationNotice) authVerificationNotice.classList.add('hidden');
       if (authPromptSection) authPromptSection.classList.remove('hidden');
       if (workspaceSection) workspaceSection.classList.add('hidden');
       return;
     }
 
+    if (!isVerifiedClientIdentity(user)) {
+      cleanupSubscriptions();
+      if (authVerificationNotice) authVerificationNotice.classList.remove('hidden');
+      if (authPromptSection) authPromptSection.classList.remove('hidden');
+      if (workspaceSection) workspaceSection.classList.add('hidden');
+      return;
+    }
+
+    if (authVerificationNotice) authVerificationNotice.classList.add('hidden');
     if (authPromptSection) authPromptSection.classList.add('hidden');
     if (workspaceSection) workspaceSection.classList.remove('hidden');
 

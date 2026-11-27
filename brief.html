@@ -146,6 +146,10 @@
               Your submitted briefs, artwork references, deliverables, and conversations are private to your account.
             </p>
           </div>
+          <div id="portalAuthVerificationNotice" class="hidden p-4 rounded-2xl bg-[#fffaf0] border border-[#ead7a8] text-left text-xs text-[#513b0b] space-y-1.5" role="alert">
+            <p class="font-semibold flex items-center gap-1.5"><i class="fa-solid fa-envelope-circle-check text-[#c2410c]" aria-hidden="true"></i><span>Verified email required</span></p>
+            <p id="portalAuthVerificationText" class="text-[#6d5a2d] leading-relaxed">Please sign in with a verified email account matching your order to access your briefs.</p>
+          </div>
           <button type="button" data-open-auth-modal class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full btn-emerald-gradient text-sm font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978]">
             <i class="fa-solid fa-right-to-bracket text-xs"></i>
             <span>Continue with Apple or Google</span>
@@ -157,6 +161,17 @@
     <!-- ==================== AUTHENTICATED PORTAL WORKSPACE ==================== -->
     <section id="portalWorkspaceSection" class="hidden py-8 sm:py-10">
       <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+        <!-- Connection / Reconnection Status Banner -->
+        <div id="portalConnectionBanner" class="hidden p-4 rounded-2xl bg-[#fffaf0] border border-[#f59e0b] text-xs text-[#78350f] flex flex-wrap items-center justify-between gap-3" role="alert" aria-live="polite">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <i class="fa-solid fa-wifi text-sm text-[#d97706] shrink-0" aria-hidden="true"></i>
+            <span id="portalConnectionBannerText" class="font-medium leading-relaxed">Connection interrupted. Real-time updates will resume automatically when you are back online.</span>
+          </div>
+          <button type="button" id="portalRetryConnectionBtn" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#fef3c7] border border-[#f59e0b] text-xs font-semibold text-[#78350f] cursor-pointer transition-colors shrink-0">
+            Retry Sync
+          </button>
+        </div>
 
         <!-- Zone 1: Top Order Selector Bar -->
         <section aria-label="Your Submitted Briefs" class="bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
@@ -219,12 +234,20 @@
 
               <!-- Card A: Brief Details -->
               <div class="bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-6 sm:p-7 space-y-5 shadow-sm">
-                <div class="space-y-2 pb-4 border-b border-[#e3efe8]">
+                <div class="space-y-3 pb-4 border-b border-[#e3efe8]">
                   <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                     <span id="detailBriefClientName" class="text-xs font-medium text-[#3d5a4c]"></span>
                     <span id="detailBriefOrderNumber" class="text-xs font-medium text-[#567365] tabular-nums"></span>
                   </div>
-                  <h2 id="detailBriefTitle" class="font-display text-xl sm:text-2xl font-bold text-[#0f3325] leading-snug"></h2>
+                  <div class="flex flex-wrap items-start justify-between gap-2.5">
+                    <h2 id="detailBriefTitle" class="font-display text-xl sm:text-2xl font-bold text-[#0f3325] leading-snug"></h2>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                      <span id="detailBriefStatusBadge" class="hidden"></span>
+                      <span id="detailBriefPaymentBadge" class="hidden"></span>
+                      <span id="detailBriefTurnaroundBadge" class="hidden"></span>
+                    </div>
+                  </div>
+                  <div id="detailBriefStatusSummary" class="px-3.5 py-2.5 rounded-xl bg-[#f4fbf7] border border-[#d4e6dc] text-xs text-[#3d5a4c] leading-relaxed" role="status" aria-live="polite"></div>
                   <button type="button" id="clientDeleteBriefBtn" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#e2a6a6] text-xs font-semibold text-[#9b2828] hover:bg-[#fff5f5] cursor-pointer" aria-describedby="clientDeleteBriefHint">
                     <i class="fa-regular fa-trash-can" aria-hidden="true"></i><span>Delete brief</span>
                   </button>
@@ -232,19 +255,82 @@
                   <p id="clientDeleteBriefFeedback" class="hidden text-xs" role="status" aria-live="polite"></p>
                 </div>
 
-                <section id="clientPaymentPanel" class="hidden p-4 sm:p-5 rounded-2xl bg-[#fffaf0] border border-[#ead7a8] space-y-2.5" aria-live="polite">
-                  <div>
-                    <h3 class="text-sm font-semibold text-[#513b0b]">Payment pending</h3>
-                    <p class="text-xs text-[#6d5a2d] mt-1">Use the secure Payoneer link from Press Ready Art to complete payment.</p>
+                <section id="clientPaymentPanel" class="hidden p-4 sm:p-5 rounded-2xl bg-[#fffaf0] border border-[#ead7a8] space-y-3.5" aria-live="polite">
+                  <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h3 id="clientPaymentPanelHeading" class="text-sm font-semibold text-[#513b0b]">Quote &amp; Payment Pending</h3>
+                      <p id="clientPaymentLinkMessage" class="text-xs text-[#6d5a2d] mt-1 leading-relaxed">Complete payment using the verified payment link below. Production starts only after Press Ready Art verifies your payment.</p>
+                    </div>
+                    <span id="clientPaymentPanelStatusTag" class="px-2.5 py-1 rounded-full bg-[#fff7ed] border border-[#fed7aa] text-[11px] font-semibold text-[#c2410c] whitespace-nowrap">Payment Pending</span>
                   </div>
-                  <a id="clientPayNowBtn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full btn-emerald-gradient text-xs font-semibold cursor-pointer">
-                    <i class="fa-solid fa-lock text-[11px]" aria-hidden="true"></i><span>Pay with Payoneer</span>
-                  </a>
+                  <div id="clientPaymentSummaryGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-xl bg-white/90 border border-[#ead7a8]/80 text-xs">
+                    <div>
+                      <span class="block text-[11px] text-[#6d5a2d]">Quoted Amount</span>
+                      <span id="clientPaymentQuoteAmount" class="font-bold text-[#0f3325] tabular-nums">Pending quote</span>
+                    </div>
+                    <div>
+                      <span class="block text-[11px] text-[#6d5a2d]">Delivery Time</span>
+                      <span id="clientPaymentDeliveryTime" class="font-semibold text-[#0f3325]">Pending confirmation</span>
+                    </div>
+                    <div>
+                      <span class="block text-[11px] text-[#6d5a2d]">Included Revisions</span>
+                      <span id="clientPaymentRevisions" class="font-semibold text-[#0f3325]">Pending confirmation</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                      <a id="clientPayNowBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 px-5 py-2.5 rounded-full btn-emerald-gradient text-xs sm:text-sm font-semibold cursor-pointer shadow-xs">
+                        <i class="fa-solid fa-lock text-[11px]" aria-hidden="true"></i><span>Pay Now</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
+                      </a>
+                      <button type="button" id="togglePaymentConfirmBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#f4fbf7] border border-[#d4c295] hover:border-[#17b978] text-xs font-semibold text-[#513b0b] cursor-pointer transition-colors">
+                        <i class="fa-solid fa-receipt text-[11px] text-[#0b7a4b]" aria-hidden="true"></i>
+                        <span>Already paid? Submit confirmation</span>
+                      </button>
+                    </div>
+                    <span class="text-[11px] text-[#6d5a2d]">Payment status is verified manually by the studio admin.</span>
+                  </div>
+
+                  <div id="clientPaymentConfirmedNotice" class="hidden p-3 rounded-xl bg-[#eefaf3] border border-[#86d5ab] text-xs text-[#0f3325] flex items-start gap-2" role="status" aria-live="polite">
+                    <i class="fa-solid fa-circle-check text-[#0b7a4b] mt-0.5 shrink-0" aria-hidden="true"></i>
+                    <span id="clientPaymentConfirmedNoticeText">Payment confirmation submitted. Studio admin will manually verify your payment before production starts.</span>
+                  </div>
+
+                  <form id="clientPaymentConfirmForm" class="hidden p-4 rounded-xl bg-white border border-[#ead7a8] space-y-3" novalidate>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-semibold text-[#0f3325]">Submit Payment Confirmation (Optional)</span>
+                      <span class="text-[11px] text-[#6d5a2d]">Admin verifies payment manually</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label for="paymentConfirmRefInput" class="block text-[11px] font-semibold text-[#3d5a4c] mb-1">Transaction / Receipt ID</label>
+                        <input type="text" id="paymentConfirmRefInput" maxlength="120" placeholder="e.g., TXN-984210 or invoice #" class="w-full px-3 py-2 rounded-lg bg-white border border-[#b9d7c7] text-xs text-[#0f3325] focus:outline-none focus:border-[#17b978]" />
+                      </div>
+                      <div>
+                        <label for="paymentConfirmFileInput" class="block text-[11px] font-semibold text-[#3d5a4c] mb-1">Receipt screenshot / PDF (optional)</label>
+                        <input type="file" id="paymentConfirmFileInput" accept="image/*,.png,.jpg,.jpeg,.webp,.pdf" class="w-full text-[11px] text-[#3d5a4c] file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-[11px] file:font-semibold file:bg-[#eefaf3] file:text-[#0b7a4b] hover:file:bg-[#dff5e8] cursor-pointer" />
+                      </div>
+                    </div>
+                    <div>
+                      <label for="paymentConfirmNoteInput" class="block text-[11px] font-semibold text-[#3d5a4c] mb-1">Payment details / note</label>
+                      <textarea id="paymentConfirmNoteInput" rows="2" maxlength="500" placeholder="Share payment method, sender name, or confirmation notes..." class="w-full px-3 py-2 rounded-lg bg-white border border-[#b9d7c7] text-xs text-[#0f3325] focus:outline-none focus:border-[#17b978] leading-relaxed"></textarea>
+                    </div>
+                    <p id="paymentConfirmError" class="hidden text-xs font-medium text-[#dc2626]" role="alert"></p>
+                    <div class="flex items-center justify-end gap-2">
+                      <button type="button" id="paymentConfirmCancelBtn" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#f4fbf7] border border-[#d4e6dc] text-xs font-semibold text-[#0f3325] cursor-pointer">
+                        Cancel
+                      </button>
+                      <button type="submit" id="paymentConfirmSubmitBtn" class="px-4 py-1.5 rounded-full btn-emerald-gradient text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-paper-plane text-[10px]" aria-hidden="true"></i>
+                        <span id="paymentConfirmSubmitLabel">Send Payment Confirmation</span>
+                      </button>
+                    </div>
+                  </form>
                 </section>
 
 
 
-                <!-- Client Delivery Review Banner (Shown ONLY when status is Delivered) -->
+                <!-- Client Delivery Review Banner (Hidden/legacy container kept for DOM compatibility) -->
                 <div id="clientDeliveryDecisionBox" class="hidden p-5 rounded-2xl bg-[#eefaf3] border border-[#2cd48b] space-y-3.5">
                   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -278,19 +364,27 @@
                   <p id="detailBriefDescription" class="text-sm sm:text-[15px] font-normal text-[#3d5a4c] whitespace-pre-wrap break-words leading-relaxed"></p>
                 </div>
 
-                <!-- Selected Service, Delivery Time & Number of Revisions -->
+                <!-- Selected Service, Quote, Payment, Delivery Time & Number of Revisions -->
                 <div class="pt-4 border-t border-[#e3efe8] space-y-4">
                   <div>
                     <span class="block text-xs font-medium text-[#567365]">Selected Service</span>
                     <p id="detailBriefService" class="mt-0.5 text-sm sm:text-[15px] font-medium text-[#0f3325]"></p>
                   </div>
-                  <div class="grid grid-cols-2 gap-6 pt-3 border-t border-[#e3efe8]">
+                  <div class="grid grid-cols-2 gap-4 pt-3 border-t border-[#e3efe8]">
+                    <div>
+                      <span class="block text-xs font-medium text-[#567365]">Quoted Price</span>
+                      <p id="detailBriefQuoteAmount" class="mt-0.5 text-sm font-normal text-[#6b8779] tabular-nums">Pending quote</p>
+                    </div>
+                    <div>
+                      <span class="block text-xs font-medium text-[#567365]">Payment Status</span>
+                      <p id="detailBriefPaymentStatusText" class="mt-0.5 text-sm font-normal text-[#6b8779]">Awaiting studio review</p>
+                    </div>
                     <div>
                       <span class="block text-xs font-medium text-[#567365]">Delivery Time</span>
                       <p id="detailBriefDeliveryTime" class="mt-0.5 text-sm font-normal text-[#6b8779]">Pending confirmation</p>
                     </div>
                     <div>
-                      <span class="block text-xs font-medium text-[#567365]">Number of Revisions</span>
+                      <span class="block text-xs font-medium text-[#567365]">Revisions Remaining</span>
                       <p id="detailBriefRevisions" class="mt-0.5 text-sm font-normal text-[#6b8779]">Pending confirmation</p>
                     </div>
                   </div>
@@ -335,6 +429,105 @@
                 </div>
               </div>
 
+              <!-- Card A2: Proof & Approval Workflow (Active on Ready for Review / Order Delivered / Approved Payment Gate) -->
+              <section id="clientProofApprovalSection" aria-label="Proof and Delivery Review" class="hidden bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-6 sm:p-7 space-y-4 shadow-sm">
+                <div class="flex flex-wrap items-start justify-between gap-3 pb-3.5 border-b border-[#e3efe8]">
+                  <div>
+                    <h3 class="font-display text-base sm:text-lg font-bold text-[#0f3325]">Watermarked Proof &amp; Delivery Review</h3>
+                    <p id="proofApprovalSubtext" class="text-xs text-[#3d5a4c] mt-0.5">
+                      Inspect the watermarked proof preview, then accept delivery to unlock final files or request a revision.
+                    </p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span id="proofRevisionsRemainingBadge" class="hidden px-2.5 py-1 rounded-full bg-[#f4fbf7] border border-[#cfe5d9] text-[11px] font-semibold text-[#0f3325] tabular-nums"></span>
+                    <span id="proofApprovalStateLabel" class="text-xs font-semibold text-[#854d0e] whitespace-nowrap shrink-0">Ready for Review</span>
+                  </div>
+                </div>
+
+                <!-- Watermarked Proof Preview Viewport -->
+                <div id="proofPreviewStage" class="hidden relative rounded-2xl border border-[#d4e6dc] bg-[#f8fcf9] overflow-hidden select-none">
+                  <img id="proofWatermarkedImg" src="" alt="Watermarked artwork proof preview" referrerpolicy="no-referrer" draggable="false" class="hidden w-full max-h-[380px] object-contain mx-auto pointer-events-none select-none bg-white" />
+                  <div id="proofPreviewFallback" class="hidden p-8 text-center space-y-2.5">
+                    <div class="w-12 h-12 rounded-2xl bg-[#eefaf3] border border-[#b9dfc9] text-[#0b7a4b] mx-auto flex items-center justify-center">
+                      <i class="fa-solid fa-file-shield text-lg" aria-hidden="true"></i>
+                    </div>
+                    <p id="proofFallbackTitle" class="text-sm font-semibold text-[#0f3325]">Watermarked Proof Ready</p>
+                    <p id="proofFallbackMeta" class="text-xs text-[#567365] max-w-sm mx-auto">
+                      Inspect the watermarked proof preview before accepting delivery or requesting adjustments.
+                    </p>
+                  </div>
+                  <!-- Protective Diagonal Watermark SVG Overlay -->
+                  <div id="proofWatermarkOverlay" aria-hidden="true" class="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
+                    <svg class="w-full h-full opacity-35" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <pattern id="praProofWatermark" width="240" height="140" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+                          <text x="12" y="55" fill="#0f3325" fill-opacity="0.38" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">PRESS READY ART · PROOF</text>
+                          <text x="28" y="110" fill="#0f3325" fill-opacity="0.24" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="600" letter-spacing="1.2">WATERMARKED PREVIEW</text>
+                        </pattern>
+                      </defs>
+                      <rect width="100%" height="100%" fill="url(#praProofWatermark)" />
+                    </svg>
+                  </div>
+                  <button type="button" id="proofExpandModalBtn" class="hidden absolute bottom-3 right-3 z-10 px-3 py-1.5 rounded-full bg-white/95 hover:bg-white border border-[#b9d7c7] text-xs font-semibold text-[#0f3325] shadow-xs cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                    <i class="fa-solid fa-magnifying-glass-plus text-[11px] text-[#0b7a4b]" aria-hidden="true"></i>
+                    <span>Inspect Fullscreen</span>
+                  </button>
+                </div>
+
+                <!-- Two Primary Action Buttons (Active when Ready for Review or Order Delivered) -->
+                <div id="proofReviewActions" class="hidden flex flex-wrap items-center gap-2.5 pt-1">
+                  <button type="button" id="proofApproveUnlockBtn" class="px-5 py-2.5 rounded-full btn-emerald-gradient text-xs sm:text-sm font-semibold cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#17b978]">
+                    <i class="fa-solid fa-check text-xs" aria-hidden="true"></i>
+                    <span id="proofApproveUnlockLabel">Accept Delivery</span>
+                  </button>
+                  <button type="button" id="proofRequestRevisionBtn" class="px-5 py-2.5 rounded-full bg-[#ffffff] hover:bg-[#fff5f5] border border-[#fecdd3] hover:border-[#f43f5e] text-xs sm:text-sm font-semibold text-[#9f1239] cursor-pointer transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#f43f5e]">
+                    <i class="fa-solid fa-arrows-rotate text-xs text-[#e11d48]" aria-hidden="true"></i>
+                    <span>Request Revision</span>
+                  </button>
+                </div>
+
+                <!-- Concise Inline Feedback Note Box (Toggled by Request Revision) -->
+                <form id="proofRevisionForm" class="hidden p-4 rounded-2xl bg-[#fff8f8] border border-[#fecdd3] space-y-3" novalidate>
+                  <div class="flex items-center justify-between gap-2">
+                    <label for="proofRevisionNoteInput" class="text-xs font-semibold text-[#9f1239]">
+                      Revision feedback note *
+                    </label>
+                    <span id="proofRevisionCharCount" class="text-[11px] text-[#7f1d1d] tabular-nums">0 / 1000</span>
+                  </div>
+                  <textarea id="proofRevisionNoteInput" rows="3" minlength="5" maxlength="1000" required placeholder="Share concise adjustments needed (e.g., Pantone match, trim bleed, text spacing, or path cleanup)..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#fda4af] text-xs sm:text-sm text-[#0f3325] focus:outline-none focus:border-[#e11d48] leading-relaxed"></textarea>
+                  <div>
+                    <label for="proofRevisionAttachment" class="block text-[11px] font-semibold text-[#9f1239] mb-1">Attach marked-up screenshot or reference file (optional)</label>
+                    <input type="file" id="proofRevisionAttachment" accept="image/*,.png,.jpg,.jpeg,.webp,.pdf,.svg" class="w-full text-[11px] text-[#3d5a4c] file:mr-2.5 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-[11px] file:font-semibold file:bg-white file:text-[#9f1239] hover:file:bg-[#fff1f2] cursor-pointer" />
+                  </div>
+                  <p id="proofRevisionError" class="hidden text-xs font-medium text-[#dc2626]" role="alert"></p>
+                  <div class="flex items-center justify-end gap-2">
+                    <button type="button" id="proofRevisionCancelBtn" class="px-4 py-2 rounded-full bg-white hover:bg-[#f4fbf7] border border-[#d4e6dc] text-xs font-semibold text-[#0f3325] cursor-pointer whitespace-nowrap shrink-0">
+                      Cancel
+                    </button>
+                    <button type="submit" id="proofRevisionSubmitBtn" class="px-4 py-2 rounded-full bg-[#be123c] hover:bg-[#9f1239] text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                      <i class="fa-solid fa-paper-plane text-[10px]" aria-hidden="true"></i>
+                      <span id="proofRevisionSubmitLabel">Submit Revision</span>
+                    </button>
+                  </div>
+                </form>
+
+                <!-- Payment / Unlock Status Banner -->
+                <div id="proofPaymentStatusBanner" class="hidden p-4 rounded-2xl border text-xs space-y-2.5" role="status" aria-live="polite">
+                  <div class="flex items-start justify-between gap-3 flex-wrap">
+                    <div class="space-y-1">
+                      <p id="proofPaymentStatusTitle" class="font-semibold text-[#0f3325]"></p>
+                      <p id="proofPaymentStatusDesc" class="text-[#3d5a4c] leading-relaxed"></p>
+                    </div>
+                    <a id="proofPayNowLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-4 py-2 rounded-full btn-emerald-gradient text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                      <i class="fa-solid fa-lock text-[10px]" aria-hidden="true"></i>
+                      <span>Complete Payment</span>
+                    </a>
+                  </div>
+                </div>
+
+                <p id="proofActionFeedback" class="hidden text-xs font-medium" role="status" aria-live="polite"></p>
+              </section>
+
               <!-- Card B: Reference Files & Studio Deliverables -->
               <div class="bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-6 sm:p-7 space-y-5 shadow-sm">
                 <h3 class="font-display text-base sm:text-lg font-bold text-[#0f3325] pb-3 border-b border-[#e3efe8]">Order Files &amp; Deliverables</h3>
@@ -348,9 +541,9 @@
                       <span id="deliverablesStageBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#fefce8] text-[#854d0e] border border-[#fde047]">Ready for Review</span>
                     </div>
 
-                    <!-- Step 3: Prominent Download All Files Option (shown after delivery acceptance) -->
+                    <!-- Step 3: Prominent Download All Files Option (shown ONLY after approval + marked paid in Firestore) -->
                     <div id="deliverablesDownloadAllWrap" class="hidden">
-                      <button type="button" id="downloadAllDeliverablesBtn" class="px-4 py-2 rounded-full btn-emerald-gradient text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-[#17b978] shadow-xs">
+                      <button type="button" id="downloadAllDeliverablesBtn" class="px-4 py-2 rounded-full btn-emerald-gradient text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-[#17b978] shadow-xs whitespace-nowrap shrink-0">
                         <i class="fa-solid fa-cloud-arrow-down text-xs"></i>
                         <span id="downloadAllBtnLabel">Download All Files</span>
                       </button>
@@ -373,8 +566,23 @@
                     </div>
                   </div>
 
+                  <p id="deliverablesPaymentGateNote" class="hidden text-xs font-medium text-[#854d0e] bg-[#fffaf0] border border-[#ead7a8] rounded-xl px-3.5 py-2.5"></p>
+
+                  <div id="directFinalFilesUrlCard" class="hidden p-3.5 rounded-2xl bg-white border border-[#86d5ab] flex flex-wrap items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-[#0f3325]">Final Print-Ready Package</p>
+                      <p class="text-[11px] text-[#3d5a4c]">Payment verified and delivery accepted — full-resolution print files ready.</p>
+                    </div>
+                    <a id="directFinalFilesLink" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full btn-emerald-gradient text-xs font-semibold inline-flex items-center gap-1.5 shadow-2xs shrink-0">
+                      <i class="fa-solid fa-cloud-arrow-down text-[11px]" aria-hidden="true"></i>
+                      <span>Download Final Files</span>
+                    </a>
+                  </div>
+
                   <div id="detailDeliverableFilesList" class="space-y-2"></div>
                 </div>
+
+                <div id="detailFilesError" class="hidden p-3 rounded-xl bg-[#fef2f2] border border-[#ef4444]/60 text-xs text-[#b91c1c]" role="alert"></div>
 
                 <!-- Reference Files Uploaded by Client -->
                 <div class="space-y-2.5">
@@ -404,6 +612,9 @@
                     </div>
                   </div>
                 </div>
+
+                <!-- Messages Error Banner -->
+                <div id="detailMessagesError" class="hidden mx-4 mt-4 p-3 rounded-xl bg-[#fef2f2] border border-[#ef4444]/60 text-xs text-[#b91c1c]" role="alert"></div>
 
                 <!-- Messages Thread -->
                 <div id="detailConversationMessages" class="p-5 space-y-3 h-[420px] lg:h-[500px] overflow-y-auto bg-[#ffffff] font-sans" aria-live="polite"></div>
@@ -565,10 +776,10 @@
           <label for="modalRevisionText" class="block text-xs font-semibold text-[#0f3325] mb-1.5">
             Revision Feedback &amp; Adjustments Needed *
           </label>
-          <textarea id="modalRevisionText" rows="4" required minlength="10" maxlength="2000" placeholder="Please specify exact changes needed (e.g. Pantone color codes, dieline adjustments, path cleanup, font corrections)..." class="w-full px-4 py-3 rounded-xl bg-white border border-[#b9d7c7] text-[#0f3325] text-xs sm:text-sm focus:outline-none focus:border-[#17b978] transition-colors leading-relaxed"></textarea>
+          <textarea id="modalRevisionText" rows="4" required minlength="5" maxlength="1000" placeholder="Please specify exact changes needed (e.g. Pantone color codes, dieline adjustments, path cleanup, font corrections)..." class="w-full px-4 py-3 rounded-xl bg-white border border-[#b9d7c7] text-[#0f3325] text-xs sm:text-sm focus:outline-none focus:border-[#17b978] transition-colors leading-relaxed"></textarea>
           <div class="flex justify-between items-center mt-1 text-[11px] text-[#567365]">
-            <span id="modalRevisionCount">0 / 2000 characters</span>
-            <span>Minimum 10 characters</span>
+            <span id="modalRevisionCount">0 / 1000 characters</span>
+            <span>Minimum 5 characters</span>
           </div>
         </div>
 

@@ -393,3 +393,95 @@ export function resolveBriefNumberOfRevisions(docData: Record<string, unknown>):
   return '';
 }
 
+export const TURNAROUND_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+export interface TurnaroundCountdownState {
+  isActiveOrder: boolean;
+  exceeded: boolean;
+  startMs: number;
+  remainingMs: number;
+  hours: number;
+  minutes: number;
+  badgeText: string;
+}
+
+export function isActiveTurnaroundOrderStatus(status: string | undefined | null): boolean {
+  const s = (status || '').trim();
+  return s !== 'Order Completed' && s !== 'Completed';
+}
+
+export function computeTurnaroundCountdownState(
+  startMs: number,
+  nowMs: number = Date.now()
+): TurnaroundCountdownState {
+  if (!Number.isFinite(startMs) || startMs <= 0) {
+    return {
+      isActiveOrder: true,
+      exceeded: false,
+      startMs: nowMs,
+      remainingMs: TURNAROUND_WINDOW_MS,
+      hours: 24,
+      minutes: 0,
+      badgeText: '24h 00m left',
+    };
+  }
+  const elapsedMs = Math.max(0, nowMs - startMs);
+  const remainingMs = TURNAROUND_WINDOW_MS - elapsedMs;
+  if (remainingMs <= 0) {
+    return {
+      isActiveOrder: true,
+      exceeded: true,
+      startMs,
+      remainingMs: 0,
+      hours: 0,
+      minutes: 0,
+      badgeText: 'In Final QA',
+    };
+  }
+  const totalMinutes =
+    remainingMs >= TURNAROUND_WINDOW_MS
+      ? 24 * 60
+      : Math.max(1, Math.floor(remainingMs / 60_000));
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return {
+    isActiveOrder: true,
+    exceeded: false,
+    startMs,
+    remainingMs,
+    hours,
+    minutes,
+    badgeText: `${hours}h ${String(minutes).padStart(2, '0')}m left`,
+  };
+}
+
+export function applyTurnaroundBadgeElement(
+  el: HTMLElement,
+  startMs: number,
+  nowMs: number = Date.now()
+): void {
+  const state = computeTurnaroundCountdownState(startMs, nowMs);
+  el.setAttribute('data-turnaround-timer', 'true');
+  el.setAttribute('data-start-ms', String(state.startMs));
+
+  if (state.exceeded) {
+    el.className =
+      'px-2 py-0.5 rounded-full border border-[#fde68a] bg-[#fffbeb] text-[#92400e] text-[10px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0';
+    el.innerHTML =
+      '<i class="fa-solid fa-shield-halved text-[9px] text-[#d97706]" aria-hidden="true"></i><span>In Final QA</span>';
+    el.title = '24-hour turnaround window exceeded — order is in Final QA';
+  } else {
+    el.className =
+      'px-2 py-0.5 rounded-full border border-[#86d5ab] bg-[#eefaf3] text-[#095d39] text-[10px] font-mono font-semibold tabular-nums inline-flex items-center gap-1 whitespace-nowrap shrink-0';
+    el.innerHTML = `<i class="fa-regular fa-clock text-[9px] text-[#17b978]" aria-hidden="true"></i><span>${state.badgeText}</span>`;
+    el.title = `24-hour turnaround timer: ${state.badgeText}`;
+  }
+}
+
+export function refreshLiveTurnaroundTimers(root: ParentNode = document): void {
+  const nowMs = Date.now();
+  root.querySelectorAll<HTMLElement>('[data-turnaround-timer="true"]').forEach((el) => {
+    const rawStart = Number(el.getAttribute('data-start-ms') || '0');
+    applyTurnaroundBadgeElement(el, rawStart, nowMs);
+  });
+}

@@ -1,7 +1,7 @@
 {
   "firestore": [
     {
-      "database": "ai-studio-creatixstudioele-542df622-eb76-4b60-891f-178de478a43b",
+      "database": "ai-studio-7913c6fb-2aa9-4386-acf7-210eb4b17b26",
       "rules": "firestore.rules"
     }
   ],

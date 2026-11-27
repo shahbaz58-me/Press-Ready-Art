@@ -29,6 +29,9 @@ import {
 } from 'firebase/storage';
 import firebaseConfig from '../firebase-applet-config.json';
 import {
+  applyTurnaroundBadgeElement,
+  isActiveTurnaroundOrderStatus,
+  refreshLiveTurnaroundTimers,
   resolveBriefOrderNumber,
   resolveBriefDeliveryTime,
   resolveBriefNumberOfRevisions,
@@ -99,7 +102,13 @@ export interface AdminBrief {
   paymentLink?: string;
   status: BriefWorkflowStatus;
   lastUpdateSummary: string;
+  paid?: boolean;
+  proofApproved?: boolean;
+  proofApprovedAt?: Timestamp | null;
+  proofImageUrl?: string;
+  revisionFeedback?: string;
   createdAt: Timestamp | null;
+  startedAt?: Timestamp | null;
   updatedAt: Timestamp | null;
   clientDeletedAt?: Timestamp | null;
 }
@@ -181,6 +190,7 @@ const filterCountAll = document.getElementById('filterCountAll');
 const filterCountNew = document.getElementById('filterCountNew');
 const filterCountPaymentPending = document.getElementById('filterCountPaymentPending');
 const filterCountInProgress = document.getElementById('filterCountInProgress');
+const filterCountReadyForReview = document.getElementById('filterCountReadyForReview');
 const filterCountDelivered = document.getElementById('filterCountDelivered');
 const filterCountRevision = document.getElementById('filterCountRevision');
 const filterCountCompleted = document.getElementById('filterCountCompleted');
@@ -196,6 +206,9 @@ const workbenchEmptyState = document.getElementById('workbenchEmptyState');
 const workbenchContent = document.getElementById('workbenchContent');
 const wbOrderNumber = document.getElementById('wbOrderNumber');
 const wbStatusBadge = document.getElementById('wbStatusBadge');
+const wbPaidBadge = document.getElementById('wbPaidBadge');
+const wbProofBadge = document.getElementById('wbProofBadge');
+const wbTurnaroundBadge = document.getElementById('wbTurnaroundBadge');
 const wbCreatedDate = document.getElementById('wbCreatedDate');
 const wbBriefTitle = document.getElementById('wbBriefTitle');
 const wbClientName = document.getElementById('wbClientName');
@@ -207,6 +220,8 @@ const wbItemsCount = document.getElementById('wbItemsCount');
 const wbComplexity = document.getElementById('wbComplexity');
 const wbSpecs = document.getElementById('wbSpecs');
 const wbDescription = document.getElementById('wbDescription');
+const wbRevisionFeedbackWrap = document.getElementById('wbRevisionFeedbackWrap');
+const wbRevisionFeedbackText = document.getElementById('wbRevisionFeedbackText');
 
 // Workflow & Status Elements
 const manualPaymentVerifyBanner = document.getElementById('manualPaymentVerifyBanner');
@@ -218,6 +233,8 @@ const adminDeliveryTimeInput = document.getElementById('adminDeliveryTimeInput')
 const adminRevisionsInput = document.getElementById('adminRevisionsInput') as HTMLInputElement | null;
 const payoneerInputWrapper = document.getElementById('payoneerInputWrapper');
 const adminPaymentLinkInput = document.getElementById('adminPaymentLinkInput') as HTMLInputElement | null;
+const adminProofUrlInput = document.getElementById('adminProofUrlInput') as HTMLInputElement | null;
+const adminPaidCheckbox = document.getElementById('adminPaidCheckbox') as HTMLInputElement | null;
 const adminSummaryInput = document.getElementById('adminSummaryInput') as HTMLInputElement | null;
 const adminStatusFeedback = document.getElementById('adminStatusFeedback');
 const saveStatusBtn = document.getElementById('saveStatusBtn') as HTMLButtonElement | null;
@@ -227,6 +244,11 @@ const refFilesCount = document.getElementById('refFilesCount');
 const clientReferenceFilesList = document.getElementById('clientReferenceFilesList');
 const delivFilesCount = document.getElementById('delivFilesCount');
 const studioDeliverablesList = document.getElementById('studioDeliverablesList');
+const wbProofCurrentLink = document.getElementById('wbProofCurrentLink') as HTMLAnchorElement | null;
+const adminProofImageInput = document.getElementById('adminProofImageInput') as HTMLInputElement | null;
+const markReadyForReviewCheckbox = document.getElementById('markReadyForReviewCheckbox') as HTMLInputElement | null;
+const adminProofUploadBtn = document.getElementById('adminProofUploadBtn') as HTMLButtonElement | null;
+const proofUploadFeedback = document.getElementById('proofUploadFeedback');
 const adminDeliverableInput = document.getElementById('adminDeliverableInput') as HTMLInputElement | null;
 const markDeliveredCheckbox = document.getElementById('markDeliveredCheckbox') as HTMLInputElement | null;
 const adminUploadDeliverableBtn = document.getElementById('adminUploadDeliverableBtn') as HTMLButtonElement | null;
@@ -378,7 +400,26 @@ function initAdminDataSync(): void {
           paymentLink: d.paymentLink || '',
           status: (d.status as BriefWorkflowStatus) || 'Brief Submitted',
           lastUpdateSummary: d.lastUpdateSummary || '',
+          paid:
+            d.paid === true ||
+            d.paymentVerified === true ||
+            d.paymentStatus === 'paid',
+          proofApproved: typeof d.proofApproved === 'boolean' ? d.proofApproved : false,
+          proofApprovedAt: d.proofApprovedAt || null,
+          proofImageUrl:
+            typeof d.proofUrl === 'string' && d.proofUrl.trim()
+              ? d.proofUrl.trim()
+              : typeof d.proofImageUrl === 'string'
+              ? d.proofImageUrl.trim()
+              : '',
+          revisionFeedback:
+            typeof d.revisionNote === 'string' && d.revisionNote.trim()
+              ? d.revisionNote.trim()
+              : typeof d.revisionFeedback === 'string'
+              ? d.revisionFeedback.trim()
+              : '',
           createdAt: d.createdAt || null,
+          startedAt: d.startedAt || null,
           updatedAt: d.updatedAt || null,
           clientDeletedAt: d.clientDeletedAt || null,
         });
@@ -415,7 +456,10 @@ function updateKpisAndFilters(): void {
   const inProgressCount = activeBriefs.filter(
     (b) => b.status === 'Order In Progress' || b.status === 'Brief Reviewed'
   ).length;
-  const deliveredCount = activeBriefs.filter((b) => b.status === 'Order Delivered').length;
+  const readyForReviewCount = activeBriefs.filter((b) => b.status === 'Ready for Review').length;
+  const deliveredCount = activeBriefs.filter(
+    (b) => b.status === 'Order Delivered' || b.status === 'Files Delivered'
+  ).length;
   const revisionCount = activeBriefs.filter((b) => b.status === 'Revision').length;
   const completedCount = activeBriefs.filter((b) => b.status === 'Order Completed').length;
 
@@ -423,13 +467,14 @@ function updateKpisAndFilters(): void {
   if (kpiNew) kpiNew.textContent = String(newCount);
   if (kpiPaymentPending) kpiPaymentPending.textContent = String(paymentPendingCount);
   if (kpiInProgress) kpiInProgress.textContent = String(inProgressCount + revisionCount);
-  if (kpiDelivered) kpiDelivered.textContent = String(deliveredCount);
+  if (kpiDelivered) kpiDelivered.textContent = String(deliveredCount + readyForReviewCount);
   if (kpiCompleted) kpiCompleted.textContent = String(completedCount);
 
   if (filterCountAll) filterCountAll.textContent = String(total);
   if (filterCountNew) filterCountNew.textContent = String(newCount);
   if (filterCountPaymentPending) filterCountPaymentPending.textContent = String(paymentPendingCount);
   if (filterCountInProgress) filterCountInProgress.textContent = String(inProgressCount);
+  if (filterCountReadyForReview) filterCountReadyForReview.textContent = String(readyForReviewCount);
   if (filterCountDelivered) filterCountDelivered.textContent = String(deliveredCount);
   if (filterCountRevision) filterCountRevision.textContent = String(revisionCount);
   if (filterCountCompleted) filterCountCompleted.textContent = String(completedCount);
@@ -536,12 +581,22 @@ function renderBriefsList(): void {
 
     metaRow.append(clientSpan, timeSpan);
 
-    // Footer info: items & complexity
+    // Footer info: items & complexity + live 24h turnaround timer on active cards
     const footerRow = document.createElement('div');
-    footerRow.className = 'flex items-center gap-2 text-[10px] text-[#719280] pt-1 border-t border-[#e2eee7]';
-    footerRow.innerHTML = `<span>${brief.serviceCategory}</span><span>&middot;</span><span>${
-      brief.numberOfItems || 1
-    } item</span><span>&middot;</span><span>${brief.artworkComplexity || 'Standard'}</span>`;
+    footerRow.className = 'flex items-center justify-between gap-2 text-[10px] text-[#719280] pt-1.5 border-t border-[#e2eee7]';
+
+    const specsSpan = document.createElement('span');
+    specsSpan.className = 'truncate';
+    specsSpan.textContent = `${brief.serviceCategory} · ${brief.numberOfItems || 1} item · ${brief.artworkComplexity || 'Standard'}`;
+    footerRow.appendChild(specsSpan);
+
+    if (isActiveTurnaroundOrderStatus(brief.status) && !brief.clientDeletedAt) {
+      const anchorTs = brief.startedAt || brief.createdAt;
+      const startMs = anchorTs?.toMillis ? anchorTs.toMillis() : Date.now();
+      const timerBadge = document.createElement('span');
+      applyTurnaroundBadgeElement(timerBadge, startMs);
+      footerRow.appendChild(timerBadge);
+    }
 
     card.append(headerRow, titleEl, metaRow, footerRow);
 
@@ -555,9 +610,12 @@ function renderBriefsList(): void {
   });
 }
 
-function createStatusBadge(status: BriefWorkflowStatus): HTMLElement {
-  const badge = document.createElement('span');
-  badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-md inline-flex items-center gap-1';
+window.setInterval(() => {
+  refreshLiveTurnaroundTimers();
+}, 10_000);
+
+function applyStatusBadgeStyles(badge: HTMLElement, status: BriefWorkflowStatus, baseClass: string): void {
+  badge.className = baseClass;
 
   switch (status) {
     case 'Brief Submitted':
@@ -580,6 +638,10 @@ function createStatusBadge(status: BriefWorkflowStatus): HTMLElement {
       badge.className += ' bg-[#dbeafe] text-[#1e40af] border border-[#bfdbfe]';
       badge.textContent = 'In Progress';
       break;
+    case 'Ready for Review':
+      badge.className += ' bg-[#ede9fe] text-[#6d28d9] border border-[#ddd6fe]';
+      badge.textContent = 'Ready for Review';
+      break;
     case 'Order Delivered':
       badge.className += ' bg-[#ccfbf1] text-[#0f766e] border border-[#99f6e4]';
       badge.textContent = 'Delivered';
@@ -600,6 +662,15 @@ function createStatusBadge(status: BriefWorkflowStatus): HTMLElement {
       badge.className += ' bg-gray-100 text-gray-700';
       badge.textContent = status;
   }
+}
+
+function createStatusBadge(status: BriefWorkflowStatus): HTMLElement {
+  const badge = document.createElement('span');
+  applyStatusBadgeStyles(
+    badge,
+    status,
+    'text-[10px] font-semibold px-2 py-0.5 rounded-md inline-flex items-center gap-1'
+  );
   return badge;
 }
 
@@ -617,7 +688,40 @@ function renderWorkbenchBrief(brief: AdminBrief): void {
 
   if (wbOrderNumber) wbOrderNumber.textContent = brief.orderNumber;
   if (wbStatusBadge) {
-    wbStatusBadge.replaceWith(createStatusBadge(brief.status));
+    applyStatusBadgeStyles(
+      wbStatusBadge,
+      brief.status,
+      'text-xs font-semibold px-2.5 py-1 rounded-md inline-flex items-center gap-1'
+    );
+  }
+  if (wbPaidBadge) {
+    if (brief.paid) {
+      wbPaidBadge.textContent = 'Paid';
+      wbPaidBadge.className =
+        'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#dcfce7] text-[#15803d] border border-[#bbf7d0]';
+    } else {
+      wbPaidBadge.textContent = 'Unpaid';
+      wbPaidBadge.className =
+        'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#fef3c7] text-[#92400e] border border-[#fde68a]';
+    }
+  }
+  if (wbProofBadge) {
+    if (brief.proofApproved) {
+      wbProofBadge.classList.remove('hidden');
+    } else {
+      wbProofBadge.classList.add('hidden');
+    }
+  }
+  if (wbTurnaroundBadge) {
+    if (isActiveTurnaroundOrderStatus(brief.status) && !brief.clientDeletedAt) {
+      const anchorTs = brief.startedAt || brief.createdAt;
+      const startMs = anchorTs?.toMillis ? anchorTs.toMillis() : Date.now();
+      applyTurnaroundBadgeElement(wbTurnaroundBadge, startMs);
+    } else {
+      wbTurnaroundBadge.className = 'hidden';
+      wbTurnaroundBadge.removeAttribute('data-turnaround-timer');
+      wbTurnaroundBadge.textContent = '';
+    }
   }
   if (wbCreatedDate) wbCreatedDate.textContent = `Submitted ${formatRelativeOrDate(brief.createdAt)}`;
   if (wbBriefTitle) wbBriefTitle.textContent = brief.title;
@@ -637,13 +741,35 @@ function renderWorkbenchBrief(brief: AdminBrief): void {
   if (wbSpecs) wbSpecs.textContent = brief.specs || 'None provided';
   if (wbDescription) wbDescription.textContent = brief.description;
 
+  if (wbRevisionFeedbackWrap && wbRevisionFeedbackText) {
+    if (brief.revisionFeedback && brief.revisionFeedback.trim()) {
+      wbRevisionFeedbackText.textContent = brief.revisionFeedback.trim();
+      wbRevisionFeedbackWrap.classList.remove('hidden');
+    } else {
+      wbRevisionFeedbackText.textContent = '';
+      wbRevisionFeedbackWrap.classList.add('hidden');
+    }
+  }
+
   // Status form values
   if (statusSelect) statusSelect.value = brief.status;
   if (adminOrderNumberInput) adminOrderNumberInput.value = brief.orderNumber;
   if (adminDeliveryTimeInput) adminDeliveryTimeInput.value = brief.deliveryTime || '';
   if (adminRevisionsInput) adminRevisionsInput.value = brief.numberOfRevisions || '';
   if (adminPaymentLinkInput) adminPaymentLinkInput.value = brief.paymentLink || '';
+  if (adminProofUrlInput) adminProofUrlInput.value = brief.proofImageUrl || '';
+  if (adminPaidCheckbox) adminPaidCheckbox.checked = Boolean(brief.paid);
   if (adminSummaryInput) adminSummaryInput.value = brief.lastUpdateSummary || '';
+
+  if (wbProofCurrentLink) {
+    if (brief.proofImageUrl && brief.proofImageUrl.startsWith('https://')) {
+      wbProofCurrentLink.href = brief.proofImageUrl;
+      wbProofCurrentLink.classList.remove('hidden');
+    } else {
+      wbProofCurrentLink.href = '#';
+      wbProofCurrentLink.classList.add('hidden');
+    }
+  }
 
   // Show/Hide Payoneer link container
   togglePayoneerVisibility(brief.status === 'Payment Pending');
@@ -659,6 +785,10 @@ function renderWorkbenchBrief(brief: AdminBrief): void {
 
   if (adminStatusFeedback) {
     adminStatusFeedback.textContent = '';
+  }
+  if (proofUploadFeedback) {
+    proofUploadFeedback.textContent = '';
+    proofUploadFeedback.classList.add('hidden');
   }
 
   // Load Subcollections
@@ -693,7 +823,15 @@ adminStatusForm?.addEventListener('submit', async (e) => {
   const targetDeliveryTime = adminDeliveryTimeInput?.value.trim().slice(0, 120) || '';
   const targetRevisions = adminRevisionsInput?.value.trim().slice(0, 60) || '';
   let targetPaymentLink = adminPaymentLinkInput?.value.trim() || '';
+  const targetProofUrl = adminProofUrlInput?.value.trim() || '';
+  const targetPaid = Boolean(adminPaidCheckbox?.checked);
   const summary = (adminSummaryInput?.value.trim() || `Studio updated order status to ${targetStatus}`).slice(0, 300);
+
+  if (targetProofUrl && (!targetProofUrl.startsWith('https://') || targetProofUrl.length > 2000)) {
+    showFeedback('Proof preview URL must start with https:// and be under 2000 characters.', true);
+    adminProofUrlInput?.focus();
+    return;
+  }
 
   // Validate Payoneer link rules
   if (targetStatus === 'Payment Pending') {
@@ -723,8 +861,18 @@ adminStatusForm?.addEventListener('submit', async (e) => {
       status: targetStatus,
       orderNumber: targetOrderNo,
       lastUpdateSummary: summary,
+      paid: targetPaid,
+      proofImageUrl: targetProofUrl,
       updatedAt: serverTimestamp(),
     };
+
+    if (targetStatus === 'Ready for Review' || targetStatus === 'Revision') {
+      updatePayload.proofApproved = false;
+    }
+
+    if (targetStatus === 'Order In Progress' && !brief.startedAt) {
+      updatePayload.startedAt = serverTimestamp();
+    }
 
     if (targetPaymentLink) {
       updatePayload.paymentLink = targetPaymentLink;
@@ -765,7 +913,13 @@ adminStatusForm?.addEventListener('submit', async (e) => {
     // Emit Real-Time Notification to Client
     let notifType: NotificationType = 'status_update';
     if (targetStatus === 'Payment Pending') notifType = 'payment_pending';
-    else if (targetStatus === 'Order Delivered') notifType = 'deliverable';
+    else if (
+      targetStatus === 'Ready for Review' ||
+      targetStatus === 'Order Delivered' ||
+      targetStatus === 'Files Delivered'
+    ) {
+      notifType = 'deliverable';
+    }
 
     await emitClientNotification({
       briefId: brief.id,
@@ -773,7 +927,10 @@ adminStatusForm?.addEventListener('submit', async (e) => {
       clientUid: brief.clientUid,
       type: notifType,
       status: targetStatus,
-      title: `Order Status: ${targetStatus}`,
+      title:
+        targetStatus === 'Ready for Review'
+          ? 'Proof Ready for Your Review'
+          : `Order Status: ${targetStatus}`,
       body: summary,
     });
 
@@ -792,7 +949,7 @@ verifyPaymentQuickBtn?.addEventListener('click', async () => {
   if (!brief || !currentUser || !isAuthorizedAdmin) return;
 
   const confirmed = window.confirm(
-    `Confirm manual payment verification for ${brief.orderNumber} (${brief.clientName})? This will start production and allow the client to submit new briefs.`
+    `Confirm manual payment verification for ${brief.orderNumber} (${brief.clientName})? This will mark the order paid, start production, and allow the client to submit new briefs.`
   );
   if (!confirmed) return;
 
@@ -802,12 +959,18 @@ verifyPaymentQuickBtn?.addEventListener('click', async () => {
     const briefRef = doc(db, 'briefs', brief.id);
     const summary = 'Payment verified manually by Studio Admin. Production started.';
 
-    await updateDoc(briefRef, {
+    const verifyPayload: Record<string, unknown> = {
       status: 'Order In Progress',
       paymentLink: '',
+      paid: true,
       lastUpdateSummary: summary,
       updatedAt: serverTimestamp(),
-    });
+    };
+    if (!brief.startedAt) {
+      verifyPayload.startedAt = serverTimestamp();
+    }
+
+    await updateDoc(briefRef, verifyPayload);
 
     await emitClientNotification({
       briefId: brief.id,
@@ -819,7 +982,7 @@ verifyPaymentQuickBtn?.addEventListener('click', async () => {
       body: `Your payment for “${brief.title}” has been verified. Production is now underway.`,
     });
 
-    showFeedback('Payment verified! Order transitioned to In Progress.', false);
+    showFeedback('Payment verified & marked paid! Order transitioned to In Progress.', false);
   } catch (error) {
     console.error('Payment verification error:', error);
     showFeedback('Could not verify payment. Check network or permissions.', true);
@@ -1050,6 +1213,83 @@ function showDeliverableFeedback(msg: string, isError: boolean): void {
     ? 'mt-2 text-xs font-semibold text-[#dc2626] block'
     : 'mt-2 text-xs font-semibold text-[#095d39] block';
 }
+
+function showProofFeedback(msg: string, isError: boolean): void {
+  if (!proofUploadFeedback) return;
+  proofUploadFeedback.textContent = msg;
+  proofUploadFeedback.className = isError
+    ? 'text-xs font-semibold text-[#dc2626] block'
+    : 'text-xs font-semibold text-[#0369a1] block';
+}
+
+// Upload Watermarked Proof Preview Image
+adminProofUploadBtn?.addEventListener('click', async () => {
+  const brief = allBriefs.find((b) => b.id === selectedBriefId);
+  const file = adminProofImageInput?.files?.[0];
+  if (!brief || !currentUser || !isAuthorizedAdmin) return;
+  if (!file) {
+    showProofFeedback('Please select a watermarked proof image (PNG, JPG, or WebP).', true);
+    return;
+  }
+  if (!file.type.startsWith('image/')) {
+    showProofFeedback('Proof preview must be an image file (PNG, JPG, WebP).', true);
+    return;
+  }
+  if (file.size > 20 * 1024 * 1024) {
+    showProofFeedback('Proof image size exceeds the 20MB limit.', true);
+    return;
+  }
+
+  adminProofUploadBtn.disabled = true;
+  showProofFeedback('Uploading watermarked proof preview...', false);
+
+  try {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 180);
+    // Stored under /deliverables/proof_* so it satisfies storage.rules without extra rule deployment
+    const storagePath = `briefs/${brief.clientUid}/${brief.id}/deliverables/proof_${Date.now()}_${safeName}`;
+    const fileRef = storageRef(storage, storagePath);
+
+    await uploadBytes(fileRef, file, {
+      contentType: file.type || 'image/png',
+    });
+
+    const downloadUrl = await getDownloadURL(fileRef);
+    const setReady = Boolean(markReadyForReviewCheckbox?.checked);
+    const nextStatus: BriefWorkflowStatus = setReady ? 'Ready for Review' : brief.status;
+
+    const updateData: Record<string, unknown> = {
+      proofImageUrl: downloadUrl,
+      proofApproved: false,
+      lastUpdateSummary: setReady
+        ? 'Studio uploaded a watermarked proof preview for your approval.'
+        : 'Studio updated the watermarked proof preview.',
+      updatedAt: serverTimestamp(),
+    };
+    if (setReady) {
+      updateData.status = 'Ready for Review';
+    }
+
+    await updateDoc(doc(db, 'briefs', brief.id), updateData);
+
+    await emitClientNotification({
+      briefId: brief.id,
+      briefTitle: brief.title,
+      clientUid: brief.clientUid,
+      type: 'deliverable',
+      status: nextStatus,
+      title: 'Watermarked Proof Ready for Review',
+      body: `Please review your watermarked proof for “${brief.title}” and approve it or request a revision.`,
+    });
+
+    if (adminProofImageInput) adminProofImageInput.value = '';
+    showProofFeedback('Proof preview uploaded and client notified!', false);
+  } catch (error) {
+    console.error('Proof upload error:', error);
+    showProofFeedback('Proof upload failed. Check file size, type, and permissions.', true);
+  } finally {
+    adminProofUploadBtn.disabled = false;
+  }
+});
 
 // ============================================================================
 // 10. REAL-TIME CLIENT-ADMIN CHAT
