@@ -32,7 +32,9 @@ service firebase.storage {
 
     // Admin & Client deliverable files: /briefs/{clientUid}/{briefId}/deliverables/{fileName}
     match /briefs/{clientUid}/{briefId}/deliverables/{fileName} {
-      allow read: if isVerifiedUser() && (request.auth.uid == clientUid || isAdmin());
+      // No client direct Storage reads: Storage Rules cannot verify paid-and-accepted
+      // state in the named Firestore database. Downloads must go through a server gate.
+      allow read: if isAdmin();
       allow write: if isAdmin() &&
         request.resource != null &&
         request.resource.size <= 50 * 1024 * 1024;
@@ -43,3 +45,4 @@ service firebase.storage {
     }
   }
 }
+
