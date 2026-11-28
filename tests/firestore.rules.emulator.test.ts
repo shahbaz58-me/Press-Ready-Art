@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { getBytes, ref, uploadBytes } from 'firebase/storage';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -40,6 +40,8 @@ before(async () => {
       setDoc(doc(db, 'briefs/unaccepted'), brief({ paymentVerified: true })),
       setDoc(doc(db, 'briefs/released'), brief({ paymentVerified: true, acceptanceStatus: 'accepted', status: 'Order Completed' })),
       setDoc(doc(db, 'briefs/other-client'), brief({ clientUid: 'other', clientEmail: 'other@example.com', paymentVerified: true, acceptanceStatus: 'accepted', status: 'Order Completed' })),
+      setDoc(doc(db, 'briefs/acceptance-transition'), brief({ paymentVerified: true })),
+      setDoc(doc(db, 'briefs/admin-payment'), brief()),
       setDoc(doc(db, 'briefs/unpaid/files/file'), { clientUid: 'owner', category: 'deliverable', downloadUrl: '', storagePath: 'briefs/owner/unpaid/deliverables/final.zip' }),
       setDoc(doc(db, 'briefs/unaccepted/files/file'), { clientUid: 'owner', category: 'deliverable', downloadUrl: '', storagePath: 'briefs/owner/unaccepted/deliverables/final.zip' }),
       setDoc(doc(db, 'briefs/released/files/file'), { clientUid: 'owner', category: 'deliverable', downloadUrl: '', storagePath: 'briefs/owner/released/deliverables/final.zip' }),
@@ -69,14 +71,39 @@ test('wrong client cannot read another client brief or its delivery metadata', a
 
 test('client cannot write payment verification or admin payment link fields', async () => {
   const owner = env.authenticatedContext('owner', { email: 'owner@example.com', email_verified: true });
-  await assert.rejects(updateDoc(doc(owner.firestore(), 'briefs/unpaid'), {
+  const briefRef = doc(owner.firestore(), 'briefs/unpaid');
+  for (const [field, value] of Object.entries({
     paid: true,
     paymentVerified: true,
     paymentStatus: 'paid',
     paymentLink: 'https://payments.example-payments.io/checkout/session_abc',
-    status: 'Order In Progress',
-    updatedAt: new Date(),
-  }));
+  })) {
+    await assert.rejects(updateDoc(briefRef, { [field]: value, updatedAt: serverTimestamp() }), `${field} must remain admin-only`);
+  }
+});
+
+test('owner can complete the accepted-delivery transition', async () => {
+  const owner = env.authenticatedContext('owner', { email: 'owner@example.com', email_verified: true });
+  await updateDoc(doc(owner.firestore(), 'briefs/acceptance-transition'), {
+    status: 'Order Completed',
+    proofApproved: true,
+    acceptanceStatus: 'accepted',
+    proofApprovedAt: serverTimestamp(),
+    lastUpdateSummary: 'Client accepted delivered files',
+    updatedAt: serverTimestamp(),
+  });
+});
+
+test('authorized admin can set a generic external HTTPS payment link', async () => {
+  const admin = env.authenticatedContext('admin-user', {
+    email: 'txrespect6@gmail.com',
+    email_verified: true,
+  });
+  await updateDoc(doc(admin.firestore(), 'briefs/admin-payment'), {
+    status: 'Payment Pending',
+    paymentLink: 'https://payments.example-payments.io/checkout/session_abc',
+    updatedAt: serverTimestamp(),
+  });
 });
 
 test('owner cannot read deliverable metadata before payment or acceptance', async () => {
