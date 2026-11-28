@@ -124,7 +124,8 @@ export function isOrderPaymentVerified(
   return (
     docData.paid === true ||
     docData.paymentVerified === true ||
-    docData.paymentStatus === 'paid'
+    docData.paymentStatus === 'paid' ||
+    docData.paymentStatus === 'Paid'
   );
 }
 
@@ -212,18 +213,20 @@ export function isDeliveryAccepted(
     docData.acceptanceStatus === 'accepted' ||
     docData.proofApproved === true ||
     docData.status === 'Order Completed' ||
-    docData.status === 'Completed' ||
-    docData.status === 'Files Delivered'
+    docData.status === 'Completed'
   );
 }
 
 export function canDownloadFinalFiles(
   docData:
-    | Pick<ClientBriefWorkflowFields, 'proofApproved' | 'status'>
+    | Pick<
+        ClientBriefWorkflowFields,
+        'proofApproved' | 'status' | 'acceptanceStatus' | 'paid' | 'paymentVerified' | 'paymentStatus'
+      >
     | null
     | undefined
 ): boolean {
-  return isDeliveryAccepted(docData);
+  return isOrderPaymentVerified(docData) && isDeliveryAccepted(docData);
 }
 
 export function resolveProofPreviewUrl(
@@ -507,3 +510,4 @@ export function buildClientAcceptDeliveryPayload(isPaid: boolean): {
       : 'Client accepted delivery. Awaiting admin payment verification to unlock final files.',
   };
 }
+
