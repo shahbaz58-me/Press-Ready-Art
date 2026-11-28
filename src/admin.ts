@@ -1158,8 +1158,6 @@ adminUploadDeliverableBtn?.addEventListener('click', async () => {
       contentType: file.type || 'application/octet-stream',
     });
 
-    const downloadUrl = await getDownloadURL(fileRef);
-
     const fileId = generateSafeId('deliv');
     await setDoc(doc(db, 'briefs', brief.id, 'files', fileId), {
       briefId: brief.id,
@@ -1170,7 +1168,9 @@ adminUploadDeliverableBtn?.addEventListener('click', async () => {
       name: safeName,
       sizeBytes: file.size,
       contentType: (file.type || 'application/octet-stream').slice(0, 120),
-      downloadUrl,
+      // Never persist a long-lived Firebase download token for final files.
+      // Client downloads require a server-issued, short-lived URL after release.
+      downloadUrl: '',
       storagePath,
       createdAt: serverTimestamp(),
     });
@@ -1528,3 +1528,4 @@ adminSortSelect?.addEventListener('change', () => {
   currentSort = (adminSortSelect.value as 'newest' | 'oldest' | 'updated') || 'newest';
   renderBriefsList();
 });
+
