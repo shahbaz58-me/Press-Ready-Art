@@ -196,6 +196,12 @@ service cloud.firestore {
       (!('revisionNote' in data) || (data.revisionNote is string && data.revisionNote.size() <= 1000));
     }
 
+    // Final file URLs on a brief parent are bearer links. Keep client reads on
+    // the safe parent projection; final files belong in the gated files subcollection.
+    function isSafeBriefParent(data) {
+      return !data.keys().hasAny(['finalFileUrl', 'finalFilesUrl', 'finalFiles', 'deliverables']);
+    }
+
     // Validation Blueprint: BriefFile
     function isValidBriefFile(data, parentBriefId) {
       return data.keys().hasAll([
@@ -392,10 +398,17 @@ service cloud.firestore {
     function isBriefDeliverableUnlocked(briefId) {
       let brief = get(/databases/$(database)/documents/briefs/$(briefId)).data;
       return (
-        (('proofApproved' in brief) && brief.proofApproved == true) ||
-        brief.status == 'Order Completed' ||
-        brief.status == 'Completed' ||
-        brief.status == 'Files Delivered'
+        (
+          (('paid' in brief) && brief.paid == true) ||
+          (('paymentVerified' in brief) && brief.paymentVerified == true) ||
+          (('paymentStatus' in brief) && (brief.paymentStatus == 'paid' || brief.paymentStatus == 'Paid'))
+        ) && (
+          (('acceptanceStatus' in brief) && brief.acceptanceStatus == 'accepted') ||
+          (('proofApproved' in brief) && brief.proofApproved == true) ||
+          (('acceptedAt' in brief) && brief.acceptedAt is timestamp) ||
+          brief.status == 'Order Completed' ||
+          brief.status == 'Completed'
+        )
       );
     }
 
@@ -473,8 +486,12 @@ service cloud.firestore {
     // Collection 2: /briefs/{briefId}
     match /briefs/{briefId} {
       // Authenticated clients can only read their own briefs/orders; verified studio admins can read all.
-      allow get: if isVerifiedUser() && isValidId(briefId) && (existing().clientUid == request.auth.uid || isAdmin());
-      allow list: if isVerifiedUser() && (resource.data.clientUid == request.auth.uid || isAdmin());
+      allow get: if isVerifiedUser() && isValidId(briefId) && (
+        isAdmin() || (existing().clientUid == request.auth.uid && isSafeBriefParent(existing()))
+      );
+      allow list: if isVerifiedUser() && (
+        isAdmin() || (resource.data.clientUid == request.auth.uid && isSafeBriefParent(resource.data))
+      );
 
       // Creating briefs requires verified authentication, strict ownership, initial status, and zero admin-controlled commercial/file fields.
       allow create: if isVerifiedUser() &&
@@ -854,11 +871,10 @@ service cloud.firestore {
     }
 
     // Collection 5: /orderTracking/{trackingToken}
-    // /track queries only work via an exact 24+ char trackingToken single-document get (listing disabled for non-admins).
-    // Authenticated order owners can sync ONLY approval/revisionNote status; pricing, payment status, and file URLs remain admin-only.
+    // Tracking records can contain financial and delivery metadata. Public token reads are disabled;
+    // clients must use their authenticated, owner-filtered /briefs query instead.
     match /orderTracking/{trackingToken} {
-      allow get: if isValidTrackingToken(trackingToken) &&
-        existing().trackingToken == trackingToken;
+      allow get: if isAdmin() && isValidTrackingToken(trackingToken);
       allow list: if isAdmin();
 
       allow create: if isAdmin() &&
@@ -918,3 +934,4 @@ service cloud.firestore {
     }
   }
 }
+
