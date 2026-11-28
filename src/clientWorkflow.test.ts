@@ -186,16 +186,16 @@ test('client Pay Now URL validator accepts external HTTPS URLs only', () => {
 test('client Pay Now opens the stored HTTPS payment URL safely and explains missing links', () => {
   const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
   const briefHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'brief.html'), 'utf8');
-  assert.match(portalSrc, /payNowButton\\.href = externalPaymentUrl/);
-  assert.match(portalSrc, /payNowButton\\.target = '_blank'/);
-  assert.match(portalSrc, /payNowButton\\.rel = 'noopener noreferrer'/);
-  assert.match(portalSrc, /payNowButton\\.removeAttribute\\('href'\\)[\\s\\S]{0,160}payNowButton\\.classList\\.add\\('hidden'\\)/);
+  assert.match(portalSrc, /payNowButton\.href = externalPaymentUrl/);
+  assert.match(portalSrc, /payNowButton\.target = '_blank'/);
+  assert.match(portalSrc, /payNowButton\.rel = 'noopener noreferrer'/);
+  assert.match(portalSrc, /payNowButton\.removeAttribute\('href'\)[\s\S]{0,160}payNowButton\.classList\.add\('hidden'\)/);
   assert.match(portalSrc, /valid external HTTPS payment link is not available yet/i);
   assert.match(briefHtml, /id="clientPayNowBtn" href="#" target="_blank" rel="noopener noreferrer"/);
   const adminSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/admin.ts'), 'utf8');
   assert.doesNotMatch(adminSrc, /payoneer/i);
-  assert.match(adminSrc, /isValidExternalHttpsUrl\\(targetPaymentLink\\)/);
-  assert.match(adminSrc, /updatePayload\\.paymentLink = targetPaymentLink/);
+  assert.match(adminSrc, /isValidExternalHttpsUrl\(targetPaymentLink\)/);
+  assert.match(adminSrc, /updatePayload\.paymentLink = targetPaymentLink/);
 });
 
 test('quote and payment verification helpers never mark unpaid orders as paid', () => {
