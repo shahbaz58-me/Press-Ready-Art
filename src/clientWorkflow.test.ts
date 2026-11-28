@@ -9,6 +9,7 @@ import {
   CANONICAL_BRIEFS_COLLECTION,
   canDownloadFinalFiles,
   computeRevisionAllowance,
+  describeFirebaseActionError,
   ensureVerifiedClientTokenClaims,
   extractMessageText,
   isClientRecordOwner,
@@ -24,6 +25,7 @@ import {
   MIN_REVISION_NOTE_LENGTH,
   normalizeWorkflowStatus,
   resolveFinalFilesUrl,
+  resolvePaymentBadgeState,
   resolveProofPreviewUrl,
   resolveQuotedPrice,
   sanitizePaymentConfirmationInput,
@@ -35,6 +37,12 @@ import {
 } from './clientWorkflow';
 import { buildBriefFirestorePayload } from './briefFormShared';
 import { getEmailJsConfigurationStatus } from './emailjsService';
+import {
+  formatCompactMessageNotification,
+  isIncomingChatMessage,
+  isIncomingMessageNotification,
+} from './notificationService';
+import { IncomingMessageSoundController } from './notificationSound';
 
 const WORKSPACE_ROOT = process.cwd();
 
@@ -372,7 +380,7 @@ test('chat message extractor reads text/content/message/body safely and detects 
   assert.equal(isImageAttachment('invoice.pdf', 'https://example.com/invoice.pdf'), false);
 });
 
-test('brief.html Payment Pending UI has no Already Paid duplicate and routes Accept Delivery through modal', () => {
+test('brief.html Payment Pending UI has single payment status badge, shorter instruction, and routes Accept Delivery through modal', () => {
   const briefHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'brief.html'), 'utf8');
   const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
 
@@ -380,17 +388,30 @@ test('brief.html Payment Pending UI has no Already Paid duplicate and routes Acc
   assert.equal(briefHtml.includes('togglePaymentConfirmBtn'), false);
   assert.equal(briefHtml.includes('clientPaymentConfirmForm'), false);
   assert.equal(briefHtml.includes('clientPaymentConfirmedNotice'), false);
-
-  assert.ok(
+  assert.equal(briefHtml.includes('detailBriefPaymentBadge'), false);
+  assert.equal(briefHtml.includes('detailBriefQuoteAmount'), false);
+  assert.equal(briefHtml.includes('detailBriefPaymentStatusText'), false);
+  assert.equal(
     briefHtml.includes(
       'After making your payment, please send a screenshot of your payment confirmation in the order chat so our team can verify it.'
-    )
+    ),
+    false
+  );
+
+  assert.ok(
+    briefHtml.includes('After payment, send your confirmation screenshot in the order chat.')
   );
   assert.match(briefHtml, /id="clientPayNowBtn"/);
   assert.match(briefHtml, /id="clientPaymentOrderMeta"/);
+  assert.match(briefHtml, /id="clientPaymentPanelStatusLabel"/);
   assert.match(briefHtml, /id="acceptDeliveryModal"/);
   assert.match(briefHtml, /enables final file downloads/i);
 
+  // Payment Pending badge in brief header is hidden when Payment Card displays it
+  assert.match(
+    portalSrc,
+    /if \(\s*showPayment &&\s*\(brief\.status === 'Payment Pending' \|\| brief\.status === 'Quote Ready'\)\s*\)\s*\{\s*detailStatusBadgeEl\.className = 'hidden';/
+  );
   assert.match(
     portalSrc,
     /proofApproveUnlockBtn\?\.addEventListener\('click',\s*\(\)\s*=>\s*\{[\s\S]*?openAcceptDeliveryModal\(brief\)/
@@ -492,7 +513,7 @@ test('brief creation payload aligns with firestore.rules allow create schema, ow
   assert.equal(payload.artworkComplexity, 'Premium');
 
   const firestoreRules = fs.readFileSync(path.join(WORKSPACE_ROOT, 'firestore.rules'), 'utf8');
-  assert.match(firestoreRules, /function isVerifiedUser\(\)\s*\{\s*return isSignedIn\(\) && request\.auth\.token\.email_verified == true;/);
+  assert.match(firestoreRules, /function isVerifiedUser\(\)\s*\{\s*return isSignedIn\(\)\s*&&[\s\S]*?request\.auth\.token\.email_verified == true[\s\S]*?request\.auth\.token\.email_verified == 'true'/);
   assert.match(firestoreRules, /allow create: if isVerifiedUser\(\) &&[\s\S]*?incoming\(\)\.clientUid == request\.auth\.uid/);
 
   const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
@@ -513,9 +534,330 @@ test('optional reference upload failure does not fail saved brief, and owner/adm
   assert.match(portalSrc, /const q = query\(briefsCol,\s*where\('clientUid',\s*'==',\s*currentUser\.uid\)\)/);
   assert.match(portalSrc, /if \(!isClientRecordOwner\(docRecord,\s*currentUser\)\) return;/);
 
-  // Admin visibility: admin workbench listens to /briefs on shared named DB and maps Brief Submitted records
+  // Admin visibility: admin workbench listens to /briefs on shared named DB and normalizes statuses
   assert.match(adminSrc, /const briefsCol = collection\(db,\s*'briefs'\)/);
-  assert.match(adminSrc, /status:\s*\(d\.status as BriefWorkflowStatus\) \|\| 'Brief Submitted'/);
+  assert.match(adminSrc, /status:\s*normalizeWorkflowStatus\(d\.status\)/);
   assert.match(adminSrc, /const activeBriefs = allBriefs\.filter\(\(b\) => !b\.clientDeletedAt\)/);
 });
+
+test('ensureVerifiedClientTokenClaims accepts Apple OAuth string claim "true"', async () => {
+  const appleUser = {
+    uid: '001234.abcdef567890.1234',
+    email: 'client@privaterelay.appleid.com',
+    emailVerified: true,
+    async reload() {},
+    async getIdToken() {
+      return 'apple-mock-jwt';
+    },
+    async getIdTokenResult() {
+      return { claims: { email_verified: 'true' } };
+    },
+  };
+
+  const result = await ensureVerifiedClientTokenClaims(appleUser);
+  assert.equal(result.verified, true);
+});
+
+test('firestore.rules schema regex accepts Apple UIDs with dots and colons', () => {
+  const firestoreRules = fs.readFileSync(path.join(WORKSPACE_ROOT, 'firestore.rules'), 'utf8');
+  assert.match(firestoreRules, /function isValidId\(id\)\s*\{\s*return id is string && id\.size\(\) >= 1 && id\.size\(\) <= 128 && id\.matches\('\^\[a-zA-Z0-9_\\\\-\\\\.:\]\+\$'\);/);
+  assert.match(firestoreRules, /function isValidNumberOfItems\(n\)\s*\{\s*return \(n is int \|\| \(n is float && n == int\(n\)\)\) && n >= 1 && n <= 100000;\s*\}/);
+});
+
+test('incoming message notification filters exclude self-messages and non-message status alerts', () => {
+  const adminToClientMsg = {
+    briefId: 'brief_1',
+    actorUid: 'admin-uid-1',
+    actorRole: 'admin' as const,
+    recipientRole: 'client' as const,
+    recipientUid: 'client-uid-1',
+    type: 'message' as const,
+  };
+  assert.equal(isIncomingMessageNotification(adminToClientMsg, 'client-uid-1', 'client'), true);
+  assert.equal(isIncomingMessageNotification(adminToClientMsg, 'admin-uid-1', 'admin'), false);
+
+  const clientSelfMsg = {
+    briefId: 'brief_1',
+    actorUid: 'client-uid-1',
+    actorRole: 'client' as const,
+    recipientRole: 'client' as const,
+    recipientUid: 'client-uid-1',
+    type: 'message' as const,
+  };
+  assert.equal(isIncomingMessageNotification(clientSelfMsg, 'client-uid-1', 'client'), false);
+
+  const clientToAdminMsg = {
+    briefId: 'brief_1',
+    actorUid: 'client-uid-1',
+    actorRole: 'client' as const,
+    recipientRole: 'admin' as const,
+    recipientUid: 'studio_admin',
+    type: 'file_upload' as const,
+  };
+  assert.equal(isIncomingMessageNotification(clientToAdminMsg, 'admin-uid-1', 'admin'), true);
+  assert.equal(isIncomingMessageNotification(clientToAdminMsg, 'client-uid-1', 'client'), false);
+
+  const paymentPendingNotif = {
+    ...adminToClientMsg,
+    type: 'payment_pending' as const,
+  };
+  assert.equal(isIncomingMessageNotification(paymentPendingNotif, 'client-uid-1', 'client'), false);
+
+  assert.equal(
+    isIncomingChatMessage({ senderUid: 'client-uid-1', senderRole: 'client' }, 'client-uid-1', 'client'),
+    false
+  );
+  assert.equal(
+    isIncomingChatMessage({ senderUid: 'admin-uid-1', senderRole: 'admin' }, 'client-uid-1', 'client'),
+    true
+  );
+  assert.equal(
+    isIncomingChatMessage({ senderUid: 'admin-uid-1', senderRole: 'admin' }, 'admin-uid-1', 'admin'),
+    false
+  );
+  assert.equal(
+    isIncomingChatMessage({ senderUid: 'client-uid-1', senderRole: 'client' }, 'admin-uid-1', 'admin'),
+    true
+  );
+});
+
+test('formatCompactMessageNotification outputs compact PRA brand, order ID, sender name, and short preview', () => {
+  const formatted = formatCompactMessageNotification({
+    briefId: 'brief_abc123',
+    briefTitle: 'Very Long Packaging Artwork Brief Title That Should Not Bloat Notification',
+    actorName: 'Press Ready Art',
+    actorRole: 'admin',
+    title: 'PRA-7421',
+    body: '“Very Long Packaging Artwork Brief Title That Should Not Bloat Notification”: Your proof is ready for review, please let us know if colors match.',
+  });
+
+  assert.equal(formatted.brandLabel, 'PRA');
+  assert.equal(formatted.orderNumber, 'PRA-7421');
+  assert.equal(formatted.senderName, 'Press Ready Art');
+  assert.equal(formatted.preview.includes('Very Long Packaging Artwork Brief Title'), false);
+  assert.ok(formatted.preview.startsWith('Your proof is ready for review'));
+  assert.ok(formatted.preview.length <= 96);
+});
+
+test('IncomingMessageSoundController plays once per new incoming message and ignores self or stale messages', () => {
+  let playCount = 0;
+  const controller = new IncomingMessageSoundController(() => {
+    playCount += 1;
+    return true;
+  });
+
+  const now = 1_750_000_000_000;
+
+  // Self-message must never play sound
+  assert.equal(
+    controller.evaluateAndPlay({
+      eventId: 'msg_self',
+      briefId: 'brief_1',
+      preview: 'Sent my screenshot',
+      senderUid: 'client_1',
+      senderRole: 'client',
+      currentUserUid: 'client_1',
+      viewerRole: 'client',
+      createdAtMs: now - 500,
+      nowMs: now,
+    }),
+    false
+  );
+  assert.equal(playCount, 0);
+
+  // Stale/historical message older than 60s on refresh must not play sound
+  assert.equal(
+    controller.evaluateAndPlay({
+      eventId: 'msg_old',
+      briefId: 'brief_1',
+      preview: 'Old message',
+      senderUid: 'admin_1',
+      senderRole: 'admin',
+      currentUserUid: 'client_1',
+      viewerRole: 'client',
+      createdAtMs: now - 90_000,
+      nowMs: now,
+    }),
+    false
+  );
+  assert.equal(playCount, 0);
+
+  // Fresh incoming message from admin plays once
+  assert.equal(
+    controller.evaluateAndPlay({
+      eventId: 'notif_1',
+      briefId: 'brief_1',
+      preview: 'Payment verified, starting production.',
+      senderUid: 'admin_1',
+      senderRole: 'admin',
+      currentUserUid: 'client_1',
+      viewerRole: 'client',
+      createdAtMs: now - 200,
+      nowMs: now,
+    }),
+    true
+  );
+  assert.equal(playCount, 1);
+
+  // Duplicate trigger for the same message (e.g. from /messages listener) within 5s is suppressed
+  assert.equal(
+    controller.evaluateAndPlay({
+      eventId: 'msg_1',
+      briefId: 'brief_1',
+      preview: 'Payment verified, starting production.',
+      senderUid: 'admin_1',
+      senderRole: 'admin',
+      currentUserUid: 'client_1',
+      viewerRole: 'client',
+      createdAtMs: now - 100,
+      nowMs: now + 300,
+    }),
+    false
+  );
+  assert.equal(playCount, 1);
+
+  // Different incoming message plays again
+  assert.equal(
+    controller.evaluateAndPlay({
+      eventId: 'msg_2',
+      briefId: 'brief_1',
+      preview: 'Proof preview uploaded!',
+      senderUid: 'admin_1',
+      senderRole: 'admin',
+      currentUserUid: 'client_1',
+      viewerRole: 'client',
+      createdAtMs: now + 6000,
+      nowMs: now + 6100,
+    }),
+    true
+  );
+  assert.equal(playCount, 2);
+});
+
+test('bell-only incoming message notifications exist in client and admin panels without floating remote message toasts', () => {
+  const adminHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'admin.html'), 'utf8');
+  const adminSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/admin.ts'), 'utf8');
+  const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
+
+  assert.match(adminHtml, /id="adminNotifSlot"/);
+  assert.match(adminSrc, /function initAdminNotifications\(/);
+  assert.match(adminSrc, /where\('recipientRole',\s*'==',\s*'admin'\)/);
+  assert.match(adminSrc, /isIncomingMessageNotification\(item,\s*user\.uid,\s*'admin'\)/);
+  assert.match(adminSrc, /extractMessageText\(d\)/);
+  assert.equal(adminSrc.includes('&middot;'), false);
+
+  assert.equal(portalSrc.includes('briefUpdatesWatcherUnsub'), false);
+  assert.match(portalSrc, /isIncomingMessageNotification\(item,\s*user\.uid,\s*'client'\)/);
+});
+
+test('status normalization handles aliases, casing, and separates Order Status from Payment Status', () => {
+  assert.equal(normalizeWorkflowStatus('Order in Progress'), 'Order In Progress');
+  assert.equal(normalizeWorkflowStatus('in_progress'), 'Order In Progress');
+  assert.equal(normalizeWorkflowStatus('PAYMENT_PENDING'), 'Payment Pending');
+  assert.equal(normalizeWorkflowStatus('ready-for-review'), 'Ready for Review');
+  assert.equal(normalizeWorkflowStatus('completed'), 'Order Completed');
+
+  assert.equal(isOrderPaymentVerified({ paymentStatus: 'PAID' }), true);
+  assert.equal(isOrderPaymentVerified({ paymentConfirmed: true }), true);
+  assert.equal(isOrderPaymentVerified({ isPaid: true }), true);
+  assert.equal(isOrderPaymentVerified({ paid: false, paymentStatus: 'pending' }), false);
+
+  const pendingCard = resolvePaymentBadgeState({
+    status: 'Order In Progress',
+    paymentStatus: 'pending',
+    quotedPrice: 50,
+    paymentLink: 'https://pay.payoneer.com/demo',
+    paid: false,
+  });
+  assert.equal(pendingCard.verified, false);
+  assert.equal(pendingCard.showCard, true);
+  assert.equal(pendingCard.badgeLabel, 'Payment Pending');
+
+  const quoteOnlyCard = resolvePaymentBadgeState({
+    status: 'Quote Ready',
+    paymentStatus: 'unpaid',
+    quotedPrice: 50,
+    paymentLink: '',
+    paid: false,
+  });
+  assert.equal(quoteOnlyCard.verified, false);
+  assert.equal(quoteOnlyCard.showCard, true);
+  assert.equal(quoteOnlyCard.badgeLabel, 'Quote Ready');
+
+  const verifiedCard = resolvePaymentBadgeState({
+    status: 'Order In Progress',
+    paymentStatus: 'paid',
+    paymentVerified: true,
+    paid: true,
+    quotedPrice: 50,
+    paymentLink: 'https://pay.payoneer.com/demo',
+  });
+  assert.equal(verifiedCard.verified, true);
+  assert.equal(verifiedCard.showCard, false);
+  assert.equal(verifiedCard.badgeLabel, 'Paid');
+});
+
+test('client Payment Card clears & hides completely on verification while Admin preserves payment records & verification history', () => {
+  const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
+  const adminHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'admin.html'), 'utf8');
+  const adminSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/admin.ts'), 'utf8');
+
+  assert.match(portalSrc, /paymentPanel\.hidden = true;/);
+  assert.match(portalSrc, /paymentPanel\.setAttribute\('aria-hidden',\s*'true'\);/);
+  assert.match(portalSrc, /if \(paymentQuoteEl\) paymentQuoteEl\.textContent = '';/);
+
+  assert.match(adminHtml, /id="adminPaymentRecordBox"/);
+  assert.match(adminHtml, /id="wbPaymentHistoryText"/);
+  assert.match(adminHtml, /<option value="Order In Progress">Order In Progress<\/option>/);
+  assert.equal(adminHtml.includes('Order In Progress (Paid)'), false);
+
+  assert.match(adminSrc, /paymentVerifiedAt:\s*serverTimestamp\(\)/);
+  assert.match(adminSrc, /paymentVerifiedBy:\s*\(currentUser\.email \|\| currentUser\.uid\)\.slice\(0,\s*180\)/);
+  assert.match(adminSrc, /const isBriefSwitch = brief\.id !== subscribedAdminBriefId;/);
+  assert.match(adminSrc, /if \(isBriefSwitch \|\| !isAdminStatusFormDirty\)/);
+  assert.match(adminSrc, /if \(isBriefSwitch\) \{\s*subscribedAdminBriefId = brief\.id;/);
+});
+
+test('Studio Chat decouples attachments & brief summaries from text sends and maps accurate Firebase errors', () => {
+  const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
+  const adminHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'admin.html'), 'utf8');
+  const adminSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/admin.ts'), 'utf8');
+  const firestoreRules = fs.readFileSync(path.join(WORKSPACE_ROOT, 'firestore.rules'), 'utf8');
+
+  assert.equal(
+    portalSrc.includes('Could not send message or upload attachment. Please check your connection and try again.'),
+    false
+  );
+  assert.match(portalSrc, /describeFirebaseActionError\(err,\s*'send message'\)/);
+  assert.match(portalSrc, /console\.warn\('Message sent, but brief summary sync was skipped:'/);
+
+  assert.match(adminHtml, /id="adminMessageAttachment"/);
+  assert.match(adminHtml, /id="adminMessageError"/);
+  assert.match(adminSrc, /describeFirebaseActionError\(err,\s*'send message'\)/);
+  assert.match(adminSrc, /uploadedByRole:\s*'admin'/);
+
+  assert.match(
+    describeFirebaseActionError({ code: 'permission-denied' }, 'send message'),
+    /Permission denied/i
+  );
+  assert.match(
+    describeFirebaseActionError({ code: 'storage/unauthorized' }, 'upload attachment'),
+    /storage\/unauthorized/i
+  );
+  assert.match(
+    describeFirebaseActionError({ code: 'unauthenticated' }, 'send message'),
+    /Authentication required/i
+  );
+
+  // Brief updates (e.g., lastUpdateSummary on Tier 2E) are not blocked by lingering paymentLink on non-Payment Pending orders
+  assert.equal(
+    firestoreRules.includes("data.paymentLink == '' || data.status == 'Payment Pending' || data.status == 'Quote Ready'"),
+    false
+  );
+  assert.match(firestoreRules, /'paymentVerifiedAt'/);
+  assert.match(firestoreRules, /'paymentVerifiedBy'/);
+});
+
+
+
 

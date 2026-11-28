@@ -12,6 +12,7 @@ import {
   Timestamp,
   Unsubscribe,
 } from 'firebase/firestore';
+import { resolveBriefOrderNumber } from './briefFormShared';
 
 export type BriefWorkflowStatus =
   | 'Brief Submitted'
@@ -80,6 +81,94 @@ export interface NotificationServiceState {
 
 export class NotificationService {
   // Helper placeholder class if referenced
+}
+
+export interface CompactMessageNotificationView {
+  brandLabel: 'PRA';
+  orderNumber: string;
+  senderName: string;
+  preview: string;
+}
+
+export function isMessageNotificationType(type: unknown): boolean {
+  return type === 'message' || type === 'file_upload';
+}
+
+export function isIncomingMessageNotification(
+  notification: Partial<NotificationRecord> | null | undefined,
+  currentUserUid: string | null | undefined,
+  viewerRole: 'client' | 'admin'
+): boolean {
+  if (!notification || !currentUserUid) return false;
+  if (!isMessageNotificationType(notification.type)) return false;
+
+  if (viewerRole === 'client') {
+    if (notification.recipientRole !== 'client') return false;
+    if (notification.recipientUid !== currentUserUid) return false;
+  } else {
+    if (notification.recipientRole !== 'admin') return false;
+  }
+
+  // Never notify a user for their own message or same-role message
+  if (notification.actorUid && notification.actorUid === currentUserUid) return false;
+  if (notification.actorRole && notification.actorRole === viewerRole) return false;
+
+  return true;
+}
+
+export function isIncomingChatMessage(
+  msg: { senderUid?: unknown; senderRole?: unknown } | null | undefined,
+  currentUserUid: string | null | undefined,
+  viewerRole: 'client' | 'admin'
+): boolean {
+  if (!msg || !currentUserUid) return false;
+  const senderUid = typeof msg.senderUid === 'string' ? msg.senderUid.trim() : '';
+  const senderRole = typeof msg.senderRole === 'string' ? msg.senderRole.trim() : '';
+  if (senderUid && senderUid === currentUserUid) return false;
+  if (senderRole && senderRole === viewerRole) return false;
+  return true;
+}
+
+export function formatCompactMessageNotification(
+  notification: Partial<NotificationRecord>,
+  resolvedOrderNumber?: string
+): CompactMessageNotificationView {
+  const rawTitle = typeof notification.title === 'string' ? notification.title.trim() : '';
+  const praOrderFromTitle = /^PRA-[A-Z0-9-]+$/i.test(rawTitle) ? rawTitle.toUpperCase() : '';
+  const orderNumber =
+    (typeof resolvedOrderNumber === 'string' && resolvedOrderNumber.trim()) ||
+    praOrderFromTitle ||
+    resolveBriefOrderNumber(notification.briefId || '', {});
+
+  const rawActor = typeof notification.actorName === 'string' ? notification.actorName.trim() : '';
+  const senderName = (
+    rawActor || (notification.actorRole === 'admin' ? 'Press Ready Art' : 'Client')
+  ).slice(0, 60);
+
+  let rawBody = typeof notification.body === 'string' ? notification.body : '';
+  const briefTitle = typeof notification.briefTitle === 'string' ? notification.briefTitle.trim() : '';
+  if (briefTitle) {
+    const quotedPrefix = `“${briefTitle}”:`;
+    const straightPrefix = `"${briefTitle}":`;
+    if (rawBody.startsWith(quotedPrefix)) {
+      rawBody = rawBody.slice(quotedPrefix.length);
+    } else if (rawBody.startsWith(straightPrefix)) {
+      rawBody = rawBody.slice(straightPrefix.length);
+    }
+  }
+  const normalized = rawBody.replace(/\s+/g, ' ').trim();
+  const preview = normalized
+    ? normalized.length > 96
+      ? `${normalized.slice(0, 93).trim()}...`
+      : normalized
+    : 'Sent a new message';
+
+  return {
+    brandLabel: 'PRA',
+    orderNumber,
+    senderName,
+    preview,
+  };
 }
 
 export function getNotificationMeta(n: NotificationRecord): NotificationVisualMeta {

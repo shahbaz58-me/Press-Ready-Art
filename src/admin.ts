@@ -16,6 +16,7 @@ import {
   updateDoc,
   writeBatch,
   query,
+  where,
   onSnapshot,
   serverTimestamp,
   Timestamp,
@@ -38,9 +39,24 @@ import {
   type ArtworkComplexityLevel,
 } from './briefFormShared';
 import {
+  describeFirebaseActionError,
+  extractMessageText,
+  isOrderPaymentVerified,
+  isValidExternalHttpsUrl,
+  normalizeWorkflowStatus,
+  resolvePaymentBadgeState,
+  resolveQuotedPrice,
+  validateClientUploadFile,
+} from './clientWorkflow';
+import {
+  formatCompactMessageNotification,
+  isIncomingChatMessage,
+  isIncomingMessageNotification,
   type BriefWorkflowStatus,
+  type NotificationRecord,
   type NotificationType,
 } from './notificationService';
+import { incomingMessageSound } from './notificationSound';
 
 // ============================================================================
 // 1. FIREBASE INITIALIZATION (SINGLE SOURCE OF TRUTH)
@@ -51,6 +67,7 @@ export const auth = getAuth(app);
 export const storage = getStorage(app);
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
+incomingMessageSound.bindAutoplayUnlock();
 
 const ADMIN_EMAIL = 'txrespect6@gmail.com';
 
@@ -99,10 +116,17 @@ export interface AdminBrief {
   artworkComplexity?: ArtworkComplexityLevel | '';
   deliveryTime?: string;
   numberOfRevisions?: string;
+  quotedPriceAmount?: number | null;
+  quotedPriceFormatted?: string;
+  currency?: string;
   paymentLink?: string;
   status: BriefWorkflowStatus;
   lastUpdateSummary: string;
   paid?: boolean;
+  paymentVerified?: boolean;
+  paymentStatus?: string;
+  paymentVerifiedAt?: Timestamp | null;
+  paymentVerifiedBy?: string;
   proofApproved?: boolean;
   proofApprovedAt?: Timestamp | null;
   proofImageUrl?: string;
@@ -157,6 +181,9 @@ let currentUser: User | null = null;
 let isAuthorizedAdmin = false;
 let allBriefs: AdminBrief[] = [];
 let selectedBriefId: string | null = null;
+let subscribedAdminBriefId: string | null = null;
+let isAdminStatusFormDirty = false;
+const serverConfirmedAdminUpdatedAtMs = new Map<string, number>();
 let currentFilter: string = 'all';
 let currentSort: 'newest' | 'oldest' | 'updated' = 'newest';
 let searchQuery: string = '';
@@ -165,10 +192,13 @@ let briefsUnsub: Unsubscribe | null = null;
 let filesUnsub: Unsubscribe | null = null;
 let messagesUnsub: Unsubscribe | null = null;
 let reviewUnsub: Unsubscribe | null = null;
+let adminNotificationsUnsub: Unsubscribe | null = null;
+let latestAdminMessageNotifications: NotificationRecord[] = [];
 
 // ============================================================================
 // 4. DOM ELEMENTS
 // ============================================================================
+const adminNotifSlot = document.getElementById('adminNotifSlot');
 const adminAuthControls = document.getElementById('adminAuthControls');
 const viewUnauthenticated = document.getElementById('viewUnauthenticated');
 const viewUnauthorized = document.getElementById('viewUnauthorized');
@@ -224,6 +254,10 @@ const wbRevisionFeedbackWrap = document.getElementById('wbRevisionFeedbackWrap')
 const wbRevisionFeedbackText = document.getElementById('wbRevisionFeedbackText');
 
 // Workflow & Status Elements
+const adminPaymentRecordBox = document.getElementById('adminPaymentRecordBox');
+const wbPaymentStateLabel = document.getElementById('wbPaymentStateLabel');
+const wbPaymentHistoryText = document.getElementById('wbPaymentHistoryText');
+const wbPaymentAmount = document.getElementById('wbPaymentAmount');
 const manualPaymentVerifyBanner = document.getElementById('manualPaymentVerifyBanner');
 const verifyPaymentQuickBtn = document.getElementById('verifyPaymentQuickBtn');
 const adminStatusForm = document.getElementById('adminStatusForm') as HTMLFormElement | null;
@@ -258,6 +292,9 @@ const deliverableUploadFeedback = document.getElementById('deliverableUploadFeed
 const adminMessageHistory = document.getElementById('adminMessageHistory');
 const adminMessageForm = document.getElementById('adminMessageForm') as HTMLFormElement | null;
 const adminMessageInput = document.getElementById('adminMessageInput') as HTMLInputElement | null;
+const adminMessageAttachment = document.getElementById('adminMessageAttachment') as HTMLInputElement | null;
+const adminMessageAttachmentLabel = document.getElementById('adminMessageAttachmentLabel');
+const adminMessageError = document.getElementById('adminMessageError');
 const adminSendMsgBtn = document.getElementById('adminSendMsgBtn') as HTMLButtonElement | null;
 
 // Review Elements
@@ -327,11 +364,299 @@ async function handleGoogleSignIn(): Promise<void> {
   }
 }
 
+function cleanupAdminNotifications(): void {
+  if (adminNotificationsUnsub) {
+    adminNotificationsUnsub();
+    adminNotificationsUnsub = null;
+  }
+  latestAdminMessageNotifications = [];
+  if (adminNotifSlot) {
+    adminNotifSlot.classList.add('hidden');
+    adminNotifSlot.replaceChildren();
+  }
+}
+
+async function markAdminBriefMessageNotificationsRead(briefId: string): Promise<void> {
+  if (!briefId || !latestAdminMessageNotifications.length) return;
+  const unreadForBrief = latestAdminMessageNotifications.filter(
+    (item) => item.briefId === briefId && item.read !== true
+  );
+  if (!unreadForBrief.length) return;
+  try {
+    const batch = writeBatch(db);
+    unreadForBrief.forEach((item) => {
+      batch.update(doc(db, 'notifications', item.id), { read: true });
+    });
+    await batch.commit();
+  } catch (err) {
+    console.warn('Could not mark admin message notifications read:', err);
+  }
+}
+
+function initAdminNotifications(user: User): void {
+  cleanupAdminNotifications();
+  if (!adminNotifSlot) return;
+  adminNotifSlot.classList.remove('hidden');
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'relative';
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className =
+    'relative w-9 h-9 rounded-full bg-white border border-[#d4e6dc] hover:border-[#17b978] text-[#0f3325] hover:bg-[#f4fbf7] flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]';
+  toggle.setAttribute('aria-label', 'Message notifications');
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.innerHTML = '<i class="fa-regular fa-bell text-sm" aria-hidden="true"></i>';
+
+  const badge = document.createElement('span');
+  badge.className =
+    'hidden absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#17b978] text-white text-[9px] font-bold items-center justify-center tabular-nums';
+  toggle.appendChild(badge);
+
+  const panel = document.createElement('section');
+  panel.className =
+    'hidden fixed sm:absolute right-3 sm:right-0 top-[4.25rem] sm:top-11 z-[100] w-[calc(100vw-1.5rem)] sm:w-[23rem] max-h-[72vh] overflow-y-auto rounded-2xl bg-white border border-[#d4e6dc] shadow-xl';
+  panel.setAttribute('aria-label', 'Client message notifications');
+
+  const heading = document.createElement('div');
+  heading.className =
+    'px-4 py-3 border-b border-[#e2eee7] flex items-center justify-between gap-2 bg-[#f7fbf9] sticky top-0 z-10';
+  const headingTitle = document.createElement('span');
+  headingTitle.className = 'text-xs font-bold text-[#0f3325]';
+  headingTitle.textContent = 'Client Messages';
+
+  const markAllBtn = document.createElement('button');
+  markAllBtn.type = 'button';
+  markAllBtn.className =
+    'hidden px-2.5 py-1 rounded-full text-[10px] font-semibold text-[#095d39] hover:bg-[#e6f7ee] cursor-pointer transition-colors';
+  markAllBtn.textContent = 'Mark all read';
+  markAllBtn.addEventListener('click', async () => {
+    const unread = latestAdminMessageNotifications.filter((item) => item.read !== true);
+    if (!unread.length) return;
+    try {
+      const batch = writeBatch(db);
+      unread.forEach((item) => {
+        batch.update(doc(db, 'notifications', item.id), { read: true });
+      });
+      await batch.commit();
+    } catch (err) {
+      console.warn('Could not mark all admin notifications read:', err);
+    }
+  });
+
+  heading.append(headingTitle, markAllBtn);
+
+  const list = document.createElement('div');
+  list.className = 'divide-y divide-[#eef4f0]';
+  panel.append(heading, list);
+
+  toggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const opening = panel.classList.contains('hidden');
+    panel.classList.toggle('hidden', !opening);
+    toggle.setAttribute('aria-expanded', String(opening));
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!wrapper.contains(e.target as Node) && !panel.classList.contains('hidden')) {
+      panel.classList.add('hidden');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.classList.contains('hidden')) {
+      panel.classList.add('hidden');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  wrapper.append(toggle, panel);
+  adminNotifSlot.appendChild(wrapper);
+
+  let initialNotifSnapshotDone = false;
+  const knownNotifIds = new Set<string>();
+  const adminNotifQuery = query(
+    collection(db, 'notifications'),
+    where('recipientRole', '==', 'admin')
+  );
+
+  adminNotificationsUnsub = onSnapshot(
+    adminNotifQuery,
+    (snapshot) => {
+      const items: NotificationRecord[] = snapshot.docs
+        .map((item) => ({ id: item.id, ...(item.data() as Omit<NotificationRecord, 'id'>) }))
+        .filter((item) => isIncomingMessageNotification(item, user.uid, 'admin'))
+        .sort((a, b) => {
+          const aTime = a.createdAt?.toMillis?.() || 0;
+          const bTime = b.createdAt?.toMillis?.() || 0;
+          return bTime - aTime;
+        });
+
+      latestAdminMessageNotifications = items;
+
+      if (!initialNotifSnapshotDone) {
+        snapshot.docs.forEach((d) => knownNotifIds.add(d.id));
+        initialNotifSnapshotDone = true;
+      } else {
+        snapshot.docChanges().forEach((change) => {
+          if (change.type === 'added' && !knownNotifIds.has(change.doc.id)) {
+            knownNotifIds.add(change.doc.id);
+            const data = change.doc.data() as Omit<NotificationRecord, 'id'>;
+            if (isIncomingMessageNotification(data, user.uid, 'admin') && data.read !== true) {
+              incomingMessageSound.evaluateAndPlay({
+                eventId: change.doc.id,
+                briefId: String(data.briefId || ''),
+                preview: String(data.body || ''),
+                senderUid: String(data.actorUid || ''),
+                senderRole: String(data.actorRole || ''),
+                currentUserUid: user.uid,
+                viewerRole: 'admin',
+                createdAtMs: data.createdAt?.toMillis?.() ?? null,
+              });
+            }
+          }
+        });
+      }
+
+      const unreadCount = items.filter((item) => item.read !== true).length;
+      badge.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
+      badge.style.display = unreadCount > 0 ? 'flex' : 'none';
+      markAllBtn.classList.toggle('hidden', unreadCount === 0);
+      list.replaceChildren();
+
+      if (!items.length) {
+        const empty = document.createElement('p');
+        empty.className = 'px-4 py-6 text-center text-xs text-[#567365]';
+        empty.textContent = 'No client messages yet.';
+        list.appendChild(empty);
+        return;
+      }
+
+      items.forEach((item) => {
+        const isUnread = item.read !== true;
+        const matchedBrief = allBriefs.find((b) => b.id === item.briefId);
+        const compact = formatCompactMessageNotification(item, matchedBrief?.orderNumber);
+
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = `w-full text-left px-4 py-3 hover:bg-[#f4fbf7] flex items-start gap-3 transition-colors cursor-pointer ${
+          isUnread ? 'bg-[#f4fbf7]' : 'bg-white'
+        }`;
+
+        const brandBadge = document.createElement('span');
+        brandBadge.className =
+          'w-8 h-8 rounded-xl bg-[#e6f7ee] border border-[#a7dfc0] text-[#095d39] text-[10px] font-extrabold tracking-tight flex items-center justify-center shrink-0 mt-0.5';
+        brandBadge.textContent = compact.brandLabel;
+
+        const textWrap = document.createElement('div');
+        textWrap.className = 'min-w-0 flex-1';
+
+        const topLine = document.createElement('div');
+        topLine.className = 'flex items-center justify-between gap-2';
+
+        const metaLeft = document.createElement('div');
+        metaLeft.className = 'flex items-center gap-1.5 min-w-0';
+
+        const orderSpan = document.createElement('span');
+        orderSpan.className = 'font-mono text-[11px] font-bold text-[#095d39] shrink-0';
+        orderSpan.textContent = compact.orderNumber;
+
+        const timeSpan = document.createElement('span');
+        timeSpan.className = 'text-[10px] text-[#719280] truncate';
+        timeSpan.textContent = `· ${formatRelativeOrDate(item.createdAt || null)}`;
+
+        metaLeft.append(orderSpan, timeSpan);
+        topLine.appendChild(metaLeft);
+
+        if (isUnread) {
+          const dot = document.createElement('span');
+          dot.className = 'w-2 h-2 rounded-full bg-[#17b978] shrink-0';
+          dot.setAttribute('aria-label', 'Unread');
+          topLine.appendChild(dot);
+        }
+
+        const senderEl = document.createElement('span');
+        senderEl.className = 'mt-0.5 block text-xs font-semibold text-[#0f3325] truncate';
+        senderEl.textContent = compact.senderName;
+
+        const previewEl = document.createElement('span');
+        previewEl.className = 'mt-0.5 block text-[11px] leading-snug text-[#3d5a4c] line-clamp-2';
+        previewEl.textContent = compact.preview;
+
+        textWrap.append(topLine, senderEl, previewEl);
+        row.append(brandBadge, textWrap);
+
+        row.addEventListener('click', () => {
+          panel.classList.add('hidden');
+          toggle.setAttribute('aria-expanded', 'false');
+          if (isUnread) {
+            void updateDoc(doc(db, 'notifications', item.id), { read: true }).catch((err) => {
+              console.warn('Could not mark admin notification read:', err);
+            });
+          }
+          const targetBrief = allBriefs.find((b) => b.id === item.briefId);
+          if (targetBrief) {
+            currentFilter = 'all';
+            searchQuery = '';
+            if (adminSearchInput) adminSearchInput.value = '';
+            document.querySelectorAll('.admin-filter-btn').forEach((b) => {
+              const btnEl = b as HTMLButtonElement;
+              const isAll = btnEl.dataset.filter === 'all';
+              btnEl.classList.toggle('bg-[#095d39]', isAll);
+              btnEl.classList.toggle('text-white', isAll);
+              btnEl.classList.toggle('font-semibold', isAll);
+              btnEl.classList.toggle('text-[#3d5a4c]', !isAll);
+              btnEl.classList.toggle('font-medium', !isAll);
+            });
+            selectedBriefId = targetBrief.id;
+            renderBriefsList();
+            renderWorkbenchBrief(targetBrief);
+            window.requestAnimationFrame(() => {
+              if (adminMessageHistory) {
+                adminMessageHistory.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              }
+              adminMessageInput?.focus({ preventScroll: true });
+            });
+          }
+        });
+
+        list.appendChild(row);
+      });
+    },
+    (error) => {
+      console.warn('Admin notifications could not be loaded:', error);
+    }
+  );
+}
+
+function unsubscribeAdminBriefResources(): void {
+  if (filesUnsub) {
+    filesUnsub();
+    filesUnsub = null;
+  }
+  if (messagesUnsub) {
+    messagesUnsub();
+    messagesUnsub = null;
+  }
+  if (reviewUnsub) {
+    reviewUnsub();
+    reviewUnsub = null;
+  }
+  subscribedAdminBriefId = null;
+}
+
 async function handleSignOut(): Promise<void> {
-  if (briefsUnsub) briefsUnsub();
-  if (filesUnsub) filesUnsub();
-  if (messagesUnsub) messagesUnsub();
-  if (reviewUnsub) reviewUnsub();
+  if (briefsUnsub) {
+    briefsUnsub();
+    briefsUnsub = null;
+  }
+  unsubscribeAdminBriefResources();
+  selectedBriefId = null;
+  isAdminStatusFormDirty = false;
+  serverConfirmedAdminUpdatedAtMs.clear();
+  cleanupAdminNotifications();
   await signOut(auth);
 }
 
@@ -345,7 +670,15 @@ onAuthStateChanged(auth, async (user) => {
     viewUnauthenticated?.classList.remove('hidden');
     viewUnauthorized?.classList.add('hidden');
     viewDashboard?.classList.add('hidden');
-    if (briefsUnsub) briefsUnsub();
+    if (briefsUnsub) {
+      briefsUnsub();
+      briefsUnsub = null;
+    }
+    unsubscribeAdminBriefResources();
+    selectedBriefId = null;
+    isAdminStatusFormDirty = false;
+    serverConfirmedAdminUpdatedAtMs.clear();
+    cleanupAdminNotifications();
   } else if (!isAuthorizedAdmin) {
     viewUnauthenticated?.classList.add('hidden');
     viewUnauthorized?.classList.remove('hidden');
@@ -353,12 +686,21 @@ onAuthStateChanged(auth, async (user) => {
     if (unauthEmailSpan) {
       unauthEmailSpan.textContent = user.email || 'Unknown';
     }
-    if (briefsUnsub) briefsUnsub();
+    if (briefsUnsub) {
+      briefsUnsub();
+      briefsUnsub = null;
+    }
+    unsubscribeAdminBriefResources();
+    selectedBriefId = null;
+    isAdminStatusFormDirty = false;
+    serverConfirmedAdminUpdatedAtMs.clear();
+    cleanupAdminNotifications();
   } else {
     viewUnauthenticated?.classList.add('hidden');
     viewUnauthorized?.classList.add('hidden');
     viewDashboard?.classList.remove('hidden');
     initAdminDataSync();
+    initAdminNotifications(user);
   }
 });
 
@@ -373,39 +715,66 @@ function initAdminDataSync(): void {
     briefsUnsub();
     briefsUnsub = null;
   }
+  serverConfirmedAdminUpdatedAtMs.clear();
 
   const briefsCol = collection(db, 'briefs');
   // Admin rules permit unrestricted listing of briefs
   briefsUnsub = onSnapshot(
     briefsCol,
     (snapshot) => {
+      const prevMap = new Map(allBriefs.map((b) => [b.id, b]));
       const records: AdminBrief[] = [];
       snapshot.forEach((docSnap) => {
-        const d = docSnap.data();
+        const d = docSnap.data() as Record<string, unknown>;
+        const updatedAtTs = (d.updatedAt as Timestamp | null) || null;
+        const updatedAtMs =
+          updatedAtTs && typeof updatedAtTs.toMillis === 'function' ? updatedAtTs.toMillis() : 0;
+
+        if (!snapshot.metadata.fromCache && updatedAtMs > 0) {
+          serverConfirmedAdminUpdatedAtMs.set(docSnap.id, updatedAtMs);
+        } else if (snapshot.metadata.fromCache) {
+          const lastServerMs = serverConfirmedAdminUpdatedAtMs.get(docSnap.id);
+          const existingRecord = prevMap.get(docSnap.id);
+          if (lastServerMs && updatedAtMs < lastServerMs && existingRecord) {
+            records.push(existingRecord);
+            return;
+          }
+        }
+
+        const quoteInfo = resolveQuotedPrice(d);
         records.push({
           id: docSnap.id,
           orderNumber: resolveBriefOrderNumber(docSnap.id, d),
-          clientUid: d.clientUid || '',
-          clientName: d.clientName || 'Client',
-          clientEmail: d.clientEmail || '',
-          title: d.title || 'Untitled Brief',
-          description: d.description || '',
-          serviceCategory: d.serviceCategory || 'General Artwork',
-          printMethod: d.printMethod || '',
-          specs: d.specs || '',
+          clientUid: typeof d.clientUid === 'string' ? d.clientUid : '',
+          clientName: typeof d.clientName === 'string' && d.clientName ? d.clientName : 'Client',
+          clientEmail: typeof d.clientEmail === 'string' ? d.clientEmail : '',
+          title: typeof d.title === 'string' && d.title ? d.title : 'Untitled Brief',
+          description: typeof d.description === 'string' ? d.description : '',
+          serviceCategory:
+            typeof d.serviceCategory === 'string' && d.serviceCategory
+              ? d.serviceCategory
+              : 'General Artwork',
+          printMethod: typeof d.printMethod === 'string' ? d.printMethod : '',
+          specs: typeof d.specs === 'string' ? d.specs : '',
           numberOfItems: typeof d.numberOfItems === 'number' ? d.numberOfItems : null,
-          artworkComplexity: d.artworkComplexity || '',
+          artworkComplexity: (typeof d.artworkComplexity === 'string'
+            ? d.artworkComplexity
+            : '') as ArtworkComplexityLevel | '',
           deliveryTime: resolveBriefDeliveryTime(d),
           numberOfRevisions: resolveBriefNumberOfRevisions(d),
-          paymentLink: d.paymentLink || '',
-          status: (d.status as BriefWorkflowStatus) || 'Brief Submitted',
-          lastUpdateSummary: d.lastUpdateSummary || '',
-          paid:
-            d.paid === true ||
-            d.paymentVerified === true ||
-            d.paymentStatus === 'paid',
+          quotedPriceAmount: quoteInfo.amount,
+          quotedPriceFormatted: quoteInfo.formatted,
+          currency: quoteInfo.currency,
+          paymentLink: typeof d.paymentLink === 'string' ? d.paymentLink.trim() : '',
+          status: normalizeWorkflowStatus(d.status),
+          lastUpdateSummary: typeof d.lastUpdateSummary === 'string' ? d.lastUpdateSummary : '',
+          paid: isOrderPaymentVerified(d),
+          paymentVerified: d.paymentVerified === true,
+          paymentStatus: typeof d.paymentStatus === 'string' ? d.paymentStatus : '',
+          paymentVerifiedAt: (d.paymentVerifiedAt as Timestamp | null) || null,
+          paymentVerifiedBy: typeof d.paymentVerifiedBy === 'string' ? d.paymentVerifiedBy : '',
           proofApproved: typeof d.proofApproved === 'boolean' ? d.proofApproved : false,
-          proofApprovedAt: d.proofApprovedAt || null,
+          proofApprovedAt: (d.proofApprovedAt as Timestamp | null) || null,
           proofImageUrl:
             typeof d.proofUrl === 'string' && d.proofUrl.trim()
               ? d.proofUrl.trim()
@@ -418,10 +787,10 @@ function initAdminDataSync(): void {
               : typeof d.revisionFeedback === 'string'
               ? d.revisionFeedback.trim()
               : '',
-          createdAt: d.createdAt || null,
-          startedAt: d.startedAt || null,
-          updatedAt: d.updatedAt || null,
-          clientDeletedAt: d.clientDeletedAt || null,
+          createdAt: (d.createdAt as Timestamp | null) || null,
+          startedAt: (d.startedAt as Timestamp | null) || null,
+          updatedAt: updatedAtTs,
+          clientDeletedAt: (d.clientDeletedAt as Timestamp | null) || null,
         });
       });
 
@@ -429,7 +798,7 @@ function initAdminDataSync(): void {
       updateKpisAndFilters();
       renderBriefsList();
 
-      // If the currently selected brief was updated, re-render workbench
+      // If the currently selected brief was updated, re-render workbench without tearing down sub-listeners
       if (selectedBriefId) {
         const updated = allBriefs.find((b) => b.id === selectedBriefId);
         if (updated) {
@@ -678,11 +1047,33 @@ function createStatusBadge(status: BriefWorkflowStatus): HTMLElement {
 // 7. ACTIVE BRIEF WORKBENCH RENDERING & ACTIONS
 // ============================================================================
 function showWorkbenchEmpty(): void {
+  unsubscribeAdminBriefResources();
+  isAdminStatusFormDirty = false;
   workbenchEmptyState?.classList.remove('hidden');
   workbenchContent?.classList.add('hidden');
 }
 
 function renderWorkbenchBrief(brief: AdminBrief): void {
+  const isBriefSwitch = brief.id !== subscribedAdminBriefId;
+  if (isBriefSwitch) {
+    isAdminStatusFormDirty = false;
+    if (adminMessageAttachment) adminMessageAttachment.value = '';
+    if (adminMessageAttachmentLabel) adminMessageAttachmentLabel.textContent = 'Attach';
+    if (adminMessageError) {
+      adminMessageError.textContent = '';
+      adminMessageError.classList.add('hidden');
+    }
+    if (adminStatusFeedback) adminStatusFeedback.textContent = '';
+    if (proofUploadFeedback) {
+      proofUploadFeedback.textContent = '';
+      proofUploadFeedback.classList.add('hidden');
+    }
+    if (deliverableUploadFeedback) {
+      deliverableUploadFeedback.textContent = '';
+      deliverableUploadFeedback.classList.add('hidden');
+    }
+  }
+
   workbenchEmptyState?.classList.add('hidden');
   workbenchContent?.classList.remove('hidden');
 
@@ -751,15 +1142,19 @@ function renderWorkbenchBrief(brief: AdminBrief): void {
     }
   }
 
-  // Status form values
-  if (statusSelect) statusSelect.value = brief.status;
-  if (adminOrderNumberInput) adminOrderNumberInput.value = brief.orderNumber;
-  if (adminDeliveryTimeInput) adminDeliveryTimeInput.value = brief.deliveryTime || '';
-  if (adminRevisionsInput) adminRevisionsInput.value = brief.numberOfRevisions || '';
-  if (adminPaymentLinkInput) adminPaymentLinkInput.value = brief.paymentLink || '';
-  if (adminProofUrlInput) adminProofUrlInput.value = brief.proofImageUrl || '';
-  if (adminPaidCheckbox) adminPaidCheckbox.checked = Boolean(brief.paid);
-  if (adminSummaryInput) adminSummaryInput.value = brief.lastUpdateSummary || '';
+  // Only overwrite form controls when switching briefs or when admin has no active unsaved edits
+  if (isBriefSwitch || !isAdminStatusFormDirty) {
+    if (statusSelect) statusSelect.value = brief.status;
+    if (adminOrderNumberInput) adminOrderNumberInput.value = brief.orderNumber;
+    if (adminDeliveryTimeInput) adminDeliveryTimeInput.value = brief.deliveryTime || '';
+    if (adminRevisionsInput) adminRevisionsInput.value = brief.numberOfRevisions || '';
+    if (adminPaymentLinkInput) adminPaymentLinkInput.value = brief.paymentLink || '';
+    if (adminProofUrlInput) adminProofUrlInput.value = brief.proofImageUrl || '';
+    if (adminPaidCheckbox) adminPaidCheckbox.checked = Boolean(brief.paid);
+    if (adminSummaryInput) adminSummaryInput.value = brief.lastUpdateSummary || '';
+
+    togglePayoneerVisibility(brief.status === 'Payment Pending' || Boolean(brief.paymentLink));
+  }
 
   if (wbProofCurrentLink) {
     if (brief.proofImageUrl && brief.proofImageUrl.startsWith('https://')) {
@@ -771,30 +1166,57 @@ function renderWorkbenchBrief(brief: AdminBrief): void {
     }
   }
 
-  // Show/Hide Payoneer link container
-  togglePayoneerVisibility(brief.status === 'Payment Pending');
+  // Payment Record & Verification History (always preserved & visible in Admin Panel)
+  const paymentState = resolvePaymentBadgeState(brief);
+  const hasAnyPaymentRecord =
+    Boolean(brief.paid) ||
+    Boolean(brief.quotedPriceFormatted) ||
+    Boolean(brief.paymentLink) ||
+    brief.status === 'Payment Pending' ||
+    brief.status === 'Quote Ready';
 
-  // Manual payment verification quick banner
-  if (manualPaymentVerifyBanner) {
-    if (brief.status === 'Payment Pending') {
-      manualPaymentVerifyBanner.classList.remove('hidden');
+  if (adminPaymentRecordBox && wbPaymentStateLabel && wbPaymentHistoryText && wbPaymentAmount) {
+    if (hasAnyPaymentRecord) {
+      adminPaymentRecordBox.classList.remove('hidden');
+      wbPaymentAmount.textContent = brief.quotedPriceFormatted || (brief.paid ? 'Paid (No quote field)' : 'Not quoted');
+      if (brief.paid) {
+        wbPaymentStateLabel.textContent = 'Paid & Verified';
+        wbPaymentStateLabel.className =
+          'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#dcfce7] text-[#15803d] border border-[#bbf7d0]';
+        const verifiedWhen = formatRelativeOrDate(brief.paymentVerifiedAt || brief.updatedAt);
+        const verifiedBy = brief.paymentVerifiedBy || 'Studio Admin';
+        wbPaymentHistoryText.textContent = `Verified by ${verifiedBy} (${verifiedWhen}). Client Payment Card is automatically hidden while full payment history stays preserved here.`;
+      } else {
+        wbPaymentStateLabel.textContent = paymentState.badgeLabel;
+        wbPaymentStateLabel.className =
+          'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#fef3c7] text-[#92400e] border border-[#fde68a]';
+        wbPaymentHistoryText.textContent = brief.paymentLink
+          ? 'External payment link issued. Awaiting client confirmation screenshot and manual admin verification.'
+          : 'Quote/payment stage active. Payment has not been marked verified yet.';
+      }
     } else {
-      manualPaymentVerifyBanner.classList.add('hidden');
+      adminPaymentRecordBox.classList.add('hidden');
     }
   }
 
-  if (adminStatusFeedback) {
-    adminStatusFeedback.textContent = '';
-  }
-  if (proofUploadFeedback) {
-    proofUploadFeedback.textContent = '';
-    proofUploadFeedback.classList.add('hidden');
+  // Manual payment verification quick banner (shown whenever payment is unverified and pending/quoted)
+  if (manualPaymentVerifyBanner) {
+    const showVerifyBanner =
+      !brief.paid &&
+      (paymentState.showCard ||
+        brief.status === 'Payment Pending' ||
+        brief.status === 'Quote Ready' ||
+        Boolean(brief.paymentLink));
+    manualPaymentVerifyBanner.classList.toggle('hidden', !showVerifyBanner);
   }
 
-  // Load Subcollections
-  subscribeBriefFiles(brief);
-  subscribeBriefMessages(brief);
-  subscribeBriefReview(brief);
+  // Attach subcollection listeners ONLY when switching to a different brief
+  if (isBriefSwitch) {
+    subscribedAdminBriefId = brief.id;
+    subscribeBriefFiles(brief);
+    subscribeBriefMessages(brief);
+    subscribeBriefReview(brief);
+  }
 }
 
 function togglePayoneerVisibility(show: boolean): void {
@@ -806,8 +1228,28 @@ function togglePayoneerVisibility(show: boolean): void {
   }
 }
 
+[
+  statusSelect,
+  adminOrderNumberInput,
+  adminDeliveryTimeInput,
+  adminRevisionsInput,
+  adminPaymentLinkInput,
+  adminProofUrlInput,
+  adminPaidCheckbox,
+  adminSummaryInput,
+].forEach((field) => {
+  field?.addEventListener('input', () => {
+    isAdminStatusFormDirty = true;
+  });
+  field?.addEventListener('change', () => {
+    isAdminStatusFormDirty = true;
+  });
+});
+
 statusSelect?.addEventListener('change', () => {
-  togglePayoneerVisibility(statusSelect.value === 'Payment Pending');
+  togglePayoneerVisibility(
+    statusSelect.value === 'Payment Pending' || Boolean(adminPaymentLinkInput?.value.trim())
+  );
 });
 
 // ============================================================================
@@ -818,7 +1260,7 @@ adminStatusForm?.addEventListener('submit', async (e) => {
   const brief = allBriefs.find((b) => b.id === selectedBriefId);
   if (!brief || !currentUser || !isAuthorizedAdmin) return;
 
-  const targetStatus = (statusSelect?.value || brief.status) as BriefWorkflowStatus;
+  const targetStatus = normalizeWorkflowStatus(statusSelect?.value || brief.status);
   const targetOrderNo = adminOrderNumberInput?.value.trim().slice(0, 60) || brief.orderNumber;
   const targetDeliveryTime = adminDeliveryTimeInput?.value.trim().slice(0, 120) || '';
   const targetRevisions = adminRevisionsInput?.value.trim().slice(0, 60) || '';
@@ -833,8 +1275,11 @@ adminStatusForm?.addEventListener('submit', async (e) => {
     return;
   }
 
-  // Validate Payoneer link rules
-  if (targetStatus === 'Payment Pending') {
+  // Validate payment link rules cleanly while keeping Order Status and Payment Status separate
+  if (targetPaid) {
+    // Once payment is manually verified, clear external Pay Now link so client card disappears
+    targetPaymentLink = '';
+  } else if (targetStatus === 'Payment Pending') {
     if (!targetPaymentLink) {
       showFeedback('Payoneer payment link is required for Payment Pending status.', true);
       adminPaymentLinkInput?.focus();
@@ -846,9 +1291,12 @@ adminStatusForm?.addEventListener('submit', async (e) => {
       adminPaymentLinkInput?.focus();
       return;
     }
-  } else {
-    // If not Payment Pending, paymentLink must be empty to comply with firestore.rules
-    targetPaymentLink = '';
+  } else if (targetPaymentLink) {
+    if (!isValidExternalHttpsUrl(targetPaymentLink)) {
+      showFeedback('Payment link must be a valid https:// URL.', true);
+      adminPaymentLinkInput?.focus();
+      return;
+    }
   }
 
   if (saveStatusBtn) saveStatusBtn.disabled = true;
@@ -857,14 +1305,28 @@ adminStatusForm?.addEventListener('submit', async (e) => {
   try {
     const batch = writeBatch(db);
     const briefRef = doc(db, 'briefs', brief.id);
+    const nextPaymentStatus = targetPaid
+      ? 'paid'
+      : targetStatus === 'Payment Pending' || Boolean(targetPaymentLink)
+      ? 'pending'
+      : 'unpaid';
+
     const updatePayload: Record<string, unknown> = {
       status: targetStatus,
       orderNumber: targetOrderNo,
       lastUpdateSummary: summary,
       paid: targetPaid,
+      paymentVerified: targetPaid,
+      paymentStatus: nextPaymentStatus,
       proofImageUrl: targetProofUrl,
+      paymentLink: targetPaymentLink,
       updatedAt: serverTimestamp(),
     };
+
+    if (targetPaid && !brief.paid) {
+      updatePayload.paymentVerifiedAt = serverTimestamp();
+      updatePayload.paymentVerifiedBy = (currentUser.email || currentUser.uid).slice(0, 180);
+    }
 
     if (targetStatus === 'Ready for Review' || targetStatus === 'Revision') {
       updatePayload.proofApproved = false;
@@ -872,12 +1334,6 @@ adminStatusForm?.addEventListener('submit', async (e) => {
 
     if (targetStatus === 'Order In Progress' && !brief.startedAt) {
       updatePayload.startedAt = serverTimestamp();
-    }
-
-    if (targetPaymentLink) {
-      updatePayload.paymentLink = targetPaymentLink;
-    } else {
-      updatePayload.paymentLink = '';
     }
 
     if (targetDeliveryTime) {
@@ -909,10 +1365,12 @@ adminStatusForm?.addEventListener('submit', async (e) => {
     }
 
     await batch.commit();
+    isAdminStatusFormDirty = false;
+    await getDocFromServer(briefRef).catch(() => null);
 
     // Emit Real-Time Notification to Client
     let notifType: NotificationType = 'status_update';
-    if (targetStatus === 'Payment Pending') notifType = 'payment_pending';
+    if (targetStatus === 'Payment Pending' && !targetPaid) notifType = 'payment_pending';
     else if (
       targetStatus === 'Ready for Review' ||
       targetStatus === 'Order Delivered' ||
@@ -921,23 +1379,27 @@ adminStatusForm?.addEventListener('submit', async (e) => {
       notifType = 'deliverable';
     }
 
-    await emitClientNotification({
-      briefId: brief.id,
-      briefTitle: brief.title,
-      clientUid: brief.clientUid,
-      type: notifType,
-      status: targetStatus,
-      title:
-        targetStatus === 'Ready for Review'
-          ? 'Proof Ready for Your Review'
-          : `Order Status: ${targetStatus}`,
-      body: summary,
-    });
+    try {
+      await emitClientNotification({
+        briefId: brief.id,
+        briefTitle: brief.title,
+        clientUid: brief.clientUid,
+        type: notifType,
+        status: targetStatus,
+        title:
+          targetStatus === 'Ready for Review'
+            ? 'Proof Ready for Your Review'
+            : `Order Status: ${targetStatus}`,
+        body: summary,
+      });
+    } catch (notifErr) {
+      console.warn('Status saved but client notification warning:', notifErr);
+    }
 
     showFeedback('Status updated successfully and client notified!', false);
   } catch (error) {
     console.error('Failed to update status:', error);
-    showFeedback('Error updating status. Please verify permissions.', true);
+    showFeedback(describeFirebaseActionError(error, 'update brief status'), true);
   } finally {
     if (saveStatusBtn) saveStatusBtn.disabled = false;
   }
@@ -949,7 +1411,7 @@ verifyPaymentQuickBtn?.addEventListener('click', async () => {
   if (!brief || !currentUser || !isAuthorizedAdmin) return;
 
   const confirmed = window.confirm(
-    `Confirm manual payment verification for ${brief.orderNumber} (${brief.clientName})? This will mark the order paid, start production, and allow the client to submit new briefs.`
+    `Confirm manual payment verification for ${brief.orderNumber} (${brief.clientName})? This will mark the payment verified, preserve payment records in Admin, and immediately hide the Payment Card on the Client Portal.`
   );
   if (!confirmed) return;
 
@@ -957,35 +1419,57 @@ verifyPaymentQuickBtn?.addEventListener('click', async () => {
 
   try {
     const briefRef = doc(db, 'briefs', brief.id);
-    const summary = 'Payment verified manually by Studio Admin. Production started.';
+    const advanceableStatuses: BriefWorkflowStatus[] = [
+      'Brief Submitted',
+      'Brief Reviewed',
+      'Quote Ready',
+      'Payment Pending',
+    ];
+    const nextStatus: BriefWorkflowStatus = advanceableStatuses.includes(brief.status)
+      ? 'Order In Progress'
+      : brief.status;
+    const summary =
+      nextStatus === 'Order In Progress' && brief.status !== 'Order In Progress'
+        ? 'Payment verified manually by Studio Admin. Production started.'
+        : 'Payment verified manually by Studio Admin.';
 
     const verifyPayload: Record<string, unknown> = {
-      status: 'Order In Progress',
+      status: nextStatus,
       paymentLink: '',
       paid: true,
+      paymentVerified: true,
+      paymentStatus: 'paid',
+      paymentVerifiedAt: serverTimestamp(),
+      paymentVerifiedBy: (currentUser.email || currentUser.uid).slice(0, 180),
       lastUpdateSummary: summary,
       updatedAt: serverTimestamp(),
     };
-    if (!brief.startedAt) {
+    if (!brief.startedAt && nextStatus === 'Order In Progress') {
       verifyPayload.startedAt = serverTimestamp();
     }
 
     await updateDoc(briefRef, verifyPayload);
+    isAdminStatusFormDirty = false;
+    await getDocFromServer(briefRef).catch(() => null);
 
-    await emitClientNotification({
-      briefId: brief.id,
-      briefTitle: brief.title,
-      clientUid: brief.clientUid,
-      type: 'status_update',
-      status: 'Order In Progress',
-      title: 'Payment Verified — Production Started',
-      body: `Your payment for “${brief.title}” has been verified. Production is now underway.`,
-    });
+    try {
+      await emitClientNotification({
+        briefId: brief.id,
+        briefTitle: brief.title,
+        clientUid: brief.clientUid,
+        type: 'status_update',
+        status: nextStatus,
+        title: 'Payment Verified',
+        body: `Your payment for “${brief.title}” has been verified.`,
+      });
+    } catch (notifErr) {
+      console.warn('Payment verified but notification warning:', notifErr);
+    }
 
-    showFeedback('Payment verified & marked paid! Order transitioned to In Progress.', false);
+    showFeedback('Payment verified & marked paid! Client Payment Card is now hidden.', false);
   } catch (error) {
     console.error('Payment verification error:', error);
-    showFeedback('Could not verify payment. Check network or permissions.', true);
+    showFeedback(describeFirebaseActionError(error, 'verify payment'), true);
   } finally {
     if (verifyPaymentQuickBtn) (verifyPaymentQuickBtn as HTMLButtonElement).disabled = false;
   }
@@ -1016,7 +1500,7 @@ async function emitClientNotification(params: {
     briefTitle: params.briefTitle.slice(0, 160),
     clientUid: params.clientUid,
     actorUid: currentUser.uid,
-    actorName: (currentUser.displayName || 'Press Ready Art Admin').slice(0, 120),
+    actorName: (currentUser.displayName || 'Press Ready Art').slice(0, 120),
     actorRole: 'admin',
     recipientRole: 'client',
     recipientUid: params.clientUid,
@@ -1200,7 +1684,7 @@ adminUploadDeliverableBtn?.addEventListener('click', async () => {
     if (adminDeliverableInput) adminDeliverableInput.value = '';
   } catch (error) {
     console.error('Deliverable upload error:', error);
-    showDeliverableFeedback('Upload failed. Check file size and network connection.', true);
+    showDeliverableFeedback(describeFirebaseActionError(error, 'upload deliverable'), true);
   } finally {
     adminUploadDeliverableBtn.disabled = false;
   }
@@ -1285,7 +1769,7 @@ adminProofUploadBtn?.addEventListener('click', async () => {
     showProofFeedback('Proof preview uploaded and client notified!', false);
   } catch (error) {
     console.error('Proof upload error:', error);
-    showProofFeedback('Proof upload failed. Check file size, type, and permissions.', true);
+    showProofFeedback(describeFirebaseActionError(error, 'upload proof preview'), true);
   } finally {
     adminProofUploadBtn.disabled = false;
   }
@@ -1300,25 +1784,59 @@ function subscribeBriefMessages(brief: AdminBrief): void {
     messagesUnsub = null;
   }
 
+  let initialMessagesSnapshotDone = false;
+  const knownMessageIds = new Set<string>();
   const msgsCol = collection(db, 'briefs', brief.id, 'messages');
   messagesUnsub = onSnapshot(
     msgsCol,
     (snapshot) => {
+      if (!initialMessagesSnapshotDone) {
+        snapshot.docs.forEach((d) => knownMessageIds.add(d.id));
+        initialMessagesSnapshotDone = true;
+      } else {
+        snapshot.docChanges().forEach((change) => {
+          if (change.type === 'added' && !knownMessageIds.has(change.doc.id)) {
+            knownMessageIds.add(change.doc.id);
+            const d = change.doc.data() as Record<string, unknown>;
+            if (isIncomingChatMessage(d, currentUser?.uid, 'admin')) {
+              incomingMessageSound.evaluateAndPlay({
+                eventId: change.doc.id,
+                briefId: brief.id,
+                preview: extractMessageText(d) || String(d.attachmentName || ''),
+                senderUid: String(d.senderUid || ''),
+                senderRole: String(d.senderRole || ''),
+                currentUserUid: currentUser?.uid,
+                viewerRole: 'admin',
+                createdAtMs:
+                  typeof (d.createdAt as Timestamp | null)?.toMillis === 'function'
+                    ? (d.createdAt as Timestamp).toMillis()
+                    : null,
+              });
+            }
+          }
+        });
+      }
+
       const messages: BriefMessageRecord[] = [];
       snapshot.forEach((docSnap) => {
-        const d = docSnap.data();
+        const d = docSnap.data() as Record<string, unknown>;
         messages.push({
           id: docSnap.id,
           briefId: brief.id,
-          clientUid: d.clientUid,
-          senderUid: d.senderUid,
-          senderName: d.senderName || 'Sender',
-          senderRole: d.senderRole || 'client',
-          kind: d.kind || 'message',
-          text: d.text || '',
-          attachmentName: d.attachmentName || '',
-          attachmentUrl: d.attachmentUrl || '',
-          createdAt: d.createdAt || null,
+          clientUid: String(d.clientUid || brief.clientUid),
+          senderUid: String(d.senderUid || ''),
+          senderName: String(d.senderName || 'Sender'),
+          senderRole: d.senderRole === 'admin' ? 'admin' : 'client',
+          kind:
+            d.kind === 'revision_request' ||
+            d.kind === 'delivery_note' ||
+            d.kind === 'status_update'
+              ? d.kind
+              : 'message',
+          text: extractMessageText(d),
+          attachmentName: String(d.attachmentName || ''),
+          attachmentUrl: String(d.attachmentUrl || ''),
+          createdAt: (d.createdAt as Timestamp | null) || null,
         });
       });
 
@@ -1358,13 +1876,19 @@ function renderMessageHistory(messages: BriefMessageRecord[]): void {
 
     const metaSpan = document.createElement('span');
     metaSpan.className = 'text-[10px] text-[#719280] mb-1 px-1';
-    metaSpan.textContent = `${m.senderName} &middot; ${formatRelativeOrDate(m.createdAt)}`;
+    metaSpan.textContent = `${m.senderName} · ${formatRelativeOrDate(m.createdAt)}`;
 
     const bubble = document.createElement('div');
     if (isRevision) {
       bubble.className =
         'p-3 rounded-xl bg-[#fee2e2] border border-[#fecaca] text-[#991b1b] text-xs max-w-[85%]';
-      bubble.innerHTML = `<div class="font-bold flex items-center gap-1.5 mb-1"><i class="fa-solid fa-rotate-left"></i><span>Client Revision Request</span></div><p class="whitespace-pre-wrap">${m.text}</p>`;
+      const revHeader = document.createElement('div');
+      revHeader.className = 'font-bold flex items-center gap-1.5 mb-1';
+      revHeader.innerHTML = '<i class="fa-solid fa-rotate-left"></i><span>Client Revision Request</span>';
+      const revBody = document.createElement('p');
+      revBody.className = 'whitespace-pre-wrap';
+      revBody.textContent = m.text;
+      bubble.append(revHeader, revBody);
     } else if (isAdmin) {
       bubble.className =
         'p-3 rounded-xl bg-[#095d39] text-white text-xs max-w-[85%] rounded-br-none whitespace-pre-wrap';
@@ -1381,7 +1905,11 @@ function renderMessageHistory(messages: BriefMessageRecord[]): void {
       attA.target = '_blank';
       attA.rel = 'noopener noreferrer';
       attA.className = 'mt-2 inline-flex items-center gap-1.5 text-[11px] underline font-semibold';
-      attA.innerHTML = `<i class="fa-solid fa-paperclip"></i><span>${m.attachmentName || 'Attachment'}</span>`;
+      const iconEl = document.createElement('i');
+      iconEl.className = 'fa-solid fa-paperclip';
+      const labelEl = document.createElement('span');
+      labelEl.textContent = m.attachmentName || 'Attachment';
+      attA.append(iconEl, labelEl);
       bubble.appendChild(attA);
     }
 
@@ -1393,13 +1921,109 @@ function renderMessageHistory(messages: BriefMessageRecord[]): void {
   adminMessageHistory.scrollTop = adminMessageHistory.scrollHeight;
 }
 
+function showAdminMessageFeedback(msg: string, isError: boolean): void {
+  if (!adminMessageError) return;
+  if (!msg) {
+    adminMessageError.textContent = '';
+    adminMessageError.classList.add('hidden');
+    return;
+  }
+  adminMessageError.textContent = msg;
+  adminMessageError.className = isError
+    ? 'text-xs font-medium text-[#dc2626]'
+    : 'text-xs font-medium text-[#92400e]';
+  adminMessageError.classList.remove('hidden');
+}
+
+adminMessageAttachment?.addEventListener('change', () => {
+  const file = adminMessageAttachment.files?.[0];
+  if (!file) {
+    if (adminMessageAttachmentLabel) adminMessageAttachmentLabel.textContent = 'Attach';
+    showAdminMessageFeedback('', false);
+    return;
+  }
+  const check = validateClientUploadFile(file);
+  if (!check.valid) {
+    showAdminMessageFeedback(check.error, true);
+    adminMessageAttachment.value = '';
+    if (adminMessageAttachmentLabel) adminMessageAttachmentLabel.textContent = 'Attach';
+    return;
+  }
+  showAdminMessageFeedback('', false);
+  if (adminMessageAttachmentLabel) {
+    adminMessageAttachmentLabel.textContent = file.name.slice(0, 24);
+  }
+});
+
 adminMessageForm?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const brief = allBriefs.find((b) => b.id === selectedBriefId);
   const text = adminMessageInput?.value.trim() || '';
-  if (!brief || !currentUser || !isAuthorizedAdmin || !text) return;
+  const attachedFile = adminMessageAttachment?.files?.[0] || null;
+  if (!brief || !currentUser || !isAuthorizedAdmin) return;
+  if (!text && !attachedFile) {
+    showAdminMessageFeedback('Please enter a message or attach a file before sending.', true);
+    adminMessageInput?.focus();
+    return;
+  }
 
+  if (attachedFile) {
+    const check = validateClientUploadFile(attachedFile);
+    if (!check.valid) {
+      showAdminMessageFeedback(check.error, true);
+      return;
+    }
+  }
+
+  showAdminMessageFeedback('', false);
   if (adminSendMsgBtn) adminSendMsgBtn.disabled = true;
+
+  let attachmentName = '';
+  let attachmentUrl = '';
+  let attachmentWarning = '';
+
+  if (attachedFile) {
+    try {
+      const safeName = attachedFile.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 180);
+      const storagePath = `briefs/${brief.clientUid}/${brief.id}/reference/${Date.now()}_${safeName}`;
+      const fileRef = storageRef(storage, storagePath);
+      await uploadBytes(fileRef, attachedFile, {
+        contentType: attachedFile.type || 'application/octet-stream',
+      });
+      const downloadUrl = await getDownloadURL(fileRef);
+
+      attachmentName = attachedFile.name.slice(0, 200);
+      attachmentUrl = downloadUrl.slice(0, 2000);
+
+      const fileId = generateSafeId('file');
+      await setDoc(doc(db, 'briefs', brief.id, 'files', fileId), {
+        briefId: brief.id,
+        clientUid: brief.clientUid,
+        uploadedByUid: currentUser.uid,
+        uploadedByRole: 'admin',
+        category: 'reference',
+        name: attachmentName,
+        sizeBytes: Math.min(52428800, Math.max(0, attachedFile.size || 0)),
+        contentType: (attachedFile.type || 'application/octet-stream').slice(0, 120),
+        downloadUrl: attachmentUrl,
+        storagePath: storagePath.slice(0, 500),
+        createdAt: serverTimestamp(),
+      });
+    } catch (attachErr) {
+      console.error('Admin chat attachment upload error:', attachErr);
+      if (!text) {
+        showAdminMessageFeedback(describeFirebaseActionError(attachErr, 'upload attachment'), true);
+        if (adminSendMsgBtn) adminSendMsgBtn.disabled = false;
+        return;
+      }
+      attachmentWarning = `Text sent, but attachment failed to upload: ${describeFirebaseActionError(
+        attachErr,
+        'upload attachment'
+      )}`;
+    }
+  }
+
+  const bodyText = (text || `Attached file: ${attachmentName || 'file'}`).slice(0, 2000);
 
   try {
     const msgId = generateSafeId('msg');
@@ -1407,35 +2031,47 @@ adminMessageForm?.addEventListener('submit', async (e) => {
       briefId: brief.id,
       clientUid: brief.clientUid,
       senderUid: currentUser.uid,
-      senderName: (currentUser.displayName || 'Press Ready Art Admin').slice(0, 120),
+      senderName: (currentUser.displayName || 'Press Ready Art').slice(0, 120),
       senderRole: 'admin',
       kind: 'message',
-      text: text.slice(0, 2000),
-      attachmentName: '',
-      attachmentUrl: '',
+      text: bodyText,
+      attachmentName,
+      attachmentUrl,
       createdAt: serverTimestamp(),
     });
 
-    // Update brief lastUpdateSummary
-    await updateDoc(doc(db, 'briefs', brief.id), {
-      lastUpdateSummary: `Studio: "${text.slice(0, 110)}${text.length > 110 ? '...' : ''}"`,
-      updatedAt: serverTimestamp(),
-    });
-
-    // Emit message notification to client
-    await emitClientNotification({
-      briefId: brief.id,
-      briefTitle: brief.title,
-      clientUid: brief.clientUid,
-      type: 'message',
-      status: brief.status,
-      title: 'New Message from Studio',
-      body: text.slice(0, 140),
-    });
-
     if (adminMessageInput) adminMessageInput.value = '';
+    if (adminMessageAttachment) adminMessageAttachment.value = '';
+    if (adminMessageAttachmentLabel) adminMessageAttachmentLabel.textContent = 'Attach';
+    showAdminMessageFeedback(attachmentWarning, false);
+
+    // Non-blocking brief summary & notification updates so message send never triggers false errors
+    try {
+      await updateDoc(doc(db, 'briefs', brief.id), {
+        lastUpdateSummary: `Studio: "${bodyText.slice(0, 110)}${bodyText.length > 110 ? '...' : ''}"`,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (summaryErr) {
+      console.warn('Admin message sent, summary update skipped:', summaryErr);
+    }
+
+    try {
+      await emitClientNotification({
+        briefId: brief.id,
+        briefTitle: brief.title,
+        clientUid: brief.clientUid,
+        type: attachmentUrl ? 'file_upload' : 'message',
+        status: brief.status,
+        title: brief.orderNumber,
+        body: bodyText.slice(0, 140),
+      });
+    } catch (notifErr) {
+      console.warn('Admin message sent, notification warning:', notifErr);
+    }
+    void markAdminBriefMessageNotificationsRead(brief.id);
   } catch (err) {
     console.error('Failed to send admin message:', err);
+    showAdminMessageFeedback(describeFirebaseActionError(err, 'send message'), true);
   } finally {
     if (adminSendMsgBtn) adminSendMsgBtn.disabled = false;
   }

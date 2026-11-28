@@ -110,7 +110,7 @@
         },
         "paymentLink": {
           "type": "string",
-          "description": "Optional external HTTPS payment URL active while status is Payment Pending or Quote Ready.",
+          "description": "Optional external HTTPS payment URL set by admin while payment is pending.",
           "maxLength": 2000,
           "pattern": "^https://.*$"
         },
@@ -131,6 +131,16 @@
           "type": "string",
           "description": "Admin-controlled payment lifecycle state.",
           "enum": ["unpaid", "pending", "paid", "refunded"]
+        },
+        "paymentVerifiedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when an admin manually verified and confirmed the client's payment."
+        },
+        "paymentVerifiedBy": {
+          "type": "string",
+          "description": "Email or UID of the admin who verified payment.",
+          "maxLength": 180
         },
         "quotedPrice": {
           "type": "number",

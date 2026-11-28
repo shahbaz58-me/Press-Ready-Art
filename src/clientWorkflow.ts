@@ -20,7 +20,11 @@ export interface ClientBriefWorkflowFields {
   status?: unknown;
   paid?: unknown;
   paymentVerified?: unknown;
+  paymentConfirmed?: unknown;
+  isPaid?: unknown;
   paymentStatus?: unknown;
+  paymentVerifiedAt?: unknown;
+  paymentVerifiedBy?: unknown;
   paymentLink?: unknown;
   quotedPrice?: unknown;
   quoteAmount?: unknown;
@@ -92,7 +96,10 @@ export async function ensureVerifiedClientTokenClaims(
 
   try {
     const currentResult = await user.getIdTokenResult(false);
-    if (currentResult?.claims?.email_verified === true) {
+    const isCurrentVerified =
+      currentResult?.claims?.email_verified === true ||
+      currentResult?.claims?.email_verified === 'true';
+    if (isCurrentVerified) {
       return { verified: true, refreshed: false };
     }
 
@@ -106,8 +113,11 @@ export async function ensureVerifiedClientTokenClaims(
       await user.getIdToken(true);
     }
 
-    const refreshedResult = await user.getIdTokenResult(false);
-    if (refreshedResult?.claims?.email_verified === true) {
+    const refreshedResult = await user.getIdTokenResult(true);
+    const isRefreshedVerified =
+      refreshedResult?.claims?.email_verified === true ||
+      refreshedResult?.claims?.email_verified === 'true';
+    if (isRefreshedVerified) {
       return { verified: true, refreshed: true };
     }
 
@@ -187,13 +197,25 @@ export function resolveQuotedPrice(docData: Record<string, unknown>): {
 }
 
 export function isOrderPaymentVerified(
-  docData: Pick<ClientBriefWorkflowFields, 'paid' | 'paymentVerified' | 'paymentStatus'> | null | undefined
+  docData:
+    | Pick<
+        ClientBriefWorkflowFields,
+        'paid' | 'paymentVerified' | 'paymentConfirmed' | 'isPaid' | 'paymentStatus'
+      >
+    | null
+    | undefined
 ): boolean {
   if (!docData) return false;
+  const normalizedPayStatus =
+    typeof docData.paymentStatus === 'string' ? docData.paymentStatus.trim().toLowerCase() : '';
   return (
     docData.paid === true ||
     docData.paymentVerified === true ||
-    docData.paymentStatus === 'paid'
+    docData.paymentConfirmed === true ||
+    docData.isPaid === true ||
+    normalizedPayStatus === 'paid' ||
+    normalizedPayStatus === 'verified' ||
+    normalizedPayStatus === 'confirmed'
   );
 }
 
@@ -223,31 +245,46 @@ export const CANONICAL_WORKFLOW_STATUSES: readonly CanonicalWorkflowStatus[] = [
 ] as const;
 
 export function normalizeWorkflowStatus(status: unknown): CanonicalWorkflowStatus {
-  const aliases: Record<string, CanonicalWorkflowStatus> = {
-    'Brief Received': 'Brief Submitted',
-    'Brief Review': 'Brief Reviewed',
-    'Brief Under Review': 'Brief Reviewed',
-    'Under Review': 'Brief Reviewed',
-    'Order in Progress': 'Order In Progress',
-    'In Progress': 'Order In Progress',
-    Delivered: 'Order Delivered',
-    'Revision Requested': 'Revision',
-    'In Revision': 'Revision',
-    Completed: 'Order Completed',
-  };
   if (
     typeof status === 'string' &&
     CANONICAL_WORKFLOW_STATUSES.includes(status as CanonicalWorkflowStatus)
   ) {
     return status as CanonicalWorkflowStatus;
   }
-  return typeof status === 'string' ? aliases[status.trim()] || 'Brief Submitted' : 'Brief Submitted';
+  if (typeof status !== 'string') return 'Brief Submitted';
+
+  const normalizedKey = status.trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
+  const aliases: Record<string, CanonicalWorkflowStatus> = {
+    'brief submitted': 'Brief Submitted',
+    'brief received': 'Brief Submitted',
+    'brief reviewed': 'Brief Reviewed',
+    'brief review': 'Brief Reviewed',
+    'brief under review': 'Brief Reviewed',
+    'under review': 'Brief Reviewed',
+    'quote ready': 'Quote Ready',
+    'payment pending': 'Payment Pending',
+    'order in progress': 'Order In Progress',
+    'in progress': 'Order In Progress',
+    'ready for review': 'Ready for Review',
+    'order delivered': 'Order Delivered',
+    delivered: 'Order Delivered',
+    'files delivered': 'Files Delivered',
+    revision: 'Revision',
+    'revision requested': 'Revision',
+    'in revision': 'Revision',
+    'order completed': 'Order Completed',
+    completed: 'Order Completed',
+  };
+  return aliases[normalizedKey] || 'Brief Submitted';
 }
 
 export function shouldShowQuotePaymentPanel(docData: ClientBriefWorkflowFields): boolean {
   if (isOrderPaymentVerified(docData)) return false;
   const status = typeof docData.status === 'string' ? normalizeWorkflowStatus(docData.status) : 'Brief Submitted';
   if (status === 'Quote Ready' || status === 'Payment Pending') return true;
+  const payStatus =
+    typeof docData.paymentStatus === 'string' ? docData.paymentStatus.trim().toLowerCase() : '';
+  if (payStatus === 'pending') return true;
   const hasQuote = resolveQuotedPrice(docData as Record<string, unknown>).amount !== null;
   const hasLink = isValidExternalHttpsUrl(docData.paymentLink);
   return (
@@ -255,6 +292,112 @@ export function shouldShowQuotePaymentPanel(docData: ClientBriefWorkflowFields):
     status !== 'Order Completed' &&
     status !== 'Files Delivered'
   );
+}
+
+export function resolvePaymentBadgeState(docData: ClientBriefWorkflowFields): {
+  verified: boolean;
+  showCard: boolean;
+  badgeLabel: 'Paid' | 'Payment Pending' | 'Quote Ready' | 'Unpaid';
+  heading: 'Quote Invoice Summary' | 'Payment Invoice Summary';
+} {
+  if (isOrderPaymentVerified(docData)) {
+    return {
+      verified: true,
+      showCard: false,
+      badgeLabel: 'Paid',
+      heading: 'Payment Invoice Summary',
+    };
+  }
+
+  const status = typeof docData.status === 'string' ? normalizeWorkflowStatus(docData.status) : 'Brief Submitted';
+  const payStatus =
+    typeof docData.paymentStatus === 'string' ? docData.paymentStatus.trim().toLowerCase() : '';
+  const hasLink = isValidExternalHttpsUrl(docData.paymentLink);
+  const showCard = shouldShowQuotePaymentPanel(docData);
+
+  if (!showCard) {
+    return {
+      verified: false,
+      showCard: false,
+      badgeLabel: 'Unpaid',
+      heading: 'Payment Invoice Summary',
+    };
+  }
+
+  const isQuoteOnly = status === 'Quote Ready' && payStatus !== 'pending' && !hasLink;
+  return {
+    verified: false,
+    showCard: true,
+    badgeLabel: isQuoteOnly ? 'Quote Ready' : 'Payment Pending',
+    heading: isQuoteOnly ? 'Quote Invoice Summary' : 'Payment Invoice Summary',
+  };
+}
+
+export function describeFirebaseActionError(
+  error: unknown,
+  actionLabel = 'complete action'
+): string {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code || '').trim().toLowerCase()
+      : '';
+  const rawMessage =
+    error instanceof Error
+      ? error.message
+      : typeof error === 'string'
+      ? error
+      : '';
+  const msgLower = rawMessage.toLowerCase();
+
+  if (
+    code === 'unauthenticated' ||
+    code.startsWith('auth/') ||
+    msgLower.includes('unauthenticated') ||
+    msgLower.includes('auth/')
+  ) {
+    return `Authentication required to ${actionLabel}. Please sign in again with a verified account.`;
+  }
+
+  if (code === 'storage/unauthorized') {
+    return `Storage upload denied (storage/unauthorized). Verify you are signed in with a verified email account and the file path is permitted.`;
+  }
+
+  if (code === 'storage/quota-exceeded') {
+    return `Storage quota exceeded (storage/quota-exceeded). Please reduce file size or share a link instead.`;
+  }
+
+  if (code === 'storage/canceled') {
+    return `File upload was canceled before completing.`;
+  }
+
+  if (
+    code === 'permission-denied' ||
+    code === 'firestore/permission-denied' ||
+    msgLower.includes('permission_denied') ||
+    msgLower.includes('missing or insufficient permissions')
+  ) {
+    return `Permission denied while attempting to ${actionLabel} (${code || 'permission-denied'}). Check account verification or order permissions.`;
+  }
+
+  if (
+    code === 'unavailable' ||
+    code === 'storage/retry-limit-exceeded' ||
+    msgLower.includes('network-request-failed') ||
+    msgLower.includes('client is offline') ||
+    (typeof navigator !== 'undefined' && navigator.onLine === false)
+  ) {
+    return `Network connection interrupted while trying to ${actionLabel}. Please check your internet connection and retry.`;
+  }
+
+  if (code === 'invalid-argument' || code === 'failed-precondition') {
+    return `Validation failed while attempting to ${actionLabel} (${code}). Please review your input and try again.`;
+  }
+
+  if (code) {
+    return `Could not ${actionLabel} (${code}). Please try again.`;
+  }
+
+  return `Could not ${actionLabel}. Please verify your permissions and input, then try again.`;
 }
 
 export function isReviewStageStatus(status: unknown): boolean {

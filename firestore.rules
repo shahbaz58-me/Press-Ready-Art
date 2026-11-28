@@ -10,7 +10,7 @@ service cloud.firestore {
 
     // Phase 3: Hardened Global Primitives
     function isValidId(id) {
-      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-\\.:]+$');
     }
 
     function isValidTrackingToken(token) {
@@ -30,7 +30,10 @@ service cloud.firestore {
     }
 
     function isVerifiedUser() {
-      return isSignedIn() && request.auth.token.email_verified == true;
+      return isSignedIn() && (
+        request.auth.token.email_verified == true ||
+        request.auth.token.email_verified == 'true'
+      );
     }
 
     function isAuthorizedAdminEmail() {
@@ -101,7 +104,7 @@ service cloud.firestore {
     }
 
     function isValidNumberOfItems(n) {
-      return n is int && n >= 1 && n <= 100000;
+      return (n is int || (n is float && n == int(n))) && n >= 1 && n <= 100000;
     }
 
     // Validation Blueprint: Brief
@@ -144,6 +147,8 @@ service cloud.firestore {
         'paid',
         'paymentVerified',
         'paymentStatus',
+        'paymentVerifiedAt',
+        'paymentVerifiedBy',
         'quotedPrice',
         'currency',
         'proofApproved',
@@ -177,11 +182,12 @@ service cloud.firestore {
       (!('deliveryTime' in data) || (data.deliveryTime is string && data.deliveryTime.size() <= 120)) &&
       (!('numberOfRevisions' in data) || (data.numberOfRevisions is string && data.numberOfRevisions.size() <= 60)) &&
       (!('paymentLink' in data) || isValidHttpsUrl(data.paymentLink)) &&
-      (!('paymentLink' in data) || data.paymentLink == '' || data.status == 'Payment Pending' || data.status == 'Quote Ready') &&
       (!('clientDeletedAt' in data) || data.clientDeletedAt is timestamp) &&
       (!('paid' in data) || data.paid is bool) &&
       (!('paymentVerified' in data) || data.paymentVerified is bool) &&
       (!('paymentStatus' in data) || isValidPaymentStatus(data.paymentStatus)) &&
+      (!('paymentVerifiedAt' in data) || data.paymentVerifiedAt is timestamp) &&
+      (!('paymentVerifiedBy' in data) || (data.paymentVerifiedBy is string && data.paymentVerifiedBy.size() <= 180)) &&
       (!('quotedPrice' in data) || ((data.quotedPrice is int || data.quotedPrice is float) && data.quotedPrice >= 0 && data.quotedPrice <= 1000000)) &&
       (!('currency' in data) || (data.currency is string && data.currency.size() == 3 && data.currency.matches('^[A-Z]{3}$'))) &&
       (!('proofApproved' in data) || data.proofApproved is bool) &&
@@ -491,9 +497,13 @@ service cloud.firestore {
         !('paid' in incoming()) &&
         !('paymentVerified' in incoming()) &&
         !('paymentStatus' in incoming()) &&
+        !('paymentVerifiedAt' in incoming()) &&
+        !('paymentVerifiedBy' in incoming()) &&
+        !('paymentLink' in incoming()) &&
         !('quotedPrice' in incoming()) &&
         !('currency' in incoming()) &&
         !('proofApproved' in incoming()) &&
+        !('acceptanceStatus' in incoming()) &&
         !('proofApprovedAt' in incoming()) &&
         !('proofImageUrl' in incoming()) &&
         !('proofUrl' in incoming()) &&
@@ -528,9 +538,12 @@ service cloud.firestore {
               'paid',
               'paymentVerified',
               'paymentStatus',
+              'paymentVerifiedAt',
+              'paymentVerifiedBy',
               'quotedPrice',
               'currency',
               'proofApproved',
+              'acceptanceStatus',
               'proofImageUrl',
               'proofUrl',
               'finalFileUrl',

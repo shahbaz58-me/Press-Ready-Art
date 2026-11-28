@@ -243,7 +243,6 @@
                     <h2 id="detailBriefTitle" class="font-display text-xl sm:text-2xl font-bold text-[#0f3325] leading-snug"></h2>
                     <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                       <span id="detailBriefStatusBadge" class="hidden"></span>
-                      <span id="detailBriefPaymentBadge" class="hidden"></span>
                       <span id="detailBriefTurnaroundBadge" class="hidden"></span>
                     </div>
                   </div>
@@ -255,37 +254,53 @@
                   <p id="clientDeleteBriefFeedback" class="hidden text-xs" role="status" aria-live="polite"></p>
                 </div>
 
-                <section id="clientPaymentPanel" class="hidden p-4 sm:p-5 rounded-2xl bg-[#fffaf0] border border-[#ead7a8] space-y-3.5" aria-live="polite">
-                  <div class="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <h3 id="clientPaymentPanelHeading" class="text-sm font-semibold text-[#513b0b]">Quote &amp; Payment Pending</h3>
-                      <p id="clientPaymentOrderMeta" class="text-xs font-medium text-[#0f3325] mt-1"></p>
-                      <p id="clientPaymentLinkMessage" class="text-xs text-[#6d5a2d] mt-1 leading-relaxed">Complete payment using the verified payment link below. Production starts once our team verifies your payment.</p>
+                <section id="clientPaymentPanel" class="hidden rounded-2xl bg-[#ffffff] border border-[#cde3d7] shadow-sm overflow-hidden" aria-live="polite">
+                  <div class="px-5 py-4 bg-[#f7fbf9] border-b border-[#e3efe8] flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#b9e6cc] text-[#0b7a4b] flex items-center justify-center shrink-0" aria-hidden="true">
+                        <i class="fa-solid fa-file-invoice-dollar text-sm"></i>
+                      </span>
+                      <div class="min-w-0">
+                        <h3 id="clientPaymentPanelHeading" class="text-sm font-bold text-[#0f3325] tracking-tight">Payment Summary</h3>
+                        <p id="clientPaymentOrderMeta" class="text-[11px] font-medium text-[#567365] mt-0.5 truncate"></p>
+                      </div>
                     </div>
-                    <span id="clientPaymentPanelStatusTag" class="px-2.5 py-1 rounded-full bg-[#fff7ed] border border-[#fed7aa] text-[11px] font-semibold text-[#c2410c] whitespace-nowrap">Payment Pending</span>
+                    <span id="clientPaymentPanelStatusTag" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#fff7ed] border border-[#fed7aa] text-[11px] font-semibold text-[#c2410c] whitespace-nowrap shrink-0">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#f97316]" aria-hidden="true"></span>
+                      <span id="clientPaymentPanelStatusLabel">Payment Pending</span>
+                    </span>
                   </div>
-                  <div id="clientPaymentSummaryGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-xl bg-white/90 border border-[#ead7a8]/80 text-xs">
-                    <div>
-                      <span class="block text-[11px] text-[#6d5a2d]">Quoted Amount</span>
-                      <span id="clientPaymentQuoteAmount" class="font-bold text-[#0f3325] tabular-nums">Pending quote</span>
+
+                  <div class="p-5 space-y-4">
+                    <p id="clientPaymentLinkMessage" class="text-xs text-[#3d5a4c] leading-relaxed">Review your invoice summary and delivery terms below, then click Pay Now to complete payment securely.</p>
+
+                    <div id="clientPaymentSummaryGrid" class="rounded-xl bg-[#f7fbf9] border border-[#e3efe8] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div class="space-y-0.5">
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-[#567365]">Quoted Amount</span>
+                        <span id="clientPaymentQuoteAmount" class="block text-xl sm:text-2xl font-extrabold text-[#0f3325] tabular-nums tracking-tight">Pending quote</span>
+                      </div>
+                      <div class="grid grid-cols-2 gap-4 sm:gap-6 sm:border-l sm:border-[#dcebe3] sm:pl-5 pt-3 sm:pt-0 border-t sm:border-t-0 border-[#e3efe8] text-xs">
+                        <div>
+                          <span class="block text-[11px] font-medium text-[#567365]">Delivery Time</span>
+                          <span id="clientPaymentDeliveryTime" class="mt-0.5 block font-semibold text-[#0f3325]">Pending confirmation</span>
+                        </div>
+                        <div>
+                          <span class="block text-[11px] font-medium text-[#567365]">Included Revisions</span>
+                          <span id="clientPaymentRevisions" class="mt-0.5 block font-semibold text-[#0f3325]">Pending confirmation</span>
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <span class="block text-[11px] text-[#6d5a2d]">Delivery Time</span>
-                      <span id="clientPaymentDeliveryTime" class="font-semibold text-[#0f3325]">Pending confirmation</span>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                      <p class="text-xs text-[#3d5a4c] leading-relaxed flex items-start gap-2 min-w-0">
+                        <i class="fa-regular fa-comment-dots text-[#0b7a4b] mt-0.5 shrink-0" aria-hidden="true"></i>
+                        <span>After payment, send your confirmation screenshot in the order chat.</span>
+                      </p>
+                      <a id="clientPayNowBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full btn-emerald-gradient text-xs sm:text-sm font-semibold cursor-pointer shadow-sm whitespace-nowrap shrink-0 w-full sm:w-auto">
+                        <i class="fa-solid fa-lock text-[11px]" aria-hidden="true"></i><span>Pay Now</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
+                      </a>
                     </div>
-                    <div>
-                      <span class="block text-[11px] text-[#6d5a2d]">Included Revisions</span>
-                      <span id="clientPaymentRevisions" class="font-semibold text-[#0f3325]">Pending confirmation</span>
-                    </div>
-                  </div>
-                  <div class="space-y-2.5">
-                    <a id="clientPayNowBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 px-5 py-2.5 rounded-full btn-emerald-gradient text-xs sm:text-sm font-semibold cursor-pointer shadow-xs">
-                      <i class="fa-solid fa-lock text-[11px]" aria-hidden="true"></i><span>Pay Now</span>
-                      <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
-                    </a>
-                    <p class="text-xs text-[#78350f] font-medium leading-relaxed">
-                      <strong>After making your payment, please send a screenshot of your payment confirmation in the order chat so our team can verify it.</strong>
-                    </p>
                   </div>
                 </section>
 
@@ -325,21 +340,13 @@
                   <p id="detailBriefDescription" class="text-sm sm:text-[15px] font-normal text-[#3d5a4c] whitespace-pre-wrap break-words leading-relaxed"></p>
                 </div>
 
-                <!-- Selected Service, Quote, Payment, Delivery Time & Number of Revisions -->
+                <!-- Selected Service, Delivery Time & Number of Revisions -->
                 <div class="pt-4 border-t border-[#e3efe8] space-y-4">
                   <div>
                     <span class="block text-xs font-medium text-[#567365]">Selected Service</span>
                     <p id="detailBriefService" class="mt-0.5 text-sm sm:text-[15px] font-medium text-[#0f3325]"></p>
                   </div>
-                  <div class="grid grid-cols-2 gap-4 pt-3 border-t border-[#e3efe8]">
-                    <div>
-                      <span class="block text-xs font-medium text-[#567365]">Quoted Price</span>
-                      <p id="detailBriefQuoteAmount" class="mt-0.5 text-sm font-normal text-[#6b8779] tabular-nums">Pending quote</p>
-                    </div>
-                    <div>
-                      <span class="block text-xs font-medium text-[#567365]">Payment Status</span>
-                      <p id="detailBriefPaymentStatusText" class="mt-0.5 text-sm font-normal text-[#6b8779]">Awaiting studio review</p>
-                    </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[#e3efe8]">
                     <div>
                       <span class="block text-xs font-medium text-[#567365]">Delivery Time</span>
                       <p id="detailBriefDeliveryTime" class="mt-0.5 text-sm font-normal text-[#6b8779]">Pending confirmation</p>

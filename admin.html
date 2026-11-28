@@ -75,9 +75,12 @@
           </div>
         </nav>
 
-        <!-- Zone 3: Admin Auth Controls -->
-        <div id="adminAuthControls" class="flex items-center gap-3">
-          <span class="text-xs text-[#567365] px-3 py-1.5 inline-flex items-center">Checking account...</span>
+        <!-- Zone 3: Admin Notifications & Auth Controls -->
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <div id="adminNotifSlot" class="hidden relative flex items-center"></div>
+          <div id="adminAuthControls" class="flex items-center gap-3">
+            <span class="text-xs text-[#567365] px-3 py-1.5 inline-flex items-center">Checking account...</span>
+          </div>
         </div>
       </div>
     </div>
@@ -359,7 +362,27 @@
                 <span class="text-xs text-[#567365]">Updates notify client in real time</span>
               </div>
 
-              <!-- Fast Action Banner: Manual Payment Verification Button (Prominent when status is Payment Pending) -->
+              <!-- Preserved Payment Record & Verification History (Always retained in Admin Panel) -->
+              <div id="adminPaymentRecordBox" class="hidden p-4 rounded-xl bg-[#f4fbf7] border border-[#cde3d7] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3 min-w-0">
+                  <div class="w-9 h-9 rounded-lg bg-[#e6f7ee] text-[#095d39] border border-[#b9e6cc] flex items-center justify-center shrink-0 text-sm">
+                    <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h4 class="text-xs sm:text-sm font-bold text-[#0f3325]">Payment Record</h4>
+                      <span id="wbPaymentStateLabel" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#dcfce7] text-[#15803d] border border-[#bbf7d0]">Paid &amp; Verified</span>
+                    </div>
+                    <p id="wbPaymentHistoryText" class="text-xs text-[#3d5a4c] mt-0.5 leading-relaxed">Payment verification history recorded.</p>
+                  </div>
+                </div>
+                <div class="sm:text-right shrink-0">
+                  <span class="block text-[10px] font-semibold uppercase tracking-wider text-[#567365]">Recorded Amount</span>
+                  <span id="wbPaymentAmount" class="text-sm sm:text-base font-extrabold text-[#0f3325] tabular-nums">Not quoted</span>
+                </div>
+              </div>
+
+              <!-- Fast Action Banner: Manual Payment Verification Button (Prominent when payment is unverified) -->
               <div id="manualPaymentVerifyBanner" class="hidden p-4 rounded-xl bg-[#fffbeb] border border-[#f59e0b] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div class="flex items-start gap-3">
                   <div class="w-9 h-9 rounded-lg bg-[#fef3c7] text-[#b45309] flex items-center justify-center shrink-0 text-base">
@@ -368,13 +391,13 @@
                   <div>
                     <h4 class="text-xs sm:text-sm font-bold text-[#92400e]">Payment Pending Verification</h4>
                     <p class="text-xs text-[#78350f] mt-0.5">
-                      Client is currently restricted from submitting further briefs. Once you verify their Payoneer payment, click below to start production and automatically unlock their account.
+                      Client payment is currently unverified. Once you verify their payment screenshot or Payoneer transaction, click below to mark payment verified and hide the client Payment Card immediately.
                     </p>
                   </div>
                 </div>
                 <button id="verifyPaymentQuickBtn" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#095d39] hover:bg-[#07472b] text-white text-xs font-semibold whitespace-nowrap shadow-sm transition-colors cursor-pointer">
                   <i class="fa-solid fa-circle-check text-xs text-[#2cd48b]" aria-hidden="true"></i>
-                  <span>Verify Payment &amp; Start Order</span>
+                  <span>Verify Payment</span>
                 </button>
               </div>
 
@@ -389,12 +412,12 @@
                       <option value="Brief Reviewed">Brief Reviewed</option>
                       <option value="Quote Ready">Quote Ready (Pricing Sent)</option>
                       <option value="Payment Pending">Payment Pending (Requires Link)</option>
-                      <option value="Order In Progress">Order In Progress (Paid)</option>
+                      <option value="Order In Progress">Order In Progress</option>
                       <option value="Ready for Review">Ready for Review (Proof Approval)</option>
                       <option value="Order Delivered">Order Delivered (Review Files)</option>
                       <option value="Files Delivered">Files Delivered (Final Files)</option>
                       <option value="Revision">Revision (In Progress)</option>
-                      <option value="Order Completed">Order Completed (Approved)</option>
+                      <option value="Order Completed">Order Completed</option>
                     </select>
                   </div>
 
@@ -553,12 +576,20 @@
               </div>
 
               <!-- Admin Reply Box -->
-              <form id="adminMessageForm" class="flex items-center gap-3">
-                <input id="adminMessageInput" type="text" placeholder="Type a message or delivery update to the client..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#f4fbf7] border border-[#d4e6dc] focus:border-[#17b978] focus:bg-white text-xs text-[#0f3325] outline-none transition-colors" />
-                <button id="adminSendMsgBtn" type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#095d39] hover:bg-[#07472b] text-white text-xs font-semibold whitespace-nowrap shadow-sm transition-colors cursor-pointer">
-                  <i class="fa-solid fa-paper-plane text-xs" aria-hidden="true"></i>
-                  <span>Send</span>
-                </button>
+              <form id="adminMessageForm" class="space-y-2" novalidate>
+                <div class="flex items-center gap-2.5">
+                  <input id="adminMessageInput" type="text" placeholder="Type a message or delivery update to the client..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#f4fbf7] border border-[#d4e6dc] focus:border-[#17b978] focus:bg-white text-xs text-[#0f3325] outline-none transition-colors" />
+                  <label for="adminMessageAttachment" class="px-3 py-2.5 rounded-xl bg-[#f4fbf7] hover:bg-[#e6f7ee] border border-[#d4e6dc] text-xs font-semibold text-[#0f3325] cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition-colors" title="Attach file to message">
+                    <i class="fa-solid fa-paperclip text-[#0b7a4b]" aria-hidden="true"></i>
+                    <span id="adminMessageAttachmentLabel" class="max-w-[90px] truncate">Attach</span>
+                  </label>
+                  <input id="adminMessageAttachment" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.svg,.ai,.eps,.pdf,.psd,.zip" class="sr-only" />
+                  <button id="adminSendMsgBtn" type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#095d39] hover:bg-[#07472b] text-white text-xs font-semibold whitespace-nowrap shadow-sm transition-colors cursor-pointer shrink-0">
+                    <i class="fa-solid fa-paper-plane text-xs" aria-hidden="true"></i>
+                    <span>Send</span>
+                  </button>
+                </div>
+                <p id="adminMessageError" class="hidden text-xs font-medium text-[#dc2626]" role="alert"></p>
               </form>
             </div>
 
