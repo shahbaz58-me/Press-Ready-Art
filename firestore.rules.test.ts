@@ -1,233 +1,66 @@
 /**
- * Phase 0: Security Rules Verification Specification (Dirty Dozen Test Matrix)
- * Validates that all 12 adversarial payloads against /admins, /briefs,
- * /briefs/{briefId}/files, and /briefs/{briefId}/messages are rejected with PERMISSION_DENIED.
+ * Static security regression checks for rules deployed to the named Firestore DB.
+ * These are executable source checks, not Firebase Emulator authorization tests.
  */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-export interface SecurityTestCase {
-  id: number;
-  name: string;
-  collectionPath: string;
-  operation: 'get' | 'list' | 'create' | 'update' | 'delete';
-  auth: {
-    uid: string;
-    email: string;
-    email_verified: boolean;
-  } | null;
-  payload?: Record<string, unknown>;
-  expectedOutcome: 'PERMISSION_DENIED' | 'ALLOWED';
-}
+const root = path.dirname(fileURLToPath(import.meta.url));
+const firestoreRules = fs.readFileSync(path.join(root, 'firestore.rules'), 'utf8');
+const storageRules = fs.readFileSync(path.join(root, 'storage.rules'), 'utf8');
+const firebaseConfig = JSON.parse(fs.readFileSync(path.join(root, 'firebase.json'), 'utf8'));
 
-export const DIRTY_DOZEN_SECURITY_TESTS: SecurityTestCase[] = [
-  {
-    id: 1,
-    name: 'Reject unverified email on brief creation',
-    collectionPath: '/briefs/brief_001',
-    operation: 'create',
-    auth: { uid: 'user_1', email: 'client@example.com', email_verified: false },
-    payload: { clientUid: 'user_1', status: 'Brief Submitted' },
-    expectedOutcome: 'PERMISSION_DENIED',
-  },
-  {
-    id: 2,
-    name: 'Reject cross-tenant clientUid spoofing on brief creation',
-    collectionPath: '/briefs/brief_002',
-    operation: 'create',
-    auth: { uid: 'attacker_uid', email: 'attacker@example.com', email_verified: true },
-    payload: { clientUid: 'victim_uid', status: 'Brief Submitted' },
-    expectedOutcome: 'PERMISSION_DENIED',
-  },
-  {
-    id: 3,
-    name: 'Reject status shortcutting on brief creation',
-    collectionPath: '/briefs/brief_003',
-    operation: 'create',
-    auth: { uid: 'user_1', email: 'user1@example.com', email_verified: true },
-    payload: { clientUid: 'user_1', status: 'Completed' },
-    expectedOutcome: 'PERMISSION_DENIED',
-  },
-  {
-    id: 4,
-    name: 'Reject shadow field injection on brief update',
-    collectionPath: '/briefs/brief_004',
-    operation: 'update',
-    auth: { uid: 'user_1', email: 'user1@example.com', email_verified: true },
-    payload: { status: 'Completed', isVerifiedAdmin: true },
-    expectedOutcome: 'PERMISSION_DENIED',
-  },
-  {
-    id: 5,
-    name: 'Reject self-assigned admin creation in /admins',
-    collectionPath: '/admins/attacker_uid',
-    operation: 'create',
-    auth: { uid: 'attacker_uid', email: 'attacker@example.com', email_verified: true },
-    payload: { uid: 'attacker_uid', label: 'Studio Admin' },
-    expectedOutcome: 'PERMISSION_DENIED',
-  },
-  {
-    id: 6,
-    name: 'Reject client jumping from Payment Pending to Delivered',
-    collectionPath: '/briefs/brief_006',
-    operation: 'update',
-    auth: { uid: 'user_1', email: 'user1@example.com', email_verified: true },
-    payload: { status: 'Delivered' },
-    expectedOutcome: 'PERMISSION_DENIED',
-  },
-  {
-    id: 7,
-    name: 'Reject client mutation of terminal Completed state',
-    collectionPath: '/briefs/brief_007',
-    operation: 'update',
-    auth: { uid: 'user_1', email: 'user1@example.com', email_verified: true },
-    payload: { status: 'Order in Progress' },
-    expectedOutcome: 'PERMISSION_DENIED',
-  },
-  {
-    id: 8,
-    name: 'Reject oversized description payload (>3000 chars)',
-    collectionPath: '/briefs/brief_008',
-    operation: 'create',
-    auth: { uid: 'user_1', email: 'user1@example.com', email_verified: true },
-    payload: { description: 'A'.repeat(3500) },
-    expectedOutcome: 'PERMISSION_DENIED',
-  },
-  {
-    id: 9,
-    name: 'Reject invalid document ID characters',
-    collectionPath: '/briefs/invalid$id!with*chars',
-    operation: 'create',
-    auth: { uid: 'user_1', email: 'user1@example.com', email_verified: true },
-    payload: { clientUid: 'user_1' },
-    expectedOutcome: 'PERMISSION_DENIED',
-  },
-  {
-    id: 10,
-    name: 'Reject message creation on another client brief',
-    collectionPath: '/briefs/victim_brief/messages/msg_001',
-    operation: 'create',
-    auth: { uid: 'attacker_uid', email: 'attacker@example.com', email_verified: true },
-    payload: { briefId: 'victim_brief', clientUid: 'victim_uid', senderUid: 'attacker_uid', text: 'Intrusion' },
-    expectedOutcome: 'PERMISSION_DENIED',
-  },
-  {
-    id: 11,
-    name: 'Reject client forging admin deliverable upload',
-    collectionPath: '/briefs/brief_001/files/file_001',
-    operation: 'create',
-    auth: { uid: 'user_1', email: 'user1@example.com', email_verified: true },
-    payload: { briefId: 'brief_001', clientUid: 'user_1', uploadedByRole: 'admin', category: 'deliverable' },
-    expectedOutcome: 'PERMISSION_DENIED',
-  },
-  {
-    id: 12,
-    name: 'Reject forged client timestamp on message creation',
-    collectionPath: '/briefs/brief_001/messages/msg_002',
-    operation: 'create',
-    auth: { uid: 'user_1', email: 'user1@example.com', email_verified: true },
-    payload: { briefId: 'brief_001', clientUid: 'user_1', senderUid: 'user_1', createdAt: '1999-01-01T00:00:00Z' },
-    expectedOutcome: 'PERMISSION_DENIED',
-  },
-  {
-    id: 13,
-    name: 'Reject client creating notification for another user',
-    collectionPath: '/notifications/notif_001',
-    operation: 'create',
-    auth: { uid: 'attacker_uid', email: 'attacker@example.com', email_verified: true },
-    payload: { briefId: 'brief_001', clientUid: 'victim_uid', actorUid: 'attacker_uid', recipientRole: 'client', recipientUid: 'victim_uid' },
-    expectedOutcome: 'PERMISSION_DENIED',
-  },
-  {
-    id: 14,
-    name: 'Reject non-owner client reading another user brief document',
-    collectionPath: '/briefs/victim_brief',
-    operation: 'get',
-    auth: { uid: 'attacker_uid', email: 'attacker@example.com', email_verified: true },
-    expectedOutcome: 'PERMISSION_DENIED',
-  },
-  {
-    id: 15,
-    name: 'Reject non-admin client creating email job in /mail',
-    collectionPath: '/mail/mail_001',
-    operation: 'create',
-    auth: { uid: 'user_1', email: 'user1@example.com', email_verified: true },
-    payload: { briefId: 'brief_001', to: 'user1@example.com' },
-    expectedOutcome: 'PERMISSION_DENIED',
-  },
-  {
-    id: 16,
-    name: 'Reject client modifying paid, quotedPrice, or finalFileUrl on own brief',
-    collectionPath: '/briefs/brief_001',
-    operation: 'update',
-    auth: { uid: 'user_1', email: 'user1@example.com', email_verified: true },
-    payload: { paid: true, paymentStatus: 'paid', quotedPrice: 1, finalFileUrl: 'https://example.com/file.zip' },
-    expectedOutcome: 'PERMISSION_DENIED',
-  },
-  {
-    id: 17,
-    name: 'Reject listing /orderTracking collection without exact trackingToken',
-    collectionPath: '/orderTracking',
-    operation: 'list',
-    auth: null,
-    expectedOutcome: 'PERMISSION_DENIED',
-  },
-  {
-    id: 18,
-    name: 'Allow public single-doc get on /orderTracking with exact 24+ char trackingToken',
-    collectionPath: '/orderTracking/trk_8f9a2b4c6d8e1f3a5b7c9d0e',
-    operation: 'get',
-    auth: null,
-    expectedOutcome: 'ALLOWED',
-  },
-  {
-    id: 19,
-    name: 'Deny client reading/listing deliverable files before delivery acceptance',
-    collectionPath: '/briefs/brief_001/files/deliv_001',
-    operation: 'get',
-    auth: { uid: 'user_1', email: 'user1@example.com', email_verified: true },
-    expectedOutcome: 'PERMISSION_DENIED',
-  },
-  {
-    id: 20,
-    name: 'Allow client reading deliverable files after delivery acceptance',
-    collectionPath: '/briefs/brief_completed/files/deliv_001',
-    operation: 'get',
-    auth: { uid: 'user_1', email: 'user1@example.com', email_verified: true },
-    expectedOutcome: 'ALLOWED',
-  },
-  {
-    id: 21,
-    name: 'Allow client reading watermarked proof_preview files on own brief',
-    collectionPath: '/briefs/brief_001/files/proof_001',
-    operation: 'get',
-    auth: { uid: 'user_1', email: 'user1@example.com', email_verified: true },
-    expectedOutcome: 'ALLOWED',
-  },
-  {
-    id: 22,
-    name: 'Allow admin update with optional custom HTTPS paymentLink during Payment Pending',
-    collectionPath: '/briefs/brief_001',
-    operation: 'update',
-    auth: { uid: 'admin_uid', email: 'txrespect6@gmail.com', email_verified: true },
-    payload: { status: 'Payment Pending', paymentLink: 'https://checkout.stripe.com/c/pay/cs_123' },
-    expectedOutcome: 'ALLOWED',
-  },
-  {
-    id: 23,
-    name: 'Deny client modifying paymentVerified flag on own brief',
-    collectionPath: '/briefs/brief_001',
-    operation: 'update',
-    auth: { uid: 'user_1', email: 'user1@example.com', email_verified: true },
-    payload: { paymentVerified: true },
-    expectedOutcome: 'PERMISSION_DENIED',
-  },
-  {
-    id: 24,
-    name: 'Deny duplicate client revision update when brief is already in Revision stage',
-    collectionPath: '/briefs/brief_in_revision',
-    operation: 'update',
-    auth: { uid: 'user_1', email: 'user1@example.com', email_verified: true },
-    payload: { status: 'Revision', proofApproved: false, revisionNote: 'Duplicate revision request' },
-    expectedOutcome: 'PERMISSION_DENIED',
-  },
-];
+test('Firestore deployment targets only the unified named database', () => {
+  assert.deepEqual(
+    firebaseConfig.firestore.map((target: { database: string }) => target.database),
+    ['ai-studio-7913c6fb-2aa9-4386-acf7-210eb4b17b26']
+  );
+});
+
+test('anonymous order tracking reads are denied', () => {
+  const trackingRule = firestoreRules.match(/match \/orderTracking\/\{trackingToken\} \{([\s\S]*?)\n    \}/)?.[1];
+  assert.ok(trackingRule, 'orderTracking has an explicit rule');
+  assert.match(trackingRule, /allow get: if isAdmin\(\)/);
+  assert.doesNotMatch(trackingRule, /allow get: if isValidTrackingToken\(trackingToken\)/);
+});
+
+test('deliverable metadata requires both server-controlled payment and acceptance state', () => {
+  const unlockRule = firestoreRules.match(/function isBriefDeliverableUnlocked\(briefId\) \{([\s\S]*?)\n    \}/)?.[1];
+  assert.ok(unlockRule, 'deliverable unlock helper exists');
+  assert.match(unlockRule, /brief\.paymentVerified == true/);
+  assert.match(unlockRule, /brief\.paymentStatus == 'paid' \|\| brief\.paymentStatus == 'Paid'/);
+  assert.match(unlockRule, /brief\.acceptanceStatus == 'accepted'/);
+  assert.doesNotMatch(unlockRule, /brief\.status == 'Files Delivered'/);
+});
+
+test('Storage deliverable objects do not allow client owner reads', () => {
+  const deliverableRule = storageRules.match(
+    /match \/briefs\/\{clientUid\}\/\{briefId\}\/deliverables\/\{fileName\} \{([\s\S]*?)\n    \}/
+  )?.[1];
+  assert.ok(deliverableRule, 'deliverable path has an explicit rule');
+  assert.match(deliverableRule, /allow read: if isAdmin\(\);/);
+  assert.doesNotMatch(deliverableRule, /request\.auth\.uid == clientUid/);
+});
+
+test('client brief queries include authenticated UID and verified email ownership filters', () => {
+  const clientSource = fs.readFileSync(path.join(root, 'src/portal.ts'), 'utf8');
+  assert.match(clientSource, /where\('clientUid', '==', currentUser\.uid\)[\s\S]{0,120}where\('clientEmail', '==', currentUser\.email\)/);
+  assert.match(clientSource, /where\('clientUid', '==', user\.uid\)[\s\S]{0,120}where\('clientEmail', '==', user\.email\)/);
+});
+
+test('client brief reads reject parent documents containing bearer delivery URLs', () => {
+  assert.match(firestoreRules, /function isSafeBriefParent\(data\)/);
+  assert.match(firestoreRules, /existing\(\)\.clientUid == request\.auth\.uid && isSafeBriefParent\(existing\(\)\)/);
+  assert.match(firestoreRules, /resource\.data\.clientUid == request\.auth\.uid && isSafeBriefParent\(resource\.data\)/);
+});
+
+test('admin uploads do not persist Firebase download tokens for deliverables', () => {
+  const adminSource = fs.readFileSync(path.join(root, 'src/admin.ts'), 'utf8');
+  const uploadHandler = adminSource.match(/\/\/ Upload Deliverable([\s\S]*?)\/\/ Upload Watermarked Proof Preview Image/)?.[1] || adminSource;
+  assert.match(uploadHandler, /downloadUrl: ''/);
+  assert.doesNotMatch(uploadHandler, /getDownloadURL\(fileRef\)/);
+});
 
