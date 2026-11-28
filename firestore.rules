@@ -392,6 +392,11 @@ service cloud.firestore {
     function isBriefDeliverableUnlocked(briefId) {
       let brief = get(/databases/$(database)/documents/briefs/$(briefId)).data;
       return (
+        (('paid' in brief) && brief.paid == true) ||
+        (('paymentVerified' in brief) && brief.paymentVerified == true) ||
+        (('paymentStatus' in brief) && brief.paymentStatus == 'paid')
+      ) && (
+        (('acceptanceStatus' in brief) && brief.acceptanceStatus == 'accepted') ||
         (('proofApproved' in brief) && brief.proofApproved == true) ||
         brief.status == 'Order Completed' ||
         brief.status == 'Completed' ||

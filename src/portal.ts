@@ -56,12 +56,13 @@ import { showToastNotification } from './toastNotification';
 import { sendBriefReceivedEmail } from './emailjsService';
 import {
   buildClientAcceptDeliveryPayload,
-  buildClientPaymentConfirmationMessage,
   buildClientRevisionUpdatePayload,
   canDownloadFinalFiles,
   computeRevisionAllowance,
+  extractMessageText,
   isClientRecordOwner,
   isDeliveryAccepted,
+  isImageAttachment,
   isOrderPaymentVerified,
   isReviewStageStatus,
   isRevisionStageStatus,
@@ -71,7 +72,6 @@ import {
   resolveFinalFilesUrl,
   resolveProofPreviewUrl,
   resolveQuotedPrice,
-  sanitizePaymentConfirmationInput,
   sanitizeRevisionNote,
   shouldShowQuotePaymentPanel,
   validateClientUploadFile,
@@ -1491,11 +1491,18 @@ function renderHeaderNotifications(user: User | null): void {
   }
 }
 
-onAuthStateChanged(auth, (user) => {
-  currentUser = user;
+onAuthStateChanged(auth, async (user) => {
+  if (user && !user.emailVerified) {
+    try {
+      await user.reload();
+    } catch (_err) {
+      // Ignore offline/network errors during background reload
+    }
+  }
+  currentUser = auth.currentUser || user;
   authReady = true;
   renderHeaderAuthControls();
-  renderHeaderNotifications(user);
+  renderHeaderNotifications(currentUser);
   notifyAuthListeners();
 });
 
@@ -2557,19 +2564,6 @@ function initClientPortalDashboard(): void {
   const connectionBannerTextEl = document.getElementById('portalConnectionBannerText');
   const retryConnectionBtn = document.getElementById('portalRetryConnectionBtn') as HTMLButtonElement | null;
 
-  // Optional Payment Confirmation Elements
-  const togglePaymentConfirmBtn = document.getElementById('togglePaymentConfirmBtn') as HTMLButtonElement | null;
-  const paymentConfirmedNotice = document.getElementById('clientPaymentConfirmedNotice');
-  const paymentConfirmedNoticeText = document.getElementById('clientPaymentConfirmedNoticeText');
-  const paymentConfirmForm = document.getElementById('clientPaymentConfirmForm') as HTMLFormElement | null;
-  const paymentConfirmRefInput = document.getElementById('paymentConfirmRefInput') as HTMLInputElement | null;
-  const paymentConfirmFileInput = document.getElementById('paymentConfirmFileInput') as HTMLInputElement | null;
-  const paymentConfirmNoteInput = document.getElementById('paymentConfirmNoteInput') as HTMLTextAreaElement | null;
-  const paymentConfirmErrorEl = document.getElementById('paymentConfirmError');
-  const paymentConfirmCancelBtn = document.getElementById('paymentConfirmCancelBtn') as HTMLButtonElement | null;
-  const paymentConfirmSubmitBtn = document.getElementById('paymentConfirmSubmitBtn') as HTMLButtonElement | null;
-  const paymentConfirmSubmitLabel = document.getElementById('paymentConfirmSubmitLabel');
-
   let statusFilter: string = 'all';
   let briefs: BriefRecord[] = [];
   let currentDeliverablesList: BriefFileRecord[] = [];
@@ -2589,7 +2583,6 @@ function initClientPortalDashboard(): void {
 
   let isSubmittingRevision = false;
   let isAcceptingDelivery = false;
-  let isSubmittingPaymentConfirmation = false;
   let isSendingMessage = false;
 
   function logSnapshotErrorSafely(
@@ -2940,8 +2933,6 @@ function initClientPortalDashboard(): void {
       reviewsUnsub = null;
     }
     currentBriefReview = null;
-    paymentConfirmForm?.classList.add('hidden');
-    paymentConfirmedNotice?.classList.add('hidden');
     if (detailEmptyPlaceholder) detailEmptyPlaceholder.classList.remove('hidden');
     if (detailContainer) detailContainer.classList.add('hidden');
     if (reviewSection) reviewSection.classList.add('hidden');
@@ -2954,12 +2945,6 @@ function initClientPortalDashboard(): void {
     const previousBriefId = selectedBriefId;
     if (previousBriefId !== briefId) {
       if (clientEditBriefForm) clientEditBriefForm.classList.add('hidden');
-      if (paymentConfirmForm) {
-        paymentConfirmForm.reset();
-        paymentConfirmForm.classList.add('hidden');
-      }
-      if (paymentConfirmErrorEl) paymentConfirmErrorEl.classList.add('hidden');
-      if (paymentConfirmedNotice) paymentConfirmedNotice.classList.add('hidden');
     }
     selectedBriefId = briefId;
     renderBriefsList();
@@ -3072,6 +3057,7 @@ function initClientPortalDashboard(): void {
 
     const paymentPanel = document.getElementById('clientPaymentPanel');
     const paymentHeading = document.getElementById('clientPaymentPanelHeading');
+    const paymentOrderMeta = document.getElementById('clientPaymentOrderMeta');
     const paymentMsg = document.getElementById('clientPaymentLinkMessage');
     const paymentStatusTag = document.getElementById('clientPaymentPanelStatusTag');
     const paymentQuoteEl = document.getElementById('clientPaymentQuoteAmount');
@@ -3086,6 +3072,11 @@ function initClientPortalDashboard(): void {
         if (paymentHeading) {
           paymentHeading.textContent =
             brief.status === 'Quote Ready' ? 'Quote Ready — Payment Pending' : 'Payment Pending';
+        }
+        if (paymentOrderMeta) {
+          const metaParts = [brief.orderNumber, brief.title];
+          if (brief.serviceCategory) metaParts.push(brief.serviceCategory);
+          paymentOrderMeta.textContent = metaParts.filter(Boolean).join(' · ');
         }
         if (paymentStatusTag) {
           paymentStatusTag.textContent =
@@ -3105,30 +3096,19 @@ function initClientPortalDashboard(): void {
           payNowButton.classList.remove('hidden');
           if (paymentMsg) {
             paymentMsg.textContent =
-              'Review your quote and delivery terms above, then click Pay Now to pay securely. Work moves to Order In Progress once the admin manually verifies payment.';
+              'Review your quote and delivery terms below, then click Pay Now to pay securely.';
           }
         } else {
           payNowButton.removeAttribute('href');
           payNowButton.classList.add('hidden');
           if (paymentMsg) {
             paymentMsg.textContent =
-              'Your quote details are ready. Complete payment once the studio attaches your external payment link, or submit payment confirmation if already arranged.';
-          }
-        }
-        const alreadyConfirmed =
-          typeof brief.lastUpdateSummary === 'string' &&
-          brief.lastUpdateSummary.toLowerCase().includes('payment confirmation');
-        if (paymentConfirmedNotice) {
-          paymentConfirmedNotice.classList.toggle('hidden', !alreadyConfirmed);
-          if (alreadyConfirmed && paymentConfirmedNoticeText) {
-            paymentConfirmedNoticeText.textContent = `${brief.lastUpdateSummary} Studio admin will verify your payment manually.`;
+              'Your quote details are ready. Your external Pay Now link will appear here once attached by our team.';
           }
         }
       } else {
         payNowButton.removeAttribute('href');
         payNowButton.classList.add('hidden');
-        paymentConfirmForm?.classList.add('hidden');
-        paymentConfirmedNotice?.classList.add('hidden');
       }
     }
 
@@ -3700,19 +3680,52 @@ function initClientPortalDashboard(): void {
             return;
           }
 
-          const d = docSnap.data();
+          const d = docSnap.data() as Record<string, unknown>;
+          const rawAttachmentUrl = typeof d.attachmentUrl === 'string' ? d.attachmentUrl.trim() : '';
+          const safeAttachmentUrl = isValidExternalHttpsUrl(rawAttachmentUrl) ? rawAttachmentUrl : '';
+          const attachmentName =
+            typeof d.attachmentName === 'string' && d.attachmentName.trim()
+              ? d.attachmentName.trim()
+              : safeAttachmentUrl
+              ? 'Attachment'
+              : '';
+          const extractedText = extractMessageText(d);
+          const rawKind = typeof d.kind === 'string' ? d.kind : 'message';
+          const kind: BriefMessageRecord['kind'] =
+            rawKind === 'revision_request' ||
+            rawKind === 'delivery_note' ||
+            rawKind === 'status_update'
+              ? rawKind
+              : 'message';
+          const fallbackText =
+            extractedText ||
+            (attachmentName
+              ? `Shared attachment: ${attachmentName}`
+              : kind === 'status_update'
+              ? 'Order status updated.'
+              : kind === 'delivery_note'
+              ? 'Delivery update posted.'
+              : kind === 'revision_request'
+              ? 'Revision requested.'
+              : '');
+
           const msg: BriefMessageRecord = {
             id: docSnap.id,
-            briefId: d.briefId || brief.id,
-            clientUid: d.clientUid || brief.clientUid,
-            senderUid: d.senderUid || '',
-            senderName: d.senderName || 'Participant',
+            briefId: typeof d.briefId === 'string' && d.briefId ? d.briefId : brief.id,
+            clientUid: typeof d.clientUid === 'string' && d.clientUid ? d.clientUid : brief.clientUid,
+            senderUid: typeof d.senderUid === 'string' ? d.senderUid : '',
+            senderName:
+              typeof d.senderName === 'string' && d.senderName.trim()
+                ? d.senderName.trim()
+                : d.senderRole === 'admin'
+                ? 'Press Ready Art'
+                : 'Participant',
             senderRole: d.senderRole === 'admin' ? 'admin' : 'client',
-            kind: d.kind || 'message',
-            text: d.text || '',
-            attachmentName: d.attachmentName || '',
-            attachmentUrl: d.attachmentUrl || '',
-            createdAt: d.createdAt || null,
+            kind,
+            text: fallbackText,
+            attachmentName,
+            attachmentUrl: safeAttachmentUrl,
+            createdAt: (d.createdAt as Timestamp | null) || null,
           };
 
           const ts = msg.createdAt?.toMillis ? msg.createdAt.toMillis() : Date.now();
@@ -3720,7 +3733,12 @@ function initClientPortalDashboard(): void {
 
           const prev = messageNodeMap.get(msg.id);
           if (prev) {
-            messagesListEl.replaceChild(nextEl, prev.el);
+            if (prev.ts !== ts) {
+              prev.el.remove();
+              insertMessageElementInOrder(messagesListEl, nextEl, ts);
+            } else {
+              messagesListEl.replaceChild(nextEl, prev.el);
+            }
             messageNodeMap.set(msg.id, { el: nextEl, ts });
           } else {
             hasNewAddition = true;
@@ -3997,23 +4015,54 @@ function initClientPortalDashboard(): void {
     header.appendChild(authorSpan);
     header.appendChild(timeSpan);
 
-    const bodyP = document.createElement('p');
-    bodyP.className = 'font-sans text-sm sm:text-[15px] font-normal leading-relaxed whitespace-pre-wrap break-words';
-    bodyP.textContent = m.text;
+    const bodyTextColor =
+      m.kind === 'revision_request'
+        ? 'text-[#9f1239]'
+        : m.kind === 'delivery_note'
+        ? 'text-[#854d0e]'
+        : 'text-[#0f3325]';
 
-    bubble.appendChild(header);
-    bubble.appendChild(bodyP);
+    if (m.text) {
+      const bodyP = document.createElement('p');
+      bodyP.className = `font-sans text-sm sm:text-[15px] font-normal leading-relaxed whitespace-pre-wrap break-words ${bodyTextColor}`;
+      bodyP.textContent = m.text;
+      bubble.appendChild(header);
+      bubble.appendChild(bodyP);
+    } else {
+      bubble.appendChild(header);
+    }
 
-    if (m.attachmentUrl && m.attachmentName) {
+    if (isValidExternalHttpsUrl(m.attachmentUrl)) {
+      if (isImageAttachment(m.attachmentName, m.attachmentUrl)) {
+        const imgLink = document.createElement('a');
+        imgLink.href = m.attachmentUrl;
+        imgLink.target = '_blank';
+        imgLink.rel = 'noopener noreferrer';
+        imgLink.className = 'block mt-2.5';
+
+        const img = document.createElement('img');
+        img.src = m.attachmentUrl;
+        img.alt = m.attachmentName || 'Chat image attachment';
+        img.loading = 'lazy';
+        img.referrerPolicy = 'no-referrer';
+        img.className =
+          'max-h-52 w-auto max-w-full rounded-xl border border-[#cde3d7] bg-white object-contain shadow-2xs';
+        img.addEventListener('error', () => {
+          imgLink.remove();
+        });
+        imgLink.appendChild(img);
+        bubble.appendChild(imgLink);
+      }
+
       const attLink = document.createElement('a');
       attLink.href = m.attachmentUrl;
       attLink.target = '_blank';
       attLink.rel = 'noopener noreferrer';
       attLink.className =
-        'mt-2.5 px-3 py-1.5 rounded-lg bg-white border border-[#b9d7c7] hover:border-[#17b978] inline-flex items-center gap-2 text-xs text-[#0b7a4b] font-medium transition-colors';
+        'mt-2 px-3 py-1.5 rounded-lg bg-white border border-[#b9d7c7] hover:border-[#17b978] inline-flex items-center gap-2 text-xs text-[#0b7a4b] font-medium transition-colors';
       attLink.innerHTML = '<i class="fa-solid fa-paperclip"></i><span></span>';
       const span = attLink.querySelector('span');
-      if (span) span.textContent = m.attachmentName;
+      if (span) span.textContent = m.attachmentName || 'View attachment';
       bubble.appendChild(attLink);
     }
 
@@ -4344,6 +4393,7 @@ function initClientPortalDashboard(): void {
 
     modal.classList.remove('hidden');
     modal.classList.add('flex');
+    checkbox?.focus();
   }
 
   async function downloadAllDeliverableFiles(): Promise<void> {
@@ -4445,163 +4495,6 @@ function initClientPortalDashboard(): void {
 
   document.getElementById('downloadAllDeliverablesBtn')?.addEventListener('click', () => {
     void downloadAllDeliverableFiles();
-  });
-
-  // Optional Payment Confirmation Form Handlers (client cannot verify payment status)
-  togglePaymentConfirmBtn?.addEventListener('click', () => {
-    if (!paymentConfirmForm) return;
-    const isHidden = paymentConfirmForm.classList.contains('hidden');
-    paymentConfirmForm.classList.toggle('hidden', !isHidden);
-    if (paymentConfirmErrorEl) paymentConfirmErrorEl.classList.add('hidden');
-    if (isHidden) {
-      paymentConfirmRefInput?.focus();
-    }
-  });
-
-  paymentConfirmCancelBtn?.addEventListener('click', () => {
-    paymentConfirmForm?.classList.add('hidden');
-    if (paymentConfirmErrorEl) paymentConfirmErrorEl.classList.add('hidden');
-  });
-
-  paymentConfirmForm?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (isSubmittingPaymentConfirmation) return;
-
-    const brief = briefs.find((b) => b.id === selectedBriefId);
-    if (!brief || !isClientRecordOwner(brief, currentUser) || isOrderPaymentVerified(brief)) {
-      return;
-    }
-    const activeUser = currentUser;
-    if (!activeUser) return;
-
-    const receiptFile = paymentConfirmFileInput?.files?.[0] || null;
-    if (receiptFile) {
-      const fileCheck = validateClientUploadFile(receiptFile, { allowedKinds: 'receipt' });
-      if (!fileCheck.valid) {
-        if (paymentConfirmErrorEl) {
-          paymentConfirmErrorEl.textContent = fileCheck.error;
-          paymentConfirmErrorEl.classList.remove('hidden');
-        }
-        return;
-      }
-    }
-
-    const sanitized = sanitizePaymentConfirmationInput(
-      paymentConfirmRefInput?.value || '',
-      paymentConfirmNoteInput?.value || '',
-      Boolean(receiptFile)
-    );
-    if (!sanitized.valid) {
-      if (paymentConfirmErrorEl) {
-        paymentConfirmErrorEl.textContent = sanitized.error;
-        paymentConfirmErrorEl.classList.remove('hidden');
-      }
-      paymentConfirmRefInput?.focus();
-      return;
-    }
-
-    isSubmittingPaymentConfirmation = true;
-    if (paymentConfirmSubmitBtn) paymentConfirmSubmitBtn.disabled = true;
-    if (paymentConfirmSubmitLabel) paymentConfirmSubmitLabel.textContent = 'Submitting...';
-    if (paymentConfirmErrorEl) paymentConfirmErrorEl.classList.add('hidden');
-
-    try {
-      let attachmentName = '';
-      let attachmentUrl = '';
-      if (receiptFile) {
-        const uploaded = await uploadFileToPortalStorage(
-          receiptFile,
-          brief.clientUid,
-          brief.id,
-          'reference'
-        );
-        attachmentName = receiptFile.name.slice(0, 200);
-        attachmentUrl = uploaded.downloadUrl.slice(0, 2000);
-
-        const fileId = generateSafeId('file');
-        await setDoc(doc(db, 'briefs', brief.id, 'files', fileId), {
-          briefId: brief.id,
-          clientUid: brief.clientUid,
-          uploadedByUid: activeUser.uid,
-          uploadedByRole: 'client',
-          category: 'reference',
-          name: attachmentName,
-          sizeBytes: Math.min(52428800, Math.max(0, receiptFile.size || 0)),
-          contentType: (receiptFile.type || 'application/octet-stream').slice(0, 120),
-          downloadUrl: attachmentUrl,
-          storagePath: uploaded.storagePath.slice(0, 500),
-          createdAt: serverTimestamp(),
-        });
-      }
-
-      const { messageText, lastUpdateSummary } = buildClientPaymentConfirmationMessage(
-        sanitized.reference,
-        sanitized.note,
-        attachmentName
-      );
-
-      const msgId = generateSafeId('msg');
-      const batch = writeBatch(db);
-      batch.set(doc(db, 'briefs', brief.id, 'messages', msgId), {
-        briefId: brief.id,
-        clientUid: brief.clientUid,
-        senderUid: activeUser.uid,
-        senderName: (activeUser.displayName || 'Client').slice(0, 120),
-        senderRole: 'client',
-        kind: 'message',
-        text: messageText,
-        attachmentName,
-        attachmentUrl,
-        createdAt: serverTimestamp(),
-      });
-      if (brief.status !== 'Order Completed') {
-        batch.update(doc(db, 'briefs', brief.id), {
-          lastUpdateSummary,
-          updatedAt: serverTimestamp(),
-        });
-      }
-      await batch.commit();
-
-      await emitPortalNotification({
-        briefId: brief.id,
-        briefTitle: brief.title,
-        clientUid: brief.clientUid,
-        actorRole: 'client',
-        recipientRole: 'admin',
-        recipientUid: 'studio_admin',
-        type: 'status_update',
-        status: normalizeBriefStatus(brief.status),
-        title: 'Payment confirmation submitted',
-        body: `“${brief.title}”: ${lastUpdateSummary}`,
-      });
-
-      paymentConfirmForm.reset();
-      paymentConfirmForm.classList.add('hidden');
-      if (paymentConfirmedNotice) {
-        paymentConfirmedNotice.classList.remove('hidden');
-        if (paymentConfirmedNoticeText) {
-          paymentConfirmedNoticeText.textContent = `${lastUpdateSummary} Studio admin will manually verify your payment before production begins.`;
-        }
-      }
-      showToastNotification({
-        id: `payment-confirm-${brief.id}-${Date.now()}`,
-        variant: 'success',
-        title: 'Payment confirmation sent',
-        message: 'Your confirmation has been shared with the admin for manual verification.',
-        durationMs: 6000,
-      });
-    } catch (err) {
-      if (paymentConfirmErrorEl) {
-        paymentConfirmErrorEl.textContent =
-          'Could not submit payment confirmation. Please check your connection and try again.';
-        paymentConfirmErrorEl.classList.remove('hidden');
-      }
-      logSnapshotErrorSafely(err, OperationType.WRITE, `briefs/${brief.id}/messages`);
-    } finally {
-      isSubmittingPaymentConfirmation = false;
-      if (paymentConfirmSubmitBtn) paymentConfirmSubmitBtn.disabled = false;
-      if (paymentConfirmSubmitLabel) paymentConfirmSubmitLabel.textContent = 'Send Payment Confirmation';
-    }
   });
 
   // Inline Proof & Approval Workflow Handlers (Ready for Review)
@@ -4804,78 +4697,12 @@ function initClientPortalDashboard(): void {
     }
   });
 
-  proofApproveUnlockBtn?.addEventListener('click', async () => {
-    if (isAcceptingDelivery) return;
+  proofApproveUnlockBtn?.addEventListener('click', () => {
     const brief = briefs.find((b) => b.id === selectedBriefId);
     if (!brief || !isClientRecordOwner(brief, currentUser) || !isReviewStageStatus(brief.status)) {
       return;
     }
-    const activeUser = currentUser;
-    if (!activeUser) return;
-
-    const isPaid = isOrderPaymentVerified(brief);
-    isAcceptingDelivery = true;
-    proofApproveUnlockBtn.disabled = true;
-    if (proofApproveUnlockLabel) proofApproveUnlockLabel.textContent = 'Accepting Delivery...';
-    if (proofActionFeedback) proofActionFeedback.classList.add('hidden');
-
-    try {
-      const msgId = generateSafeId('msg');
-      const batch = writeBatch(db);
-      batch.update(doc(db, 'briefs', brief.id), {
-        ...buildClientAcceptDeliveryPayload(isPaid),
-        proofApprovedAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-      batch.set(doc(db, 'briefs', brief.id, 'messages', msgId), {
-        briefId: brief.id,
-        clientUid: brief.clientUid,
-        senderUid: activeUser.uid,
-        senderName: (activeUser.displayName || 'Client').slice(0, 120),
-        senderRole: 'client',
-        kind: 'delivery_note',
-        text: isPaid
-          ? 'Delivery accepted by client. Final print-ready files unlocked.'
-          : 'Delivery accepted by client. Final files remain locked until admin verifies payment.',
-        attachmentName: '',
-        attachmentUrl: '',
-        createdAt: serverTimestamp(),
-      });
-      await batch.commit();
-
-      await emitPortalNotification({
-        briefId: brief.id,
-        briefTitle: brief.title,
-        clientUid: brief.clientUid,
-        actorRole: 'client',
-        recipientRole: 'admin',
-        recipientUid: 'studio_admin',
-        type: 'delivery_accepted',
-        status: 'Order Completed',
-        title: 'Delivery accepted by client',
-        body: `“${brief.title}” delivery was accepted${isPaid ? ' (paid — final files unlocked).' : ' (awaiting payment verification).'}.`,
-      });
-
-      showToastNotification({
-        id: `proof-approved-${brief.id}`,
-        variant: 'success',
-        title: isPaid ? 'Delivery accepted & final files unlocked' : 'Delivery accepted',
-        message: isPaid
-          ? 'Your final print-ready files are now unlocked for download below.'
-          : 'Your acceptance is saved. Final downloads will unlock once admin verifies payment.',
-        durationMs: 6500,
-      });
-    } catch (err) {
-      if (proofActionFeedback) {
-        proofActionFeedback.textContent = 'Could not accept delivery. Please check your connection and retry.';
-        proofActionFeedback.className = 'text-xs font-medium text-[#dc2626] block';
-      }
-      logSnapshotErrorSafely(err, OperationType.UPDATE, `briefs/${brief.id}`);
-    } finally {
-      isAcceptingDelivery = false;
-      proofApproveUnlockBtn.disabled = false;
-      if (proofApproveUnlockLabel) proofApproveUnlockLabel.textContent = 'Accept Delivery';
-    }
+    openAcceptDeliveryModal(brief);
   });
 
   // Modal 1: Request Revision Form Submission

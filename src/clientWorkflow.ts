@@ -219,11 +219,49 @@ export function isDeliveryAccepted(
 
 export function canDownloadFinalFiles(
   docData:
-    | Pick<ClientBriefWorkflowFields, 'proofApproved' | 'status'>
+    | Pick<ClientBriefWorkflowFields, 'paid' | 'paymentVerified' | 'paymentStatus' | 'proofApproved' | 'status' | 'acceptanceStatus'>
     | null
     | undefined
 ): boolean {
-  return isDeliveryAccepted(docData);
+  return isOrderPaymentVerified(docData) && isDeliveryAccepted(docData);
+}
+
+export function extractMessageText(docData: Record<string, unknown> | null | undefined): string {
+  if (!docData || typeof docData !== 'object') return '';
+  const candidateKeys = ['text', 'content', 'message', 'body', 'caption', 'note'];
+  for (const key of candidateKeys) {
+    const val = docData[key];
+    if (typeof val === 'string' && val.trim().length > 0) {
+      return val.trim();
+    }
+    if (val && typeof val === 'object' && !Array.isArray(val)) {
+      const nested = val as Record<string, unknown>;
+      for (const nestedKey of ['text', 'content', 'body', 'value']) {
+        const nestedVal = nested[nestedKey];
+        if (typeof nestedVal === 'string' && nestedVal.trim().length > 0) {
+          return nestedVal.trim();
+        }
+      }
+    }
+  }
+  return '';
+}
+
+export function isImageAttachment(name: unknown, url: unknown): boolean {
+  const nameStr = typeof name === 'string' ? name.trim().toLowerCase() : '';
+  const urlStr = typeof url === 'string' ? url.trim().toLowerCase() : '';
+  const imgExtRegex = /\.(png|jpe?g|webp|gif|bmp|avif|svg)(\?.*)?$/i;
+  if (nameStr && imgExtRegex.test(nameStr)) return true;
+  if (urlStr) {
+    try {
+      const parsed = new URL(urlStr);
+      const decodedPath = decodeURIComponent(parsed.pathname).toLowerCase();
+      if (imgExtRegex.test(decodedPath)) return true;
+    } catch {
+      if (imgExtRegex.test(urlStr)) return true;
+    }
+  }
+  return false;
 }
 
 export function resolveProofPreviewUrl(

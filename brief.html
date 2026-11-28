@@ -259,7 +259,8 @@
                   <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <h3 id="clientPaymentPanelHeading" class="text-sm font-semibold text-[#513b0b]">Quote &amp; Payment Pending</h3>
-                      <p id="clientPaymentLinkMessage" class="text-xs text-[#6d5a2d] mt-1 leading-relaxed">Complete payment using the verified payment link below. Production starts only after Press Ready Art verifies your payment.</p>
+                      <p id="clientPaymentOrderMeta" class="text-xs font-medium text-[#0f3325] mt-1"></p>
+                      <p id="clientPaymentLinkMessage" class="text-xs text-[#6d5a2d] mt-1 leading-relaxed">Complete payment using the verified payment link below. Production starts once our team verifies your payment.</p>
                     </div>
                     <span id="clientPaymentPanelStatusTag" class="px-2.5 py-1 rounded-full bg-[#fff7ed] border border-[#fed7aa] text-[11px] font-semibold text-[#c2410c] whitespace-nowrap">Payment Pending</span>
                   </div>
@@ -277,55 +278,15 @@
                       <span id="clientPaymentRevisions" class="font-semibold text-[#0f3325]">Pending confirmation</span>
                     </div>
                   </div>
-                  <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex flex-wrap items-center gap-2.5">
-                      <a id="clientPayNowBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 px-5 py-2.5 rounded-full btn-emerald-gradient text-xs sm:text-sm font-semibold cursor-pointer shadow-xs">
-                        <i class="fa-solid fa-lock text-[11px]" aria-hidden="true"></i><span>Pay Now</span>
-                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
-                      </a>
-                      <button type="button" id="togglePaymentConfirmBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#f4fbf7] border border-[#d4c295] hover:border-[#17b978] text-xs font-semibold text-[#513b0b] cursor-pointer transition-colors">
-                        <i class="fa-solid fa-receipt text-[11px] text-[#0b7a4b]" aria-hidden="true"></i>
-                        <span>Already paid? Submit confirmation</span>
-                      </button>
-                    </div>
-                    <span class="text-[11px] text-[#6d5a2d]">Payment status is verified manually by the studio admin.</span>
+                  <div class="space-y-2.5">
+                    <a id="clientPayNowBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 px-5 py-2.5 rounded-full btn-emerald-gradient text-xs sm:text-sm font-semibold cursor-pointer shadow-xs">
+                      <i class="fa-solid fa-lock text-[11px]" aria-hidden="true"></i><span>Pay Now</span>
+                      <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
+                    </a>
+                    <p class="text-xs text-[#78350f] font-medium leading-relaxed">
+                      <strong>After making your payment, please send a screenshot of your payment confirmation in the order chat so our team can verify it.</strong>
+                    </p>
                   </div>
-
-                  <div id="clientPaymentConfirmedNotice" class="hidden p-3 rounded-xl bg-[#eefaf3] border border-[#86d5ab] text-xs text-[#0f3325] flex items-start gap-2" role="status" aria-live="polite">
-                    <i class="fa-solid fa-circle-check text-[#0b7a4b] mt-0.5 shrink-0" aria-hidden="true"></i>
-                    <span id="clientPaymentConfirmedNoticeText">Payment confirmation submitted. Studio admin will manually verify your payment before production starts.</span>
-                  </div>
-
-                  <form id="clientPaymentConfirmForm" class="hidden p-4 rounded-xl bg-white border border-[#ead7a8] space-y-3" novalidate>
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-xs font-semibold text-[#0f3325]">Submit Payment Confirmation (Optional)</span>
-                      <span class="text-[11px] text-[#6d5a2d]">Admin verifies payment manually</span>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label for="paymentConfirmRefInput" class="block text-[11px] font-semibold text-[#3d5a4c] mb-1">Transaction / Receipt ID</label>
-                        <input type="text" id="paymentConfirmRefInput" maxlength="120" placeholder="e.g., TXN-984210 or invoice #" class="w-full px-3 py-2 rounded-lg bg-white border border-[#b9d7c7] text-xs text-[#0f3325] focus:outline-none focus:border-[#17b978]" />
-                      </div>
-                      <div>
-                        <label for="paymentConfirmFileInput" class="block text-[11px] font-semibold text-[#3d5a4c] mb-1">Receipt screenshot / PDF (optional)</label>
-                        <input type="file" id="paymentConfirmFileInput" accept="image/*,.png,.jpg,.jpeg,.webp,.pdf" class="w-full text-[11px] text-[#3d5a4c] file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-[11px] file:font-semibold file:bg-[#eefaf3] file:text-[#0b7a4b] hover:file:bg-[#dff5e8] cursor-pointer" />
-                      </div>
-                    </div>
-                    <div>
-                      <label for="paymentConfirmNoteInput" class="block text-[11px] font-semibold text-[#3d5a4c] mb-1">Payment details / note</label>
-                      <textarea id="paymentConfirmNoteInput" rows="2" maxlength="500" placeholder="Share payment method, sender name, or confirmation notes..." class="w-full px-3 py-2 rounded-lg bg-white border border-[#b9d7c7] text-xs text-[#0f3325] focus:outline-none focus:border-[#17b978] leading-relaxed"></textarea>
-                    </div>
-                    <p id="paymentConfirmError" class="hidden text-xs font-medium text-[#dc2626]" role="alert"></p>
-                    <div class="flex items-center justify-end gap-2">
-                      <button type="button" id="paymentConfirmCancelBtn" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#f4fbf7] border border-[#d4e6dc] text-xs font-semibold text-[#0f3325] cursor-pointer">
-                        Cancel
-                      </button>
-                      <button type="submit" id="paymentConfirmSubmitBtn" class="px-4 py-1.5 rounded-full btn-emerald-gradient text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
-                        <i class="fa-solid fa-paper-plane text-[10px]" aria-hidden="true"></i>
-                        <span id="paymentConfirmSubmitLabel">Send Payment Confirmation</span>
-                      </button>
-                    </div>
-                  </form>
                 </section>
 
 
@@ -833,7 +794,7 @@
           By accepting this delivery, you confirm that you have inspected the delivered artwork proofs, colors, dimensions, and dielines.
         </p>
         <p class="text-[#3d5a4c]">
-          Once confirmed, this order moves to <strong class="text-[#0f3325]">Order Completed</strong>, and all final high-resolution files will be unlocked for direct one-click download.
+          Once confirmed, this order moves to <strong class="text-[#0f3325]">Order Completed</strong>, and accepting delivery enables your final high-resolution print file downloads (once payment is verified).
         </p>
       </div>
 
@@ -842,7 +803,7 @@
         <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-[#f4fbf7] border border-[#b9d7c7] cursor-pointer hover:border-[#17b978] transition-colors">
           <input type="checkbox" id="modalAcceptCheckbox" required class="mt-0.5 w-4 h-4 rounded text-[#17b978] focus:ring-[#17b978] border-[#b9d7c7] shrink-0 cursor-pointer" />
           <span class="text-xs font-semibold text-[#0f3325] leading-snug">
-            I confirm that I have inspected all delivered artwork files and approve this delivery as final and complete. *
+            I confirm that I have inspected the delivered proof and understand that accepting this delivery completes the order and enables final file downloads. *
           </span>
         </label>
 

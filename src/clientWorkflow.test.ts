@@ -9,8 +9,10 @@ import {
   CANONICAL_BRIEFS_COLLECTION,
   canDownloadFinalFiles,
   computeRevisionAllowance,
+  extractMessageText,
   isClientRecordOwner,
   isDeliveryAccepted,
+  isImageAttachment,
   isOrderPaymentVerified,
   isReviewStageStatus,
   isRevisionStageStatus,
@@ -216,15 +218,15 @@ test('quote and payment verification helpers never mark unpaid orders as paid', 
   );
 });
 
-test('final files are unlocked upon delivery acceptance regardless of payment status', () => {
+test('final files require BOTH payment verification and delivery acceptance', () => {
   const finalUrl = 'https://storage.googleapis.com/round-benefit-5zp2g.appspot.com/final-print-pack.zip';
   const proofUrl = 'https://storage.googleapis.com/round-benefit-5zp2g.appspot.com/proof.png';
 
   const matrix = [
     { status: 'Order Delivered', paid: false, proofApproved: false, expected: false },
-    { status: 'Ready for Review', paid: false, proofApproved: false, expected: false },
-    { status: 'Order Completed', paid: false, proofApproved: true, expected: true },
-    { status: 'Files Delivered', paid: false, proofApproved: true, expected: true },
+    { status: 'Ready for Review', paid: true, proofApproved: false, expected: false },
+    { status: 'Order Completed', paid: false, proofApproved: true, expected: false },
+    { status: 'Files Delivered', paid: false, proofApproved: true, expected: false },
     { status: 'Order Completed', paid: true, proofApproved: true, expected: true },
     { status: 'Files Delivered', paymentVerified: true, proofApproved: false, expected: true },
     { status: 'Order Completed', paymentStatus: 'paid', proofApproved: false, expected: true },
@@ -345,6 +347,53 @@ test('client portal enforces Admin UI separation, server-gated deliverable queri
 
   assert.match(storageRules, /\/briefs\/\{clientUid\}\/\{briefId\}\/deliverables\/\{fileName\}/);
   assert.match(storageRules, /request\.auth\.uid == clientUid/);
+});
+
+test('chat message extractor reads text/content/message/body safely and detects screenshot images', () => {
+  assert.equal(extractMessageText({ text: 'Hello from studio' }), 'Hello from studio');
+  assert.equal(extractMessageText({ text: '', content: 'Payment verified, starting production.' }), 'Payment verified, starting production.');
+  assert.equal(extractMessageText({ text: '   ', content: 'Proof uploaded!' }), 'Proof uploaded!');
+  assert.equal(extractMessageText({ message: 'Please review the attached proof.' }), 'Please review the attached proof.');
+  assert.equal(extractMessageText({ body: { text: 'Nested body content' } }), 'Nested body content');
+  assert.equal(extractMessageText({ caption: 'Receipt screenshot' }), 'Receipt screenshot');
+  assert.equal(extractMessageText({}), '');
+  assert.equal(extractMessageText(null), '');
+
+  assert.equal(isImageAttachment('payment-receipt.png', ''), true);
+  assert.equal(
+    isImageAttachment(
+      'attachment',
+      'https://firebasestorage.googleapis.com/v0/b/round-benefit-5zp2g.appspot.com/o/receipt.webp?alt=media&token=abc'
+    ),
+    true
+  );
+  assert.equal(isImageAttachment('final-artwork.zip', 'https://example.com/final-artwork.zip'), false);
+  assert.equal(isImageAttachment('invoice.pdf', 'https://example.com/invoice.pdf'), false);
+});
+
+test('brief.html Payment Pending UI has no Already Paid duplicate and routes Accept Delivery through modal', () => {
+  const briefHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'brief.html'), 'utf8');
+  const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
+
+  assert.equal(briefHtml.includes('Already paid'), false);
+  assert.equal(briefHtml.includes('togglePaymentConfirmBtn'), false);
+  assert.equal(briefHtml.includes('clientPaymentConfirmForm'), false);
+  assert.equal(briefHtml.includes('clientPaymentConfirmedNotice'), false);
+
+  assert.ok(
+    briefHtml.includes(
+      'After making your payment, please send a screenshot of your payment confirmation in the order chat so our team can verify it.'
+    )
+  );
+  assert.match(briefHtml, /id="clientPayNowBtn"/);
+  assert.match(briefHtml, /id="clientPaymentOrderMeta"/);
+  assert.match(briefHtml, /id="acceptDeliveryModal"/);
+  assert.match(briefHtml, /enables final file downloads/i);
+
+  assert.match(
+    portalSrc,
+    /proofApproveUnlockBtn\?\.addEventListener\('click',\s*\(\)\s*=>\s*\{[\s\S]*?openAcceptDeliveryModal\(brief\)/
+  );
 });
 
 test('notification configuration reports missing EmailJS keys safely without fabricating secrets', () => {
