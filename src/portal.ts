@@ -924,11 +924,12 @@ export interface OutstandingBriefInfo {
 }
 
 export async function checkOutstandingPayment(clientUid: string): Promise<OutstandingBriefInfo | null> {
-  if (!clientUid || !isVerifiedClientIdentity(currentUser)) return null;
+  if (!clientUid || !isVerifiedClientIdentity(currentUser) || !currentUser.email) return null;
   try {
     const q = query(
       collection(db, 'briefs'),
       where('clientUid', '==', clientUid),
+      where('clientEmail', '==', currentUser.email),
       where('status', '==', 'Payment Pending')
     );
     const snap = await getDocs(q);
@@ -1399,9 +1400,13 @@ function renderHeaderNotifications(user: User | null): void {
     string,
     { status: BriefWorkflowStatus; lastUpdateSummary: string; title: string; paid: boolean }
   >();
-  if (isVerifiedClientIdentity(user)) {
+  if (isVerifiedClientIdentity(user) && user.email) {
     briefUpdatesWatcherUnsub = onSnapshot(
-      query(collection(db, 'briefs'), where('clientUid', '==', user.uid)),
+      query(
+        collection(db, 'briefs'),
+        where('clientUid', '==', user.uid),
+        where('clientEmail', '==', user.email)
+      ),
       (snap) => {
         if (!initialBriefWatchDone) {
           snap.docs.forEach((d) => {
@@ -2689,14 +2694,18 @@ function initClientPortalDashboard(): void {
       briefsUnsub();
       briefsUnsub = null;
     }
-    if (!isVerifiedClientIdentity(currentUser)) return;
+    if (!isVerifiedClientIdentity(currentUser) || !currentUser.email) return;
 
     if (briefsLoadingEl) briefsLoadingEl.classList.remove('hidden');
     if (briefsErrorEl) briefsErrorEl.classList.add('hidden');
     if (briefsEmptyEl) briefsEmptyEl.classList.add('hidden');
 
     const briefsCol = collection(db, 'briefs');
-    const q = query(briefsCol, where('clientUid', '==', currentUser.uid));
+    const q = query(
+      briefsCol,
+      where('clientUid', '==', currentUser.uid),
+      where('clientEmail', '==', currentUser.email)
+    );
 
     briefsUnsub = onSnapshot(
       q,
@@ -6098,3 +6107,4 @@ if (document.readyState === 'loading') {
   initBriefSubmissionForm();
   initClientPortalDashboard();
 }
+
