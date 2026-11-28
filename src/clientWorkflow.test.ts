@@ -216,18 +216,20 @@ test('quote and payment verification helpers never mark unpaid orders as paid', 
   );
 });
 
-test('final files are unlocked upon delivery acceptance regardless of payment status', () => {
+test('final files require both verified payment and delivery acceptance', () => {
   const finalUrl = 'https://storage.googleapis.com/round-benefit-5zp2g.appspot.com/final-print-pack.zip';
   const proofUrl = 'https://storage.googleapis.com/round-benefit-5zp2g.appspot.com/proof.png';
 
   const matrix = [
     { status: 'Order Delivered', paid: false, proofApproved: false, expected: false },
     { status: 'Ready for Review', paid: false, proofApproved: false, expected: false },
-    { status: 'Order Completed', paid: false, proofApproved: true, expected: true },
-    { status: 'Files Delivered', paid: false, proofApproved: true, expected: true },
+    { status: 'Order Completed', paid: false, proofApproved: true, expected: false },
+    { status: 'Files Delivered', paid: false, proofApproved: true, expected: false },
+    { status: 'Order Delivered', paid: true, proofApproved: false, expected: false },
+    { status: 'Order Completed', paymentStatus: 'paid', acceptanceStatus: 'accepted', expected: true },
     { status: 'Order Completed', paid: true, proofApproved: true, expected: true },
-    { status: 'Files Delivered', paymentVerified: true, proofApproved: false, expected: true },
-    { status: 'Order Completed', paymentStatus: 'paid', proofApproved: false, expected: true },
+    { status: 'Files Delivered', paymentVerified: true, proofApproved: false, expected: false },
+    { status: 'Completed', paymentStatus: 'Paid', acceptanceStatus: 'accepted', expected: true },
   ];
 
   for (const row of matrix) {
@@ -329,7 +331,7 @@ test('client file upload and payment confirmation helpers validate inputs withou
   assert.match(msg.lastUpdateSummary, /TXN-99482/);
 });
 
-test('client portal enforces Admin UI separation, server-gated deliverable queries, and simplified deliverable storage access', () => {
+test('client portal and rules block public tracking and client direct deliverable reads', () => {
   const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
   const firestoreRules = fs.readFileSync(path.join(WORKSPACE_ROOT, 'firestore.rules'), 'utf8');
   const storageRules = fs.readFileSync(path.join(WORKSPACE_ROOT, 'storage.rules'), 'utf8');
@@ -343,8 +345,15 @@ test('client portal enforces Admin UI separation, server-gated deliverable queri
 
   assert.match(firestoreRules, /function isBriefDeliverableUnlocked\(briefId\)/);
 
-  assert.match(storageRules, /\/briefs\/\{clientUid\}\/\{briefId\}\/deliverables\/\{fileName\}/);
-  assert.match(storageRules, /request\.auth\.uid == clientUid/);
+  assert.match(firestoreRules, /allow get: if isAdmin\(\) && isValidTrackingToken\(trackingToken\);/);
+  assert.doesNotMatch(firestoreRules, /allow get: if isValidTrackingToken\(trackingToken\)\s*&&/);
+  const deliverableStorageBlock = storageRules.match(
+    /match \/briefs\/\{clientUid\}\/\{briefId\}\/deliverables\/\{fileName\} \{[\s\S]*?\n    \}/
+  )?.[0];
+  assert.ok(deliverableStorageBlock);
+  assert.match(deliverableStorageBlock, /allow read: if isAdmin\(\);/);
+  assert.doesNotMatch(deliverableStorageBlock, /request\.auth\.uid == clientUid/);
+  assert.match(firestoreRules, /brief\.paymentStatus == 'paid' \|\| brief\.paymentStatus == 'Paid'/);
 });
 
 test('notification configuration reports missing EmailJS keys safely without fabricating secrets', () => {
@@ -357,3 +366,4 @@ test('notification configuration reports missing EmailJS keys safely without fab
     assert.ok(status.missingKeys.includes('VITE_EMAILJS_PUBLIC_KEY'));
   }
 });
+
