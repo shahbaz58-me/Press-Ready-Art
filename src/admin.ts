@@ -28,6 +28,7 @@ import {
   getDownloadURL,
 } from 'firebase/storage';
 import firebaseConfig from '../firebase-applet-config.json';
+import { getFunctions, httpsCallable } from 'firebase/functions';
 import {
   applyTurnaroundBadgeElement,
   isActiveTurnaroundOrderStatus,
@@ -47,6 +48,16 @@ import {
 // ============================================================================
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+const functions = getFunctions(app, 'asia-southeast1');
+
+async function requestDeliverableDownloadUrl(briefId: string, fileId: string): Promise<string> {
+  const getUrl = httpsCallable<{ briefId: string; fileId: string }, { url: string }>(
+    functions,
+    'getFinalFileDownloadUrl'
+  );
+  const result = await getUrl({ briefId, fileId });
+  return result.data.url;
+}
 export const auth = getAuth(app);
 export const storage = getStorage(app);
 const googleProvider = new GoogleAuthProvider();
@@ -1120,9 +1131,24 @@ function renderFilesList(
     infoDiv.append(icon, nameSpan, sizeSpan);
 
     const downloadLink = document.createElement('a');
-    downloadLink.href = f.downloadUrl;
+    downloadLink.href = isDeliverable ? '#' : f.downloadUrl;
     downloadLink.target = '_blank';
     downloadLink.rel = 'noopener noreferrer';
+    if (isDeliverable) {
+      downloadLink.addEventListener('click', async (event) => {
+        event.preventDefault();
+        const downloadWindow = window.open('about:blank', '_blank');
+        try {
+          const url = await requestDeliverableDownloadUrl(f.briefId, f.id);
+          if (downloadWindow) downloadWindow.location.replace(url);
+          else window.location.assign(url);
+        } catch (error) {
+          downloadWindow?.close();
+          console.error('Secure deliverable download failed:', error);
+          showDeliverableFeedback('Could not authorize this download. Check payment and delivery status.', true);
+        }
+      });
+    }
     downloadLink.className =
       'px-2 py-1 rounded bg-[#e6f7ee] hover:bg-[#d1fae5] text-[#095d39] text-[11px] font-semibold transition-colors shrink-0';
     downloadLink.innerHTML = '<i class="fa-solid fa-download mr-1"></i>Download';

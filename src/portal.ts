@@ -68,7 +68,6 @@ import {
   isValidExternalHttpsUrl,
   isVerifiedClientIdentity,
   normalizeWorkflowStatus,
-  resolveFinalFilesUrl,
   resolveProofPreviewUrl,
   resolveQuotedPrice,
   sanitizePaymentConfirmationInput,
@@ -77,12 +76,23 @@ import {
   validateClientUploadFile,
 } from './clientWorkflow';
 import firebaseConfig from '../firebase-applet-config.json';
+import { getFunctions, httpsCallable } from 'firebase/functions';
 
 // ============================================================================
 // 1. FIREBASE INITIALIZATION & CONNECTION VALIDATION
 // ============================================================================
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+const functions = getFunctions(app, 'asia-southeast1');
+
+async function requestDeliverableDownloadUrl(briefId: string, fileId: string): Promise<string> {
+  const getUrl = httpsCallable<{ briefId: string; fileId: string }, { url: string }>(
+    functions,
+    'getFinalFileDownloadUrl'
+  );
+  const result = await getUrl({ briefId, fileId });
+  return result.data.url;
+}
 export const auth = getAuth(app);
 export const storage = getStorage(app);
 const googleProvider = new GoogleAuthProvider();
@@ -3217,7 +3227,6 @@ function initClientPortalDashboard(): void {
     const paymentGateNote = document.getElementById('deliverablesPaymentGateNote');
     const directFinalCard = document.getElementById('directFinalFilesUrlCard');
     const directFinalLink = document.getElementById('directFinalFilesLink') as HTMLAnchorElement | null;
-    const directFinalUrl = resolveFinalFilesUrl(brief);
 
     if (isFinalFilesUnlocked) {
       // Strictly unlock final-file panel ONLY after BOTH admin manual payment verification AND client delivery acceptance
@@ -3232,13 +3241,9 @@ function initClientPortalDashboard(): void {
         downloadAllWrap.classList.toggle('hidden', currentDeliverablesList.length === 0);
       }
       if (directFinalCard && directFinalLink) {
-        if (directFinalUrl) {
-          directFinalLink.href = directFinalUrl;
-          directFinalCard.classList.remove('hidden');
-        } else {
-          directFinalLink.removeAttribute('href');
-          directFinalCard.classList.add('hidden');
-        }
+        // Legacy bundle URLs may contain Firebase download tokens and bypass the broker.
+        directFinalLink.removeAttribute('href');
+        directFinalCard.classList.add('hidden');
       }
       if (paymentGateNote) paymentGateNote.classList.add('hidden');
     } else {
@@ -3898,7 +3903,7 @@ function initClientPortalDashboard(): void {
       left.append(iconWrap, infoWrap);
 
       left.addEventListener('click', () => {
-        openFilePreviewModal(f, briefObj || status);
+        void openFilePreviewModal(f, briefObj || status);
       });
 
       const rightActions = document.createElement('div');
@@ -3912,13 +3917,28 @@ function initClientPortalDashboard(): void {
           'px-3 py-1.5 rounded-full bg-[#f4fbf7] hover:bg-[#eefaf3] border border-[#b9d7c7] text-[#0f3325] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer';
         viewBtn.innerHTML = '<i class="fa-solid fa-eye text-[11px] text-[#0b7a4b]"></i><span>View</span>';
         viewBtn.addEventListener('click', () => {
-          openFilePreviewModal(f, briefObj || status);
+          void openFilePreviewModal(f, briefObj || status);
         });
 
         const dlBtn = document.createElement('a');
-        dlBtn.href = f.downloadUrl;
+        dlBtn.href = f.category === 'deliverable' ? '#' : f.downloadUrl;
         dlBtn.target = '_blank';
         dlBtn.rel = 'noopener noreferrer';
+        if (f.category === 'deliverable' && briefObj) {
+          dlBtn.addEventListener('click', async (event) => {
+            event.preventDefault();
+            const downloadWindow = window.open('about:blank', '_blank');
+            try {
+              const url = await requestDeliverableDownloadUrl(briefObj.id, f.id);
+              if (downloadWindow) downloadWindow.location.replace(url);
+              else window.location.assign(url);
+            } catch (error) {
+              downloadWindow?.close();
+              console.error('Secure deliverable download failed:', error);
+              showPortalToastNotification({ title: 'Download blocked', body: 'Could not authorize this download. Check payment and delivery status.', briefId: briefObj.id, type: 'status_update' });
+            }
+          });
+        }
         dlBtn.setAttribute('download', f.name);
         dlBtn.className =
           'px-3.5 py-1.5 rounded-full btn-emerald-gradient text-xs font-semibold inline-flex items-center gap-1.5 shadow-2xs';
@@ -4220,7 +4240,22 @@ function initClientPortalDashboard(): void {
     }
   }
 
-  function openFilePreviewModal(file: BriefFileRecord, briefOrStatus: BriefRecord | string): void {
+  async function openFilePreviewModal(file: BriefFileRecord, briefOrStatus: BriefRecord | string): Promise<void> {
+    const owningBrief = typeof briefOrStatus === 'string' ? null : briefOrStatus;
+    if (file.category === 'deliverable') {
+      if (!owningBrief || !canDownloadFinalFiles(owningBrief)) {
+        showPortalToastNotification({ title: 'Download blocked', body: 'Final files require verified payment and accepted delivery.', briefId: owningBrief?.id || '', type: 'status_update' });
+        return;
+      }
+      try {
+        const downloadUrl = await requestDeliverableDownloadUrl(owningBrief.id, file.id);
+        file = { ...file, downloadUrl };
+      } catch (error) {
+        console.error('Secure deliverable preview failed:', error);
+        showPortalToastNotification({ title: 'Download blocked', body: 'Could not authorize the final file. Check payment and delivery status.', briefId: owningBrief.id, type: 'status_update' });
+        return;
+      }
+    }
     const modal = document.getElementById('filePreviewModal');
     const nameEl = document.getElementById('modalPreviewFileName');
     const metaEl = document.getElementById('modalPreviewMeta');
@@ -4370,7 +4405,8 @@ function initClientPortalDashboard(): void {
       const f = currentDeliverablesList[i];
       if (label) label.textContent = `Downloading ${i + 1} of ${total}...`;
       try {
-        const response = await fetch(f.downloadUrl, { mode: 'cors' });
+        const downloadUrl = await requestDeliverableDownloadUrl(activeBrief.id, f.id);
+        const response = await fetch(downloadUrl, { mode: 'cors' });
         if (!response.ok) throw new Error('Fetch failed');
         const blob = await response.blob();
         const blobUrl = URL.createObjectURL(blob);
@@ -4383,7 +4419,7 @@ function initClientPortalDashboard(): void {
         setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
       } catch (_err) {
         const link = document.createElement('a');
-        link.href = f.downloadUrl;
+        link.href = await requestDeliverableDownloadUrl(activeBrief.id, f.id);
         link.download = f.name;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';

@@ -240,7 +240,8 @@ service cloud.firestore {
       data.name is string && data.name.size() >= 1 && data.name.size() <= 200 &&
       data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 52428800 &&
       data.contentType is string && data.contentType.size() >= 1 && data.contentType.size() <= 120 &&
-      data.downloadUrl is string && data.downloadUrl.size() >= 1 && data.downloadUrl.size() <= 2000 &&
+      data.downloadUrl is string && data.downloadUrl.size() <= 2000 &&
+      (data.downloadUrl.size() >= 1 || data.category == 'deliverable') &&
       data.storagePath is string && data.storagePath.size() >= 1 && data.storagePath.size() <= 500 &&
       data.createdAt is timestamp && data.createdAt == request.time;
     }
@@ -657,7 +658,7 @@ service cloud.firestore {
             existing().clientUid == request.auth.uid && (
               existing().category == 'reference' ||
               existing().category == 'proof_preview' ||
-              (existing().category == 'deliverable' && isBriefDeliverableUnlocked(briefId))
+              (existing().category == 'deliverable' && existing().downloadUrl == '' && isBriefDeliverableUnlocked(briefId))
             )
           )
         );
@@ -667,7 +668,7 @@ service cloud.firestore {
             resource.data.clientUid == request.auth.uid && (
               resource.data.category == 'reference' ||
               resource.data.category == 'proof_preview' ||
-              (resource.data.category == 'deliverable' && isBriefDeliverableUnlocked(briefId))
+              (resource.data.category == 'deliverable' && resource.data.downloadUrl == '' && isBriefDeliverableUnlocked(briefId))
             )
           )
         );
