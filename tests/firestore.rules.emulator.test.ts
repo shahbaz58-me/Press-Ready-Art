@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { getBytes, ref, uploadBytes } from 'firebase/storage';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -65,6 +65,18 @@ test('wrong client cannot read another client brief or its delivery metadata', a
   const wrongOwner = env.authenticatedContext('attacker', { email: 'attacker@example.com', email_verified: true });
   await assert.rejects(getDoc(doc(wrongOwner.firestore(), 'briefs/other-client')));
   await assert.rejects(getDoc(doc(wrongOwner.firestore(), 'briefs/other-client/files/file')));
+});
+
+test('client cannot write payment verification or admin payment link fields', async () => {
+  const owner = env.authenticatedContext('owner', { email: 'owner@example.com', email_verified: true });
+  await assert.rejects(updateDoc(doc(owner.firestore(), 'briefs/unpaid'), {
+    paid: true,
+    paymentVerified: true,
+    paymentStatus: 'paid',
+    paymentLink: 'https://payments.example-payments.io/checkout/session_abc',
+    status: 'Order In Progress',
+    updatedAt: new Date(),
+  }));
 });
 
 test('owner cannot read deliverable metadata before payment or acceptance', async () => {

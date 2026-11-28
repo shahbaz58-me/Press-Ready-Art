@@ -21,6 +21,7 @@ import {
   MIN_REVISION_NOTE_LENGTH,
   normalizeWorkflowStatus,
   resolveFinalFilesUrl,
+  resolveExternalPaymentUrl,
   resolveProofPreviewUrl,
   resolveQuotedPrice,
   sanitizePaymentConfirmationInput,
@@ -168,7 +169,11 @@ test('workflow status normalization and stage helpers map all finalized status a
 
 test('client Pay Now URL validator accepts external HTTPS URLs only', () => {
   assert.equal(isValidExternalHttpsUrl('https://checkout.stripe.com/c/pay/cs_test_123'), true);
-  assert.equal(isValidExternalHttpsUrl('https://link.payoneer.com/Token?p=123'), true);
+  assert.equal(isValidExternalHttpsUrl('https://payments.example-payments.io/checkout/session_abc'), true);
+  assert.equal(resolveExternalPaymentUrl('  https://payments.example-payments.io/checkout/session_abc  '), 'https://payments.example-payments.io/checkout/session_abc');
+  assert.equal(resolveExternalPaymentUrl('http://payments.example-payments.io/checkout'), '');
+  assert.equal(resolveExternalPaymentUrl('javascript:alert(1)'), '');
+  assert.equal(resolveExternalPaymentUrl('https://'), '');
 
   assert.equal(isValidExternalHttpsUrl('http://checkout.stripe.com/pay'), false);
   assert.equal(isValidExternalHttpsUrl('javascript:alert(1)'), false);
@@ -176,6 +181,21 @@ test('client Pay Now URL validator accepts external HTTPS URLs only', () => {
   assert.equal(isValidExternalHttpsUrl('https://localhost/pay'), false);
   assert.equal(isValidExternalHttpsUrl(''), false);
   assert.equal(isValidExternalHttpsUrl(null), false);
+});
+
+test('client Pay Now opens the stored HTTPS payment URL safely and explains missing links', () => {
+  const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
+  const briefHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'brief.html'), 'utf8');
+  assert.match(portalSrc, /payNowButton\\.href = externalPaymentUrl/);
+  assert.match(portalSrc, /payNowButton\\.target = '_blank'/);
+  assert.match(portalSrc, /payNowButton\\.rel = 'noopener noreferrer'/);
+  assert.match(portalSrc, /payNowButton\\.removeAttribute\\('href'\\)[\\s\\S]{0,160}payNowButton\\.classList\\.add\\('hidden'\\)/);
+  assert.match(portalSrc, /valid external HTTPS payment link is not available yet/i);
+  assert.match(briefHtml, /id="clientPayNowBtn" href="#" target="_blank" rel="noopener noreferrer"/);
+  const adminSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/admin.ts'), 'utf8');
+  assert.doesNotMatch(adminSrc, /payoneer/i);
+  assert.match(adminSrc, /isValidExternalHttpsUrl\\(targetPaymentLink\\)/);
+  assert.match(adminSrc, /updatePayload\\.paymentLink = targetPaymentLink/);
 });
 
 test('quote and payment verification helpers never mark unpaid orders as paid', () => {

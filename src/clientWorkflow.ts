@@ -75,6 +75,11 @@ export function isValidExternalHttpsUrl(value: unknown): value is string {
   }
 }
 
+/** Returns the exact trimmed external payment URL that may be attached to a Pay Now link. */
+export function resolveExternalPaymentUrl(value: unknown): string {
+  return isValidExternalHttpsUrl(value) ? value.trim() : '';
+}
+
 export function resolveQuotedPrice(docData: Record<string, unknown>): {
   amount: number | null;
   currency: string;

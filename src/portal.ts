@@ -66,6 +66,7 @@ import {
   isReviewStageStatus,
   isRevisionStageStatus,
   isValidExternalHttpsUrl,
+  resolveExternalPaymentUrl,
   isVerifiedClientIdentity,
   normalizeWorkflowStatus,
   resolveProofPreviewUrl,
@@ -948,13 +949,13 @@ export async function checkOutstandingPayment(clientUid: string): Promise<Outsta
       const data = docSnap.data() as Record<string, unknown>;
       if (!isClientRecordOwner(data, currentUser)) continue;
       if (isOrderPaymentVerified(data)) continue;
-      const rawLink = typeof data.paymentLink === 'string' ? data.paymentLink.trim() : '';
+      const rawLink = typeof data.paymentLink === 'string' ? data.paymentLink : '';
       return {
         id: docSnap.id,
         orderNumber: resolveBriefOrderNumber(docSnap.id, data),
         title: (data.title as string) || 'Project Brief',
         status: 'Payment Pending',
-        paymentLink: isValidPaymentUrl(rawLink) ? rawLink : '',
+        paymentLink: resolveExternalPaymentUrl(rawLink),
       };
     }
     return null;
@@ -1029,9 +1030,10 @@ export function showOutstandingPaymentModal(unpaidBrief: OutstandingBriefInfo): 
   const actionsDiv = document.createElement('div');
   actionsDiv.className = 'flex flex-col sm:flex-row items-center gap-2.5 pt-1';
 
-  if (unpaidBrief.paymentLink && isValidPaymentUrl(unpaidBrief.paymentLink)) {
+  const externalPaymentUrl = resolveExternalPaymentUrl(unpaidBrief.paymentLink);
+  if (externalPaymentUrl) {
     const payBtn = document.createElement('a');
-    payBtn.href = unpaidBrief.paymentLink;
+    payBtn.href = externalPaymentUrl;
     payBtn.target = '_blank';
     payBtn.rel = 'noopener noreferrer';
     payBtn.className =
@@ -3101,7 +3103,8 @@ function initClientPortalDashboard(): void {
       const showPayment = shouldShowQuotePaymentPanel(brief);
       paymentPanel.classList.toggle('hidden', !showPayment);
       if (showPayment) {
-        const hasValidPayUrl = isValidPaymentUrl(brief.paymentLink);
+        const externalPaymentUrl = resolveExternalPaymentUrl(brief.paymentLink);
+        const hasValidPayUrl = Boolean(externalPaymentUrl);
         if (paymentHeading) {
           paymentHeading.textContent =
             brief.status === 'Quote Ready' ? 'Quote Ready — Payment Pending' : 'Payment Pending';
@@ -3120,7 +3123,9 @@ function initClientPortalDashboard(): void {
           paymentRevisionsEl.textContent = brief.numberOfRevisions || 'Pending confirmation';
         }
         if (hasValidPayUrl) {
-          payNowButton.href = brief.paymentLink;
+          payNowButton.href = externalPaymentUrl;
+          payNowButton.target = '_blank';
+          payNowButton.rel = 'noopener noreferrer';
           payNowButton.classList.remove('hidden');
           if (paymentMsg) {
             paymentMsg.textContent =
@@ -3131,7 +3136,7 @@ function initClientPortalDashboard(): void {
           payNowButton.classList.add('hidden');
           if (paymentMsg) {
             paymentMsg.textContent =
-              'Your quote details are ready. Complete payment once the studio attaches your external payment link, or submit payment confirmation if already arranged.';
+              'Your quote details are ready, but a valid external HTTPS payment link is not available yet. Contact the studio if you need payment instructions.';
           }
         }
         const alreadyConfirmed =
@@ -4225,14 +4230,19 @@ function initClientPortalDashboard(): void {
           paymentDesc.textContent =
             'Your delivery acceptance is recorded. Final file downloads stay hidden until the studio admin manually verifies payment.';
           if (payNowLink) {
-            if (isValidPaymentUrl(brief.paymentLink)) {
-              payNowLink.href = brief.paymentLink;
+            const externalPaymentUrl = resolveExternalPaymentUrl(brief.paymentLink);
+            if (externalPaymentUrl) {
+              payNowLink.href = externalPaymentUrl;
+              payNowLink.target = '_blank';
+              payNowLink.rel = 'noopener noreferrer';
               const payLabel = payNowLink.querySelector('span');
               if (payLabel) payLabel.textContent = 'Pay Now';
               payNowLink.classList.remove('hidden');
             } else {
               payNowLink.removeAttribute('href');
               payNowLink.classList.add('hidden');
+              paymentDesc.textContent =
+                'A valid external HTTPS payment link is not available yet. Contact the studio to request payment instructions.';
             }
           }
         }

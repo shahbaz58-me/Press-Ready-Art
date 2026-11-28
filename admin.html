@@ -368,7 +368,7 @@
                   <div>
                     <h4 class="text-xs sm:text-sm font-bold text-[#92400e]">Payment Pending Verification</h4>
                     <p class="text-xs text-[#78350f] mt-0.5">
-                      Client is currently restricted from submitting further briefs. Once you verify their Payoneer payment, click below to start production and automatically unlock their account.
+                      Client is currently restricted from submitting further briefs. Once you verify their payment, click below to start production and automatically unlock their account.
                     </p>
                   </div>
                 </div>
@@ -417,12 +417,12 @@
                   </div>
                 </div>
 
-                <!-- Payoneer Link Input (Only visible when Payment Pending is selected) -->
-                <div id="payoneerInputWrapper" class="hidden p-3 rounded-xl bg-[#fffbeb] border border-[#fde68a] space-y-1.5">
+                <!-- External payment link input (only visible when Payment Pending is selected) -->
+                <div id="paymentLinkInputWrapper" class="hidden p-3 rounded-xl bg-[#fffbeb] border border-[#fde68a] space-y-1.5">
                   <label for="adminPaymentLinkInput" class="block text-xs font-bold text-[#92400e]">
-                    Payoneer Payment Link * <span class="font-normal text-[#b45309]">(Must start with https://...payoneer.com)</span>
+                    External Payment Link * <span class="font-normal text-[#b45309]">(Secure HTTPS link from your payment provider)</span>
                   </label>
-                  <input id="adminPaymentLinkInput" type="url" placeholder="https://pay.payoneer.com/..." class="w-full px-3 py-2 rounded-lg bg-white border border-[#f59e0b] text-xs font-mono text-[#0f3325] outline-none" />
+                  <input id="adminPaymentLinkInput" type="url" maxlength="2000" placeholder="https://payments.example.com/checkout/..." class="w-full px-3 py-2 rounded-lg bg-white border border-[#f59e0b] text-xs font-mono text-[#0f3325] outline-none" />
                 </div>
 
                 <!-- Proof & Payment Release Controls -->

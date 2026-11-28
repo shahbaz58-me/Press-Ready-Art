@@ -29,6 +29,7 @@ import {
 } from 'firebase/storage';
 import firebaseConfig from '../firebase-applet-config.json';
 import { getFunctions, httpsCallable } from 'firebase/functions';
+import { isValidExternalHttpsUrl } from './clientWorkflow';
 import {
   applyTurnaroundBadgeElement,
   isActiveTurnaroundOrderStatus,
@@ -242,7 +243,7 @@ const statusSelect = document.getElementById('statusSelect') as HTMLSelectElemen
 const adminOrderNumberInput = document.getElementById('adminOrderNumberInput') as HTMLInputElement | null;
 const adminDeliveryTimeInput = document.getElementById('adminDeliveryTimeInput') as HTMLInputElement | null;
 const adminRevisionsInput = document.getElementById('adminRevisionsInput') as HTMLInputElement | null;
-const payoneerInputWrapper = document.getElementById('payoneerInputWrapper');
+const paymentLinkInputWrapper = document.getElementById('paymentLinkInputWrapper');
 const adminPaymentLinkInput = document.getElementById('adminPaymentLinkInput') as HTMLInputElement | null;
 const adminProofUrlInput = document.getElementById('adminProofUrlInput') as HTMLInputElement | null;
 const adminPaidCheckbox = document.getElementById('adminPaidCheckbox') as HTMLInputElement | null;
@@ -782,8 +783,8 @@ function renderWorkbenchBrief(brief: AdminBrief): void {
     }
   }
 
-  // Show/Hide Payoneer link container
-  togglePayoneerVisibility(brief.status === 'Payment Pending');
+  // Show or hide the external payment link field.
+  togglePaymentLinkVisibility(brief.status === 'Payment Pending');
 
   // Manual payment verification quick banner
   if (manualPaymentVerifyBanner) {
@@ -808,17 +809,17 @@ function renderWorkbenchBrief(brief: AdminBrief): void {
   subscribeBriefReview(brief);
 }
 
-function togglePayoneerVisibility(show: boolean): void {
-  if (!payoneerInputWrapper) return;
+function togglePaymentLinkVisibility(show: boolean): void {
+  if (!paymentLinkInputWrapper) return;
   if (show) {
-    payoneerInputWrapper.classList.remove('hidden');
+    paymentLinkInputWrapper.classList.remove('hidden');
   } else {
-    payoneerInputWrapper.classList.add('hidden');
+    paymentLinkInputWrapper.classList.add('hidden');
   }
 }
 
 statusSelect?.addEventListener('change', () => {
-  togglePayoneerVisibility(statusSelect.value === 'Payment Pending');
+  togglePaymentLinkVisibility(statusSelect.value === 'Payment Pending');
 });
 
 // ============================================================================
@@ -844,16 +845,15 @@ adminStatusForm?.addEventListener('submit', async (e) => {
     return;
   }
 
-  // Validate Payoneer link rules
+  // Payment Pending requires a safe HTTPS link from any external payment provider.
   if (targetStatus === 'Payment Pending') {
     if (!targetPaymentLink) {
-      showFeedback('Payoneer payment link is required for Payment Pending status.', true);
+      showFeedback('An external HTTPS payment link is required for Payment Pending status.', true);
       adminPaymentLinkInput?.focus();
       return;
     }
-    const payoneerRegex = /^https:\/\/([A-Za-z0-9-]+\.)*payoneer\.com([/?#].*)?$/;
-    if (!payoneerRegex.test(targetPaymentLink)) {
-      showFeedback('Payment link must be a valid https://...payoneer.com URL.', true);
+    if (!isValidExternalHttpsUrl(targetPaymentLink)) {
+      showFeedback('Enter a valid external HTTPS payment URL without embedded credentials.', true);
       adminPaymentLinkInput?.focus();
       return;
     }
