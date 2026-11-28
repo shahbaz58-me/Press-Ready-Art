@@ -9,6 +9,7 @@ import {
   CANONICAL_BRIEFS_COLLECTION,
   canDownloadFinalFiles,
   computeRevisionAllowance,
+  ensureVerifiedClientTokenClaims,
   extractMessageText,
   isClientRecordOwner,
   isDeliveryAccepted,
@@ -406,3 +407,115 @@ test('notification configuration reports missing EmailJS keys safely without fab
     assert.ok(status.missingKeys.includes('VITE_EMAILJS_PUBLIC_KEY'));
   }
 });
+
+test('stale email_verified ID token claim triggers reload + forced token refresh before brief creation', async () => {
+  let tokenClaimVerified = false;
+  let reloadCount = 0;
+  let forceRefreshCount = 0;
+
+  const userWithStaleToken = {
+    uid: 'client-uid-stale',
+    email: 'client@example.com',
+    emailVerified: false,
+    async reload() {
+      reloadCount += 1;
+      userWithStaleToken.emailVerified = true;
+    },
+    async getIdToken(forceRefresh?: boolean) {
+      if (forceRefresh) {
+        forceRefreshCount += 1;
+        tokenClaimVerified = true;
+      }
+      return 'mock-jwt';
+    },
+    async getIdTokenResult() {
+      return { claims: { email_verified: tokenClaimVerified } };
+    },
+  };
+
+  const result = await ensureVerifiedClientTokenClaims(userWithStaleToken);
+  assert.equal(result.verified, true);
+  assert.equal(result.refreshed, true);
+  assert.ok(reloadCount >= 1);
+  assert.equal(forceRefreshCount, 1);
+
+  const persistentlyUnverifiedUser = {
+    uid: 'client-uid-unverified',
+    email: 'client@example.com',
+    emailVerified: true,
+    async reload() {},
+    async getIdToken() {
+      return 'mock-jwt';
+    },
+    async getIdTokenResult() {
+      return { claims: { email_verified: false } };
+    },
+  };
+
+  const unverifiedResult = await ensureVerifiedClientTokenClaims(persistentlyUnverifiedUser);
+  assert.equal(unverifiedResult.verified, false);
+  assert.equal(unverifiedResult.reason, 'unverified_token_claim');
+
+  const offlineUser = {
+    uid: 'client-uid-offline',
+    email: 'client@example.com',
+    emailVerified: true,
+    async getIdTokenResult() {
+      throw new Error('auth/network-request-failed');
+    },
+  };
+  const offlineResult = await ensureVerifiedClientTokenClaims(offlineUser);
+  assert.equal(offlineResult.verified, false);
+  assert.equal(offlineResult.reason, 'token_check_failed');
+});
+
+test('brief creation payload aligns with firestore.rules allow create schema, ownership, and fallback error handling', () => {
+  const payload = buildBriefFirestorePayload({
+    clientUid: ' client-uid-123 ',
+    clientName: '  Alex Rivera  ',
+    clientEmail: '  alex@studio.example  ',
+    title: '  CMYK Packaging Dieline Cleanup  ',
+    description: '  Prepare spot color layers and 3mm bleed for offset press.  ',
+    serviceCategory: 'Print Production Ready',
+    printMethod: 'Offset',
+    specs: '300 DPI CMYK',
+    numberOfItems: 2,
+    artworkComplexity: 'Premium',
+  }) as Record<string, unknown>;
+
+  assert.equal(payload.clientUid, 'client-uid-123');
+  assert.equal(payload.clientName, 'Alex Rivera');
+  assert.equal(payload.clientEmail, 'alex@studio.example');
+  assert.match(String(payload.clientEmail), /^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+  assert.equal(payload.status, 'Brief Submitted');
+  assert.equal(payload.numberOfItems, 2);
+  assert.equal(payload.artworkComplexity, 'Premium');
+
+  const firestoreRules = fs.readFileSync(path.join(WORKSPACE_ROOT, 'firestore.rules'), 'utf8');
+  assert.match(firestoreRules, /function isVerifiedUser\(\)\s*\{\s*return isSignedIn\(\) && request\.auth\.token\.email_verified == true;/);
+  assert.match(firestoreRules, /allow create: if isVerifiedUser\(\) &&[\s\S]*?incoming\(\)\.clientUid == request\.auth\.uid/);
+
+  const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
+  assert.match(portalSrc, /ensureVerifiedClientTokenClaims\(auth\.currentUser \|\| user\)/);
+  assert.match(portalSrc, /ensureVerifiedClientTokenClaims\(activeUser\)/);
+  assert.match(portalSrc, /handleFirestoreError\(error,\s*OperationType\.CREATE,\s*briefPath\)/);
+});
+
+test('optional reference upload failure does not fail saved brief, and owner/admin listeners expose created briefs', () => {
+  const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
+  const adminSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/admin.ts'), 'utf8');
+
+  // Optional reference upload errors are caught after setDoc without rolling back brief creation
+  assert.match(portalSrc, /catch \(storageErr\)\s*\{[\s\S]*?storageWarning =/);
+  assert.match(portalSrc, /catch \(fileErr\)\s*\{[\s\S]*?modalStorageWarning =/);
+
+  // Owner visibility: client portal queries /briefs scoped by clientUid
+  assert.match(portalSrc, /const q = query\(briefsCol,\s*where\('clientUid',\s*'==',\s*currentUser\.uid\)\)/);
+  assert.match(portalSrc, /if \(!isClientRecordOwner\(docRecord,\s*currentUser\)\) return;/);
+
+  // Admin visibility: admin workbench listens to /briefs on shared named DB and maps Brief Submitted records
+  assert.match(adminSrc, /const briefsCol = collection\(db,\s*'briefs'\)/);
+  assert.match(adminSrc, /status:\s*\(d\.status as BriefWorkflowStatus\) \|\| 'Brief Submitted'/);
+  assert.match(adminSrc, /const activeBriefs = allBriefs\.filter\(\(b\) => !b\.clientDeletedAt\)/);
+});
+

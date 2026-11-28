@@ -102,15 +102,17 @@ export function buildBriefFirestorePayload(
   status: 'Brief Submitted';
   lastUpdateSummary: string;
 } {
+  const safeClientName = input.clientName.trim().slice(0, 120) || 'Client';
+  const safeClientEmail = input.clientEmail.trim().slice(0, 180);
   return {
-    clientUid: input.clientUid,
-    clientName: input.clientName.slice(0, 120),
-    clientEmail: input.clientEmail.slice(0, 180),
-    title: input.title.slice(0, 160),
-    description: input.description.slice(0, 3000),
-    serviceCategory: input.serviceCategory.slice(0, 120),
-    printMethod: (input.printMethod || '').slice(0, 120),
-    specs: (input.specs || '').slice(0, 500),
+    clientUid: input.clientUid.trim(),
+    clientName: safeClientName,
+    clientEmail: safeClientEmail,
+    title: input.title.trim().slice(0, 160),
+    description: input.description.trim().slice(0, 3000),
+    serviceCategory: input.serviceCategory.trim().slice(0, 120),
+    printMethod: (input.printMethod || '').trim().slice(0, 120),
+    specs: (input.specs || '').trim().slice(0, 500),
     numberOfItems: input.numberOfItems,
     artworkComplexity: input.artworkComplexity,
     status: 'Brief Submitted',

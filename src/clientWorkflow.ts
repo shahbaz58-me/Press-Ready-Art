@@ -39,13 +39,82 @@ export interface ClientBriefWorkflowFields {
   revisionFeedback?: unknown;
 }
 
-export function isVerifiedClientIdentity(
-  user: ClientIdentity | null | undefined
-): user is { uid: string; email: string; emailVerified: true } {
+export function isVerifiedClientIdentity<T extends ClientIdentity>(
+  user: T | null | undefined
+): user is T & { uid: string; email: string; emailVerified: true } {
   if (!user) return false;
   const uid = typeof user.uid === 'string' ? user.uid.trim() : '';
   const email = typeof user.email === 'string' ? user.email.trim() : '';
   return Boolean(uid && email && email.includes('@') && user.emailVerified === true);
+}
+
+export interface TokenCapableClientIdentity extends ClientIdentity {
+  reload?: () => Promise<void>;
+  getIdToken?: (forceRefresh?: boolean) => Promise<string>;
+  getIdTokenResult?: (forceRefresh?: boolean) => Promise<{
+    claims?: Record<string, unknown>;
+  } | null>;
+}
+
+export interface VerifiedClientTokenCheckResult {
+  verified: boolean;
+  refreshed: boolean;
+  reason?:
+    | 'unauthenticated'
+    | 'unverified_identity'
+    | 'unverified_token_claim'
+    | 'token_check_failed';
+}
+
+export async function ensureVerifiedClientTokenClaims(
+  user: TokenCapableClientIdentity | null | undefined
+): Promise<VerifiedClientTokenCheckResult> {
+  if (!user) {
+    return { verified: false, refreshed: false, reason: 'unauthenticated' };
+  }
+
+  if (!isVerifiedClientIdentity(user)) {
+    if (typeof user.reload === 'function') {
+      try {
+        await user.reload();
+      } catch {
+        return { verified: false, refreshed: false, reason: 'token_check_failed' };
+      }
+    }
+    if (!isVerifiedClientIdentity(user)) {
+      return { verified: false, refreshed: false, reason: 'unverified_identity' };
+    }
+  }
+
+  if (typeof user.getIdTokenResult !== 'function') {
+    return { verified: true, refreshed: false };
+  }
+
+  try {
+    const currentResult = await user.getIdTokenResult(false);
+    if (currentResult?.claims?.email_verified === true) {
+      return { verified: true, refreshed: false };
+    }
+
+    if (typeof user.reload === 'function') {
+      await user.reload();
+    }
+    if (!isVerifiedClientIdentity(user)) {
+      return { verified: false, refreshed: false, reason: 'unverified_identity' };
+    }
+    if (typeof user.getIdToken === 'function') {
+      await user.getIdToken(true);
+    }
+
+    const refreshedResult = await user.getIdTokenResult(false);
+    if (refreshedResult?.claims?.email_verified === true) {
+      return { verified: true, refreshed: true };
+    }
+
+    return { verified: false, refreshed: true, reason: 'unverified_token_claim' };
+  } catch {
+    return { verified: false, refreshed: false, reason: 'token_check_failed' };
+  }
 }
 
 export function isClientRecordOwner(

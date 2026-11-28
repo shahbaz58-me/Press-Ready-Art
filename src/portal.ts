@@ -59,6 +59,7 @@ import {
   buildClientRevisionUpdatePayload,
   canDownloadFinalFiles,
   computeRevisionAllowance,
+  ensureVerifiedClientTokenClaims,
   extractMessageText,
   isClientRecordOwner,
   isDeliveryAccepted,
@@ -1492,11 +1493,11 @@ function renderHeaderNotifications(user: User | null): void {
 }
 
 onAuthStateChanged(auth, async (user) => {
-  if (user && !user.emailVerified) {
+  if (user) {
     try {
-      await user.reload();
+      await ensureVerifiedClientTokenClaims(auth.currentUser || user);
     } catch (_err) {
-      // Ignore offline/network errors during background reload
+      // Ignore offline/network errors during background reload/token sync
     }
   }
   currentUser = auth.currentUser || user;
@@ -2207,11 +2208,11 @@ function initBriefSubmissionForm(): void {
     const typedName = clientNameInput?.value.trim() || '';
     const clientName = (
       typedName ||
-      activeUser.displayName ||
-      activeUser.email?.split('@')[0] ||
+      activeUser.displayName?.trim() ||
+      activeUser.email?.trim().split('@')[0] ||
       'Client'
     ).slice(0, 120);
-    const clientEmail = (activeUser.email || '').slice(0, 180);
+    const clientEmail = (activeUser.email || '').trim().slice(0, 180);
 
     const briefId = generateSafeId('brief');
     const briefPath = `briefs/${briefId}`;
@@ -2223,15 +2224,27 @@ function initBriefSubmissionForm(): void {
     if (feedback) feedback.className = 'hidden';
 
     try {
+      // Ensure Firebase ID token carries fresh email_verified claim required by Firestore rules
+      const tokenCheck = await ensureVerifiedClientTokenClaims(activeUser);
+      if (!tokenCheck.verified && tokenCheck.reason !== 'token_check_failed') {
+        if (feedback) {
+          feedback.className =
+            'mb-6 p-4 rounded-2xl text-xs font-medium bg-[#eefaf3] text-[#0f3325] border border-[#2cd48b] flex items-center gap-2.5';
+          feedback.textContent =
+            'Your account email verification could not be confirmed on your session token. Please sign out and sign back in with a verified Google or Apple account.';
+        }
+        return;
+      }
+
       // Business Rule: One-active-unpaid-brief restriction
-      const unpaidBrief = await checkOutstandingPayment(currentUser.uid);
+      const unpaidBrief = await checkOutstandingPayment(activeUser.uid);
       if (unpaidBrief) {
         showOutstandingPaymentModal(unpaidBrief);
         return;
       }
 
       const briefPayload = buildBriefFirestorePayload({
-        clientUid: currentUser.uid,
+        clientUid: activeUser.uid,
         clientName,
         clientEmail,
         title,
@@ -2283,15 +2296,15 @@ function initBriefSubmissionForm(): void {
         try {
           const { downloadUrl, storagePath } = await uploadFileToPortalStorage(
             item.file,
-            currentUser.uid,
+            activeUser.uid,
             briefId,
             'reference'
           );
           const fileId = generateSafeId('file');
           await setDoc(doc(db, 'briefs', briefId, 'files', fileId), {
             briefId,
-            clientUid: currentUser.uid,
-            uploadedByUid: currentUser.uid,
+            clientUid: activeUser.uid,
+            uploadedByUid: activeUser.uid,
             uploadedByRole: 'client',
             category: 'reference',
             name: item.name.slice(0, 200),
@@ -2313,8 +2326,8 @@ function initBriefSubmissionForm(): void {
         const msgId = generateSafeId('msg');
         await setDoc(doc(db, 'briefs', briefId, 'messages', msgId), {
           briefId,
-          clientUid: currentUser.uid,
-          senderUid: currentUser.uid,
+          clientUid: activeUser.uid,
+          senderUid: activeUser.uid,
           senderName: clientName,
           senderRole: 'client',
           kind: 'message',
@@ -2331,7 +2344,7 @@ function initBriefSubmissionForm(): void {
       await emitPortalNotification({
         briefId,
         briefTitle: title,
-        clientUid: currentUser.uid,
+        clientUid: activeUser.uid,
         actorRole: 'client',
         recipientRole: 'admin',
         recipientUid: 'studio_admin',
@@ -5294,11 +5307,16 @@ function initClientPortalDashboard(): void {
         return;
       }
 
+      const activeUser = currentUser;
+      if (!activeUser) return;
+
       const clientName = (
         clientNameInput?.value.trim() ||
-        currentUser.displayName ||
+        activeUser.displayName?.trim() ||
+        activeUser.email?.trim().split('@')[0] ||
         'Client'
       ).slice(0, 120);
+      const clientEmail = (activeUser.email || '').trim().slice(0, 180);
       const desc = descInput?.value.trim() || '';
       const service = serviceSelect?.value.trim() || '';
       const itemsVal = modalOrderFields.validateItems();
@@ -5348,8 +5366,19 @@ function initClientPortalDashboard(): void {
 
       let briefId = '';
       try {
+        const tokenCheck = await ensureVerifiedClientTokenClaims(activeUser);
+        if (!tokenCheck.verified && tokenCheck.reason !== 'token_check_failed') {
+          if (feedbackEl) {
+            feedbackEl.className =
+              'p-3 rounded-xl text-xs font-medium bg-[#fff7ed] text-[#9a3412] border border-[#fed7aa] block';
+            feedbackEl.textContent =
+              'Your account email verification could not be confirmed on your session token. Please sign out and sign back in with a verified Google or Apple account.';
+          }
+          return;
+        }
+
         // Business Rule: One-active-unpaid-brief restriction
-        const unpaidBrief = await checkOutstandingPayment(currentUser.uid);
+        const unpaidBrief = await checkOutstandingPayment(activeUser.uid);
         if (unpaidBrief) {
           closeModal();
           showOutstandingPaymentModal(unpaidBrief);
@@ -5361,9 +5390,9 @@ function initClientPortalDashboard(): void {
         briefId = generateSafeId('brief');
 
         const modalBriefPayload = buildBriefFirestorePayload({
-          clientUid: currentUser.uid,
+          clientUid: activeUser.uid,
           clientName,
-          clientEmail: currentUser.email || '',
+          clientEmail,
           title: title.slice(0, 160),
           description: desc.slice(0, 3000),
           serviceCategory: service.slice(0, 120),
@@ -5383,7 +5412,7 @@ function initClientPortalDashboard(): void {
           title: title.slice(0, 160),
           description: desc.slice(0, 3000),
           clientName,
-          clientEmail: (currentUser.email || '').slice(0, 180),
+          clientEmail,
           serviceCategory: service.slice(0, 120),
           printMethod: '',
           specs: '',
@@ -5392,6 +5421,7 @@ function initClientPortalDashboard(): void {
         });
 
         // Upload reference files
+        let modalStorageWarning = '';
         if (modalSelectedFiles.length > 0 && progressWrap && progressBar && progressPct && progressLabel) {
           progressWrap.classList.remove('hidden');
           const total = modalSelectedFiles.length;
@@ -5405,15 +5435,15 @@ function initClientPortalDashboard(): void {
             try {
               const { downloadUrl, storagePath } = await uploadFileToPortalStorage(
                 file,
-                currentUser.uid,
+                activeUser.uid,
                 briefId,
                 'reference'
               );
               const fileId = generateSafeId('file');
               await setDoc(doc(db, 'briefs', briefId, 'files', fileId), {
                 briefId,
-                clientUid: currentUser.uid,
-                uploadedByUid: currentUser.uid,
+                clientUid: activeUser.uid,
+                uploadedByUid: activeUser.uid,
                 uploadedByRole: 'client',
                 category: 'reference',
                 name: file.name.slice(0, 200),
@@ -5425,6 +5455,8 @@ function initClientPortalDashboard(): void {
               });
             } catch (fileErr) {
               console.warn('Modal file upload warning:', fileErr);
+              modalStorageWarning =
+                'Brief saved, but one or more reference files could not be uploaded. You can share file links in the brief chat.';
             }
           }
         }
@@ -5434,8 +5466,8 @@ function initClientPortalDashboard(): void {
           const msgId = generateSafeId('msg');
           await setDoc(doc(db, 'briefs', briefId, 'messages', msgId), {
             briefId,
-            clientUid: currentUser.uid,
-            senderUid: currentUser.uid,
+            clientUid: activeUser.uid,
+            senderUid: activeUser.uid,
             senderName: clientName,
             senderRole: 'client',
             kind: 'message',
@@ -5452,7 +5484,7 @@ function initClientPortalDashboard(): void {
         await emitPortalNotification({
           briefId,
           briefTitle: title.slice(0, 160),
-          clientUid: currentUser.uid,
+          clientUid: activeUser.uid,
           actorRole: 'client',
           recipientRole: 'admin',
           recipientUid: 'studio_admin',
@@ -5467,9 +5499,11 @@ function initClientPortalDashboard(): void {
         closeModal();
         showToastNotification({
           id: `brief-submitted-${briefId}`,
-          variant: 'success',
+          variant: modalStorageWarning ? 'warning' : 'success',
           title: `Brief submitted: ${title}`,
-          message: 'Your project brief has been saved and is now under studio review.',
+          message:
+            modalStorageWarning ||
+            'Your project brief has been saved and is now under studio review.',
           durationMs: 6500,
           action: {
             label: 'View Brief',
