@@ -77,7 +77,7 @@ test('public unauthenticated tracking page and tracking-token lookup are complet
   assert.equal(portalSrc.includes('trackingToken'), false);
 });
 
-test('client ownership requires verified email, matching clientUid, and case-insensitive matching clientEmail', () => {
+test('client ownership requires verified email and case-insensitive matching clientEmail across UID or admin-created records', () => {
   const verifiedUser = {
     uid: 'client-uid-1',
     email: 'Client@Example.com',
@@ -102,9 +102,22 @@ test('client ownership requires verified email, matching clientUid, and case-ins
     clientUid: 'client-uid-1',
     clientEmail: 'client@example.com',
   };
+  const adminCreatedUnclaimedRecord = {
+    clientUid: '',
+    userId: '',
+    clientEmail: 'Client@Example.com',
+    clientEmailLower: 'client@example.com',
+  };
+  const mismatchedUidSameEmailRecord = {
+    clientUid: 'legacy-admin-placeholder-uid',
+    clientEmail: 'client@example.com',
+  };
 
   assert.equal(isClientRecordOwner(ownedRecord, verifiedUser), true);
+  assert.equal(isClientRecordOwner(adminCreatedUnclaimedRecord, verifiedUser), true);
+  assert.equal(isClientRecordOwner(mismatchedUidSameEmailRecord, verifiedUser), true);
   assert.equal(isClientRecordOwner(ownedRecord, unverifiedUser), false);
+  assert.equal(isClientRecordOwner(adminCreatedUnclaimedRecord, unverifiedUser), false);
   assert.equal(isClientRecordOwner(ownedRecord, otherUser), false);
   assert.equal(
     isClientRecordOwner(
@@ -132,7 +145,9 @@ test('brief creation payload sets Brief Submitted and omits admin-only commercia
 
   assert.equal(payload.status, 'Brief Submitted');
   assert.equal(payload.clientUid, 'client-uid-1');
+  assert.equal(payload.userId, 'client-uid-1');
   assert.equal(payload.clientEmail, 'client@example.com');
+  assert.equal(payload.clientEmailLower, 'client@example.com');
 
   const forbiddenClientCreationFields = [
     'paid',
@@ -529,9 +544,14 @@ test('optional reference upload failure does not fail saved brief, and owner/adm
   assert.match(portalSrc, /catch \(storageErr\)\s*\{[\s\S]*?storageWarning =/);
   assert.match(portalSrc, /catch \(fileErr\)\s*\{[\s\S]*?modalStorageWarning =/);
 
-  // Owner visibility: client portal queries /briefs scoped by clientUid
-  assert.match(portalSrc, /const q = query\(briefsCol,\s*where\('clientUid',\s*'==',\s*currentUser\.uid\)\)/);
-  assert.match(portalSrc, /if \(!isClientRecordOwner\(docRecord,\s*currentUser\)\) return;/);
+  // Owner visibility: client portal subscribes in real time to /briefs by normalized lowercase clientEmail + fallbacks
+  assert.match(portalSrc, /const normalizedEmail = activeUser\.email\.toLowerCase\(\)\.trim\(\);/);
+  assert.match(portalSrc, /q:\s*query\(briefsCol,\s*where\('clientEmail',\s*'==',\s*normalizedEmail\)\)/);
+  assert.match(portalSrc, /q:\s*query\(briefsCol,\s*where\('clientEmailLower',\s*'==',\s*normalizedEmail\)\)/);
+  assert.match(portalSrc, /q:\s*query\(briefsCol,\s*where\('clientUid',\s*'==',\s*activeUser\.uid\)\)/);
+  assert.match(portalSrc, /q:\s*query\(briefsCol,\s*where\('userId',\s*'==',\s*activeUser\.uid\)\)/);
+  assert.match(portalSrc, /onSnapshot\(/);
+  assert.match(portalSrc, /if \(!isClientRecordOwner\(docRecord,\s*activeUser\)\) return;/);
 
   // Admin visibility: admin workbench listens to /briefs on shared named DB and normalizes statuses
   assert.match(adminSrc, /const briefsCol = collection\(db,\s*'briefs'\)/);
@@ -852,6 +872,44 @@ test('Studio Chat decouples attachments & brief summaries from text sends and ma
   assert.match(firestoreRules, /'paymentVerifiedBy'/);
 });
 
+test('Your Orders real-time sync supports normalized lowercase clientEmail and admin-created briefs end to end', () => {
+  const mixedEmailPayload = buildBriefFirestorePayload({
+    clientUid: 'uid_abc',
+    clientName: 'Taylor Print',
+    clientEmail: '  Taylor.Print@Gmail.COM  ',
+    title: 'Packaging Label Prep',
+    description: 'Spot color layers and dieline setup for bottle labels.',
+    serviceCategory: 'Print Production Ready',
+    numberOfItems: 1,
+    artworkComplexity: 'Basic',
+  }) as Record<string, unknown>;
 
+  assert.equal(mixedEmailPayload.clientEmail, 'taylor.print@gmail.com');
+  assert.equal(mixedEmailPayload.clientEmailLower, 'taylor.print@gmail.com');
+  assert.equal(mixedEmailPayload.userId, 'uid_abc');
 
+  const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
+  const firestoreRules = fs.readFileSync(path.join(WORKSPACE_ROOT, 'firestore.rules'), 'utf8');
+  const blueprint = JSON.parse(fs.readFileSync(path.join(WORKSPACE_ROOT, 'firebase-blueprint.json'), 'utf8')) as {
+    entities?: { Brief?: { properties?: Record<string, unknown> } };
+  };
 
+  assert.ok(blueprint.entities?.Brief?.properties?.userId);
+  assert.ok(blueprint.entities?.Brief?.properties?.clientEmailLower);
+
+  // Outstanding payment lookup checks normalized clientEmail before falling back to UID
+  assert.match(
+    portalSrc,
+    /query\(briefsCol,\s*where\('clientEmail',\s*'==',\s*normalizedEmail\),\s*where\('status',\s*'==',\s*'Payment Pending'\)\)/
+  );
+
+  // Subcollection listeners rely on parent brief ownership rather than requiring matching resource clientUid
+  assert.equal(portalSrc.includes("where('clientUid', '==', currentUser.uid), where('category'"), false);
+
+  // Firestore rules allow verified email get/list/claim and admin creation on a client's behalf
+  assert.match(firestoreRules, /function isBriefOwnerDoc\(data\)/);
+  assert.match(firestoreRules, /function isParentBriefOwner\(briefId\)/);
+  assert.match(firestoreRules, /resource\.data\.clientEmail == request\.auth\.token\.email\.lower\(\)/);
+  assert.match(firestoreRules, /incoming\(\)\.diff\(existing\(\)\)\.affectedKeys\(\)\.hasOnly\(\['clientUid',\s*'userId',\s*'clientEmailLower',\s*'updatedAt'\]\)/);
+  assert.match(firestoreRules, /isAdmin\(\) &&\s*\(!\('clientEmailLower' in incoming\(\)\)/);
+});

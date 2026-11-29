@@ -13,6 +13,17 @@ service cloud.firestore {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-\\.:]+$');
     }
 
+    function isValidOptionalId(id) {
+      return id is string && id.size() <= 128 && (id == '' || id.matches('^[a-zA-Z0-9_\\-\\.:]+$'));
+    }
+
+    function isValidEmailString(email) {
+      return email is string &&
+        email.size() >= 3 &&
+        email.size() <= 180 &&
+        email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
     function isValidTrackingToken(token) {
       return token is string && token.size() >= 24 && token.size() <= 128 && token.matches('^[a-zA-Z0-9_\\-]+$');
     }
@@ -34,6 +45,30 @@ service cloud.firestore {
         request.auth.token.email_verified == true ||
         request.auth.token.email_verified == 'true'
       );
+    }
+
+    function hasVerifiedEmail() {
+      return isVerifiedUser() &&
+        request.auth.token.email is string &&
+        request.auth.token.email.size() >= 3 &&
+        request.auth.token.email.size() <= 180;
+    }
+
+    function isBriefOwnerDoc(data) {
+      return isVerifiedUser() && (
+        (('clientUid' in data) && data.clientUid == request.auth.uid) ||
+        (('userId' in data) && data.userId == request.auth.uid) ||
+        (
+          hasVerifiedEmail() && (
+            (('clientEmailLower' in data) && data.clientEmailLower is string && data.clientEmailLower.lower() == request.auth.token.email.lower()) ||
+            (('clientEmail' in data) && data.clientEmail is string && data.clientEmail.lower() == request.auth.token.email.lower())
+          )
+        )
+      );
+    }
+
+    function isParentBriefOwner(briefId) {
+      return isBriefOwnerDoc(get(/databases/$(database)/documents/briefs/$(briefId)).data);
     }
 
     function isAuthorizedAdminEmail() {
@@ -112,7 +147,6 @@ service cloud.firestore {
     // Validation Blueprint: Brief
     function isValidBrief(data) {
       return data.keys().hasAll([
-        'clientUid',
         'clientName',
         'clientEmail',
         'title',
@@ -127,8 +161,10 @@ service cloud.firestore {
       ]) &&
       data.keys().hasOnly([
         'clientUid',
+        'userId',
         'clientName',
         'clientEmail',
+        'clientEmailLower',
         'title',
         'description',
         'serviceCategory',
@@ -164,10 +200,11 @@ service cloud.firestore {
         'revisionFeedback',
         'revisionNote'
       ]) &&
-      isValidId(data.clientUid) &&
+      (!('clientUid' in data) || isValidOptionalId(data.clientUid)) &&
+      (!('userId' in data) || isValidOptionalId(data.userId)) &&
       data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 120 &&
-      data.clientEmail is string && data.clientEmail.size() >= 3 && data.clientEmail.size() <= 180 &&
-      data.clientEmail.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+      isValidEmailString(data.clientEmail) &&
+      (!('clientEmailLower' in data) || isValidEmailString(data.clientEmailLower)) &&
       data.title is string && data.title.size() >= 3 && data.title.size() <= 160 &&
       data.description is string && data.description.size() >= 10 && data.description.size() <= 3000 &&
       data.serviceCategory is string && data.serviceCategory.size() <= 120 &&
@@ -222,6 +259,7 @@ service cloud.firestore {
       data.keys().hasOnly([
         'briefId',
         'clientUid',
+        'clientEmailLower',
         'uploadedByUid',
         'uploadedByRole',
         'category',
@@ -233,7 +271,8 @@ service cloud.firestore {
         'createdAt'
       ]) &&
       data.briefId is string && data.briefId.size() <= 128 && data.briefId == parentBriefId &&
-      isValidId(data.clientUid) &&
+      isValidOptionalId(data.clientUid) &&
+      (!('clientEmailLower' in data) || isValidEmailString(data.clientEmailLower)) &&
       isValidId(data.uploadedByUid) && data.uploadedByUid == request.auth.uid &&
       data.uploadedByRole is string && data.uploadedByRole.size() <= 20 &&
       (data.uploadedByRole == 'client' || data.uploadedByRole == 'admin') &&
@@ -264,6 +303,7 @@ service cloud.firestore {
       data.keys().hasOnly([
         'briefId',
         'clientUid',
+        'clientEmailLower',
         'senderUid',
         'senderName',
         'senderRole',
@@ -274,7 +314,8 @@ service cloud.firestore {
         'createdAt'
       ]) &&
       data.briefId is string && data.briefId.size() <= 128 && data.briefId == parentBriefId &&
-      isValidId(data.clientUid) &&
+      isValidOptionalId(data.clientUid) &&
+      (!('clientEmailLower' in data) || isValidEmailString(data.clientEmailLower)) &&
       isValidId(data.senderUid) && data.senderUid == request.auth.uid &&
       data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 120 &&
       data.senderRole is string && data.senderRole.size() <= 20 &&
@@ -307,6 +348,7 @@ service cloud.firestore {
       data.keys().hasOnly([
         'briefId',
         'clientUid',
+        'clientEmailLower',
         'clientName',
         'rating',
         'headline',
@@ -316,6 +358,7 @@ service cloud.firestore {
       ]) &&
       data.briefId is string && data.briefId.size() <= 128 && data.briefId == parentBriefId &&
       isValidId(data.clientUid) &&
+      (!('clientEmailLower' in data) || isValidEmailString(data.clientEmailLower)) &&
       data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 120 &&
       data.rating is int && data.rating >= 1 && data.rating <= 5 &&
       data.headline is string && data.headline.size() <= 120 &&
@@ -402,7 +445,7 @@ service cloud.firestore {
       return (
         (('paid' in brief) && brief.paid == true) ||
         (('paymentVerified' in brief) && brief.paymentVerified == true) ||
-        (('paymentStatus' in brief) && brief.paymentStatus == 'paid')
+        (('paymentStatus' in brief) && (brief.paymentStatus == 'verified' || brief.paymentStatus == 'paid'))
       ) && (
         (('acceptanceStatus' in brief) && brief.acceptanceStatus == 'accepted') ||
         (('proofApproved' in brief) && brief.proofApproved == true) ||
@@ -485,43 +528,64 @@ service cloud.firestore {
 
     // Collection 2: /briefs/{briefId}
     match /briefs/{briefId} {
-      // Authenticated clients can only read their own briefs/orders; verified studio admins can read all.
-      allow get: if isVerifiedUser() && isValidId(briefId) && (existing().clientUid == request.auth.uid || isAdmin());
-      allow list: if isVerifiedUser() && (resource.data.clientUid == request.auth.uid || isAdmin());
+      // Authenticated clients can read briefs matching their verified email or UID; verified studio admins can read all.
+      allow get: if isVerifiedUser() && isValidId(briefId) && (isBriefOwnerDoc(existing()) || isAdmin());
+      allow list: if isVerifiedUser() && (
+        isAdmin() ||
+        (('clientUid' in resource.data) && resource.data.clientUid == request.auth.uid) ||
+        (('userId' in resource.data) && resource.data.userId == request.auth.uid) ||
+        (hasVerifiedEmail() && resource.data.clientEmail == request.auth.token.email.lower()) ||
+        (hasVerifiedEmail() && resource.data.clientEmail == request.auth.token.email) ||
+        (hasVerifiedEmail() && ('clientEmailLower' in resource.data) && resource.data.clientEmailLower == request.auth.token.email.lower())
+      );
 
-      // Creating briefs requires verified authentication, strict ownership, initial status, and zero admin-controlled commercial/file fields.
+      // Creating briefs requires verified authentication.
+      // Clients must claim their own UID and verified email with zero admin-controlled commercial/file fields.
+      // Admins can create orders on a client's behalf using their clientEmail.
       allow create: if isVerifiedUser() &&
         isValidId(briefId) &&
         isValidBrief(incoming()) &&
-        incoming().clientUid == request.auth.uid &&
-        !('clientDeletedAt' in incoming()) &&
-        !('startedAt' in incoming()) &&
-        !('paid' in incoming()) &&
-        !('paymentVerified' in incoming()) &&
-        !('paymentStatus' in incoming()) &&
-        !('paymentVerifiedAt' in incoming()) &&
-        !('paymentVerifiedBy' in incoming()) &&
-        !('paymentLink' in incoming()) &&
-        !('quotedPrice' in incoming()) &&
-        !('currency' in incoming()) &&
-        !('proofApproved' in incoming()) &&
-        !('acceptanceStatus' in incoming()) &&
-        !('proofApprovedAt' in incoming()) &&
-        !('proofImageUrl' in incoming()) &&
-        !('proofUrl' in incoming()) &&
-        !('finalFileUrl' in incoming()) &&
-        !('finalFilesUrl' in incoming()) &&
-        !('trackingToken' in incoming()) &&
-        !('revisionFeedback' in incoming()) &&
-        !('revisionNote' in incoming()) &&
-        (incoming().status == 'Brief Submitted' || incoming().status == 'Brief Received') &&
         incoming().createdAt == request.time &&
-        incoming().updatedAt == request.time;
+        incoming().updatedAt == request.time && (
+          (
+            hasVerifiedEmail() &&
+            ('clientUid' in incoming()) &&
+            isValidId(incoming().clientUid) &&
+            incoming().clientUid == request.auth.uid &&
+            (!('userId' in incoming()) || incoming().userId == request.auth.uid) &&
+            incoming().clientEmail.lower() == request.auth.token.email.lower() &&
+            (!('clientEmailLower' in incoming()) || incoming().clientEmailLower == request.auth.token.email.lower()) &&
+            !('clientDeletedAt' in incoming()) &&
+            !('startedAt' in incoming()) &&
+            !('paid' in incoming()) &&
+            !('paymentVerified' in incoming()) &&
+            !('paymentStatus' in incoming()) &&
+            !('paymentVerifiedAt' in incoming()) &&
+            !('paymentVerifiedBy' in incoming()) &&
+            !('paymentLink' in incoming()) &&
+            !('quotedPrice' in incoming()) &&
+            !('currency' in incoming()) &&
+            !('proofApproved' in incoming()) &&
+            !('acceptanceStatus' in incoming()) &&
+            !('proofApprovedAt' in incoming()) &&
+            !('proofImageUrl' in incoming()) &&
+            !('proofUrl' in incoming()) &&
+            !('finalFileUrl' in incoming()) &&
+            !('finalFilesUrl' in incoming()) &&
+            !('trackingToken' in incoming()) &&
+            !('revisionFeedback' in incoming()) &&
+            !('revisionNote' in incoming()) &&
+            (incoming().status == 'Brief Submitted' || incoming().status == 'Brief Received')
+          ) ||
+          (
+            isAdmin() &&
+            (!('clientEmailLower' in incoming()) || incoming().clientEmailLower == incoming().clientEmail.lower())
+          )
+        );
 
       allow update: if isVerifiedUser() &&
         isValidId(briefId) &&
         isValidBrief(incoming()) &&
-        incoming().clientUid == existing().clientUid &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time && (
           // Tier 1 (Authorized Admin Email / Claim): Only admin emails can edit pricing, payment status, file URLs, tracking & transitions
@@ -529,6 +593,9 @@ service cloud.firestore {
             isAdmin() &&
             !('clientDeletedAt' in existing()) &&
             incoming().diff(existing()).affectedKeys().hasOnly([
+              'clientUid',
+              'userId',
+              'clientEmailLower',
               'status',
               'startedAt',
               'lastUpdateSummary',
@@ -555,7 +622,8 @@ service cloud.firestore {
           ) ||
           // Tier 2A (Client Owner): Proof approval flags ONLY (pricing, payment, file URLs strictly immutable)
           (
-            existing().clientUid == request.auth.uid &&
+            isBriefOwnerDoc(existing()) &&
+            (!('clientUid' in existing()) ? !('clientUid' in incoming()) : incoming().clientUid == existing().clientUid) &&
             !('clientDeletedAt' in existing()) &&
             (
               existing().status == 'Ready for Review' ||
@@ -578,7 +646,8 @@ service cloud.firestore {
           ) ||
           // Tier 2B (Client Owner): Revision note & resetting proof approval ONLY (pricing, payment, file URLs strictly immutable)
           (
-            existing().clientUid == request.auth.uid &&
+            isBriefOwnerDoc(existing()) &&
+            (!('clientUid' in existing()) ? !('clientUid' in incoming()) : incoming().clientUid == existing().clientUid) &&
             !('clientDeletedAt' in existing()) &&
             (
               existing().status == 'Ready for Review' ||
@@ -604,7 +673,8 @@ service cloud.firestore {
           ) ||
           // Tier 2C (Client Owner): Edit brief scope content within two hours of submission
           (
-            existing().clientUid == request.auth.uid &&
+            isBriefOwnerDoc(existing()) &&
+            (!('clientUid' in existing()) ? !('clientUid' in incoming()) : incoming().clientUid == existing().clientUid) &&
             !('clientDeletedAt' in existing()) &&
             existing().status != 'Order Completed' && existing().status != 'Completed' &&
             request.time >= existing().createdAt &&
@@ -624,7 +694,8 @@ service cloud.firestore {
           ) ||
           // Tier 2D (Client Owner): Soft-delete brief within two hours before production starts
           (
-            existing().clientUid == request.auth.uid &&
+            isBriefOwnerDoc(existing()) &&
+            (!('clientUid' in existing()) ? !('clientUid' in incoming()) : incoming().clientUid == existing().clientUid) &&
             !('clientDeletedAt' in existing()) &&
             (
               existing().status == 'Brief Submitted' ||
@@ -640,11 +711,24 @@ service cloud.firestore {
           ) ||
           // Tier 2E (Client Owner): Sync lastUpdateSummary when posting a message, payment confirmation, or uploading reference asset
           (
-            existing().clientUid == request.auth.uid &&
+            isBriefOwnerDoc(existing()) &&
+            (!('clientUid' in existing()) ? !('clientUid' in incoming()) : incoming().clientUid == existing().clientUid) &&
             !('clientDeletedAt' in existing()) &&
             existing().status != 'Order Completed' && existing().status != 'Completed' &&
             incoming().status == existing().status &&
             incoming().diff(existing()).affectedKeys().hasOnly(['lastUpdateSummary', 'updatedAt'])
+          ) ||
+          // Tier 2F (Verified Email Owner): Claim an unclaimed admin-created brief by binding clientUid/userId/clientEmailLower
+          (
+            isBriefOwnerDoc(existing()) &&
+            !('clientDeletedAt' in existing()) &&
+            (!('clientUid' in existing()) || existing().clientUid == '' || existing().clientUid == request.auth.uid) &&
+            (!('userId' in existing()) || existing().userId == '' || existing().userId == request.auth.uid) &&
+            (!('clientUid' in incoming()) || incoming().clientUid == request.auth.uid) &&
+            (!('userId' in incoming()) || incoming().userId == request.auth.uid) &&
+            (!('clientEmailLower' in incoming()) || incoming().clientEmailLower == request.auth.token.email.lower()) &&
+            incoming().status == existing().status &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['clientUid', 'userId', 'clientEmailLower', 'updatedAt'])
           )
         );
 
@@ -657,7 +741,7 @@ service cloud.firestore {
         allow get: if isVerifiedUser() && isValidId(briefId) && isValidId(fileId) && (
           isAdmin() ||
           (
-            existing().clientUid == request.auth.uid && (
+            (existing().clientUid == request.auth.uid || isParentBriefOwner(briefId)) && (
               existing().category == 'reference' ||
               existing().category == 'proof_preview' ||
               (existing().category == 'deliverable' && isBriefDeliverableUnlocked(briefId))
@@ -667,7 +751,7 @@ service cloud.firestore {
         allow list: if isVerifiedUser() && (
           isAdmin() ||
           (
-            resource.data.clientUid == request.auth.uid && (
+            (resource.data.clientUid == request.auth.uid || isParentBriefOwner(briefId)) && (
               resource.data.category == 'reference' ||
               resource.data.category == 'proof_preview' ||
               (resource.data.category == 'deliverable' && isBriefDeliverableUnlocked(briefId))
@@ -684,7 +768,7 @@ service cloud.firestore {
               incoming().uploadedByRole == 'client' &&
               incoming().category == 'reference' &&
               incoming().clientUid == request.auth.uid &&
-              get(/databases/$(database)/documents/briefs/$(briefId)).data.clientUid == request.auth.uid &&
+              isParentBriefOwner(briefId) &&
               !('clientDeletedAt' in get(/databases/$(database)/documents/briefs/$(briefId)).data) &&
               get(/databases/$(database)/documents/briefs/$(briefId)).data.status != 'Completed' &&
               get(/databases/$(database)/documents/briefs/$(briefId)).data.status != 'Order Completed'
@@ -692,8 +776,10 @@ service cloud.firestore {
             // Authorized admin uploading proof preview or final deliverable file URL to an existing brief
             (
               isAdmin() &&
-              incoming().uploadedByRole == 'admin' &&
-              get(/databases/$(database)/documents/briefs/$(briefId)).data.clientUid == incoming().clientUid
+              incoming().uploadedByRole == 'admin' && (
+                !('clientUid' in get(/databases/$(database)/documents/briefs/$(briefId)).data) ||
+                get(/databases/$(database)/documents/briefs/$(briefId)).data.clientUid == incoming().clientUid
+              )
             )
           );
 
@@ -702,8 +788,16 @@ service cloud.firestore {
 
       // Subcollection 2B: /briefs/{briefId}/messages/{messageId}
       match /messages/{messageId} {
-        allow get: if isVerifiedUser() && isValidId(briefId) && isValidId(messageId) && (existing().clientUid == request.auth.uid || isAdmin());
-        allow list: if isVerifiedUser() && (resource.data.clientUid == request.auth.uid || isAdmin());
+        allow get: if isVerifiedUser() && isValidId(briefId) && isValidId(messageId) && (
+          existing().clientUid == request.auth.uid ||
+          isParentBriefOwner(briefId) ||
+          isAdmin()
+        );
+        allow list: if isVerifiedUser() && (
+          resource.data.clientUid == request.auth.uid ||
+          isParentBriefOwner(briefId) ||
+          isAdmin()
+        );
 
         allow create: if isVerifiedUser() &&
           isValidId(briefId) &&
@@ -713,7 +807,7 @@ service cloud.firestore {
             (
               incoming().senderRole == 'client' &&
               incoming().clientUid == request.auth.uid &&
-              get(/databases/$(database)/documents/briefs/$(briefId)).data.clientUid == request.auth.uid &&
+              isParentBriefOwner(briefId) &&
               !('clientDeletedAt' in get(/databases/$(database)/documents/briefs/$(briefId)).data) && (
                 (
                   (incoming().kind == 'message' || incoming().kind == 'revision_request') &&
@@ -735,8 +829,10 @@ service cloud.firestore {
             // Admin posting a message, delivery note, or status update on an existing brief
             (
               isAdmin() &&
-              incoming().senderRole == 'admin' &&
-              get(/databases/$(database)/documents/briefs/$(briefId)).data.clientUid == incoming().clientUid
+              incoming().senderRole == 'admin' && (
+                !('clientUid' in get(/databases/$(database)/documents/briefs/$(briefId)).data) ||
+                get(/databases/$(database)/documents/briefs/$(briefId)).data.clientUid == incoming().clientUid
+              )
             )
           );
 
@@ -745,8 +841,16 @@ service cloud.firestore {
 
       // Subcollection 2C: /briefs/{briefId}/reviews/{reviewId}
       match /reviews/{reviewId} {
-        allow get: if isVerifiedUser() && isValidId(briefId) && isValidId(reviewId) && (existing().clientUid == request.auth.uid || isAdmin());
-        allow list: if isVerifiedUser() && (resource.data.clientUid == request.auth.uid || isAdmin());
+        allow get: if isVerifiedUser() && isValidId(briefId) && isValidId(reviewId) && (
+          existing().clientUid == request.auth.uid ||
+          isParentBriefOwner(briefId) ||
+          isAdmin()
+        );
+        allow list: if isVerifiedUser() && (
+          resource.data.clientUid == request.auth.uid ||
+          isParentBriefOwner(briefId) ||
+          isAdmin()
+        );
 
         allow create: if isVerifiedUser() &&
           isValidId(briefId) &&
@@ -759,7 +863,7 @@ service cloud.firestore {
             get(/databases/$(database)/documents/briefs/$(briefId)).data.status == 'Order Completed' ||
             get(/databases/$(database)/documents/briefs/$(briefId)).data.status == 'Completed'
           ) &&
-          get(/databases/$(database)/documents/briefs/$(briefId)).data.clientUid == request.auth.uid;
+          isParentBriefOwner(briefId);
 
         allow update: if isVerifiedUser() &&
           isValidId(briefId) &&
@@ -773,6 +877,7 @@ service cloud.firestore {
             get(/databases/$(database)/documents/briefs/$(briefId)).data.status == 'Order Completed' ||
             get(/databases/$(database)/documents/briefs/$(briefId)).data.status == 'Completed'
           ) &&
+          isParentBriefOwner(briefId) &&
           incoming().diff(existing()).affectedKeys().hasOnly(['rating', 'headline', 'comment', 'clientName', 'updatedAt']);
 
         allow delete: if false;
@@ -804,13 +909,17 @@ service cloud.firestore {
             incoming().clientUid == request.auth.uid &&
             incoming().recipientRole == 'admin' &&
             incoming().recipientUid == 'studio_admin' &&
-            get(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.clientUid == request.auth.uid
+            isParentBriefOwner(incoming().briefId)
           ) ||
           // Admin creating notification for a client or studio admin on an existing brief
           (
             isAdmin() &&
             incoming().actorRole == 'admin' &&
-            get(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.clientUid == incoming().clientUid && (
+            (
+              !('clientUid' in get(/databases/$(database)/documents/briefs/$(incoming().briefId)).data) ||
+              get(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.clientUid == '' ||
+              get(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.clientUid == incoming().clientUid
+            ) && (
               (incoming().recipientRole == 'client' && incoming().recipientUid == incoming().clientUid) ||
               (incoming().recipientRole == 'admin' && incoming().recipientUid == 'studio_admin')
             )
@@ -844,8 +953,7 @@ service cloud.firestore {
         isValidId(mailId) &&
         isValidMailJob(incoming()) &&
         exists(/databases/$(database)/documents/briefs/$(incoming().briefId)) &&
-        getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.clientEmail == incoming().to &&
-        getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.clientUid is string && (
+        getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.clientEmail.lower() == incoming().to.lower() && (
           (
             getAfter(/databases/$(database)/documents/briefs/$(incoming().briefId)).data.status == 'Payment Pending' && (
               (!('paymentLink' in incoming()) || incoming().paymentLink == '') ||
@@ -895,7 +1003,7 @@ service cloud.firestore {
           isAdmin() ||
           (
             isVerifiedUser() &&
-            get(/databases/$(database)/documents/briefs/$(existing().briefId)).data.clientUid == request.auth.uid &&
+            isParentBriefOwner(existing().briefId) &&
             (
               existing().status == 'Ready for Review' ||
               existing().status == 'Order Delivered' ||

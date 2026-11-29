@@ -23,6 +23,8 @@ import {
   serverTimestamp,
   Timestamp,
   Unsubscribe,
+  type DocumentData,
+  type QueryDocumentSnapshot,
 } from 'firebase/firestore';
 import {
   getStorage,
@@ -956,25 +958,41 @@ export interface OutstandingBriefInfo {
 export async function checkOutstandingPayment(clientUid: string): Promise<OutstandingBriefInfo | null> {
   if (!clientUid || !isVerifiedClientIdentity(currentUser)) return null;
   try {
-    const q = query(
-      collection(db, 'briefs'),
-      where('clientUid', '==', clientUid),
-      where('status', '==', 'Payment Pending')
-    );
-    const snap = await getDocs(q);
-    if (snap.empty) return null;
-    for (const docSnap of snap.docs) {
-      const data = docSnap.data() as Record<string, unknown>;
-      if (!isClientRecordOwner(data, currentUser)) continue;
-      if (isOrderPaymentVerified(data)) continue;
-      const rawLink = typeof data.paymentLink === 'string' ? data.paymentLink.trim() : '';
-      return {
-        id: docSnap.id,
-        orderNumber: resolveBriefOrderNumber(docSnap.id, data),
-        title: (data.title as string) || 'Project Brief',
-        status: 'Payment Pending',
-        paymentLink: isValidPaymentUrl(rawLink) ? rawLink : '',
-      };
+    const rawEmail = currentUser.email.trim();
+    const normalizedEmail = rawEmail.toLowerCase();
+    const briefsCol = collection(db, 'briefs');
+    const candidateQueries = [
+      query(briefsCol, where('clientEmail', '==', normalizedEmail), where('status', '==', 'Payment Pending')),
+      query(briefsCol, where('clientEmailLower', '==', normalizedEmail), where('status', '==', 'Payment Pending')),
+      query(briefsCol, where('clientUid', '==', clientUid), where('status', '==', 'Payment Pending')),
+      query(briefsCol, where('userId', '==', clientUid), where('status', '==', 'Payment Pending')),
+    ];
+    if (rawEmail !== normalizedEmail) {
+      candidateQueries.push(
+        query(briefsCol, where('clientEmail', '==', rawEmail), where('status', '==', 'Payment Pending'))
+      );
+    }
+
+    const snapshots = await Promise.allSettled(candidateQueries.map((q) => getDocs(q)));
+    const seenIds = new Set<string>();
+    for (const res of snapshots) {
+      if (res.status !== 'fulfilled' || res.value.empty) continue;
+      for (const docSnap of res.value.docs) {
+        if (seenIds.has(docSnap.id)) continue;
+        seenIds.add(docSnap.id);
+        const data = docSnap.data() as Record<string, unknown>;
+        if (data.clientDeletedAt) continue;
+        if (!isClientRecordOwner(data, currentUser)) continue;
+        if (isOrderPaymentVerified(data)) continue;
+        const rawLink = typeof data.paymentLink === 'string' ? data.paymentLink.trim() : '';
+        return {
+          id: docSnap.id,
+          orderNumber: resolveBriefOrderNumber(docSnap.id, data),
+          title: (data.title as string) || 'Project Brief',
+          status: 'Payment Pending',
+          paymentLink: isValidPaymentUrl(rawLink) ? rawLink : '',
+        };
+      }
     }
     return null;
   } catch (err) {
@@ -2100,7 +2118,7 @@ function initBriefSubmissionForm(): void {
       activeUser.email?.trim().split('@')[0] ||
       'Client'
     ).slice(0, 120);
-    const clientEmail = (activeUser.email || '').trim().slice(0, 180);
+    const clientEmail = (activeUser.email || '').trim().toLowerCase().slice(0, 180);
 
     const briefId = generateSafeId('brief');
     const briefPath = `briefs/${briefId}`;
@@ -2597,120 +2615,252 @@ function initClientPortalDashboard(): void {
       briefsUnsub = null;
     }
     if (!isVerifiedClientIdentity(currentUser)) return;
+    const activeUser = currentUser;
     serverConfirmedClientUpdatedAtMs.clear();
 
     if (briefsLoadingEl) briefsLoadingEl.classList.remove('hidden');
     if (briefsErrorEl) briefsErrorEl.classList.add('hidden');
     if (briefsEmptyEl) briefsEmptyEl.classList.add('hidden');
 
+    const rawEmail = activeUser.email.trim();
+    const normalizedEmail = activeUser.email.toLowerCase().trim();
     const briefsCol = collection(db, 'briefs');
-    const q = query(briefsCol, where('clientUid', '==', currentUser.uid));
 
-    briefsUnsub = onSnapshot(
-      q,
-      (snap) => {
-        if (briefsLoadingEl) briefsLoadingEl.classList.add('hidden');
-        const prevMap = new Map(briefs.map((b) => [b.id, b]));
-        const items: BriefRecord[] = [];
-        snap.forEach((docSnap) => {
-          const d = docSnap.data();
-          if (d.clientDeletedAt) return;
-          const docRecord = d as Record<string, unknown>;
-          if (!isClientRecordOwner(docRecord, currentUser)) return;
+    const sourceQueries: Array<{
+      key: string;
+      primary: boolean;
+      q: ReturnType<typeof query>;
+    }> = [
+      {
+        key: 'clientEmail',
+        primary: true,
+        q: query(briefsCol, where('clientEmail', '==', normalizedEmail)),
+      },
+      {
+        key: 'clientEmailLower',
+        primary: false,
+        q: query(briefsCol, where('clientEmailLower', '==', normalizedEmail)),
+      },
+      {
+        key: 'clientUid',
+        primary: false,
+        q: query(briefsCol, where('clientUid', '==', activeUser.uid)),
+      },
+      {
+        key: 'userId',
+        primary: false,
+        q: query(briefsCol, where('userId', '==', activeUser.uid)),
+      },
+    ];
+    if (rawEmail && rawEmail !== normalizedEmail) {
+      sourceQueries.push({
+        key: 'clientEmailRaw',
+        primary: false,
+        q: query(briefsCol, where('clientEmail', '==', rawEmail)),
+      });
+    }
 
-          const updatedAtTs = (d.updatedAt as Timestamp | null) || null;
-          const updatedAtMs =
-            updatedAtTs && typeof updatedAtTs.toMillis === 'function' ? updatedAtTs.toMillis() : 0;
-          if (!snap.metadata.fromCache && updatedAtMs > 0) {
-            serverConfirmedClientUpdatedAtMs.set(docSnap.id, updatedAtMs);
-          } else if (snap.metadata.fromCache) {
-            const lastServerMs = serverConfirmedClientUpdatedAtMs.get(docSnap.id);
-            const existing = prevMap.get(docSnap.id);
-            if (lastServerMs && updatedAtMs < lastServerMs && existing) {
-              items.push(existing);
-              return;
-            }
+    const docsBySource = new Map<
+      string,
+      Map<string, { docSnap: QueryDocumentSnapshot<DocumentData>; fromCache: boolean }>
+    >();
+    const settledSources = new Set<string>();
+    const erroredSources = new Set<string>();
+    const claimedBriefIdsAttempted = new Set<string>();
+
+    const reconcileBriefsFromListeners = (): void => {
+      if (briefsLoadingEl && (settledSources.has('clientEmail') || settledSources.size === sourceQueries.length)) {
+        briefsLoadingEl.classList.add('hidden');
+      }
+
+      const prevMap = new Map(briefs.map((b) => [b.id, b]));
+      const mergedDocs = new Map<
+        string,
+        { docSnap: QueryDocumentSnapshot<DocumentData>; fromCache: boolean }
+      >();
+
+      docsBySource.forEach((sourceMap) => {
+        sourceMap.forEach((entry, id) => {
+          const existing = mergedDocs.get(id);
+          if (!existing) {
+            mergedDocs.set(id, entry);
+            return;
           }
-
-          const quoteInfo = resolveQuotedPrice(docRecord);
-          items.push({
-            id: docSnap.id,
-            orderNumber: resolveBriefOrderNumber(docSnap.id, docRecord),
-            clientUid: d.clientUid || '',
-            clientName: d.clientName || 'Client',
-            clientEmail: d.clientEmail || '',
-            title: d.title || 'Project Brief',
-            description: d.description || '',
-            serviceCategory: d.serviceCategory || '',
-            printMethod: d.printMethod || '',
-            specs: d.specs || '',
-            numberOfItems: parsePositiveWholeNumber(d.numberOfItems),
-            artworkComplexity: normalizeArtworkComplexity(d.artworkComplexity),
-            deliveryTime: resolveBriefDeliveryTime(docRecord),
-            numberOfRevisions: resolveBriefNumberOfRevisions(docRecord),
-            quotedPrice: quoteInfo.amount,
-            currency: quoteInfo.currency,
-            paymentLink: typeof d.paymentLink === 'string' ? d.paymentLink.trim() : '',
-            paid: isOrderPaymentVerified(docRecord),
-            paymentVerified: d.paymentVerified === true,
-            paymentStatus: typeof d.paymentStatus === 'string' ? d.paymentStatus : '',
-            proofApproved: d.proofApproved === true,
-            acceptanceStatus: typeof d.acceptanceStatus === 'string' ? d.acceptanceStatus : (d.proofApproved === true ? 'accepted' : 'pending'),
-            proofApprovedAt: d.proofApprovedAt || null,
-            proofUrl: typeof d.proofUrl === 'string' ? d.proofUrl.trim() : '',
-            proofImageUrl: typeof d.proofImageUrl === 'string' ? d.proofImageUrl.trim() : '',
-            finalFileUrl: typeof d.finalFileUrl === 'string' ? d.finalFileUrl.trim() : '',
-            finalFilesUrl: typeof d.finalFilesUrl === 'string' ? d.finalFilesUrl.trim() : '',
-            revisionFeedback: typeof d.revisionFeedback === 'string' ? d.revisionFeedback : '',
-            revisionNote: typeof d.revisionNote === 'string' ? d.revisionNote : '',
-            status: normalizeBriefStatus(d.status),
-            lastUpdateSummary: d.lastUpdateSummary || 'Brief submitted.',
-            createdAt: d.createdAt || null,
-            startedAt: d.startedAt || null,
-            updatedAt: updatedAtTs,
-            clientDeletedAt: d.clientDeletedAt || null,
-          });
-        });
-
-        // Sort client queries descending by updatedAt
-        items.sort((a, b) => {
-          const tA = a.updatedAt?.toMillis ? a.updatedAt.toMillis() : 0;
-          const tB = b.updatedAt?.toMillis ? b.updatedAt.toMillis() : 0;
-          return tB - tA;
-        });
-
-        briefs = items;
-        updateConnectionBanner(false);
-        renderBriefsList();
-
-        const defaultBrief = briefs.find((brief) => brief.status !== 'Order Completed') || briefs[0];
-        if (selectedBriefId) {
-          const found = briefs.find((b) => b.id === selectedBriefId);
-          if (found) {
-            selectBrief(found.id, pendingFocusChat);
-            pendingFocusChat = false;
-          } else if (defaultBrief) {
-            selectBrief(defaultBrief.id);
-          } else {
-            clearSelectedBriefDetail();
+          if (existing.fromCache && !entry.fromCache) {
+            mergedDocs.set(id, entry);
+            return;
           }
+          const existingUpdated = existing.docSnap.data().updatedAt as Timestamp | null | undefined;
+          const nextUpdated = entry.docSnap.data().updatedAt as Timestamp | null | undefined;
+          const existingMs = existingUpdated?.toMillis ? existingUpdated.toMillis() : 0;
+          const nextMs = nextUpdated?.toMillis ? nextUpdated.toMillis() : 0;
+          if (nextMs > existingMs) {
+            mergedDocs.set(id, entry);
+          }
+        });
+      });
+
+      const items: BriefRecord[] = [];
+      mergedDocs.forEach(({ docSnap, fromCache }) => {
+        const d = docSnap.data();
+        if (d.clientDeletedAt) return;
+        const docRecord = d as Record<string, unknown>;
+        if (!isClientRecordOwner(docRecord, activeUser)) return;
+
+        // Bind unclaimed admin-created briefs to the verified client's UID once synced from server
+        if (
+          !fromCache &&
+          !claimedBriefIdsAttempted.has(docSnap.id) &&
+          ((!d.clientUid && d.clientUid !== activeUser.uid) || !d.userId)
+        ) {
+          const existingClientUid = typeof d.clientUid === 'string' ? d.clientUid.trim() : '';
+          const existingUserId = typeof d.userId === 'string' ? d.userId.trim() : '';
+          if (
+            (!existingClientUid || existingClientUid === activeUser.uid) &&
+            (!existingUserId || existingUserId === activeUser.uid)
+          ) {
+            claimedBriefIdsAttempted.add(docSnap.id);
+            void updateDoc(doc(db, 'briefs', docSnap.id), {
+              clientUid: activeUser.uid,
+              userId: activeUser.uid,
+              clientEmailLower: normalizedEmail,
+              updatedAt: serverTimestamp(),
+            }).catch(() => {
+              // Claim is best-effort enhancement; email-based access continues seamlessly
+            });
+          }
+        }
+
+        const updatedAtTs = (d.updatedAt as Timestamp | null) || null;
+        const updatedAtMs =
+          updatedAtTs && typeof updatedAtTs.toMillis === 'function' ? updatedAtTs.toMillis() : 0;
+        if (!fromCache && updatedAtMs > 0) {
+          serverConfirmedClientUpdatedAtMs.set(docSnap.id, updatedAtMs);
+        } else if (fromCache) {
+          const lastServerMs = serverConfirmedClientUpdatedAtMs.get(docSnap.id);
+          const existing = prevMap.get(docSnap.id);
+          if (lastServerMs && updatedAtMs < lastServerMs && existing) {
+            items.push(existing);
+            return;
+          }
+        }
+
+        const quoteInfo = resolveQuotedPrice(docRecord);
+        items.push({
+          id: docSnap.id,
+          orderNumber: resolveBriefOrderNumber(docSnap.id, docRecord),
+          clientUid: typeof d.clientUid === 'string' && d.clientUid ? d.clientUid : activeUser.uid,
+          clientName: d.clientName || 'Client',
+          clientEmail: d.clientEmail || '',
+          title: d.title || 'Project Brief',
+          description: d.description || '',
+          serviceCategory: d.serviceCategory || '',
+          printMethod: d.printMethod || '',
+          specs: d.specs || '',
+          numberOfItems: parsePositiveWholeNumber(d.numberOfItems),
+          artworkComplexity: normalizeArtworkComplexity(d.artworkComplexity),
+          deliveryTime: resolveBriefDeliveryTime(docRecord),
+          numberOfRevisions: resolveBriefNumberOfRevisions(docRecord),
+          quotedPrice: quoteInfo.amount,
+          currency: quoteInfo.currency,
+          paymentLink: typeof d.paymentLink === 'string' ? d.paymentLink.trim() : '',
+          paid: isOrderPaymentVerified(docRecord),
+          paymentVerified: d.paymentVerified === true,
+          paymentStatus: typeof d.paymentStatus === 'string' ? d.paymentStatus : '',
+          proofApproved: d.proofApproved === true,
+          acceptanceStatus:
+            typeof d.acceptanceStatus === 'string'
+              ? d.acceptanceStatus
+              : d.proofApproved === true
+              ? 'accepted'
+              : 'pending',
+          proofApprovedAt: d.proofApprovedAt || null,
+          proofUrl: typeof d.proofUrl === 'string' ? d.proofUrl.trim() : '',
+          proofImageUrl: typeof d.proofImageUrl === 'string' ? d.proofImageUrl.trim() : '',
+          finalFileUrl: typeof d.finalFileUrl === 'string' ? d.finalFileUrl.trim() : '',
+          finalFilesUrl: typeof d.finalFilesUrl === 'string' ? d.finalFilesUrl.trim() : '',
+          revisionFeedback: typeof d.revisionFeedback === 'string' ? d.revisionFeedback : '',
+          revisionNote: typeof d.revisionNote === 'string' ? d.revisionNote : '',
+          status: normalizeBriefStatus(d.status),
+          lastUpdateSummary: d.lastUpdateSummary || 'Brief submitted.',
+          createdAt: d.createdAt || null,
+          startedAt: d.startedAt || null,
+          updatedAt: updatedAtTs,
+          clientDeletedAt: d.clientDeletedAt || null,
+        });
+      });
+
+      // Sort client queries descending by updatedAt (then createdAt)
+      items.sort((a, b) => {
+        const tA = a.updatedAt?.toMillis ? a.updatedAt.toMillis() : a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+        const tB = b.updatedAt?.toMillis ? b.updatedAt.toMillis() : b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+        return tB - tA;
+      });
+
+      briefs = items;
+      if (briefsErrorEl && settledSources.has('clientEmail')) {
+        briefsErrorEl.classList.add('hidden');
+      }
+      updateConnectionBanner(false);
+      renderBriefsList();
+
+      const defaultBrief = briefs.find((brief) => brief.status !== 'Order Completed') || briefs[0];
+      if (selectedBriefId) {
+        const found = briefs.find((b) => b.id === selectedBriefId);
+        if (found) {
+          selectBrief(found.id, pendingFocusChat);
+          pendingFocusChat = false;
         } else if (defaultBrief) {
           selectBrief(defaultBrief.id);
         } else {
           clearSelectedBriefDetail();
         }
-      },
-      (error) => {
-        if (briefsLoadingEl) briefsLoadingEl.classList.add('hidden');
-        if (briefsErrorEl) {
-          briefsErrorEl.classList.remove('hidden');
-          briefsErrorEl.textContent =
-            'Unable to load briefs right now. Please check your connection or retry sync.';
-        }
-        updateConnectionBanner(true, 'Unable to sync your briefs right now. Click Retry Sync when ready.');
-        logSnapshotErrorSafely(error, OperationType.LIST, 'briefs');
+      } else if (defaultBrief) {
+        selectBrief(defaultBrief.id);
+      } else {
+        clearSelectedBriefDetail();
       }
+    };
+
+    const unsubs = sourceQueries.map(({ key, primary, q }) =>
+      onSnapshot(
+        q,
+        (snap) => {
+          const sourceMap = new Map<
+            string,
+            { docSnap: QueryDocumentSnapshot<DocumentData>; fromCache: boolean }
+          >();
+          snap.forEach((docSnap) => {
+            sourceMap.set(docSnap.id, { docSnap, fromCache: snap.metadata.fromCache });
+          });
+          docsBySource.set(key, sourceMap);
+          settledSources.add(key);
+          erroredSources.delete(key);
+          reconcileBriefsFromListeners();
+        },
+        (error) => {
+          erroredSources.add(key);
+          settledSources.add(key);
+          if (primary || erroredSources.size === sourceQueries.length) {
+            if (briefsLoadingEl) briefsLoadingEl.classList.add('hidden');
+            if (briefsErrorEl) {
+              briefsErrorEl.classList.remove('hidden');
+              briefsErrorEl.textContent =
+                'Unable to load briefs right now. Please check your connection or retry sync.';
+            }
+            updateConnectionBanner(
+              true,
+              'Unable to sync your briefs right now. Click Retry Sync when ready.'
+            );
+            logSnapshotErrorSafely(error, OperationType.LIST, `briefs(${key})`);
+          }
+        }
+      )
     );
+
+    briefsUnsub = () => {
+      unsubs.forEach((u) => u());
+    };
   }
 
   function renderBriefsList(): void {
@@ -3182,7 +3332,7 @@ function initClientPortalDashboard(): void {
     clientEditBriefForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       const brief = briefs.find((item) => item.id === selectedBriefId);
-      if (!brief || !currentUser || brief.clientUid !== currentUser.uid) return;
+      if (!brief || !currentUser || !isClientRecordOwner(brief, currentUser)) return;
       if (!clientEditBriefForm.reportValidity()) return;
 
       const itemsCheck = validateNumberOfItemsInput(clientEditBriefItems);
@@ -3229,7 +3379,7 @@ function initClientPortalDashboard(): void {
         await emitPortalNotification({
           briefId: brief.id,
           briefTitle: title,
-          clientUid: brief.clientUid,
+          clientUid: currentUser.uid,
           actorRole: 'client',
           recipientRole: 'admin',
           recipientUid: 'studio_admin',
@@ -3269,7 +3419,7 @@ function initClientPortalDashboard(): void {
   if (clientDeleteBriefBtn) {
     clientDeleteBriefBtn.addEventListener('click', async () => {
       const brief = briefs.find((item) => item.id === selectedBriefId);
-      if (!brief || !currentUser || brief.clientUid !== currentUser.uid || clientDeleteBriefBtn.disabled) return;
+      if (!brief || !currentUser || !isClientRecordOwner(brief, currentUser) || clientDeleteBriefBtn.disabled) return;
       const confirmed = window.confirm(
         'Delete this brief from your order list? You can do this only within 2 hours while the studio has not started production. The studio will retain an archived record.'
       );
@@ -3290,7 +3440,7 @@ function initClientPortalDashboard(): void {
         await emitPortalNotification({
           briefId: brief.id,
           briefTitle: brief.title,
-          clientUid: brief.clientUid,
+          clientUid: currentUser.uid,
           actorRole: 'client',
           recipientRole: 'admin',
           recipientUid: 'studio_admin',
@@ -3370,7 +3520,6 @@ function initClientPortalDashboard(): void {
     const filesCol = collection(db, 'briefs', brief.id, 'files');
     const delivQuery = query(
       filesCol,
-      where('clientUid', '==', currentUser.uid),
       where('category', '==', 'deliverable')
     );
 
@@ -3455,7 +3604,6 @@ function initClientPortalDashboard(): void {
     const filesCol = collection(db, 'briefs', brief.id, 'files');
     const refFilesQuery = query(
       filesCol,
-      where('clientUid', '==', currentUser.uid),
       where('category', '==', 'reference')
     );
 
@@ -3496,7 +3644,6 @@ function initClientPortalDashboard(): void {
     // 1B. Watermarked Proof Preview Listener (proof_preview docs only; NEVER raw deliverables)
     const proofPreviewQuery = query(
       filesCol,
-      where('clientUid', '==', currentUser.uid),
       where('category', '==', 'proof_preview')
     );
 
@@ -3533,7 +3680,7 @@ function initClientPortalDashboard(): void {
     // 2. Real-Time Messages Subcollection Listener (incremental docChanges append)
     let initialMessagesSnapshotDone = false;
     const msgsCol = collection(db, 'briefs', brief.id, 'messages');
-    const msgsQuery = query(msgsCol, where('clientUid', '==', currentUser.uid));
+    const msgsQuery = query(msgsCol);
 
     messagesUnsub = onSnapshot(
       msgsQuery,
@@ -4505,7 +4652,7 @@ function initClientPortalDashboard(): void {
       if (revFile) {
         const uploadRes = await uploadFileToPortalStorage(
           revFile,
-          brief.clientUid,
+          activeUser.uid,
           brief.id,
           'reference'
         );
@@ -4514,7 +4661,7 @@ function initClientPortalDashboard(): void {
         const fileId = generateSafeId('file');
         await setDoc(doc(db, 'briefs', brief.id, 'files', fileId), {
           briefId: brief.id,
-          clientUid: brief.clientUid,
+          clientUid: activeUser.uid,
           uploadedByUid: activeUser.uid,
           uploadedByRole: 'client',
           category: 'reference',
@@ -4535,7 +4682,7 @@ function initClientPortalDashboard(): void {
       });
       batch.set(doc(db, 'briefs', brief.id, 'messages', msgId), {
         briefId: brief.id,
-        clientUid: brief.clientUid,
+        clientUid: activeUser.uid,
         senderUid: activeUser.uid,
         senderName: (activeUser.displayName || 'Client').slice(0, 120),
         senderRole: 'client',
@@ -4550,7 +4697,7 @@ function initClientPortalDashboard(): void {
       await emitPortalNotification({
         briefId: brief.id,
         briefTitle: brief.title,
-        clientUid: brief.clientUid,
+        clientUid: activeUser.uid,
         actorRole: 'client',
         recipientRole: 'admin',
         recipientUid: 'studio_admin',
@@ -4680,7 +4827,7 @@ function initClientPortalDashboard(): void {
         const fileId = generateSafeId('file');
         await setDoc(doc(db, 'briefs', brief.id, 'files', fileId), {
           briefId: brief.id,
-          clientUid: brief.clientUid,
+          clientUid: activeUser.uid,
           uploadedByUid: activeUser.uid,
           uploadedByRole: 'client',
           category: 'reference',
@@ -4701,7 +4848,7 @@ function initClientPortalDashboard(): void {
       });
       batch.set(doc(db, 'briefs', brief.id, 'messages', msgId), {
         briefId: brief.id,
-        clientUid: brief.clientUid,
+        clientUid: activeUser.uid,
         senderUid: activeUser.uid,
         senderName: (activeUser.displayName || 'Client').slice(0, 120),
         senderRole: 'client',
@@ -4716,7 +4863,7 @@ function initClientPortalDashboard(): void {
       await emitPortalNotification({
         briefId: brief.id,
         briefTitle: brief.title,
-        clientUid: brief.clientUid,
+        clientUid: activeUser.uid,
         actorRole: 'client',
         recipientRole: 'admin',
         recipientUid: 'studio_admin',
@@ -4804,7 +4951,7 @@ function initClientPortalDashboard(): void {
       });
       batch.set(doc(db, 'briefs', brief.id, 'messages', msgId), {
         briefId: brief.id,
-        clientUid: brief.clientUid,
+        clientUid: activeUser.uid,
         senderUid: activeUser.uid,
         senderName: (activeUser.displayName || 'Client').slice(0, 120),
         senderRole: 'client',
@@ -4823,7 +4970,7 @@ function initClientPortalDashboard(): void {
       await emitPortalNotification({
         briefId: brief.id,
         briefTitle: brief.title,
-        clientUid: brief.clientUid,
+        clientUid: activeUser.uid,
         actorRole: 'client',
         recipientRole: 'admin',
         recipientUid: 'studio_admin',
@@ -5193,7 +5340,7 @@ function initClientPortalDashboard(): void {
         activeUser.email?.trim().split('@')[0] ||
         'Client'
       ).slice(0, 120);
-      const clientEmail = (activeUser.email || '').trim().slice(0, 180);
+      const clientEmail = (activeUser.email || '').trim().toLowerCase().slice(0, 180);
       const desc = descInput?.value.trim() || '';
       const service = serviceSelect?.value.trim() || '';
       const itemsVal = modalOrderFields.validateItems();
@@ -5426,7 +5573,7 @@ function initClientPortalDashboard(): void {
     if (!currentUser) return;
 
     const reviewsCol = collection(db, 'briefs', brief.id, 'reviews');
-    const q = query(reviewsCol, where('clientUid', '==', currentUser.uid));
+    const q = query(reviewsCol);
 
     reviewsUnsub = onSnapshot(
       q,
@@ -5627,7 +5774,7 @@ function initClientPortalDashboard(): void {
         await emitPortalNotification({
           briefId: brief.id,
           briefTitle: brief.title,
-          clientUid: brief.clientUid,
+          clientUid: currentUser.uid,
           actorRole: 'client',
           recipientRole: 'admin',
           recipientUid: 'studio_admin',
@@ -5743,7 +5890,7 @@ function initClientPortalDashboard(): void {
           try {
             const uploaded = await uploadFileToPortalStorage(
               attachedFile,
-              brief.clientUid,
+              currentUser.uid,
               brief.id,
               'reference'
             );
@@ -5753,7 +5900,7 @@ function initClientPortalDashboard(): void {
             const fileId = generateSafeId('file');
             await setDoc(doc(db, 'briefs', brief.id, 'files', fileId), {
               briefId: brief.id,
-              clientUid: brief.clientUid,
+              clientUid: currentUser.uid,
               uploadedByUid: currentUser.uid,
               uploadedByRole: 'client',
               category: 'reference',
@@ -5793,7 +5940,7 @@ function initClientPortalDashboard(): void {
         const msgId = generateSafeId('msg');
         await setDoc(doc(db, 'briefs', brief.id, 'messages', msgId), {
           briefId: brief.id,
-          clientUid: brief.clientUid,
+          clientUid: currentUser.uid,
           senderUid: currentUser.uid,
           senderName,
           senderRole: 'client',
@@ -5838,7 +5985,7 @@ function initClientPortalDashboard(): void {
           await emitPortalNotification({
             briefId: brief.id,
             briefTitle: brief.title,
-            clientUid: brief.clientUid,
+            clientUid: currentUser.uid,
             actorRole: 'client',
             recipientRole: 'admin',
             recipientUid: 'studio_admin',

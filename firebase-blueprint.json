@@ -33,10 +33,17 @@
       "properties": {
         "clientUid": {
           "type": "string",
-          "description": "Authenticated Firebase UID of the brief owner.",
-          "minLength": 1,
+          "description": "Authenticated Firebase UID of the brief owner (may be empty on admin-created orders prior to client login).",
+          "minLength": 0,
           "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
+          "pattern": "^(?:|[a-zA-Z0-9_\\-\\.:]+)$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Optional user UID alias matching clientUid for cross-panel order queries.",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^(?:|[a-zA-Z0-9_\\-\\.:]+)$"
         },
         "clientName": {
           "type": "string",
@@ -47,7 +54,15 @@
         "clientEmail": {
           "type": "string",
           "format": "email",
-          "description": "Verified email address of the authenticated client.",
+          "description": "Verified email address of the authenticated client (stored lowercase for matching).",
+          "minLength": 3,
+          "maxLength": 180,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "clientEmailLower": {
+          "type": "string",
+          "format": "email",
+          "description": "Normalized lowercase verified email address of the client.",
           "minLength": 3,
           "maxLength": 180,
           "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
@@ -279,10 +294,17 @@
         },
         "clientUid": {
           "type": "string",
-          "description": "UID of the client who owns the parent brief.",
-          "minLength": 1,
+          "description": "UID of the client who owns the parent brief (may be empty if unclaimed).",
+          "minLength": 0,
           "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
+          "pattern": "^(?:|[a-zA-Z0-9_\\-\\.:]+)$"
+        },
+        "clientEmailLower": {
+          "type": "string",
+          "format": "email",
+          "description": "Optional normalized lowercase email of the parent brief owner.",
+          "minLength": 3,
+          "maxLength": 180
         },
         "uploadedByUid": {
           "type": "string",
@@ -363,10 +385,17 @@
         },
         "clientUid": {
           "type": "string",
-          "description": "UID of the client who owns the parent brief.",
-          "minLength": 1,
+          "description": "UID of the client who owns the parent brief (may be empty if unclaimed).",
+          "minLength": 0,
           "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
+          "pattern": "^(?:|[a-zA-Z0-9_\\-\\.:]+)$"
+        },
+        "clientEmailLower": {
+          "type": "string",
+          "format": "email",
+          "description": "Optional normalized lowercase email of the parent brief owner.",
+          "minLength": 3,
+          "maxLength": 180
         },
         "senderUid": {
           "type": "string",
@@ -445,7 +474,14 @@
           "description": "Authenticated Firebase UID of the brief owner.",
           "minLength": 1,
           "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
+          "pattern": "^[a-zA-Z0-9_\\-\\.:]+$"
+        },
+        "clientEmailLower": {
+          "type": "string",
+          "format": "email",
+          "description": "Optional normalized lowercase email of the brief owner.",
+          "minLength": 3,
+          "maxLength": 180
         },
         "clientName": {
           "type": "string",

@@ -13,7 +13,9 @@ export interface ClientIdentity {
 
 export interface ClientBriefOwnershipFields {
   clientUid?: unknown;
+  userId?: unknown;
   clientEmail?: unknown;
+  clientEmailLower?: unknown;
 }
 
 export interface ClientBriefWorkflowFields {
@@ -132,10 +134,26 @@ export function isClientRecordOwner(
   user: ClientIdentity | null | undefined
 ): boolean {
   if (!record || !isVerifiedClientIdentity(user)) return false;
-  const recordUid = typeof record.clientUid === 'string' ? record.clientUid.trim() : '';
-  const recordEmail = typeof record.clientEmail === 'string' ? record.clientEmail.trim().toLowerCase() : '';
   const userEmail = user.email.trim().toLowerCase();
-  return recordUid === user.uid && recordEmail.length > 0 && recordEmail === userEmail;
+  const recordEmailLower =
+    typeof record.clientEmailLower === 'string'
+      ? record.clientEmailLower.trim().toLowerCase()
+      : '';
+  const recordEmail =
+    typeof record.clientEmail === 'string'
+      ? record.clientEmail.trim().toLowerCase()
+      : '';
+  const effectiveRecordEmail = recordEmailLower || recordEmail;
+  if (effectiveRecordEmail.length === 0 || effectiveRecordEmail !== userEmail) {
+    return false;
+  }
+
+  const recordUid = typeof record.clientUid === 'string' ? record.clientUid.trim() : '';
+  const recordUserId = typeof record.userId === 'string' ? record.userId.trim() : '';
+  if (recordUid === user.uid || recordUserId === user.uid) {
+    return true;
+  }
+  return effectiveRecordEmail === userEmail;
 }
 
 export function isValidExternalHttpsUrl(value: unknown): value is string {

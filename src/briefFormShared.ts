@@ -97,17 +97,22 @@ export interface BriefSubmissionFieldsInput {
 export function buildBriefFirestorePayload(
   input: BriefSubmissionFieldsInput
 ): Omit<BriefSubmissionFieldsInput, 'printMethod' | 'specs'> & {
+  userId: string;
+  clientEmailLower: string;
   printMethod: string;
   specs: string;
   status: 'Brief Submitted';
   lastUpdateSummary: string;
 } {
+  const safeClientUid = input.clientUid.trim();
   const safeClientName = input.clientName.trim().slice(0, 120) || 'Client';
-  const safeClientEmail = input.clientEmail.trim().slice(0, 180);
+  const safeClientEmail = input.clientEmail.trim().toLowerCase().slice(0, 180);
   return {
-    clientUid: input.clientUid.trim(),
+    clientUid: safeClientUid,
+    userId: safeClientUid,
     clientName: safeClientName,
     clientEmail: safeClientEmail,
+    clientEmailLower: safeClientEmail,
     title: input.title.trim().slice(0, 160),
     description: input.description.trim().slice(0, 3000),
     serviceCategory: input.serviceCategory.trim().slice(0, 120),

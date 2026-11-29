@@ -1121,7 +1121,7 @@ function renderWorkbenchBrief(brief: AdminBrief): void {
     wbClientEmailLink.href = `mailto:${brief.clientEmail}`;
     wbClientEmailLink.textContent = brief.clientEmail;
   }
-  if (wbClientUid) wbClientUid.textContent = brief.clientUid;
+  if (wbClientUid) wbClientUid.textContent = brief.clientUid || 'Pending client login';
   if (wbServiceCategory) wbServiceCategory.textContent = brief.serviceCategory;
   if (wbPrintMethod) wbPrintMethod.textContent = brief.printMethod || 'Standard';
   if (wbItemsCount) {
@@ -1493,7 +1493,7 @@ async function emitClientNotification(params: {
   title: string;
   body: string;
 }): Promise<void> {
-  if (!currentUser) return;
+  if (!currentUser || !params.clientUid) return;
   const notifId = generateSafeId('notif');
   await setDoc(doc(db, 'notifications', notifId), {
     briefId: params.briefId,
@@ -1635,7 +1635,7 @@ adminUploadDeliverableBtn?.addEventListener('click', async () => {
 
   try {
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 200);
-    const storagePath = `briefs/${brief.clientUid}/${brief.id}/deliverables/${safeName}`;
+    const storagePath = `briefs/${brief.clientUid || 'unclaimed'}/${brief.id}/deliverables/${safeName}`;
     const fileRef = storageRef(storage, storagePath);
 
     await uploadBytes(fileRef, file, {
@@ -1730,7 +1730,7 @@ adminProofUploadBtn?.addEventListener('click', async () => {
   try {
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 180);
     // Stored under /deliverables/proof_* so it satisfies storage.rules without extra rule deployment
-    const storagePath = `briefs/${brief.clientUid}/${brief.id}/deliverables/proof_${Date.now()}_${safeName}`;
+    const storagePath = `briefs/${brief.clientUid || 'unclaimed'}/${brief.id}/deliverables/proof_${Date.now()}_${safeName}`;
     const fileRef = storageRef(storage, storagePath);
 
     await uploadBytes(fileRef, file, {
@@ -1985,7 +1985,7 @@ adminMessageForm?.addEventListener('submit', async (e) => {
   if (attachedFile) {
     try {
       const safeName = attachedFile.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 180);
-      const storagePath = `briefs/${brief.clientUid}/${brief.id}/reference/${Date.now()}_${safeName}`;
+      const storagePath = `briefs/${brief.clientUid || 'unclaimed'}/${brief.id}/reference/${Date.now()}_${safeName}`;
       const fileRef = storageRef(storage, storagePath);
       await uploadBytes(fileRef, attachedFile, {
         contentType: attachedFile.type || 'application/octet-stream',
