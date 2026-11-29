@@ -78,8 +78,10 @@ service cloud.firestore {
 
     function isValidPaymentStatus(paymentStatus) {
       return paymentStatus is string && (
-        paymentStatus == 'unpaid' ||
+        paymentStatus == 'none' ||
         paymentStatus == 'pending' ||
+        paymentStatus == 'verified' ||
+        paymentStatus == 'unpaid' ||
         paymentStatus == 'paid' ||
         paymentStatus == 'refunded'
       );

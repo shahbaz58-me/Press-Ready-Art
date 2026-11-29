@@ -1306,10 +1306,10 @@ adminStatusForm?.addEventListener('submit', async (e) => {
     const batch = writeBatch(db);
     const briefRef = doc(db, 'briefs', brief.id);
     const nextPaymentStatus = targetPaid
-      ? 'paid'
+      ? 'verified'
       : targetStatus === 'Payment Pending' || Boolean(targetPaymentLink)
       ? 'pending'
-      : 'unpaid';
+      : 'none';
 
     const updatePayload: Record<string, unknown> = {
       status: targetStatus,
@@ -1438,7 +1438,7 @@ verifyPaymentQuickBtn?.addEventListener('click', async () => {
       paymentLink: '',
       paid: true,
       paymentVerified: true,
-      paymentStatus: 'paid',
+      paymentStatus: 'verified',
       paymentVerifiedAt: serverTimestamp(),
       paymentVerifiedBy: (currentUser.email || currentUser.uid).slice(0, 180),
       lastUpdateSummary: summary,

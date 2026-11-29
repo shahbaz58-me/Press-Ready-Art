@@ -200,23 +200,15 @@ export function isOrderPaymentVerified(
   docData:
     | Pick<
         ClientBriefWorkflowFields,
-        'paid' | 'paymentVerified' | 'paymentConfirmed' | 'isPaid' | 'paymentStatus'
+        'paymentStatus'
       >
     | null
     | undefined
 ): boolean {
   if (!docData) return false;
-  const normalizedPayStatus =
+  const payStatus =
     typeof docData.paymentStatus === 'string' ? docData.paymentStatus.trim().toLowerCase() : '';
-  return (
-    docData.paid === true ||
-    docData.paymentVerified === true ||
-    docData.paymentConfirmed === true ||
-    docData.isPaid === true ||
-    normalizedPayStatus === 'paid' ||
-    normalizedPayStatus === 'verified' ||
-    normalizedPayStatus === 'confirmed'
-  );
+  return payStatus === 'verified' || payStatus === 'paid' || payStatus === 'confirmed';
 }
 
 export type CanonicalWorkflowStatus =

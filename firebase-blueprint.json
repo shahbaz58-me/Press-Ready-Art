@@ -129,8 +129,8 @@
         },
         "paymentStatus": {
           "type": "string",
-          "description": "Admin-controlled payment lifecycle state.",
-          "enum": ["unpaid", "pending", "paid", "refunded"]
+          "description": "Authoritative studio payment status ('none', 'pending', 'verified').",
+          "enum": ["none", "pending", "verified"]
         },
         "paymentVerifiedAt": {
           "type": "string",

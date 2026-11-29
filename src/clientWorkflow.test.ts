@@ -195,10 +195,9 @@ test('quote and payment verification helpers never mark unpaid orders as paid', 
   assert.equal(quoted.currency, 'USD');
   assert.equal(quoted.formatted, '$145.50');
 
-  assert.equal(isOrderPaymentVerified({ paid: false, paymentVerified: false, paymentStatus: 'pending' }), false);
-  assert.equal(isOrderPaymentVerified({ paid: true }), true);
-  assert.equal(isOrderPaymentVerified({ paymentVerified: true }), true);
-  assert.equal(isOrderPaymentVerified({ paymentStatus: 'paid' }), true);
+  assert.equal(isOrderPaymentVerified({ paymentStatus: 'pending' }), false);
+  assert.equal(isOrderPaymentVerified({ paymentStatus: 'none' }), false);
+  assert.equal(isOrderPaymentVerified({ paymentStatus: 'verified' }), true);
 
   assert.equal(
     shouldShowQuotePaymentPanel({
@@ -221,7 +220,7 @@ test('quote and payment verification helpers never mark unpaid orders as paid', 
       status: 'Order In Progress',
       quotedPrice: 150,
       paymentLink: 'https://checkout.stripe.com/pay/1',
-      paid: true,
+      paymentStatus: 'verified',
     }),
     false
   );
@@ -232,13 +231,13 @@ test('final files require BOTH payment verification and delivery acceptance', ()
   const proofUrl = 'https://storage.googleapis.com/round-benefit-5zp2g.appspot.com/proof.png';
 
   const matrix = [
-    { status: 'Order Delivered', paid: false, proofApproved: false, expected: false },
-    { status: 'Ready for Review', paid: true, proofApproved: false, expected: false },
-    { status: 'Order Completed', paid: false, proofApproved: true, expected: false },
-    { status: 'Files Delivered', paid: false, proofApproved: true, expected: false },
-    { status: 'Order Completed', paid: true, proofApproved: true, expected: true },
-    { status: 'Files Delivered', paymentVerified: true, proofApproved: false, expected: true },
-    { status: 'Order Completed', paymentStatus: 'paid', proofApproved: false, expected: true },
+    { status: 'Order Delivered', paymentStatus: 'none', proofApproved: false, expected: false },
+    { status: 'Ready for Review', paymentStatus: 'verified', proofApproved: false, expected: false },
+    { status: 'Order Completed', paymentStatus: 'none', proofApproved: true, expected: false },
+    { status: 'Files Delivered', paymentStatus: 'none', proofApproved: true, expected: false },
+    { status: 'Order Completed', paymentStatus: 'verified', proofApproved: true, expected: true },
+    { status: 'Files Delivered', paymentStatus: 'verified', proofApproved: false, expected: true },
+    { status: 'Order Completed', paymentStatus: 'verified', proofApproved: false, expected: true },
   ];
 
   for (const row of matrix) {
@@ -757,17 +756,15 @@ test('status normalization handles aliases, casing, and separates Order Status f
   assert.equal(normalizeWorkflowStatus('ready-for-review'), 'Ready for Review');
   assert.equal(normalizeWorkflowStatus('completed'), 'Order Completed');
 
-  assert.equal(isOrderPaymentVerified({ paymentStatus: 'PAID' }), true);
-  assert.equal(isOrderPaymentVerified({ paymentConfirmed: true }), true);
-  assert.equal(isOrderPaymentVerified({ isPaid: true }), true);
-  assert.equal(isOrderPaymentVerified({ paid: false, paymentStatus: 'pending' }), false);
+  assert.equal(isOrderPaymentVerified({ paymentStatus: 'verified' }), true);
+  assert.equal(isOrderPaymentVerified({ paymentStatus: 'pending' }), false);
+  assert.equal(isOrderPaymentVerified({ paymentStatus: 'none' }), false);
 
   const pendingCard = resolvePaymentBadgeState({
     status: 'Order In Progress',
     paymentStatus: 'pending',
     quotedPrice: 50,
     paymentLink: 'https://pay.payoneer.com/demo',
-    paid: false,
   });
   assert.equal(pendingCard.verified, false);
   assert.equal(pendingCard.showCard, true);
@@ -775,10 +772,9 @@ test('status normalization handles aliases, casing, and separates Order Status f
 
   const quoteOnlyCard = resolvePaymentBadgeState({
     status: 'Quote Ready',
-    paymentStatus: 'unpaid',
+    paymentStatus: 'none',
     quotedPrice: 50,
     paymentLink: '',
-    paid: false,
   });
   assert.equal(quoteOnlyCard.verified, false);
   assert.equal(quoteOnlyCard.showCard, true);
@@ -786,11 +782,9 @@ test('status normalization handles aliases, casing, and separates Order Status f
 
   const verifiedCard = resolvePaymentBadgeState({
     status: 'Order In Progress',
-    paymentStatus: 'paid',
-    paymentVerified: true,
-    paid: true,
+    paymentStatus: 'verified',
     quotedPrice: 50,
-    paymentLink: 'https://pay.payoneer.com/demo',
+    paymentLink: '',
   });
   assert.equal(verifiedCard.verified, true);
   assert.equal(verifiedCard.showCard, false);
