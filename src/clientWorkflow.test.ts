@@ -544,12 +544,11 @@ test('optional reference upload failure does not fail saved brief, and owner/adm
   assert.match(portalSrc, /catch \(storageErr\)\s*\{[\s\S]*?storageWarning =/);
   assert.match(portalSrc, /catch \(fileErr\)\s*\{[\s\S]*?modalStorageWarning =/);
 
-  // Owner visibility: client portal subscribes in real time to /briefs by normalized lowercase clientEmail + fallbacks
+  // Owner visibility: client portal subscribes in real time to /briefs explicitly filtered by normalized lowercase clientEmail
   assert.match(portalSrc, /const normalizedEmail = activeUser\.email\.toLowerCase\(\)\.trim\(\);/);
-  assert.match(portalSrc, /q:\s*query\(briefsCol,\s*where\('clientEmail',\s*'==',\s*normalizedEmail\)\)/);
-  assert.match(portalSrc, /q:\s*query\(briefsCol,\s*where\('clientEmailLower',\s*'==',\s*normalizedEmail\)\)/);
-  assert.match(portalSrc, /q:\s*query\(briefsCol,\s*where\('clientUid',\s*'==',\s*activeUser\.uid\)\)/);
-  assert.match(portalSrc, /q:\s*query\(briefsCol,\s*where\('userId',\s*'==',\s*activeUser\.uid\)\)/);
+  assert.match(portalSrc, /const q = query\(briefsCol,\s*where\('clientEmail',\s*'==',\s*normalizedEmail\)\);/);
+  assert.equal(portalSrc.includes("where('userId'"), false);
+  assert.equal(portalSrc.includes("where('clientEmailLower'"), false);
   assert.match(portalSrc, /onSnapshot\(/);
   assert.match(portalSrc, /if \(!isClientRecordOwner\(docRecord,\s*activeUser\)\) return;/);
 
@@ -891,25 +890,46 @@ test('Your Orders real-time sync supports normalized lowercase clientEmail and a
   const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
   const firestoreRules = fs.readFileSync(path.join(WORKSPACE_ROOT, 'firestore.rules'), 'utf8');
   const blueprint = JSON.parse(fs.readFileSync(path.join(WORKSPACE_ROOT, 'firebase-blueprint.json'), 'utf8')) as {
-    entities?: { Brief?: { properties?: Record<string, unknown> } };
+    entities?: {
+      Brief?: { properties?: Record<string, unknown> };
+      BriefMessage?: { properties?: Record<string, unknown> };
+    };
   };
 
   assert.ok(blueprint.entities?.Brief?.properties?.userId);
   assert.ok(blueprint.entities?.Brief?.properties?.clientEmailLower);
+  assert.ok(blueprint.entities?.BriefMessage?.properties?.clientEmail);
 
-  // Outstanding payment lookup checks normalized clientEmail before falling back to UID
+  // Outstanding payment lookup filters explicitly by normalized clientEmail + status
   assert.match(
     portalSrc,
-    /query\(briefsCol,\s*where\('clientEmail',\s*'==',\s*normalizedEmail\),\s*where\('status',\s*'==',\s*'Payment Pending'\)\)/
+    /query\(\s*briefsCol,\s*where\('clientEmail',\s*'==',\s*normalizedEmail\),\s*where\('status',\s*'==',\s*'Payment Pending'\)\s*\)/
   );
+
+  // Every client message write includes lowercase clientEmail for direct rule evaluation
+  const messageWriteMatches = portalSrc.match(/collection|doc\(db,\s*'briefs',\s*(?:brief\.id|briefId),\s*'messages',\s*msgId\)[\s\S]*?\}\);/g) || [];
+  const messageSetPayloads = portalSrc.match(/(?:setDoc|batch\.set)\(doc\(db,\s*'briefs',\s*(?:brief\.id|briefId),\s*'messages',\s*msgId\),\s*\{[\s\S]*?\}\);/g) || [];
+  assert.equal(messageSetPayloads.length, 6);
+  for (const payloadBlock of messageSetPayloads) {
+    assert.match(payloadBlock, /clientEmail:/);
+  }
+  assert.ok(messageWriteMatches.length >= 1);
+
+  // Confirm & Accept Delivery only updates allowed client fields and never sets paymentStatus/fee/proofUrl/finalFilesUrl
+  const acceptPayload = buildClientAcceptDeliveryPayload(false) as Record<string, unknown>;
+  for (const protectedField of ['paymentStatus', 'fee', 'quotedPrice', 'proofUrl', 'finalFilesUrl']) {
+    assert.equal(protectedField in acceptPayload, false);
+    assert.equal(protectedField in mixedEmailPayload, false);
+  }
 
   // Subcollection listeners rely on parent brief ownership rather than requiring matching resource clientUid
   assert.equal(portalSrc.includes("where('clientUid', '==', currentUser.uid), where('category'"), false);
 
-  // Firestore rules allow verified email get/list/claim and admin creation on a client's behalf
+  // Firestore rules allow verified email get/list on messages directly and client brief queries by clientEmail
   assert.match(firestoreRules, /function isBriefOwnerDoc\(data\)/);
   assert.match(firestoreRules, /function isParentBriefOwner\(briefId\)/);
   assert.match(firestoreRules, /resource\.data\.clientEmail == request\.auth\.token\.email\.lower\(\)/);
+  assert.match(firestoreRules, /'clientEmail' in resource\.data/);
   assert.match(firestoreRules, /incoming\(\)\.diff\(existing\(\)\)\.affectedKeys\(\)\.hasOnly\(\['clientUid',\s*'userId',\s*'clientEmailLower',\s*'updatedAt'\]\)/);
   assert.match(firestoreRules, /isAdmin\(\) &&\s*\(!\('clientEmailLower' in incoming\(\)\)/);
 });

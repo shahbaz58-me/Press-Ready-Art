@@ -390,6 +390,14 @@
           "maxLength": 128,
           "pattern": "^(?:|[a-zA-Z0-9_\\-\\.:]+)$"
         },
+        "clientEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Normalized lowercase client email copied from the parent order for direct rule evaluation.",
+          "minLength": 3,
+          "maxLength": 180,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
         "clientEmailLower": {
           "type": "string",
           "format": "email",

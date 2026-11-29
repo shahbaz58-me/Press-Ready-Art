@@ -303,6 +303,7 @@ service cloud.firestore {
       data.keys().hasOnly([
         'briefId',
         'clientUid',
+        'clientEmail',
         'clientEmailLower',
         'senderUid',
         'senderName',
@@ -315,6 +316,7 @@ service cloud.firestore {
       ]) &&
       data.briefId is string && data.briefId.size() <= 128 && data.briefId == parentBriefId &&
       isValidOptionalId(data.clientUid) &&
+      (!('clientEmail' in data) || isValidEmailString(data.clientEmail)) &&
       (!('clientEmailLower' in data) || isValidEmailString(data.clientEmailLower)) &&
       isValidId(data.senderUid) && data.senderUid == request.auth.uid &&
       data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 120 &&
@@ -789,14 +791,16 @@ service cloud.firestore {
       // Subcollection 2B: /briefs/{briefId}/messages/{messageId}
       match /messages/{messageId} {
         allow get: if isVerifiedUser() && isValidId(briefId) && isValidId(messageId) && (
+          isAdmin() ||
+          (hasVerifiedEmail() && ('clientEmail' in existing()) && existing().clientEmail is string && existing().clientEmail.lower() == request.auth.token.email.lower()) ||
           existing().clientUid == request.auth.uid ||
-          isParentBriefOwner(briefId) ||
-          isAdmin()
+          isParentBriefOwner(briefId)
         );
         allow list: if isVerifiedUser() && (
+          isAdmin() ||
+          (hasVerifiedEmail() && ('clientEmail' in resource.data) && resource.data.clientEmail is string && resource.data.clientEmail.lower() == request.auth.token.email.lower()) ||
           resource.data.clientUid == request.auth.uid ||
-          isParentBriefOwner(briefId) ||
-          isAdmin()
+          isParentBriefOwner(briefId)
         );
 
         allow create: if isVerifiedUser() &&
@@ -807,6 +811,8 @@ service cloud.firestore {
             (
               incoming().senderRole == 'client' &&
               incoming().clientUid == request.auth.uid &&
+              hasVerifiedEmail() &&
+              (!('clientEmail' in incoming()) || incoming().clientEmail.lower() == request.auth.token.email.lower()) &&
               isParentBriefOwner(briefId) &&
               !('clientDeletedAt' in get(/databases/$(database)/documents/briefs/$(briefId)).data) && (
                 (
