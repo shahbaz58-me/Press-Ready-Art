@@ -907,8 +907,8 @@ test('Your Orders real-time sync supports normalized lowercase clientEmail and a
   );
 
   // Every client message write includes lowercase clientEmail for direct rule evaluation
-  const messageWriteMatches = portalSrc.match(/collection|doc\(db,\s*'briefs',\s*(?:brief\.id|briefId),\s*'messages',\s*msgId\)[\s\S]*?\}\);/g) || [];
-  const messageSetPayloads = portalSrc.match(/(?:setDoc|batch\.set)\(doc\(db,\s*'briefs',\s*(?:brief\.id|briefId),\s*'messages',\s*msgId\),\s*\{[\s\S]*?\}\);/g) || [];
+  const messageWriteMatches = portalSrc.match(/collection|doc\(db,\s*'briefs',\s*(?:brief\.id|briefId|orderId),\s*'messages',\s*msgId\)[\s\S]*?\}\);/g) || [];
+  const messageSetPayloads = portalSrc.match(/(?:setDoc|batch\.set)\(doc\(db,\s*'briefs',\s*(?:brief\.id|briefId|orderId),\s*'messages',\s*msgId\),\s*\{[\s\S]*?\}\);/g) || [];
   assert.equal(messageSetPayloads.length, 6);
   for (const payloadBlock of messageSetPayloads) {
     assert.match(payloadBlock, /clientEmail:/);
@@ -933,3 +933,43 @@ test('Your Orders real-time sync supports normalized lowercase clientEmail and a
   assert.match(firestoreRules, /incoming\(\)\.diff\(existing\(\)\)\.affectedKeys\(\)\.hasOnly\(\['clientUid',\s*'userId',\s*'clientEmailLower',\s*'updatedAt'\]\)/);
   assert.match(firestoreRules, /isAdmin\(\) &&\s*\(!\('clientEmailLower' in incoming\(\)\)/);
 });
+
+test('client subcollection listeners handle empty lists by orderId and Accept Delivery uses isolated updateDoc without admin-locked fields', () => {
+  assert.equal(normalizeWorkflowStatus('Complete'), 'Order Completed');
+  assert.equal(isDeliveryAccepted({ status: 'Complete' }), true);
+  assert.equal(isDeliveryAccepted({ approvalStatus: 'approved' }), true);
+
+  const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
+
+  // Subcollection queries explicitly match briefs/{orderId}/files and briefs/{orderId}/messages
+  assert.match(portalSrc, /const orderId = \(brief\.id \|\| ''\)\.trim\(\);[\s\S]*?collection\(db, 'briefs', orderId, 'files'\)/);
+  assert.match(portalSrc, /const msgsCol = collection\(db, 'briefs', orderId, 'messages'\);/);
+
+  // Both reference files and messages listeners handle snap.empty gracefully without stalling loaders
+  assert.match(portalSrc, /if \(!snap\.empty\)/);
+  assert.match(portalSrc, /if \(snap\.empty\) \{\s*messageNodeMap\.clear\(\);/);
+  assert.match(portalSrc, /querySelector\('\[data-loading-messages\]'\)\?\.remove\(\)/);
+  assert.match(portalSrc, /No reference files uploaded yet\./);
+
+  // selectBrief delegates listener attachment through renderSelectedBriefDetail instead of double-subscribing
+  const selectBriefMatch = portalSrc.match(/function selectBrief\([\s\S]*?\n  \}/);
+  assert.ok(selectBriefMatch);
+  assert.equal(selectBriefMatch[0].includes('subscribeToBriefFilesAndMessages'), false);
+
+  // Confirm & Accept Delivery uses isolated updateDoc on briefs/{orderId} without admin-locked fields
+  const acceptHandlerMatch = portalSrc.match(/acceptModalForm\?\.addEventListener\('submit'[\s\S]*?catch \(err\)/);
+  assert.ok(acceptHandlerMatch);
+  const acceptBlock = acceptHandlerMatch[0];
+  assert.match(acceptBlock, /await updateDoc\(doc\(db, 'briefs', orderId\), \{[\s\S]*?\.\.\.buildClientAcceptDeliveryPayload\(isPaid\),/);
+  assert.equal(acceptBlock.includes('writeBatch('), false);
+  for (const lockedField of ['paymentStatus', 'fee', 'quotedPrice', 'proofUrl', 'finalFilesUrl']) {
+    assert.equal(acceptBlock.includes(`${lockedField}:`), false);
+  }
+
+  // Review snapshot & submission handle errors safely without triggering Tier 2E rejection on Order Completed orders
+  const reviewSubmitMatch = portalSrc.match(/if \(reviewForm\) \{[\s\S]*?finally \{\s*if \(reviewSubmitBtn\)/);
+  assert.ok(reviewSubmitMatch);
+  assert.match(reviewSubmitMatch[0], /if \(brief\.status !== 'Order Completed'\)/);
+  assert.match(reviewSubmitMatch[0], /logSnapshotErrorSafely\(err, OperationType\.WRITE/);
+});
+

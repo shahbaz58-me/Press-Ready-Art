@@ -2909,9 +2909,6 @@ function initClientPortalDashboard(): void {
     renderBriefsList();
     renderSelectedBriefDetail(brief);
 
-    if (previousBriefId !== briefId || subscribedBriefId !== briefId) {
-      subscribeToBriefFilesAndMessages(brief);
-    }
     if (focusChat) {
       focusConversationComposer();
     }
@@ -3373,8 +3370,9 @@ function initClientPortalDashboard(): void {
   }
 
   function syncDeliverablesSubscription(brief: BriefRecord): void {
+    const orderId = (brief.id || '').trim();
     const unlocked = canDownloadFinalFiles(brief);
-    if (!unlocked || !isVerifiedClientIdentity(currentUser) || !isClientRecordOwner(brief, currentUser)) {
+    if (!orderId || !unlocked || !isVerifiedClientIdentity(currentUser) || !isClientRecordOwner(brief, currentUser)) {
       if (deliverablesUnsub) {
         deliverablesUnsub();
         deliverablesUnsub = null;
@@ -3384,7 +3382,7 @@ function initClientPortalDashboard(): void {
       return;
     }
 
-    if (subscribedDeliverablesBriefId === brief.id && deliverablesUnsub) {
+    if (subscribedDeliverablesBriefId === orderId && deliverablesUnsub) {
       return;
     }
 
@@ -3393,8 +3391,8 @@ function initClientPortalDashboard(): void {
       deliverablesUnsub = null;
     }
 
-    subscribedDeliverablesBriefId = brief.id;
-    const filesCol = collection(db, 'briefs', brief.id, 'files');
+    subscribedDeliverablesBriefId = orderId;
+    const filesCol = collection(db, 'briefs', orderId, 'files');
     const delivQuery = query(
       filesCol,
       where('category', '==', 'deliverable')
@@ -3460,6 +3458,7 @@ function initClientPortalDashboard(): void {
       messagesUnsub();
       messagesUnsub = null;
     }
+    const orderId = (brief.id || '').trim();
     subscribedBriefId = null;
     subscribedDeliverablesBriefId = null;
     currentDeliverablesList = [];
@@ -3469,16 +3468,26 @@ function initClientPortalDashboard(): void {
     messageNodeMap.clear();
     if (detailFilesErrorEl) detailFilesErrorEl.classList.add('hidden');
     if (detailMessagesErrorEl) detailMessagesErrorEl.classList.add('hidden');
+    if (referenceFilesListEl) {
+      referenceFilesListEl.innerHTML =
+        '<p data-loading-files="true" class="text-xs text-[#567365] py-2"><i class="fa-solid fa-circle-notch fa-spin mr-1.5 text-[#17b978]" aria-hidden="true"></i>Loading reference files...</p>';
+    }
     if (messagesListEl) {
       messagesListEl.innerHTML =
         '<div data-loading-messages="true" class="p-6 text-center text-xs text-[#567365]"><i class="fa-solid fa-circle-notch fa-spin mr-1.5 text-[#17b978]" aria-hidden="true"></i>Loading messages...</div>';
     }
-    if (!isVerifiedClientIdentity(currentUser) || !isClientRecordOwner(brief, currentUser)) return;
+    if (!orderId || !isVerifiedClientIdentity(currentUser) || !isClientRecordOwner(brief, currentUser)) {
+      renderReferenceFilesCollection(referenceFilesListEl, [], 'No reference files uploaded yet.');
+      if (messagesListEl) {
+        messagesListEl.innerHTML = '';
+      }
+      return;
+    }
 
-    subscribedBriefId = brief.id;
+    subscribedBriefId = orderId;
 
-    // 1A. Reference Files Listener (client-accessible reference attachments only)
-    const filesCol = collection(db, 'briefs', brief.id, 'files');
+    // 1A. Reference Files Listener (briefs/{orderId}/files scoped to reference category)
+    const filesCol = collection(db, 'briefs', orderId, 'files');
     const refFilesQuery = query(
       filesCol,
       where('category', '==', 'reference')
@@ -3490,16 +3499,18 @@ function initClientPortalDashboard(): void {
         if (detailFilesErrorEl) detailFilesErrorEl.classList.add('hidden');
 
         const referenceFiles: BriefFileRecord[] = [];
-        snap.forEach((docSnap) => {
-          referenceFiles.push(
-            mapBriefFileDoc(docSnap.id, docSnap.data() as Record<string, unknown>, brief)
-          );
-        });
-        referenceFiles.sort((a, b) => {
-          const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
-          const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
-          return tB - tA;
-        });
+        if (!snap.empty) {
+          snap.forEach((docSnap) => {
+            referenceFiles.push(
+              mapBriefFileDoc(docSnap.id, docSnap.data() as Record<string, unknown>, brief)
+            );
+          });
+          referenceFiles.sort((a, b) => {
+            const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+            const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+            return tB - tA;
+          });
+        }
 
         currentReferenceFilesList = referenceFiles;
         renderReferenceFilesCollection(
@@ -3509,16 +3520,21 @@ function initClientPortalDashboard(): void {
         );
       },
       (error) => {
+        renderReferenceFilesCollection(
+          referenceFilesListEl,
+          currentReferenceFilesList,
+          'No reference files uploaded yet.'
+        );
         if (detailFilesErrorEl) {
           detailFilesErrorEl.classList.remove('hidden');
           detailFilesErrorEl.textContent =
             'Unable to load reference files right now. Please check your connection.';
         }
-        logSnapshotErrorSafely(error, OperationType.LIST, `briefs/${brief.id}/files(reference)`);
+        logSnapshotErrorSafely(error, OperationType.LIST, `briefs/${orderId}/files(reference)`);
       }
     );
 
-    // 1B. Watermarked Proof Preview Listener (proof_preview docs only; NEVER raw deliverables)
+    // 1B. Watermarked Proof Preview Listener (briefs/{orderId}/files scoped to proof_preview; NEVER raw deliverables)
     const proofPreviewQuery = query(
       filesCol,
       where('category', '==', 'proof_preview')
@@ -3528,25 +3544,27 @@ function initClientPortalDashboard(): void {
       proofPreviewQuery,
       (snap) => {
         const previews: BriefFileRecord[] = [];
-        snap.forEach((docSnap) => {
-          previews.push(
-            mapBriefFileDoc(docSnap.id, docSnap.data() as Record<string, unknown>, brief)
-          );
-        });
-        previews.sort((a, b) => {
-          const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
-          const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
-          return tB - tA;
-        });
+        if (!snap.empty) {
+          snap.forEach((docSnap) => {
+            previews.push(
+              mapBriefFileDoc(docSnap.id, docSnap.data() as Record<string, unknown>, brief)
+            );
+          });
+          previews.sort((a, b) => {
+            const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+            const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+            return tB - tA;
+          });
+        }
         currentProofPreviewFiles = previews;
-        const activeBrief = briefs.find((b) => b.id === brief.id) || brief;
+        const activeBrief = briefs.find((b) => b.id === orderId) || brief;
         renderProofApprovalSection(activeBrief);
       },
       (error) => {
         logSnapshotErrorSafely(
           error,
           OperationType.LIST,
-          `briefs/${brief.id}/files(proof_preview)`
+          `briefs/${orderId}/files(proof_preview)`
         );
       }
     );
@@ -3554,9 +3572,9 @@ function initClientPortalDashboard(): void {
     // 1C. Gated Deliverables Listener (attached ONLY once delivery accepted + payment verified)
     syncDeliverablesSubscription(brief);
 
-    // 2. Real-Time Messages Subcollection Listener (incremental docChanges append)
+    // 2. Real-Time Messages Subcollection Listener (briefs/{orderId}/messages)
     let initialMessagesSnapshotDone = false;
-    const msgsCol = collection(db, 'briefs', brief.id, 'messages');
+    const msgsCol = collection(db, 'briefs', orderId, 'messages');
     const msgsQuery = query(msgsCol);
 
     messagesUnsub = onSnapshot(
@@ -3566,11 +3584,11 @@ function initClientPortalDashboard(): void {
         if (messagesListEl) {
           messagesListEl.querySelector('[data-loading-messages]')?.remove();
         }
-        currentRevisionRequestCount = snap.docs.filter(
-          (docSnap) => docSnap.data().kind === 'revision_request'
-        ).length;
+        currentRevisionRequestCount = snap.empty
+          ? 0
+          : snap.docs.filter((docSnap) => docSnap.data().kind === 'revision_request').length;
 
-        const activeBrief = briefs.find((b) => b.id === brief.id) || brief;
+        const activeBrief = briefs.find((b) => b.id === orderId) || brief;
         if (detailRevisionsEl) {
           const allowance = computeRevisionAllowance(
             activeBrief.numberOfRevisions,
@@ -3589,100 +3607,109 @@ function initClientPortalDashboard(): void {
 
         let hasNewAddition = false;
 
-        snap.docChanges().forEach((change) => {
-          const docSnap = change.doc;
-          if (change.type === 'removed') {
-            const existing = messageNodeMap.get(docSnap.id);
-            if (existing) {
-              existing.el.remove();
-              messageNodeMap.delete(docSnap.id);
+        if (snap.empty) {
+          messageNodeMap.clear();
+          Array.from(messagesListEl.children).forEach((child) => {
+            if (!(child as HTMLElement).dataset.emptyConversation) {
+              child.remove();
             }
-            return;
-          }
+          });
+        } else {
+          snap.docChanges().forEach((change) => {
+            const docSnap = change.doc;
+            if (change.type === 'removed') {
+              const existing = messageNodeMap.get(docSnap.id);
+              if (existing) {
+                existing.el.remove();
+                messageNodeMap.delete(docSnap.id);
+              }
+              return;
+            }
 
-          const d = docSnap.data() as Record<string, unknown>;
-          const rawAttachmentUrl = typeof d.attachmentUrl === 'string' ? d.attachmentUrl.trim() : '';
-          const safeAttachmentUrl = isValidExternalHttpsUrl(rawAttachmentUrl) ? rawAttachmentUrl : '';
-          const attachmentName =
-            typeof d.attachmentName === 'string' && d.attachmentName.trim()
-              ? d.attachmentName.trim()
-              : safeAttachmentUrl
-              ? 'Attachment'
-              : '';
-          const extractedText = extractMessageText(d);
-          const rawKind = typeof d.kind === 'string' ? d.kind : 'message';
-          const kind: BriefMessageRecord['kind'] =
-            rawKind === 'revision_request' ||
-            rawKind === 'delivery_note' ||
-            rawKind === 'status_update'
-              ? rawKind
-              : 'message';
-          const fallbackText =
-            extractedText ||
-            (attachmentName
-              ? `Shared attachment: ${attachmentName}`
-              : kind === 'status_update'
-              ? 'Order status updated.'
-              : kind === 'delivery_note'
-              ? 'Delivery update posted.'
-              : kind === 'revision_request'
-              ? 'Revision requested.'
-              : '');
+            const d = docSnap.data() as Record<string, unknown>;
+            const rawAttachmentUrl = typeof d.attachmentUrl === 'string' ? d.attachmentUrl.trim() : '';
+            const safeAttachmentUrl = isValidExternalHttpsUrl(rawAttachmentUrl) ? rawAttachmentUrl : '';
+            const attachmentName =
+              typeof d.attachmentName === 'string' && d.attachmentName.trim()
+                ? d.attachmentName.trim()
+                : safeAttachmentUrl
+                ? 'Attachment'
+                : '';
+            const extractedText = extractMessageText(d);
+            const rawKind = typeof d.kind === 'string' ? d.kind : 'message';
+            const kind: BriefMessageRecord['kind'] =
+              rawKind === 'revision_request' ||
+              rawKind === 'delivery_note' ||
+              rawKind === 'status_update'
+                ? rawKind
+                : 'message';
+            const fallbackText =
+              extractedText ||
+              (attachmentName
+                ? `Shared attachment: ${attachmentName}`
+                : kind === 'status_update'
+                ? 'Order status updated.'
+                : kind === 'delivery_note'
+                ? 'Delivery update posted.'
+                : kind === 'revision_request'
+                ? 'Revision requested.'
+                : '');
 
-          const msg: BriefMessageRecord = {
-            id: docSnap.id,
-            briefId: typeof d.briefId === 'string' && d.briefId ? d.briefId : brief.id,
-            clientUid: typeof d.clientUid === 'string' && d.clientUid ? d.clientUid : brief.clientUid,
-            senderUid: typeof d.senderUid === 'string' ? d.senderUid : '',
-            senderName:
-              typeof d.senderName === 'string' && d.senderName.trim()
-                ? d.senderName.trim()
-                : d.senderRole === 'admin'
-                ? 'Press Ready Art'
-                : 'Participant',
-            senderRole: d.senderRole === 'admin' ? 'admin' : 'client',
-            kind,
-            text: fallbackText,
-            attachmentName,
-            attachmentUrl: safeAttachmentUrl,
-            createdAt: (d.createdAt as Timestamp | null) || null,
-          };
+            const msg: BriefMessageRecord = {
+              id: docSnap.id,
+              briefId: typeof d.briefId === 'string' && d.briefId ? d.briefId : orderId,
+              clientUid: typeof d.clientUid === 'string' && d.clientUid ? d.clientUid : brief.clientUid,
+              senderUid: typeof d.senderUid === 'string' ? d.senderUid : '',
+              senderName:
+                typeof d.senderName === 'string' && d.senderName.trim()
+                  ? d.senderName.trim()
+                  : d.senderRole === 'admin'
+                  ? 'Press Ready Art'
+                  : 'Participant',
+              senderRole: d.senderRole === 'admin' ? 'admin' : 'client',
+              kind,
+              text: fallbackText,
+              attachmentName,
+              attachmentUrl: safeAttachmentUrl,
+              createdAt: (d.createdAt as Timestamp | null) || null,
+            };
 
-          const ts = msg.createdAt?.toMillis ? msg.createdAt.toMillis() : Date.now();
-          const nextEl = buildMessageBubbleElement(msg, ts);
+            const ts = msg.createdAt?.toMillis ? msg.createdAt.toMillis() : Date.now();
+            const nextEl = buildMessageBubbleElement(msg, ts);
 
-          const prev = messageNodeMap.get(msg.id);
-          if (prev) {
-            if (prev.ts !== ts) {
-              prev.el.remove();
-              insertMessageElementInOrder(messagesListEl, nextEl, ts);
+            const prev = messageNodeMap.get(msg.id);
+            if (prev) {
+              if (prev.ts !== ts) {
+                prev.el.remove();
+                insertMessageElementInOrder(messagesListEl, nextEl, ts);
+              } else {
+                messagesListEl.replaceChild(nextEl, prev.el);
+              }
+              messageNodeMap.set(msg.id, { el: nextEl, ts });
             } else {
-              messagesListEl.replaceChild(nextEl, prev.el);
-            }
-            messageNodeMap.set(msg.id, { el: nextEl, ts });
-          } else {
-            hasNewAddition = true;
-            insertMessageElementInOrder(messagesListEl, nextEl, ts);
-            messageNodeMap.set(msg.id, { el: nextEl, ts });
+              hasNewAddition = true;
+              insertMessageElementInOrder(messagesListEl, nextEl, ts);
+              messageNodeMap.set(msg.id, { el: nextEl, ts });
 
-            if (
-              initialMessagesSnapshotDone &&
-              currentUser &&
-              isIncomingChatMessage(msg, currentUser.uid, 'client')
-            ) {
-              incomingMessageSound.evaluateAndPlay({
-                eventId: msg.id,
-                briefId: msg.briefId,
-                preview: msg.text || msg.attachmentName,
-                senderUid: msg.senderUid,
-                senderRole: msg.senderRole,
-                currentUserUid: currentUser.uid,
-                viewerRole: 'client',
-                createdAtMs: msg.createdAt?.toMillis?.() ?? null,
-              });
+              if (
+                initialMessagesSnapshotDone &&
+                currentUser &&
+                isIncomingChatMessage(msg, currentUser.uid, 'client')
+              ) {
+                incomingMessageSound.evaluateAndPlay({
+                  eventId: msg.id,
+                  briefId: msg.briefId,
+                  preview: msg.text || msg.attachmentName,
+                  senderUid: msg.senderUid,
+                  senderRole: msg.senderRole,
+                  currentUserUid: currentUser.uid,
+                  viewerRole: 'client',
+                  createdAtMs: msg.createdAt?.toMillis?.() ?? null,
+                });
+              }
             }
-          }
-        });
+          });
+        }
 
         initialMessagesSnapshotDone = true;
 
@@ -3706,13 +3733,21 @@ function initClientPortalDashboard(): void {
       (error) => {
         if (messagesListEl) {
           messagesListEl.querySelector('[data-loading-messages]')?.remove();
+          if (messageNodeMap.size === 0 && !messagesListEl.querySelector('[data-empty-conversation]')) {
+            const emptyDiv = document.createElement('div');
+            emptyDiv.dataset.emptyConversation = 'true';
+            emptyDiv.className = 'p-6 text-center font-sans text-sm sm:text-[15px] font-normal leading-relaxed text-[#567365]';
+            emptyDiv.textContent =
+              'No messages in this conversation yet. Send a message below to discuss artwork or print specifications.';
+            messagesListEl.appendChild(emptyDiv);
+          }
         }
         if (detailMessagesErrorEl) {
           detailMessagesErrorEl.classList.remove('hidden');
           detailMessagesErrorEl.textContent =
             'Unable to load messages right now. Please check your connection and try again.';
         }
-        logSnapshotErrorSafely(error, OperationType.LIST, `briefs/${brief.id}/messages`);
+        logSnapshotErrorSafely(error, OperationType.LIST, `briefs/${orderId}/messages`);
       }
     );
   }
@@ -4820,45 +4855,56 @@ function initClientPortalDashboard(): void {
     const isPaid = isOrderPaymentVerified(brief);
 
     try {
+      const orderId = (brief.id || '').trim();
       const notes = acceptModalNotes?.value.trim() || '';
-      const msgId = generateSafeId('msg');
-      const batch = writeBatch(db);
-      batch.update(doc(db, 'briefs', brief.id), {
+
+      // Primary write: update ONLY allowed client status & approval fields (never paymentStatus, fee, proofUrl, finalFilesUrl)
+      await updateDoc(doc(db, 'briefs', orderId), {
         ...buildClientAcceptDeliveryPayload(isPaid),
         proofApprovedAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
-      batch.set(doc(db, 'briefs', brief.id, 'messages', msgId), {
-        briefId: brief.id,
-        clientUid: activeUser.uid,
-        clientEmail: resolveOrderClientEmail(brief, activeUser),
-        senderUid: activeUser.uid,
-        senderName: (activeUser.displayName || 'Client').slice(0, 120),
-        senderRole: 'client',
-        kind: 'delivery_note',
-        text: notes
-          ? `Delivery accepted and approved by client: ${notes.slice(0, 1800)}`
-          : isPaid
-          ? 'Delivery accepted and approved by client. Final print files unlocked.'
-          : 'Delivery accepted by client. Final files remain locked until admin verifies payment.',
-        attachmentName: '',
-        attachmentUrl: '',
-        createdAt: serverTimestamp(),
-      });
-      await batch.commit();
 
-      await emitPortalNotification({
-        briefId: brief.id,
-        briefTitle: brief.title,
-        clientUid: activeUser.uid,
-        actorRole: 'client',
-        recipientRole: 'admin',
-        recipientUid: 'studio_admin',
-        type: 'delivery_accepted',
-        status: 'Order Completed',
-        title: 'Order completed',
-        body: `“${brief.title}” delivery accepted by client.`,
-      });
+      // Secondary non-blocking audit message & notification
+      try {
+        const msgId = generateSafeId('msg');
+        await setDoc(doc(db, 'briefs', orderId, 'messages', msgId), {
+          briefId: orderId,
+          clientUid: activeUser.uid,
+          clientEmail: resolveOrderClientEmail(brief, activeUser),
+          senderUid: activeUser.uid,
+          senderName: (activeUser.displayName || 'Client').slice(0, 120),
+          senderRole: 'client',
+          kind: 'delivery_note',
+          text: notes
+            ? `Delivery accepted and approved by client: ${notes.slice(0, 1800)}`
+            : isPaid
+            ? 'Delivery accepted and approved by client. Final print files unlocked.'
+            : 'Delivery accepted by client. Final files remain locked until admin verifies payment.',
+          attachmentName: '',
+          attachmentUrl: '',
+          createdAt: serverTimestamp(),
+        });
+      } catch (noteErr) {
+        console.warn('Delivery accepted, but delivery note message was skipped:', noteErr);
+      }
+
+      try {
+        await emitPortalNotification({
+          briefId: orderId,
+          briefTitle: brief.title,
+          clientUid: activeUser.uid,
+          actorRole: 'client',
+          recipientRole: 'admin',
+          recipientUid: 'studio_admin',
+          type: 'delivery_accepted',
+          status: 'Order Completed',
+          title: 'Order completed',
+          body: `“${brief.title}” delivery accepted by client.`,
+        });
+      } catch (notifErr) {
+        console.warn('Delivery accepted, but admin notification was skipped:', notifErr);
+      }
 
       const acceptModal = document.getElementById('acceptDeliveryModal');
       if (acceptModal) {
@@ -5477,7 +5523,8 @@ function initClientPortalDashboard(): void {
         }
       },
       (error) => {
-        handleFirestoreError(error, OperationType.LIST, `briefs/${brief.id}/reviews`);
+        currentBriefReview = null;
+        logSnapshotErrorSafely(error, OperationType.LIST, `briefs/${brief.id}/reviews`);
       }
     );
   }
@@ -5647,23 +5694,33 @@ function initClientPortalDashboard(): void {
           });
         }
 
-        await updateDoc(doc(db, 'briefs', brief.id), {
-          lastUpdateSummary: `Client submitted a ${selectedRating}-star review.`,
-          updatedAt: serverTimestamp(),
-        });
+        if (brief.status !== 'Order Completed') {
+          try {
+            await updateDoc(doc(db, 'briefs', brief.id), {
+              lastUpdateSummary: `Client submitted a ${selectedRating}-star review.`,
+              updatedAt: serverTimestamp(),
+            });
+          } catch (summaryErr) {
+            console.warn('Review saved, but brief summary sync was skipped:', summaryErr);
+          }
+        }
 
-        await emitPortalNotification({
-          briefId: brief.id,
-          briefTitle: brief.title,
-          clientUid: currentUser.uid,
-          actorRole: 'client',
-          recipientRole: 'admin',
-          recipientUid: 'studio_admin',
-          type: 'client_review',
-          status: 'Order Completed',
-          title: 'Client review received',
-          body: `“${brief.title}” received a ${selectedRating}-star review.`,
-        });
+        try {
+          await emitPortalNotification({
+            briefId: brief.id,
+            briefTitle: brief.title,
+            clientUid: currentUser.uid,
+            actorRole: 'client',
+            recipientRole: 'admin',
+            recipientUid: 'studio_admin',
+            type: 'client_review',
+            status: 'Order Completed',
+            title: 'Client review received',
+            body: `“${brief.title}” received a ${selectedRating}-star review.`,
+          });
+        } catch (notifErr) {
+          console.warn('Review saved, but notification could not be dispatched:', notifErr);
+        }
 
         showPortalToastNotification({
           title: isEditing ? 'Review updated' : 'Review submitted',
@@ -5686,7 +5743,7 @@ function initClientPortalDashboard(): void {
           reviewErrorEl.className = 'text-xs font-medium text-[#b91c1c] block';
           reviewErrorEl.textContent = describeFirebaseActionError(err, 'submit review');
         }
-        handleFirestoreError(err, OperationType.WRITE, `briefs/${brief.id}/reviews/${reviewId}`);
+        logSnapshotErrorSafely(err, OperationType.WRITE, `briefs/${brief.id}/reviews/${reviewId}`);
       } finally {
         if (reviewSubmitBtn) reviewSubmitBtn.disabled = false;
       }

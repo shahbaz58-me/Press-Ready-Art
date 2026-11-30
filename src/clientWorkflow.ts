@@ -37,6 +37,7 @@ export interface ClientBriefWorkflowFields {
   numberOfRevisions?: unknown;
   proofApproved?: unknown;
   acceptanceStatus?: unknown;
+  approvalStatus?: unknown;
   proofUrl?: unknown;
   proofImageUrl?: unknown;
   finalFilesUrl?: unknown;
@@ -284,6 +285,7 @@ export function normalizeWorkflowStatus(status: unknown): CanonicalWorkflowStatu
     'in revision': 'Revision',
     'order completed': 'Order Completed',
     completed: 'Order Completed',
+    complete: 'Order Completed',
   };
   return aliases[normalizedKey] || 'Brief Submitted';
 }
@@ -427,14 +429,19 @@ export function isRevisionStageStatus(status: unknown): boolean {
 }
 
 export function isDeliveryAccepted(
-  docData: Pick<ClientBriefWorkflowFields, 'proofApproved' | 'status' | 'acceptanceStatus'> | null | undefined
+  docData:
+    | Pick<ClientBriefWorkflowFields, 'proofApproved' | 'status' | 'acceptanceStatus' | 'approvalStatus'>
+    | null
+    | undefined
 ): boolean {
   if (!docData) return false;
   return (
     docData.acceptanceStatus === 'accepted' ||
+    docData.approvalStatus === 'approved' ||
     docData.proofApproved === true ||
     docData.status === 'Order Completed' ||
     docData.status === 'Completed' ||
+    docData.status === 'Complete' ||
     docData.status === 'Files Delivered'
   );
 }
