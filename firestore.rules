@@ -648,7 +648,6 @@ service cloud.firestore {
           // Tier 2A (Client Owner): Explicit proof & delivery acceptance flags ONLY (pricing, payment, file URLs strictly immutable)
           (
             isBriefOwnerDoc(existing()) &&
-            (!('clientUid' in existing()) ? !('clientUid' in incoming()) : incoming().clientUid == existing().clientUid) &&
             !('clientDeletedAt' in existing()) &&
             (
               existing().status == 'Ready for Review' ||
@@ -676,7 +675,6 @@ service cloud.firestore {
           // Tier 2B (Client Owner): Revision note & resetting proof approval ONLY (pricing, payment, file URLs strictly immutable)
           (
             isBriefOwnerDoc(existing()) &&
-            (!('clientUid' in existing()) ? !('clientUid' in incoming()) : incoming().clientUid == existing().clientUid) &&
             !('clientDeletedAt' in existing()) &&
             (
               existing().status == 'Ready for Review' ||
@@ -703,7 +701,6 @@ service cloud.firestore {
           // Tier 2C (Client Owner): Edit brief scope content within two hours of submission
           (
             isBriefOwnerDoc(existing()) &&
-            (!('clientUid' in existing()) ? !('clientUid' in incoming()) : incoming().clientUid == existing().clientUid) &&
             !('clientDeletedAt' in existing()) &&
             existing().status != 'Order Completed' && existing().status != 'Completed' &&
             request.time >= existing().createdAt &&
@@ -724,7 +721,6 @@ service cloud.firestore {
           // Tier 2D (Client Owner): Soft-delete brief within two hours before production starts
           (
             isBriefOwnerDoc(existing()) &&
-            (!('clientUid' in existing()) ? !('clientUid' in incoming()) : incoming().clientUid == existing().clientUid) &&
             !('clientDeletedAt' in existing()) &&
             (
               existing().status == 'Brief Submitted' ||
@@ -741,7 +737,6 @@ service cloud.firestore {
           // Tier 2E (Client Owner): Sync lastUpdateSummary when posting a message, payment confirmation, or uploading reference asset
           (
             isBriefOwnerDoc(existing()) &&
-            (!('clientUid' in existing()) ? !('clientUid' in incoming()) : incoming().clientUid == existing().clientUid) &&
             !('clientDeletedAt' in existing()) &&
             existing().status != 'Order Completed' && existing().status != 'Completed' &&
             incoming().status == existing().status &&

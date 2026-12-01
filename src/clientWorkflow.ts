@@ -502,6 +502,7 @@ export function isReviewStageStatus(status: unknown): boolean {
   return (
     status === 'Ready for Review' ||
     status === 'Order Delivered' ||
+    status === 'Files Delivered' ||
     status === 'Delivered'
   );
 }

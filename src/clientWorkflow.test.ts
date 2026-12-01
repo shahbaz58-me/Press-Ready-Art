@@ -196,6 +196,7 @@ test('workflow status normalization and stage helpers map all finalized status a
   assert.equal(isReviewStageStatus('Delivered'), true);
   assert.equal(isReviewStageStatus('Ready for Review'), true);
   assert.equal(isReviewStageStatus('Order Delivered'), true);
+  assert.equal(isReviewStageStatus('Files Delivered'), true);
   assert.equal(isRevisionStageStatus('Revision'), true);
   assert.equal(isRevisionStageStatus('Revision Requested'), true);
   assert.equal(isRevisionStageStatus('In Revision'), true);

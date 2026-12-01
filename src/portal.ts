@@ -18,6 +18,7 @@ import {
   updateDoc,
   query,
   where,
+  orderBy,
   onSnapshot,
   writeBatch,
   serverTimestamp,
@@ -366,9 +367,18 @@ export function deriveTitleFromDescription(rawTitle: string, description: string
   return truncated.length >= 3 ? `${truncated}...` : 'Custom Print Production Brief';
 }
 
-export function formatRelativeOrDate(ts: Timestamp | null | undefined): string {
-  if (!ts || typeof ts.toDate !== 'function') return 'Just now';
-  const date = ts.toDate();
+export function formatRelativeOrDate(ts: Timestamp | null | undefined | Date | number): string {
+  if (!ts) return 'Just now';
+  let date: Date;
+  if (typeof (ts as Timestamp).toDate === 'function') {
+    date = (ts as Timestamp).toDate();
+  } else if (ts instanceof Date) {
+    date = ts;
+  } else if (typeof ts === 'number') {
+    date = new Date(ts);
+  } else {
+    return 'Just now';
+  }
   const diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
   if (diffSec < 45) return 'Just now';
   if (diffSec < 3600) {
@@ -386,9 +396,19 @@ export function formatRelativeOrDate(ts: Timestamp | null | undefined): string {
   });
 }
 
-export function formatFullTimestamp(ts: Timestamp | null | undefined): string {
-  if (!ts || typeof ts.toDate !== 'function') return 'Sending...';
-  return ts.toDate().toLocaleString(undefined, {
+export function formatFullTimestamp(ts: Timestamp | null | undefined | Date | number): string {
+  if (!ts) return 'Just now';
+  let date: Date;
+  if (typeof (ts as Timestamp).toDate === 'function') {
+    date = (ts as Timestamp).toDate();
+  } else if (ts instanceof Date) {
+    date = ts;
+  } else if (typeof ts === 'number') {
+    date = new Date(ts);
+  } else {
+    return 'Just now';
+  }
+  return date.toLocaleString(undefined, {
     month: 'short',
     day: 'numeric',
     hour: '2-digit',
@@ -3826,7 +3846,7 @@ function initClientPortalDashboard(): void {
     // 2. Real-Time Messages Subcollection Listener (briefs/{orderId}/messages)
     let initialMessagesSnapshotDone = false;
     const msgsCol = collection(db, 'briefs', orderId, 'messages');
-    const msgsQuery = query(msgsCol);
+    const msgsQuery = query(msgsCol, orderBy('createdAt', 'asc'));
 
     messagesUnsub = onSnapshot(
       msgsQuery,
