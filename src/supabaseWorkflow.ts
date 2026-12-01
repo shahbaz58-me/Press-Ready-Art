@@ -59,3 +59,11 @@ export async function importLegacyBrief(id: string, clientId: string, clientEmai
   const payload: BriefCreate = { id, client_id: clientId, client_email: clientEmail, client_name: clientName, brief_data: legacy as Json, status: String(legacy.status ?? 'Brief Submitted') };
   return createBrief(payload);
 }
+
+
+/** Atomic client revision request: server validates ownership, stage, allowance, and records history. */
+export async function requestClientRevision(briefId: string, note: string) {
+  const { data, error } = await requireSupabase().rpc('client_request_revision', { p_brief_id: briefId, p_note: note });
+  if (error) throw error;
+  return data;
+}
