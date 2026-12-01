@@ -332,7 +332,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean },\n      client_request_revision: { Args: { p_brief_id: string; p_note: string }; Returns: Database['public']['Tables']['briefs']['Row'] }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean },
+      client_request_revision: { Args: { p_brief_id: string; p_note: string }; Returns: Database['public']['Tables']['briefs']['Row'] }
     }
     Enums: {
       [_ in never]: never
