@@ -44,6 +44,85 @@ export interface ClientBriefWorkflowFields {
   finalFileUrl?: unknown;
   revisionNote?: unknown;
   revisionFeedback?: unknown;
+  acceptedAt?: unknown;
+  acceptedByUid?: unknown;
+  clientDeletedAt?: unknown;
+}
+
+export const INTERNAL_ONLY_BRIEF_FIELDS = [
+  'adminNotes',
+  'internalNotes',
+  'internalActivityLogs',
+  'activityLog',
+  'activityLogs',
+  'paymentVerifiedAt',
+  'paymentVerifiedBy',
+  'paymentVerificationMetadata',
+  'privateFilePath',
+  'storagePath',
+  'trackingToken',
+] as const;
+
+export function stripSensitiveInternalFields<T extends Record<string, unknown>>(
+  raw: T | null | undefined
+): Record<string, unknown> {
+  if (!raw || typeof raw !== 'object') return {};
+  const cleaned: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if ((INTERNAL_ONLY_BRIEF_FIELDS as readonly string[]).includes(key)) {
+      continue;
+    }
+    cleaned[key] = value;
+  }
+  return cleaned;
+}
+
+export interface ChatAttachmentItem {
+  name: string;
+  url: string;
+  contentType: string;
+  sizeBytes: number;
+}
+
+export interface ChatReadReceipts {
+  clientUid?: string;
+  clientReadAt?: unknown;
+  adminUid?: string;
+  adminReadAt?: unknown;
+}
+
+export interface NormalizedChatMessageInput {
+  briefId: string;
+  clientUid: string;
+  clientEmail: string;
+  senderUid: string;
+  senderName: string;
+  senderRole: 'client' | 'admin';
+  kind: 'message' | 'revision_request' | 'delivery_note' | 'status_update';
+  text: string;
+  attachmentName?: string;
+  attachmentUrl?: string;
+  attachmentContentType?: string;
+  attachmentSizeBytes?: number;
+  attachments?: ChatAttachmentItem[];
+}
+
+export interface NormalizedChatMessageRecord {
+  id: string;
+  briefId: string;
+  clientUid: string;
+  clientEmail: string;
+  senderUid: string;
+  senderId: string;
+  senderName: string;
+  senderRole: 'client' | 'admin';
+  kind: 'message' | 'revision_request' | 'delivery_note' | 'status_update';
+  text: string;
+  content: string;
+  attachmentName: string;
+  attachmentUrl: string;
+  attachments: ChatAttachmentItem[];
+  readReceipts: ChatReadReceipts;
 }
 
 export function isVerifiedClientIdentity<T extends ClientIdentity>(
@@ -392,6 +471,13 @@ export function describeFirebaseActionError(
   }
 
   if (
+    code === 'resource-exhausted' ||
+    msgLower.includes('quota exceeded')
+  ) {
+    return `Firestore daily usage quota exceeded (${code || 'resource-exhausted'}) while attempting to ${actionLabel}. Please wait until the quota resets tomorrow or upgrade your Firebase plan.`;
+  }
+
+  if (
     code === 'unavailable' ||
     code === 'storage/retry-limit-exceeded' ||
     msgLower.includes('network-request-failed') ||
@@ -474,6 +560,185 @@ export function extractMessageText(docData: Record<string, unknown> | null | und
     }
   }
   return '';
+}
+
+export function sanitizeChatAttachments(
+  inputAttachments: unknown,
+  legacyNameRaw?: unknown,
+  legacyUrlRaw?: unknown
+): ChatAttachmentItem[] {
+  const result: ChatAttachmentItem[] = [];
+  if (Array.isArray(inputAttachments)) {
+    for (const item of inputAttachments.slice(0, 5)) {
+      if (!item || typeof item !== 'object') continue;
+      const rec = item as Record<string, unknown>;
+      const rawUrl = typeof rec.url === 'string' ? rec.url.trim() : '';
+      if (!isValidExternalHttpsUrl(rawUrl)) continue;
+      const name =
+        typeof rec.name === 'string' && rec.name.trim()
+          ? rec.name.trim().slice(0, 200)
+          : 'Attachment';
+      const contentType =
+        typeof rec.contentType === 'string' && rec.contentType.trim()
+          ? rec.contentType.trim().slice(0, 120)
+          : 'application/octet-stream';
+      const rawSize = typeof rec.sizeBytes === 'number' && Number.isFinite(rec.sizeBytes) ? rec.sizeBytes : 0;
+      const sizeBytes = Math.min(MAX_CLIENT_UPLOAD_BYTES, Math.max(0, Math.floor(rawSize)));
+      result.push({ name, url: rawUrl, contentType, sizeBytes });
+    }
+  }
+  const legacyUrl = typeof legacyUrlRaw === 'string' ? legacyUrlRaw.trim() : '';
+  if (result.length === 0 && isValidExternalHttpsUrl(legacyUrl)) {
+    const legacyName =
+      typeof legacyNameRaw === 'string' && legacyNameRaw.trim()
+        ? legacyNameRaw.trim().slice(0, 200)
+        : 'Attachment';
+    result.push({
+      name: legacyName,
+      url: legacyUrl,
+      contentType: 'application/octet-stream',
+      sizeBytes: 0,
+    });
+  }
+  return result;
+}
+
+export function buildNormalizedChatMessagePayload(
+  input: NormalizedChatMessageInput,
+  createdAtPlaceholder: unknown,
+  updatedAtPlaceholder: unknown = createdAtPlaceholder
+): Record<string, unknown> {
+  const safeBriefId = input.briefId.trim().slice(0, 128);
+  const safeClientUid = input.clientUid.trim().slice(0, 128);
+  const safeClientEmail = input.clientEmail.trim().toLowerCase().slice(0, 180);
+  const safeSenderUid = input.senderUid.trim().slice(0, 128);
+  const safeSenderName =
+    input.senderName.trim().slice(0, 120) || (input.senderRole === 'admin' ? 'Press Ready Art' : 'Client');
+  const safeAttachments = sanitizeChatAttachments(
+    input.attachments,
+    input.attachmentName,
+    input.attachmentUrl
+  );
+  if (safeAttachments.length === 1 && input.attachmentContentType && safeAttachments[0].contentType === 'application/octet-stream') {
+    safeAttachments[0].contentType = input.attachmentContentType.trim().slice(0, 120) || 'application/octet-stream';
+  }
+  if (safeAttachments.length === 1 && typeof input.attachmentSizeBytes === 'number' && Number.isFinite(input.attachmentSizeBytes)) {
+    safeAttachments[0].sizeBytes = Math.min(MAX_CLIENT_UPLOAD_BYTES, Math.max(0, Math.floor(input.attachmentSizeBytes)));
+  }
+
+  const primaryAtt = safeAttachments[0];
+  const attachmentName = primaryAtt ? primaryAtt.name : '';
+  const attachmentUrl = primaryAtt ? primaryAtt.url : '';
+  const bodyText = (input.text.trim() || (attachmentName ? `Attached file: ${attachmentName}` : 'Message')).slice(
+    0,
+    2000
+  );
+
+  const readReceipts: ChatReadReceipts =
+    input.senderRole === 'client'
+      ? { clientUid: safeSenderUid, clientReadAt: createdAtPlaceholder, adminReadAt: null }
+      : { adminUid: safeSenderUid, adminReadAt: createdAtPlaceholder, clientReadAt: null };
+
+  return {
+    briefId: safeBriefId,
+    clientUid: safeClientUid,
+    clientEmail: safeClientEmail,
+    senderUid: safeSenderUid,
+    senderId: safeSenderUid,
+    senderName: safeSenderName,
+    senderRole: input.senderRole,
+    kind: input.kind,
+    text: bodyText,
+    content: bodyText,
+    attachmentName,
+    attachmentUrl,
+    attachments: safeAttachments,
+    readReceipts,
+    createdAt: createdAtPlaceholder,
+    updatedAt: updatedAtPlaceholder,
+  };
+}
+
+export function normalizeChatMessageRecord(
+  id: string,
+  rawDoc: Record<string, unknown>,
+  fallbackBriefId: string,
+  fallbackClientUid: string
+): NormalizedChatMessageRecord {
+  const safeData = stripSensitiveInternalFields(rawDoc);
+  const senderUid =
+    typeof safeData.senderUid === 'string' && safeData.senderUid.trim()
+      ? safeData.senderUid.trim()
+      : typeof safeData.senderId === 'string'
+      ? safeData.senderId.trim()
+      : '';
+  const senderId =
+    typeof safeData.senderId === 'string' && safeData.senderId.trim()
+      ? safeData.senderId.trim()
+      : senderUid;
+  const senderRole: 'client' | 'admin' = safeData.senderRole === 'admin' ? 'admin' : 'client';
+  const rawKind = typeof safeData.kind === 'string' ? safeData.kind : 'message';
+  const kind: NormalizedChatMessageRecord['kind'] =
+    rawKind === 'revision_request' ||
+    rawKind === 'delivery_note' ||
+    rawKind === 'status_update'
+      ? rawKind
+      : 'message';
+
+  const attachments = sanitizeChatAttachments(
+    safeData.attachments,
+    safeData.attachmentName,
+    safeData.attachmentUrl
+  );
+  const primaryAtt = attachments[0];
+  const attachmentUrl = primaryAtt ? primaryAtt.url : '';
+  const attachmentName = primaryAtt ? primaryAtt.name : '';
+
+  const extracted = extractMessageText(safeData);
+  const body =
+    extracted ||
+    (attachmentName
+      ? `Shared attachment: ${attachmentName}`
+      : kind === 'status_update'
+      ? 'Order status updated.'
+      : kind === 'delivery_note'
+      ? 'Delivery update posted.'
+      : kind === 'revision_request'
+      ? 'Revision requested.'
+      : '');
+
+  const rawReceipts =
+    safeData.readReceipts && typeof safeData.readReceipts === 'object' && !Array.isArray(safeData.readReceipts)
+      ? (safeData.readReceipts as Record<string, unknown>)
+      : {};
+
+  return {
+    id,
+    briefId: typeof safeData.briefId === 'string' && safeData.briefId ? safeData.briefId : fallbackBriefId,
+    clientUid: typeof safeData.clientUid === 'string' && safeData.clientUid ? safeData.clientUid : fallbackClientUid,
+    clientEmail: typeof safeData.clientEmail === 'string' ? safeData.clientEmail.trim().toLowerCase() : '',
+    senderUid,
+    senderId,
+    senderName:
+      typeof safeData.senderName === 'string' && safeData.senderName.trim()
+        ? safeData.senderName.trim()
+        : senderRole === 'admin'
+        ? 'Press Ready Art'
+        : 'Participant',
+    senderRole,
+    kind,
+    text: body,
+    content: body,
+    attachmentName,
+    attachmentUrl,
+    attachments,
+    readReceipts: {
+      clientUid: typeof rawReceipts.clientUid === 'string' ? rawReceipts.clientUid : undefined,
+      clientReadAt: rawReceipts.clientReadAt ?? null,
+      adminUid: typeof rawReceipts.adminUid === 'string' ? rawReceipts.adminUid : undefined,
+      adminReadAt: rawReceipts.adminReadAt ?? null,
+    },
+  };
 }
 
 export function isImageAttachment(name: unknown, url: unknown): boolean {
@@ -759,13 +1024,23 @@ export function buildClientRevisionUpdatePayload(note: string): {
   };
 }
 
-export function buildClientAcceptDeliveryPayload(isPaid: boolean): {
+export function buildClientAcceptDeliveryPayload(
+  isPaid: boolean,
+  acceptedByUid?: string
+): {
   status: 'Order Completed';
   proofApproved: true;
   acceptanceStatus: 'accepted';
+  acceptedByUid?: string;
   lastUpdateSummary: string;
 } {
-  return {
+  const payload: {
+    status: 'Order Completed';
+    proofApproved: true;
+    acceptanceStatus: 'accepted';
+    acceptedByUid?: string;
+    lastUpdateSummary: string;
+  } = {
     status: 'Order Completed',
     proofApproved: true,
     acceptanceStatus: 'accepted',
@@ -773,4 +1048,8 @@ export function buildClientAcceptDeliveryPayload(isPaid: boolean): {
       ? 'Client accepted delivery. Final print-ready files unlocked.'
       : 'Client accepted delivery. Awaiting admin payment verification to unlock final files.',
   };
+  if (typeof acceptedByUid === 'string' && acceptedByUid.trim()) {
+    payload.acceptedByUid = acceptedByUid.trim().slice(0, 128);
+  }
+  return payload;
 }

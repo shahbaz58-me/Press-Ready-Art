@@ -182,6 +182,16 @@
           "format": "date-time",
           "description": "Server timestamp when the client approved the proof."
         },
+        "acceptedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the authenticated client explicitly accepted delivery."
+        },
+        "acceptedByUid": {
+          "type": "string",
+          "description": "Authenticated UID of the client who accepted delivery.",
+          "maxLength": 128
+        },
         "proofImageUrl": {
           "type": "string",
           "description": "Watermarked proof preview image URL shown during Ready for Review.",
@@ -410,7 +420,13 @@
           "description": "Authenticated Firebase UID of the message author.",
           "minLength": 1,
           "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
+          "pattern": "^[a-zA-Z0-9_\\-\\.:]+$"
+        },
+        "senderId": {
+          "type": "string",
+          "description": "Normalized sender identifier matching senderUid.",
+          "minLength": 1,
+          "maxLength": 128
         },
         "senderName": {
           "type": "string",
@@ -434,6 +450,12 @@
           "minLength": 1,
           "maxLength": 2000
         },
+        "content": {
+          "type": "string",
+          "description": "Normalized message body text matching text.",
+          "minLength": 1,
+          "maxLength": 2000
+        },
         "attachmentName": {
           "type": "string",
           "description": "Optional attached filename.",
@@ -446,10 +468,23 @@
           "minLength": 0,
           "maxLength": 2000
         },
+        "attachments": {
+          "type": "array",
+          "description": "Normalized list of HTTPS attachments (name, url, contentType, sizeBytes)."
+        },
+        "readReceipts": {
+          "type": "object",
+          "description": "Per-role read receipt timestamps (clientUid, clientReadAt, adminUid, adminReadAt)."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
           "description": "Server timestamp when the message was sent."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the message or its read receipts were last updated."
         }
       },
       "required": [
@@ -464,6 +499,38 @@
         "attachmentUrl",
         "createdAt"
       ]
+    },
+    "BriefRevisionRequest": {
+      "title": "BriefRevisionRequest",
+      "description": "Validated client revision request tied strictly to the client's own brief.",
+      "type": "object",
+      "properties": {
+        "briefId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "clientUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "clientEmail": { "type": "string", "format": "email", "minLength": 3, "maxLength": 180 },
+        "note": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "attachmentName": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "attachmentUrl": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["Revision"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["briefId", "clientUid", "note", "status", "createdAt"]
+    },
+    "InternalBriefAdminData": {
+      "title": "InternalBriefAdminData",
+      "description": "Admin-only internal notes, payment verification metadata, internal activity logs, and private file paths.",
+      "type": "object",
+      "properties": {
+        "briefId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "adminNotes": { "type": "string", "maxLength": 5000 },
+        "internalNotes": { "type": "string", "maxLength": 5000 },
+        "internalActivityLogs": { "type": "array" },
+        "paymentVerifiedAt": { "type": "string", "format": "date-time" },
+        "paymentVerifiedBy": { "type": "string", "maxLength": 180 },
+        "privateFilePath": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["briefId", "updatedAt"]
     },
     "BriefReview": {
       "title": "BriefReview",
@@ -713,7 +780,7 @@
     },
     "OrderTracking": {
       "title": "OrderTracking",
-      "description": "PII-free public order status projection keyed by exact high-entropy trackingToken for read-only tracking pages.",
+      "description": "Sanitized public milestone projection keyed by trackingToken with zero PII, payment metadata, or private download URLs.",
       "type": "object",
       "properties": {
         "briefId": {
@@ -735,11 +802,6 @@
           "description": "Public studio order code (e.g. PRA-1042).",
           "minLength": 1,
           "maxLength": 60
-        },
-        "title": {
-          "type": "string",
-          "description": "Project brief title shown on the tracking view.",
-          "maxLength": 160
         },
         "status": {
           "type": "string",
@@ -791,54 +853,6 @@
           "description": "Included revisions label.",
           "maxLength": 60
         },
-        "proofUrl": {
-          "type": "string",
-          "description": "Watermarked proof preview URL.",
-          "maxLength": 2000
-        },
-        "proofImageUrl": {
-          "type": "string",
-          "description": "Fallback watermarked proof preview URL.",
-          "maxLength": 2000
-        },
-        "proofApproved": {
-          "type": "boolean",
-          "description": "Whether the proof preview has been approved."
-        },
-        "proofApprovedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Timestamp when proof was approved."
-        },
-        "revisionNote": {
-          "type": "string",
-          "description": "Latest client revision note.",
-          "maxLength": 1000
-        },
-        "paid": {
-          "type": "boolean",
-          "description": "Whether payment has been verified."
-        },
-        "paymentStatus": {
-          "type": "string",
-          "description": "Admin-controlled payment state.",
-          "enum": ["unpaid", "pending", "paid", "refunded"]
-        },
-        "paymentLink": {
-          "type": "string",
-          "description": "Optional Payoneer payment URL.",
-          "maxLength": 2000
-        },
-        "finalFilesUrl": {
-          "type": "string",
-          "description": "Admin-set final files download URL revealed once approved and paid.",
-          "maxLength": 2000
-        },
-        "finalFileUrl": {
-          "type": "string",
-          "description": "Fallback final file URL.",
-          "maxLength": 2000
-        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
@@ -875,9 +889,17 @@
       "schema": { "$ref": "#/entities/BriefMessage" },
       "description": "Subcollection of persistent real-time conversation messages between the brief owner and studio admins."
     },
+    "/briefs/{briefId}/revisions/{revisionId}": {
+      "schema": { "$ref": "#/entities/BriefRevisionRequest" },
+      "description": "Subcollection of validated revision requests tied to a client brief."
+    },
     "/briefs/{briefId}/reviews/{reviewId}": {
       "schema": { "$ref": "#/entities/BriefReview" },
       "description": "Subcollection of verified client reviews submitted on completed briefs."
+    },
+    "/briefs/{briefId}/internal/{internalId}": {
+      "schema": { "$ref": "#/entities/InternalBriefAdminData" },
+      "description": "Admin-only internal notes, payment verification logs, and private file paths inaccessible to clients."
     },
     "/notifications/{notificationId}": {
       "schema": { "$ref": "#/entities/Notification" },
@@ -889,7 +911,7 @@
     },
     "/orderTracking/{trackingToken}": {
       "schema": { "$ref": "#/entities/OrderTracking" },
-      "description": "PII-free public order tracking lookup keyed strictly by exact trackingToken (single-doc get only; listing disabled)."
+      "description": "Sanitized public milestone projection keyed strictly by exact trackingToken with zero PII or download URLs (single-doc get only; listing disabled)."
     }
   }
 }

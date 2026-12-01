@@ -61,11 +61,11 @@ import { sendBriefReceivedEmail } from './emailjsService';
 import {
   buildClientAcceptDeliveryPayload,
   buildClientRevisionUpdatePayload,
+  buildNormalizedChatMessagePayload,
   canDownloadFinalFiles,
   computeRevisionAllowance,
   describeFirebaseActionError,
   ensureVerifiedClientTokenClaims,
-  extractMessageText,
   isClientRecordOwner,
   isDeliveryAccepted,
   isImageAttachment,
@@ -74,14 +74,17 @@ import {
   isRevisionStageStatus,
   isValidExternalHttpsUrl,
   isVerifiedClientIdentity,
+  normalizeChatMessageRecord,
   normalizeWorkflowStatus,
-  resolveFinalFilesUrl,
   resolvePaymentBadgeState,
   resolveProofPreviewUrl,
   resolveQuotedPrice,
   sanitizeRevisionNote,
   shouldShowQuotePaymentPanel,
+  stripSensitiveInternalFields,
   validateClientUploadFile,
+  type ChatAttachmentItem,
+  type ChatReadReceipts,
 } from './clientWorkflow';
 import firebaseConfig from '../firebase-applet-config.json';
 
@@ -236,7 +239,7 @@ export interface BriefFileRecord {
   sizeBytes: number;
   contentType: string;
   downloadUrl: string;
-  storagePath: string;
+  downloadEndpoint?: string;
   createdAt: Timestamp | null;
 }
 
@@ -246,13 +249,18 @@ export interface BriefMessageRecord {
   clientUid: string;
   clientEmail?: string;
   senderUid: string;
+  senderId: string;
   senderName: string;
   senderRole: 'client' | 'admin';
   kind: 'message' | 'revision_request' | 'delivery_note' | 'status_update';
   text: string;
+  content: string;
   attachmentName: string;
   attachmentUrl: string;
+  attachments: ChatAttachmentItem[];
+  readReceipts: ChatReadReceipts;
   createdAt: Timestamp | null;
+  updatedAt?: Timestamp | null;
 }
 
 // ============================================================================
@@ -2183,8 +2191,7 @@ function initBriefSubmissionForm(): void {
         if (feedback) {
           feedback.className =
             'mb-6 p-4 rounded-2xl text-xs font-medium bg-[#fef2f2] text-[#991b1b] border border-[#ef4444]/60 block';
-          feedback.textContent =
-            'Could not save your brief. Please check your connection and try again.';
+          feedback.textContent = describeFirebaseActionError(error, 'save your brief');
         }
         handleFirestoreError(error, OperationType.CREATE, briefPath);
         return;
@@ -2224,18 +2231,22 @@ function initBriefSubmissionForm(): void {
       // Create initial conversation message on the brief
       try {
         const msgId = generateSafeId('msg');
+        const initialMsgPayload = buildNormalizedChatMessagePayload(
+          {
+            briefId,
+            clientUid: activeUser.uid,
+            clientEmail: clientEmail.trim().toLowerCase(),
+            senderUid: activeUser.uid,
+            senderName: clientName,
+            senderRole: 'client',
+            kind: 'message',
+            text: description,
+          },
+          serverTimestamp()
+        );
         await setDoc(doc(db, 'briefs', briefId, 'messages', msgId), {
-          briefId,
-          clientUid: activeUser.uid,
+          ...initialMsgPayload,
           clientEmail: clientEmail.trim().toLowerCase(),
-          senderUid: activeUser.uid,
-          senderName: clientName,
-          senderRole: 'client',
-          kind: 'message',
-          text: description,
-          attachmentName: '',
-          attachmentUrl: '',
-          createdAt: serverTimestamp(),
         });
       } catch (msgErr) {
         console.warn('Initial message creation warning:', msgErr);
@@ -2506,6 +2517,25 @@ function initClientPortalDashboard(): void {
   let messagesUnsub: Unsubscribe | null = null;
   const messageNodeMap = new Map<string, { el: HTMLElement; ts: number }>();
   const serverConfirmedClientUpdatedAtMs = new Map<string, number>();
+  const markingMessageReadSet = new Set<string>();
+
+  interface BackendVerificationEntry {
+    status: 'idle' | 'verifying' | 'unlocked' | 'locked';
+    reason?: string;
+    error?: string;
+    files: Array<{
+      id: string;
+      briefId: string;
+      name: string;
+      sizeBytes: number;
+      contentType: string;
+      downloadEndpoint: string;
+    }>;
+    directDownloadEndpoint: string;
+  }
+
+  const backendVerificationState = new Map<string, BackendVerificationEntry>();
+  const pendingVerificationRequests = new Map<string, Promise<void>>();
 
   let isSubmittingRevision = false;
   let isAcceptingDelivery = false;
@@ -2569,6 +2599,9 @@ function initClientPortalDashboard(): void {
     currentReferenceFilesList = [];
     messageNodeMap.clear();
     serverConfirmedClientUpdatedAtMs.clear();
+    markingMessageReadSet.clear();
+    backendVerificationState.clear();
+    pendingVerificationRequests.clear();
   }
 
   if (portalGoogleSignInBtn) {
@@ -2633,12 +2666,11 @@ function initClientPortalDashboard(): void {
         const fromCache = snap.metadata.fromCache;
 
         snap.forEach((docSnap) => {
-          const d = docSnap.data();
-          if (d.clientDeletedAt) return;
-          const docRecord = d as Record<string, unknown>;
+          const docRecord = stripSensitiveInternalFields(docSnap.data() as Record<string, unknown>);
+          if (docRecord.clientDeletedAt) return;
           if (!isClientRecordOwner(docRecord, activeUser)) return;
 
-          const updatedAtTs = (d.updatedAt as Timestamp | null) || null;
+          const updatedAtTs = (docRecord.updatedAt as Timestamp | null) || null;
           const updatedAtMs =
             updatedAtTs && typeof updatedAtTs.toMillis === 'function' ? updatedAtTs.toMillis() : 0;
           if (!fromCache && updatedAtMs > 0) {
@@ -2653,47 +2685,56 @@ function initClientPortalDashboard(): void {
           }
 
           const quoteInfo = resolveQuotedPrice(docRecord);
+          const briefUnlocked = canDownloadFinalFiles(docRecord);
           items.push({
             id: docSnap.id,
             orderNumber: resolveBriefOrderNumber(docSnap.id, docRecord),
-            clientUid: typeof d.clientUid === 'string' && d.clientUid ? d.clientUid : activeUser.uid,
-            clientName: d.clientName || 'Client',
-            clientEmail: d.clientEmail || '',
-            title: d.title || 'Project Brief',
-            description: d.description || '',
-            serviceCategory: d.serviceCategory || '',
-            printMethod: d.printMethod || '',
-            specs: d.specs || '',
-            numberOfItems: parsePositiveWholeNumber(d.numberOfItems),
-            artworkComplexity: normalizeArtworkComplexity(d.artworkComplexity),
+            clientUid:
+              typeof docRecord.clientUid === 'string' && docRecord.clientUid
+                ? docRecord.clientUid
+                : activeUser.uid,
+            clientName: (typeof docRecord.clientName === 'string' && docRecord.clientName) || 'Client',
+            clientEmail: typeof docRecord.clientEmail === 'string' ? docRecord.clientEmail : '',
+            title: (typeof docRecord.title === 'string' && docRecord.title) || 'Project Brief',
+            description: typeof docRecord.description === 'string' ? docRecord.description : '',
+            serviceCategory: typeof docRecord.serviceCategory === 'string' ? docRecord.serviceCategory : '',
+            printMethod: typeof docRecord.printMethod === 'string' ? docRecord.printMethod : '',
+            specs: typeof docRecord.specs === 'string' ? docRecord.specs : '',
+            numberOfItems: parsePositiveWholeNumber(docRecord.numberOfItems),
+            artworkComplexity: normalizeArtworkComplexity(docRecord.artworkComplexity),
             deliveryTime: resolveBriefDeliveryTime(docRecord),
             numberOfRevisions: resolveBriefNumberOfRevisions(docRecord),
             quotedPrice: quoteInfo.amount,
             currency: quoteInfo.currency,
-            paymentLink: typeof d.paymentLink === 'string' ? d.paymentLink.trim() : '',
+            paymentLink: typeof docRecord.paymentLink === 'string' ? docRecord.paymentLink.trim() : '',
             paid: isOrderPaymentVerified(docRecord),
-            paymentVerified: d.paymentVerified === true,
-            paymentStatus: typeof d.paymentStatus === 'string' ? d.paymentStatus : '',
-            proofApproved: d.proofApproved === true,
+            paymentVerified: docRecord.paymentVerified === true,
+            paymentStatus: typeof docRecord.paymentStatus === 'string' ? docRecord.paymentStatus : '',
+            proofApproved: docRecord.proofApproved === true,
             acceptanceStatus:
-              typeof d.acceptanceStatus === 'string'
-                ? d.acceptanceStatus
-                : d.proofApproved === true
+              typeof docRecord.acceptanceStatus === 'string'
+                ? docRecord.acceptanceStatus
+                : docRecord.proofApproved === true
                 ? 'accepted'
                 : 'pending',
-            proofApprovedAt: d.proofApprovedAt || null,
-            proofUrl: typeof d.proofUrl === 'string' ? d.proofUrl.trim() : '',
-            proofImageUrl: typeof d.proofImageUrl === 'string' ? d.proofImageUrl.trim() : '',
-            finalFileUrl: typeof d.finalFileUrl === 'string' ? d.finalFileUrl.trim() : '',
-            finalFilesUrl: typeof d.finalFilesUrl === 'string' ? d.finalFilesUrl.trim() : '',
-            revisionFeedback: typeof d.revisionFeedback === 'string' ? d.revisionFeedback : '',
-            revisionNote: typeof d.revisionNote === 'string' ? d.revisionNote : '',
-            status: normalizeBriefStatus(d.status),
-            lastUpdateSummary: d.lastUpdateSummary || 'Brief submitted.',
-            createdAt: d.createdAt || null,
-            startedAt: d.startedAt || null,
+            proofApprovedAt: (docRecord.proofApprovedAt as Timestamp | null) || null,
+            proofUrl: typeof docRecord.proofUrl === 'string' ? docRecord.proofUrl.trim() : '',
+            proofImageUrl:
+              typeof docRecord.proofImageUrl === 'string' ? docRecord.proofImageUrl.trim() : '',
+            finalFileUrl: briefUnlocked && typeof docRecord.finalFileUrl === 'string' ? '[verified-via-backend]' : '',
+            finalFilesUrl:
+              briefUnlocked && typeof docRecord.finalFilesUrl === 'string' ? '[verified-via-backend]' : '',
+            revisionFeedback:
+              typeof docRecord.revisionFeedback === 'string' ? docRecord.revisionFeedback : '',
+            revisionNote: typeof docRecord.revisionNote === 'string' ? docRecord.revisionNote : '',
+            status: normalizeBriefStatus(docRecord.status),
+            lastUpdateSummary:
+              (typeof docRecord.lastUpdateSummary === 'string' && docRecord.lastUpdateSummary) ||
+              'Brief submitted.',
+            createdAt: (docRecord.createdAt as Timestamp | null) || null,
+            startedAt: (docRecord.startedAt as Timestamp | null) || null,
             updatedAt: updatedAtTs,
-            clientDeletedAt: d.clientDeletedAt || null,
+            clientDeletedAt: (docRecord.clientDeletedAt as Timestamp | null) || null,
           });
         });
 
@@ -2871,6 +2912,7 @@ function initClientPortalDashboard(): void {
     currentReferenceFilesList = [];
     currentRevisionRequestCount = 0;
     messageNodeMap.clear();
+    markingMessageReadSet.clear();
     if (filesUnsub) {
       filesUnsub();
       filesUnsub = null;
@@ -3120,46 +3162,9 @@ function initClientPortalDashboard(): void {
 
     syncDeliverablesSubscription(brief);
     renderProofApprovalSection(brief);
-    renderDeliverablesCollection(deliverableFilesListEl, isFinalFilesUnlocked ? currentDeliverablesList : [], brief);
-
-    const stageBadge = document.getElementById('deliverablesStageBadge');
-    const reviewActionsWrap = document.getElementById('deliverablesReviewActionsWrap');
-    const downloadAllWrap = document.getElementById('deliverablesDownloadAllWrap');
-    const paymentGateNote = document.getElementById('deliverablesPaymentGateNote');
-    const directFinalCard = document.getElementById('directFinalFilesUrlCard');
-    const directFinalLink = document.getElementById('directFinalFilesLink') as HTMLAnchorElement | null;
-    const directFinalUrl = resolveFinalFilesUrl(brief);
-
+    renderDeliverablesAccessState(brief);
     if (isFinalFilesUnlocked) {
-      // Strictly unlock final-file panel ONLY after BOTH admin manual payment verification AND client delivery acceptance
-      if (studioDeliverablesPanel) studioDeliverablesPanel.classList.remove('hidden');
-      if (reviewActionsWrap) reviewActionsWrap.classList.add('hidden');
-      if (stageBadge) {
-        stageBadge.textContent = 'Verified & Unlocked';
-        stageBadge.className =
-          'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#eefaf3] text-[#0b7a4b] border border-[#b9e6cc]';
-      }
-      if (downloadAllWrap) {
-        downloadAllWrap.classList.toggle('hidden', currentDeliverablesList.length === 0);
-      }
-      if (directFinalCard && directFinalLink) {
-        if (directFinalUrl) {
-          directFinalLink.href = directFinalUrl;
-          directFinalCard.classList.remove('hidden');
-        } else {
-          directFinalLink.removeAttribute('href');
-          directFinalCard.classList.add('hidden');
-        }
-      }
-      if (paymentGateNote) paymentGateNote.classList.add('hidden');
-    } else {
-      // Hide & deny all final-file download panels until paid AND delivery accepted
-      if (studioDeliverablesPanel) studioDeliverablesPanel.classList.add('hidden');
-      if (reviewActionsWrap) reviewActionsWrap.classList.add('hidden');
-      if (downloadAllWrap) downloadAllWrap.classList.add('hidden');
-      if (directFinalCard) directFinalCard.classList.add('hidden');
-      if (directFinalLink) directFinalLink.removeAttribute('href');
-      if (paymentGateNote) paymentGateNote.classList.add('hidden');
+      void verifyBackendFinalFilesAccess(brief);
     }
 
     // Client Review Section (ONLY when status is Order Completed)
@@ -3341,11 +3346,263 @@ function initClientPortalDashboard(): void {
     });
   }
 
+  async function triggerAuthorizedBackendDownload(
+    endpoint: string,
+    filename: string
+  ): Promise<void> {
+    if (!endpoint || !isVerifiedClientIdentity(currentUser)) return;
+    if (detailFilesErrorEl) detailFilesErrorEl.classList.add('hidden');
+    try {
+      const idToken = await currentUser.getIdToken();
+      const res = await fetch(endpoint, {
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+        },
+      });
+      if (!res.ok) {
+        let errMessage = 'Unable to verify final file entitlement.';
+        try {
+          const payload = (await res.json()) as { error?: string };
+          if (payload.error) errMessage = payload.error;
+        } catch {
+          // ignore
+        }
+        if (detailFilesErrorEl) {
+          detailFilesErrorEl.textContent = errMessage;
+          detailFilesErrorEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const payload = (await res.json()) as { verifiedUrl?: string; fileName?: string };
+        if (payload.verifiedUrl && isValidExternalHttpsUrl(payload.verifiedUrl)) {
+          const link = document.createElement('a');
+          link.href = payload.verifiedUrl;
+          link.download = payload.fileName || filename;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          return;
+        }
+      }
+
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+    } catch (err) {
+      if (detailFilesErrorEl) {
+        detailFilesErrorEl.textContent = describeFirebaseActionError(err, 'download final file');
+        detailFilesErrorEl.classList.remove('hidden');
+      }
+    }
+  }
+
+  function renderDeliverablesAccessState(brief: BriefRecord): void {
+    const orderId = (brief.id || '').trim();
+    const isClientUnlocked =
+      canDownloadFinalFiles(brief) &&
+      isVerifiedClientIdentity(currentUser) &&
+      isClientRecordOwner(brief, currentUser);
+    const backendEntry = backendVerificationState.get(orderId);
+    const isBackendVerified = Boolean(isClientUnlocked && backendEntry?.status === 'unlocked');
+
+    const verifiedFiles: BriefFileRecord[] = isBackendVerified
+      ? backendEntry?.files.length
+        ? backendEntry.files.map((vf) => ({
+            id: vf.id,
+            briefId: vf.briefId,
+            clientUid: brief.clientUid,
+            uploadedByUid: '',
+            uploadedByRole: 'admin',
+            category: 'deliverable',
+            name: vf.name,
+            sizeBytes: vf.sizeBytes,
+            contentType: vf.contentType,
+            downloadUrl: '',
+            downloadEndpoint: vf.downloadEndpoint,
+            createdAt: null,
+          }))
+        : currentDeliverablesList.map((f) => ({
+            ...f,
+            downloadUrl: '',
+            downloadEndpoint: `/api/orders/${encodeURIComponent(orderId)}/final-files/download?fileId=${encodeURIComponent(f.id)}`,
+          }))
+      : [];
+
+    renderDeliverablesCollection(deliverableFilesListEl, verifiedFiles, brief);
+
+    const stageBadge = document.getElementById('deliverablesStageBadge');
+    const reviewActionsWrap = document.getElementById('deliverablesReviewActionsWrap');
+    const downloadAllWrap = document.getElementById('deliverablesDownloadAllWrap');
+    const paymentGateNote = document.getElementById('deliverablesPaymentGateNote');
+    const directFinalCard = document.getElementById('directFinalFilesUrlCard');
+    const directFinalLink = document.getElementById('directFinalFilesLink') as HTMLAnchorElement | null;
+
+    if (!isClientUnlocked) {
+      if (studioDeliverablesPanel) studioDeliverablesPanel.classList.add('hidden');
+      if (reviewActionsWrap) reviewActionsWrap.classList.add('hidden');
+      if (downloadAllWrap) downloadAllWrap.classList.add('hidden');
+      if (directFinalCard) directFinalCard.classList.add('hidden');
+      if (directFinalLink) {
+        directFinalLink.removeAttribute('href');
+        directFinalLink.onclick = null;
+      }
+      if (paymentGateNote) paymentGateNote.classList.add('hidden');
+      return;
+    }
+
+    if (studioDeliverablesPanel) studioDeliverablesPanel.classList.remove('hidden');
+    if (reviewActionsWrap) reviewActionsWrap.classList.add('hidden');
+
+    if (isBackendVerified) {
+      if (stageBadge) {
+        stageBadge.textContent = 'Verified & Unlocked';
+        stageBadge.className =
+          'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#eefaf3] text-[#0b7a4b] border border-[#b9e6cc]';
+      }
+      if (downloadAllWrap) {
+        downloadAllWrap.classList.toggle('hidden', verifiedFiles.length === 0);
+      }
+      if (directFinalCard && directFinalLink) {
+        const directEndpoint = backendEntry?.directDownloadEndpoint || '';
+        if (directEndpoint) {
+          directFinalLink.href = '#';
+          directFinalLink.onclick = (evt) => {
+            evt.preventDefault();
+            void triggerAuthorizedBackendDownload(directEndpoint, `${brief.orderNumber}-final-files`);
+          };
+          directFinalCard.classList.remove('hidden');
+        } else {
+          directFinalLink.removeAttribute('href');
+          directFinalLink.onclick = null;
+          directFinalCard.classList.add('hidden');
+        }
+      }
+      if (paymentGateNote) paymentGateNote.classList.add('hidden');
+    } else {
+      if (stageBadge) {
+        stageBadge.textContent =
+          backendEntry?.status === 'locked' ? 'Verification Required' : 'Verifying Access...';
+        stageBadge.className =
+          'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#fffaf0] text-[#854d0e] border border-[#ead7a8]';
+      }
+      if (downloadAllWrap) downloadAllWrap.classList.add('hidden');
+      if (directFinalCard) directFinalCard.classList.add('hidden');
+      if (directFinalLink) {
+        directFinalLink.removeAttribute('href');
+        directFinalLink.onclick = null;
+      }
+      if (paymentGateNote) {
+        paymentGateNote.textContent =
+          backendEntry?.status === 'locked'
+            ? backendEntry.error ||
+              'Backend verification rejected final file access. Payment and delivery acceptance must both be confirmed.'
+            : 'Verifying payment and delivery acceptance with server...';
+        paymentGateNote.classList.remove('hidden');
+      }
+    }
+  }
+
+  async function verifyBackendFinalFilesAccess(brief: BriefRecord): Promise<void> {
+    const orderId = (brief.id || '').trim();
+    if (!orderId) return;
+
+    if (!isVerifiedClientIdentity(currentUser) || !isClientRecordOwner(brief, currentUser) || !canDownloadFinalFiles(brief)) {
+      backendVerificationState.set(orderId, {
+        status: 'locked',
+        error: 'Final files remain locked until payment is verified and delivery is accepted.',
+        files: [],
+        directDownloadEndpoint: '',
+      });
+      if (selectedBriefId === orderId) renderDeliverablesAccessState(brief);
+      return;
+    }
+
+    const existingPromise = pendingVerificationRequests.get(orderId);
+    if (existingPromise) {
+      await existingPromise;
+      return;
+    }
+
+    backendVerificationState.set(orderId, {
+      status: 'verifying',
+      files: [],
+      directDownloadEndpoint: '',
+    });
+    if (selectedBriefId === orderId) renderDeliverablesAccessState(brief);
+
+    const requestPromise = (async () => {
+      try {
+        if (!currentUser) return;
+        const idToken = await currentUser.getIdToken();
+        const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}/final-files/verify`, {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${idToken}`,
+          },
+        });
+        const data = (await res.json()) as {
+          unlocked?: boolean;
+          reason?: string;
+          error?: string;
+          files?: BackendVerificationEntry['files'];
+          directDownloadEndpoint?: string;
+        };
+
+        if (!res.ok || !data.unlocked) {
+          backendVerificationState.set(orderId, {
+            status: 'locked',
+            reason: data.reason,
+            error: data.error || 'Final files remain locked pending backend verification.',
+            files: [],
+            directDownloadEndpoint: '',
+          });
+        } else {
+          backendVerificationState.set(orderId, {
+            status: 'unlocked',
+            reason: 'ok',
+            files: Array.isArray(data.files) ? data.files : [],
+            directDownloadEndpoint:
+              typeof data.directDownloadEndpoint === 'string' ? data.directDownloadEndpoint : '',
+          });
+        }
+      } catch {
+        backendVerificationState.set(orderId, {
+          status: 'locked',
+          reason: 'verification_unavailable',
+          error: 'Could not reach backend verification service. Final downloads remain locked.',
+          files: [],
+          directDownloadEndpoint: '',
+        });
+      } finally {
+        pendingVerificationRequests.delete(orderId);
+        const activeBrief = briefs.find((b) => b.id === orderId) || brief;
+        if (selectedBriefId === orderId) {
+          renderDeliverablesAccessState(activeBrief);
+        }
+      }
+    })();
+
+    pendingVerificationRequests.set(orderId, requestPromise);
+    await requestPromise;
+  }
+
   function mapBriefFileDoc(
     docSnapId: string,
-    d: Record<string, unknown>,
+    rawDoc: Record<string, unknown>,
     brief: BriefRecord
   ): BriefFileRecord {
+    const d = stripSensitiveInternalFields(rawDoc);
     const rawCat = d.category;
     const category: BriefFileRecord['category'] =
       rawCat === 'deliverable'
@@ -3353,6 +3610,7 @@ function initClientPortalDashboard(): void {
         : rawCat === 'proof_preview'
         ? 'proof_preview'
         : 'reference';
+    const orderId = (brief.id || '').trim();
     return {
       id: docSnapId,
       briefId: (d.briefId as string) || brief.id,
@@ -3363,8 +3621,11 @@ function initClientPortalDashboard(): void {
       name: (d.name as string) || 'File',
       sizeBytes: typeof d.sizeBytes === 'number' ? d.sizeBytes : 0,
       contentType: (d.contentType as string) || '',
-      downloadUrl: (d.downloadUrl as string) || '#',
-      storagePath: (d.storagePath as string) || '',
+      downloadUrl: category === 'deliverable' ? '' : (d.downloadUrl as string) || '#',
+      downloadEndpoint:
+        category === 'deliverable' && orderId
+          ? `/api/orders/${encodeURIComponent(orderId)}/final-files/download?fileId=${encodeURIComponent(docSnapId)}`
+          : undefined,
       createdAt: (d.createdAt as Timestamp | null) || null,
     };
   }
@@ -3379,6 +3640,7 @@ function initClientPortalDashboard(): void {
       }
       subscribedDeliverablesBriefId = null;
       currentDeliverablesList = [];
+      backendVerificationState.delete(orderId);
       return;
     }
 
@@ -3413,21 +3675,9 @@ function initClientPortalDashboard(): void {
         currentDeliverablesList = files;
 
         const activeBrief = briefs.find((b) => b.id === brief.id) || brief;
-        const stillUnlocked = canDownloadFinalFiles(activeBrief);
-        renderDeliverablesCollection(
-          deliverableFilesListEl,
-          stillUnlocked ? currentDeliverablesList : [],
-          activeBrief
-        );
-        if (studioDeliverablesPanel) {
-          studioDeliverablesPanel.classList.toggle('hidden', !stillUnlocked);
-        }
-        const downloadAllWrap = document.getElementById('deliverablesDownloadAllWrap');
-        if (downloadAllWrap) {
-          downloadAllWrap.classList.toggle(
-            'hidden',
-            !stillUnlocked || currentDeliverablesList.length === 0
-          );
+        void verifyBackendFinalFilesAccess(activeBrief);
+        if (selectedBriefId === orderId) {
+          renderDeliverablesAccessState(activeBrief);
         }
       },
       (error) => {
@@ -3476,7 +3726,8 @@ function initClientPortalDashboard(): void {
       messagesListEl.innerHTML =
         '<div data-loading-messages="true" class="p-6 text-center text-xs text-[#567365]"><i class="fa-solid fa-circle-notch fa-spin mr-1.5 text-[#17b978]" aria-hidden="true"></i>Loading messages...</div>';
     }
-    if (!orderId || !isVerifiedClientIdentity(currentUser) || !isClientRecordOwner(brief, currentUser)) {
+    const activeUser = currentUser;
+    if (!orderId || !isVerifiedClientIdentity(activeUser) || !isClientRecordOwner(brief, activeUser)) {
       renderReferenceFilesCollection(referenceFilesListEl, [], 'No reference files uploaded yet.');
       if (messagesListEl) {
         messagesListEl.innerHTML = '';
@@ -3627,52 +3878,27 @@ function initClientPortalDashboard(): void {
             }
 
             const d = docSnap.data() as Record<string, unknown>;
-            const rawAttachmentUrl = typeof d.attachmentUrl === 'string' ? d.attachmentUrl.trim() : '';
-            const safeAttachmentUrl = isValidExternalHttpsUrl(rawAttachmentUrl) ? rawAttachmentUrl : '';
-            const attachmentName =
-              typeof d.attachmentName === 'string' && d.attachmentName.trim()
-                ? d.attachmentName.trim()
-                : safeAttachmentUrl
-                ? 'Attachment'
-                : '';
-            const extractedText = extractMessageText(d);
-            const rawKind = typeof d.kind === 'string' ? d.kind : 'message';
-            const kind: BriefMessageRecord['kind'] =
-              rawKind === 'revision_request' ||
-              rawKind === 'delivery_note' ||
-              rawKind === 'status_update'
-                ? rawKind
-                : 'message';
-            const fallbackText =
-              extractedText ||
-              (attachmentName
-                ? `Shared attachment: ${attachmentName}`
-                : kind === 'status_update'
-                ? 'Order status updated.'
-                : kind === 'delivery_note'
-                ? 'Delivery update posted.'
-                : kind === 'revision_request'
-                ? 'Revision requested.'
-                : '');
-
+            const normalized = normalizeChatMessageRecord(docSnap.id, d, orderId, brief.clientUid);
             const msg: BriefMessageRecord = {
-              id: docSnap.id,
-              briefId: typeof d.briefId === 'string' && d.briefId ? d.briefId : orderId,
-              clientUid: typeof d.clientUid === 'string' && d.clientUid ? d.clientUid : brief.clientUid,
-              senderUid: typeof d.senderUid === 'string' ? d.senderUid : '',
-              senderName:
-                typeof d.senderName === 'string' && d.senderName.trim()
-                  ? d.senderName.trim()
-                  : d.senderRole === 'admin'
-                  ? 'Press Ready Art'
-                  : 'Participant',
-              senderRole: d.senderRole === 'admin' ? 'admin' : 'client',
-              kind,
-              text: fallbackText,
-              attachmentName,
-              attachmentUrl: safeAttachmentUrl,
+              ...normalized,
               createdAt: (d.createdAt as Timestamp | null) || null,
+              updatedAt: (d.updatedAt as Timestamp | null) || null,
             };
+
+            if (
+              msg.senderRole === 'admin' &&
+              !msg.readReceipts?.clientReadAt &&
+              !markingMessageReadSet.has(docSnap.id)
+            ) {
+              markingMessageReadSet.add(docSnap.id);
+              void updateDoc(doc(db, 'briefs', orderId, 'messages', docSnap.id), {
+                'readReceipts.clientUid': activeUser.uid,
+                'readReceipts.clientReadAt': serverTimestamp(),
+                updatedAt: serverTimestamp(),
+              }).catch(() => {
+                markingMessageReadSet.delete(docSnap.id);
+              });
+            }
 
             const ts = msg.createdAt?.toMillis ? msg.createdAt.toMillis() : Date.now();
             const nextEl = buildMessageBubbleElement(msg, ts);
@@ -3815,14 +4041,19 @@ function initClientPortalDashboard(): void {
       ? isDeliveryAccepted(briefObj)
       : status === 'Order Completed' || status === 'Files Delivered';
     const isPaid = briefObj ? isOrderPaymentVerified(briefObj) : false;
-    const isUnlocked = briefObj ? canDownloadFinalFiles(briefObj) : false;
+    const isBackendVerified = Boolean(
+      briefObj &&
+        canDownloadFinalFiles(briefObj) &&
+        backendVerificationState.get(briefObj.id)?.status === 'unlocked'
+    );
+    const isUnlocked = isBackendVerified;
 
     if (!isUnlocked || !files.length) {
       const emptyP = document.createElement('p');
       emptyP.className = 'text-xs text-[#567365] py-2';
       emptyP.textContent = isUnlocked
         ? 'Final print-ready files will appear here once uploaded by the studio.'
-        : 'Final file downloads remain hidden until admin verifies payment and you accept delivery.';
+        : 'Final file downloads remain hidden until admin verifies payment, delivery is accepted, and backend checks succeed.';
       container.appendChild(emptyP);
       return;
     }
@@ -3862,8 +4093,7 @@ function initClientPortalDashboard(): void {
       const rightActions = document.createElement('div');
       rightActions.className = 'flex items-center gap-2 shrink-0';
 
-      if (isUnlocked) {
-        // Unlocked ONLY once proof is approved AND order is marked paid in Firestore
+      if (isUnlocked && f.downloadEndpoint) {
         const viewBtn = document.createElement('button');
         viewBtn.type = 'button';
         viewBtn.className =
@@ -3873,19 +4103,18 @@ function initClientPortalDashboard(): void {
           openFilePreviewModal(f, briefObj || status);
         });
 
-        const dlBtn = document.createElement('a');
-        dlBtn.href = f.downloadUrl;
-        dlBtn.target = '_blank';
-        dlBtn.rel = 'noopener noreferrer';
-        dlBtn.setAttribute('download', f.name);
+        const dlBtn = document.createElement('button');
+        dlBtn.type = 'button';
         dlBtn.className =
-          'px-3.5 py-1.5 rounded-full btn-emerald-gradient text-xs font-semibold inline-flex items-center gap-1.5 shadow-2xs';
+          'px-3.5 py-1.5 rounded-full btn-emerald-gradient text-xs font-semibold inline-flex items-center gap-1.5 shadow-2xs cursor-pointer';
         dlBtn.innerHTML = '<i class="fa-solid fa-download text-[10px]"></i><span>Download</span>';
+        dlBtn.addEventListener('click', () => {
+          void triggerAuthorizedBackendDownload(f.downloadEndpoint || '', f.name);
+        });
 
         rightActions.appendChild(viewBtn);
         rightActions.appendChild(dlBtn);
       } else {
-        // Watermarked preview only until approved + marked paid
         const viewBtn = document.createElement('button');
         viewBtn.type = 'button';
         viewBtn.className =
@@ -3971,27 +4200,42 @@ function initClientPortalDashboard(): void {
         ? 'text-[#854d0e]'
         : 'text-[#0f3325]';
 
-    if (m.text) {
+    const bodyContent = m.content || m.text;
+    if (bodyContent) {
       const bodyP = document.createElement('p');
       bodyP.className = `font-sans text-sm sm:text-[15px] font-normal leading-relaxed whitespace-pre-wrap break-words ${bodyTextColor}`;
-      bodyP.textContent = m.text;
+      bodyP.textContent = bodyContent;
       bubble.appendChild(header);
       bubble.appendChild(bodyP);
     } else {
       bubble.appendChild(header);
     }
 
-    if (isValidExternalHttpsUrl(m.attachmentUrl)) {
-      if (isImageAttachment(m.attachmentName, m.attachmentUrl)) {
+    const attachmentList: ChatAttachmentItem[] = m.attachments?.length
+      ? m.attachments
+      : isValidExternalHttpsUrl(m.attachmentUrl)
+      ? [
+          {
+            name: m.attachmentName || 'Attachment',
+            url: m.attachmentUrl,
+            contentType: 'application/octet-stream',
+            sizeBytes: 0,
+          },
+        ]
+      : [];
+
+    for (const att of attachmentList) {
+      if (!isValidExternalHttpsUrl(att.url)) continue;
+      if (isImageAttachment(att.name, att.url)) {
         const imgLink = document.createElement('a');
-        imgLink.href = m.attachmentUrl;
+        imgLink.href = att.url;
         imgLink.target = '_blank';
         imgLink.rel = 'noopener noreferrer';
         imgLink.className = 'block mt-2.5';
 
         const img = document.createElement('img');
-        img.src = m.attachmentUrl;
-        img.alt = m.attachmentName || 'Chat image attachment';
+        img.src = att.url;
+        img.alt = att.name || 'Chat image attachment';
         img.loading = 'lazy';
         img.referrerPolicy = 'no-referrer';
         img.className =
@@ -4004,15 +4248,22 @@ function initClientPortalDashboard(): void {
       }
 
       const attLink = document.createElement('a');
-      attLink.href = m.attachmentUrl;
+      attLink.href = att.url;
       attLink.target = '_blank';
       attLink.rel = 'noopener noreferrer';
       attLink.className =
         'mt-2 px-3 py-1.5 rounded-lg bg-white border border-[#b9d7c7] hover:border-[#17b978] inline-flex items-center gap-2 text-xs text-[#0b7a4b] font-medium transition-colors';
       attLink.innerHTML = '<i class="fa-solid fa-paperclip"></i><span></span>';
       const span = attLink.querySelector('span');
-      if (span) span.textContent = m.attachmentName || 'View attachment';
+      if (span) span.textContent = att.name || 'View attachment';
       bubble.appendChild(attLink);
+    }
+
+    if (isMe && m.senderRole === 'client') {
+      const receiptMeta = document.createElement('div');
+      receiptMeta.className = 'mt-1.5 flex items-center justify-end gap-1 text-[10px] text-[#567365]';
+      receiptMeta.textContent = m.readReceipts?.adminReadAt ? 'Read by studio' : 'Sent';
+      bubble.appendChild(receiptMeta);
     }
 
     wrap.appendChild(bubble);
@@ -4122,7 +4373,6 @@ function initClientPortalDashboard(): void {
                 sizeBytes: 0,
                 contentType: 'image/png',
                 downloadUrl: safeProofUrl,
-                storagePath: '',
                 createdAt: brief.updatedAt,
               },
               brief
@@ -4218,7 +4468,11 @@ function initClientPortalDashboard(): void {
     if (!modal || !nameEl || !bodyEl) return;
 
     const briefObj = typeof briefOrStatus === 'string' ? null : briefOrStatus;
-    const isUnlocked = briefObj ? canDownloadFinalFiles(briefObj) : false;
+    const isUnlocked = Boolean(
+      briefObj &&
+        canDownloadFinalFiles(briefObj) &&
+        backendVerificationState.get(briefObj.id)?.status === 'unlocked'
+    );
 
     nameEl.textContent = file.name;
     if (metaEl) {
@@ -4226,12 +4480,16 @@ function initClientPortalDashboard(): void {
     }
 
     if (dlLink) {
-      if (isUnlocked && isValidExternalHttpsUrl(file.downloadUrl)) {
-        dlLink.href = file.downloadUrl;
-        dlLink.setAttribute('download', file.name);
+      if (isUnlocked && file.downloadEndpoint) {
+        dlLink.href = '#';
+        dlLink.onclick = (evt) => {
+          evt.preventDefault();
+          void triggerAuthorizedBackendDownload(file.downloadEndpoint || '', file.name);
+        };
         dlLink.classList.remove('hidden');
       } else {
         dlLink.removeAttribute('href');
+        dlLink.onclick = null;
         dlLink.classList.add('hidden');
       }
     }
@@ -4239,12 +4497,9 @@ function initClientPortalDashboard(): void {
     const isImg =
       (file.contentType && file.contentType.startsWith('image/')) ||
       /\.(png|jpe?g|webp|gif|svg|bmp)$/i.test(file.name);
-    const isPdf =
-      (file.contentType && file.contentType.includes('pdf')) ||
-      file.name.toLowerCase().endsWith('.pdf');
 
     bodyEl.innerHTML = '';
-    if (isImg) {
+    if (isImg && file.category !== 'deliverable' && isValidExternalHttpsUrl(file.downloadUrl)) {
       const stage = document.createElement('div');
       stage.className = 'relative inline-block max-w-full overflow-hidden rounded-xl select-none';
       const img = document.createElement('img');
@@ -4256,11 +4511,6 @@ function initClientPortalDashboard(): void {
       img.className = 'max-h-[65vh] max-w-full object-contain rounded-xl shadow-md pointer-events-none select-none';
       stage.appendChild(img);
       bodyEl.appendChild(stage);
-    } else if (isPdf && isUnlocked) {
-      const iframe = document.createElement('iframe');
-      iframe.src = `${file.downloadUrl}#toolbar=0`;
-      iframe.className = 'w-full h-[65vh] rounded-xl border border-[#d4e6dc]';
-      bodyEl.appendChild(iframe);
     } else {
       const card = document.createElement('div');
       card.className = 'p-8 text-center space-y-3';
@@ -4346,41 +4596,26 @@ function initClientPortalDashboard(): void {
   }
 
   async function downloadAllDeliverableFiles(): Promise<void> {
-    if (!currentDeliverablesList || !currentDeliverablesList.length) return;
     const activeBrief = briefs.find((b) => b.id === selectedBriefId);
-    if (!activeBrief || !canDownloadFinalFiles(activeBrief)) {
+    if (!activeBrief || !isVerifiedClientIdentity(currentUser) || !isClientRecordOwner(activeBrief, currentUser)) {
       return;
     }
+    if (!canDownloadFinalFiles(activeBrief)) return;
+    await verifyBackendFinalFilesAccess(activeBrief);
+    const verifiedEntry = backendVerificationState.get(activeBrief.id);
+    if (!verifiedEntry || verifiedEntry.status !== 'unlocked' || !verifiedEntry.files.length) {
+      return;
+    }
+
     const label = document.getElementById('downloadAllBtnLabel');
     const btn = document.getElementById('downloadAllDeliverablesBtn') as HTMLButtonElement | null;
     if (btn) btn.disabled = true;
 
-    const total = currentDeliverablesList.length;
+    const total = verifiedEntry.files.length;
     for (let i = 0; i < total; i++) {
-      const f = currentDeliverablesList[i];
+      const f = verifiedEntry.files[i];
       if (label) label.textContent = `Downloading ${i + 1} of ${total}...`;
-      try {
-        const response = await fetch(f.downloadUrl, { mode: 'cors' });
-        if (!response.ok) throw new Error('Fetch failed');
-        const blob = await response.blob();
-        const blobUrl = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = blobUrl;
-        link.download = f.name;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
-      } catch (_err) {
-        const link = document.createElement('a');
-        link.href = f.downloadUrl;
-        link.download = f.name;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-      }
+      await triggerAuthorizedBackendDownload(f.downloadEndpoint, f.name);
       if (i < total - 1) {
         await new Promise((r) => setTimeout(r, 600));
       }
@@ -4393,9 +4628,27 @@ function initClientPortalDashboard(): void {
   // Trigger handlers for "View File", "Request Revision", and "Accept Delivery"
   const handleViewDeliverables = () => {
     const brief = briefs.find((b) => b.id === selectedBriefId);
-    if (!brief) return;
-    if (canDownloadFinalFiles(brief) && currentDeliverablesList.length > 0) {
-      openFilePreviewModal(currentDeliverablesList[0], brief);
+    if (!brief || !isClientRecordOwner(brief, currentUser)) return;
+    const verifiedEntry = backendVerificationState.get(brief.id);
+    if (canDownloadFinalFiles(brief) && verifiedEntry?.status === 'unlocked' && verifiedEntry.files.length > 0) {
+      const first = verifiedEntry.files[0];
+      openFilePreviewModal(
+        {
+          id: first.id,
+          briefId: first.briefId,
+          clientUid: brief.clientUid,
+          uploadedByUid: '',
+          uploadedByRole: 'admin',
+          category: 'deliverable',
+          name: first.name,
+          sizeBytes: first.sizeBytes,
+          contentType: first.contentType,
+          downloadUrl: '',
+          downloadEndpoint: first.downloadEndpoint,
+          createdAt: null,
+        },
+        brief
+      );
       return;
     }
     if (currentProofPreviewFiles.length > 0) {
@@ -4416,7 +4669,6 @@ function initClientPortalDashboard(): void {
           sizeBytes: 0,
           contentType: 'image/png',
           downloadUrl: safeProofUrl,
-          storagePath: '',
           createdAt: brief.updatedAt,
         },
         brief
@@ -4559,8 +4811,20 @@ function initClientPortalDashboard(): void {
     if (proofRevisionError) proofRevisionError.classList.add('hidden');
 
     try {
+      const tokenCheck = await ensureVerifiedClientTokenClaims(auth.currentUser || activeUser);
+      if (!tokenCheck.verified && tokenCheck.reason !== 'token_check_failed') {
+        if (proofRevisionError) {
+          proofRevisionError.textContent =
+            'A verified email session is required before submitting a revision request.';
+          proofRevisionError.classList.remove('hidden');
+        }
+        return;
+      }
+
       let attachmentUrl = '';
       let attachmentName = '';
+      let attachmentContentType = '';
+      let attachmentSizeBytes = 0;
       if (revFile) {
         const uploadRes = await uploadFileToPortalStorage(
           revFile,
@@ -4570,6 +4834,8 @@ function initClientPortalDashboard(): void {
         );
         attachmentUrl = uploadRes.downloadUrl.slice(0, 2000);
         attachmentName = revFile.name.slice(0, 200);
+        attachmentContentType = (revFile.type || 'application/octet-stream').slice(0, 120);
+        attachmentSizeBytes = Math.min(52428800, Math.max(0, revFile.size || 0));
         const fileId = generateSafeId('file');
         await setDoc(doc(db, 'briefs', brief.id, 'files', fileId), {
           briefId: brief.id,
@@ -4578,32 +4844,53 @@ function initClientPortalDashboard(): void {
           uploadedByRole: 'client',
           category: 'reference',
           name: attachmentName,
-          sizeBytes: Math.min(52428800, Math.max(0, revFile.size || 0)),
-          contentType: (revFile.type || 'application/octet-stream').slice(0, 120),
+          sizeBytes: attachmentSizeBytes,
+          contentType: attachmentContentType,
           downloadUrl: attachmentUrl,
           storagePath: uploadRes.storagePath.slice(0, 500),
           createdAt: serverTimestamp(),
         });
       }
 
+      const orderClientEmail = resolveOrderClientEmail(brief, activeUser);
+      const revId = generateSafeId('rev');
       const msgId = generateSafeId('msg');
+      const revMsgPayload = buildNormalizedChatMessagePayload(
+        {
+          briefId: brief.id,
+          clientUid: activeUser.uid,
+          clientEmail: orderClientEmail,
+          senderUid: activeUser.uid,
+          senderName: (activeUser.displayName || 'Client').slice(0, 120),
+          senderRole: 'client',
+          kind: 'revision_request',
+          text: sanitized.note,
+          attachmentName,
+          attachmentUrl,
+          attachmentContentType,
+          attachmentSizeBytes,
+        },
+        serverTimestamp()
+      );
+
       const batch = writeBatch(db);
       batch.update(doc(db, 'briefs', brief.id), {
         ...buildClientRevisionUpdatePayload(sanitized.note),
         updatedAt: serverTimestamp(),
       });
-      batch.set(doc(db, 'briefs', brief.id, 'messages', msgId), {
+      batch.set(doc(db, 'briefs', brief.id, 'revisions', revId), {
         briefId: brief.id,
         clientUid: activeUser.uid,
-        clientEmail: resolveOrderClientEmail(brief, activeUser),
-        senderUid: activeUser.uid,
-        senderName: (activeUser.displayName || 'Client').slice(0, 120),
-        senderRole: 'client',
-        kind: 'revision_request',
-        text: sanitized.note,
+        clientEmail: orderClientEmail,
+        note: sanitized.note,
         attachmentName,
         attachmentUrl,
+        status: 'Revision',
         createdAt: serverTimestamp(),
+      });
+      batch.set(doc(db, 'briefs', brief.id, 'messages', msgId), {
+        ...revMsgPayload,
+        clientEmail: orderClientEmail,
       });
       await batch.commit();
 
@@ -4731,12 +5018,26 @@ function initClientPortalDashboard(): void {
     if (revisionModalError) revisionModalError.classList.add('hidden');
 
     try {
+      const tokenCheck = await ensureVerifiedClientTokenClaims(auth.currentUser || activeUser);
+      if (!tokenCheck.verified && tokenCheck.reason !== 'token_check_failed') {
+        if (revisionModalError) {
+          revisionModalError.textContent =
+            'A verified email session is required before submitting a revision request.';
+          revisionModalError.classList.remove('hidden');
+        }
+        return;
+      }
+
       let attachmentUrl = '';
       let attachmentName = '';
+      let attachmentContentType = '';
+      let attachmentSizeBytes = 0;
       if (file) {
         const uploadRes = await uploadFileToPortalStorage(file, activeUser.uid, brief.id, 'reference');
         attachmentUrl = uploadRes.downloadUrl.slice(0, 2000);
         attachmentName = file.name.slice(0, 200);
+        attachmentContentType = (file.type || 'application/octet-stream').slice(0, 120);
+        attachmentSizeBytes = Math.min(52428800, Math.max(0, file.size || 0));
         const fileId = generateSafeId('file');
         await setDoc(doc(db, 'briefs', brief.id, 'files', fileId), {
           briefId: brief.id,
@@ -4745,32 +5046,53 @@ function initClientPortalDashboard(): void {
           uploadedByRole: 'client',
           category: 'reference',
           name: attachmentName,
-          sizeBytes: Math.min(52428800, Math.max(0, file.size || 0)),
-          contentType: (file.type || 'application/octet-stream').slice(0, 120),
+          sizeBytes: attachmentSizeBytes,
+          contentType: attachmentContentType,
           downloadUrl: attachmentUrl,
           storagePath: uploadRes.storagePath.slice(0, 500),
           createdAt: serverTimestamp(),
         });
       }
 
+      const orderClientEmail = resolveOrderClientEmail(brief, activeUser);
+      const revId = generateSafeId('rev');
       const msgId = generateSafeId('msg');
+      const modalRevMsgPayload = buildNormalizedChatMessagePayload(
+        {
+          briefId: brief.id,
+          clientUid: activeUser.uid,
+          clientEmail: orderClientEmail,
+          senderUid: activeUser.uid,
+          senderName: (activeUser.displayName || 'Client').slice(0, 120),
+          senderRole: 'client',
+          kind: 'revision_request',
+          text: sanitized.note,
+          attachmentName,
+          attachmentUrl,
+          attachmentContentType,
+          attachmentSizeBytes,
+        },
+        serverTimestamp()
+      );
+
       const batch = writeBatch(db);
       batch.update(doc(db, 'briefs', brief.id), {
         ...buildClientRevisionUpdatePayload(sanitized.note),
         updatedAt: serverTimestamp(),
       });
-      batch.set(doc(db, 'briefs', brief.id, 'messages', msgId), {
+      batch.set(doc(db, 'briefs', brief.id, 'revisions', revId), {
         briefId: brief.id,
         clientUid: activeUser.uid,
-        clientEmail: resolveOrderClientEmail(brief, activeUser),
-        senderUid: activeUser.uid,
-        senderName: (activeUser.displayName || 'Client').slice(0, 120),
-        senderRole: 'client',
-        kind: 'revision_request',
-        text: sanitized.note,
+        clientEmail: orderClientEmail,
+        note: sanitized.note,
         attachmentName,
         attachmentUrl,
+        status: 'Revision',
         createdAt: serverTimestamp(),
+      });
+      batch.set(doc(db, 'briefs', brief.id, 'messages', msgId), {
+        ...modalRevMsgPayload,
+        clientEmail: orderClientEmail,
       });
       await batch.commit();
 
@@ -4855,35 +5177,52 @@ function initClientPortalDashboard(): void {
     const isPaid = isOrderPaymentVerified(brief);
 
     try {
+      const tokenCheck = await ensureVerifiedClientTokenClaims(auth.currentUser || activeUser);
+      if (!tokenCheck.verified && tokenCheck.reason !== 'token_check_failed') {
+        if (acceptModalError) {
+          acceptModalError.textContent =
+            'A verified email session is required before accepting delivery.';
+          acceptModalError.classList.remove('hidden');
+        }
+        return;
+      }
+
       const orderId = (brief.id || '').trim();
       const notes = acceptModalNotes?.value.trim() || '';
 
       // Primary write: update ONLY allowed client status & approval fields (never paymentStatus, fee, proofUrl, finalFilesUrl)
       await updateDoc(doc(db, 'briefs', orderId), {
         ...buildClientAcceptDeliveryPayload(isPaid),
+        acceptedByUid: activeUser.uid,
+        acceptedAt: serverTimestamp(),
         proofApprovedAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
 
       // Secondary non-blocking audit message & notification
       try {
+        const orderClientEmail = resolveOrderClientEmail(brief, activeUser);
         const msgId = generateSafeId('msg');
+        const acceptMsgPayload = buildNormalizedChatMessagePayload(
+          {
+            briefId: orderId,
+            clientUid: activeUser.uid,
+            clientEmail: orderClientEmail,
+            senderUid: activeUser.uid,
+            senderName: (activeUser.displayName || 'Client').slice(0, 120),
+            senderRole: 'client',
+            kind: 'delivery_note',
+            text: notes
+              ? `Delivery accepted and approved by client: ${notes.slice(0, 1800)}`
+              : isPaid
+              ? 'Delivery accepted and approved by client. Final print files unlocked.'
+              : 'Delivery accepted by client. Final files remain locked until admin verifies payment.',
+          },
+          serverTimestamp()
+        );
         await setDoc(doc(db, 'briefs', orderId, 'messages', msgId), {
-          briefId: orderId,
-          clientUid: activeUser.uid,
-          clientEmail: resolveOrderClientEmail(brief, activeUser),
-          senderUid: activeUser.uid,
-          senderName: (activeUser.displayName || 'Client').slice(0, 120),
-          senderRole: 'client',
-          kind: 'delivery_note',
-          text: notes
-            ? `Delivery accepted and approved by client: ${notes.slice(0, 1800)}`
-            : isPaid
-            ? 'Delivery accepted and approved by client. Final print files unlocked.'
-            : 'Delivery accepted by client. Final files remain locked until admin verifies payment.',
-          attachmentName: '',
-          attachmentUrl: '',
-          createdAt: serverTimestamp(),
+          ...acceptMsgPayload,
+          clientEmail: orderClientEmail,
         });
       } catch (noteErr) {
         console.warn('Delivery accepted, but delivery note message was skipped:', noteErr);
@@ -5374,7 +5713,7 @@ function initClientPortalDashboard(): void {
           if (feedbackEl) {
             feedbackEl.className =
               'p-3 rounded-xl text-xs font-medium bg-[#fef2f2] text-[#991b1b] border border-[#ef4444]/60 block';
-            feedbackEl.textContent = 'Could not save brief. Please check your connection and retry.';
+            feedbackEl.textContent = describeFirebaseActionError(saveErr, 'save your brief');
           }
           handleFirestoreError(saveErr, OperationType.CREATE, `briefs/${briefId}`);
           return;
@@ -5424,18 +5763,22 @@ function initClientPortalDashboard(): void {
         // Create initial message
         try {
           const msgId = generateSafeId('msg');
+          const modalInitMsgPayload = buildNormalizedChatMessagePayload(
+            {
+              briefId,
+              clientUid: activeUser.uid,
+              clientEmail: clientEmail.trim().toLowerCase(),
+              senderUid: activeUser.uid,
+              senderName: clientName,
+              senderRole: 'client',
+              kind: 'message',
+              text: desc.slice(0, 2000),
+            },
+            serverTimestamp()
+          );
           await setDoc(doc(db, 'briefs', briefId, 'messages', msgId), {
-            briefId,
-            clientUid: activeUser.uid,
+            ...modalInitMsgPayload,
             clientEmail: clientEmail.trim().toLowerCase(),
-            senderUid: activeUser.uid,
-            senderName: clientName,
-            senderRole: 'client',
-            kind: 'message',
-            text: desc.slice(0, 2000),
-            attachmentName: '',
-            attachmentUrl: '',
-            createdAt: serverTimestamp(),
           });
         } catch (_mErr) {
           // Ignore
@@ -5497,7 +5840,7 @@ function initClientPortalDashboard(): void {
       reviewsUnsub();
       reviewsUnsub = null;
     }
-    if (!currentUser) return;
+    if (!isVerifiedClientIdentity(currentUser) || !isClientRecordOwner(brief, currentUser)) return;
 
     const reviewsCol = collection(db, 'briefs', brief.id, 'reviews');
     const q = query(reviewsCol);
@@ -5647,7 +5990,7 @@ function initClientPortalDashboard(): void {
     reviewForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const brief = briefs.find((b) => b.id === selectedBriefId);
-      if (!brief || !currentUser) return;
+      if (!brief || !isVerifiedClientIdentity(currentUser) || !isClientRecordOwner(brief, currentUser)) return;
 
       const comment = (reviewCommentInput?.value || '').trim();
       if (comment.length < 10) {
@@ -5823,6 +6166,9 @@ function initClientPortalDashboard(): void {
         let attachmentUrl = '';
         let attachmentWarning = '';
 
+        let attachmentContentType = '';
+        let attachmentSizeBytes = 0;
+
         // Step 1: Isolate attachment upload so a storage error does not block sending a text message
         if (attachedFile) {
           try {
@@ -5834,6 +6180,8 @@ function initClientPortalDashboard(): void {
             );
             attachmentName = attachedFile.name.slice(0, 200);
             attachmentUrl = uploaded.downloadUrl.slice(0, 2000);
+            attachmentContentType = (attachedFile.type || 'application/octet-stream').slice(0, 120);
+            attachmentSizeBytes = Math.min(52428800, Math.max(0, attachedFile.size || 0));
 
             const fileId = generateSafeId('file');
             await setDoc(doc(db, 'briefs', brief.id, 'files', fileId), {
@@ -5843,8 +6191,8 @@ function initClientPortalDashboard(): void {
               uploadedByRole: 'client',
               category: 'reference',
               name: attachmentName,
-              sizeBytes: Math.min(52428800, Math.max(0, attachedFile.size || 0)),
-              contentType: (attachedFile.type || 'application/octet-stream').slice(0, 120),
+              sizeBytes: attachmentSizeBytes,
+              contentType: attachmentContentType,
               downloadUrl: attachmentUrl,
               storagePath: uploaded.storagePath.slice(0, 500),
               createdAt: serverTimestamp(),
@@ -5864,6 +6212,8 @@ function initClientPortalDashboard(): void {
             }
             attachmentName = '';
             attachmentUrl = '';
+            attachmentContentType = '';
+            attachmentSizeBytes = 0;
             attachmentWarning = `Text message sent, but attachment failed to upload: ${describeFirebaseActionError(
               attachErr,
               'upload attachment'
@@ -5873,21 +6223,30 @@ function initClientPortalDashboard(): void {
 
         const senderName = (currentUser.displayName || 'Client').slice(0, 120);
         const bodyText = (text || `Attached file: ${attachmentName || 'file'}`).slice(0, 2000);
+        const orderClientEmail = resolveOrderClientEmail(brief, currentUser);
 
         // Step 2: Primary write to /briefs/{briefId}/messages/{msgId}
         const msgId = generateSafeId('msg');
+        const chatMsgPayload = buildNormalizedChatMessagePayload(
+          {
+            briefId: brief.id,
+            clientUid: currentUser.uid,
+            clientEmail: orderClientEmail,
+            senderUid: currentUser.uid,
+            senderName,
+            senderRole: 'client',
+            kind: 'message',
+            text: bodyText,
+            attachmentName,
+            attachmentUrl,
+            attachmentContentType,
+            attachmentSizeBytes,
+          },
+          serverTimestamp()
+        );
         await setDoc(doc(db, 'briefs', brief.id, 'messages', msgId), {
-          briefId: brief.id,
-          clientUid: currentUser.uid,
-          clientEmail: resolveOrderClientEmail(brief, currentUser),
-          senderUid: currentUser.uid,
-          senderName,
-          senderRole: 'client',
-          kind: 'message',
-          text: bodyText,
-          attachmentName,
-          attachmentUrl,
-          createdAt: serverTimestamp(),
+          ...chatMsgPayload,
+          clientEmail: orderClientEmail,
         });
 
         // Clear composer immediately after message write succeeds

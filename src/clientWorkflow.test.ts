@@ -2,10 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
+import http from 'node:http';
 import {
   buildClientAcceptDeliveryPayload,
   buildClientPaymentConfirmationMessage,
   buildClientRevisionUpdatePayload,
+  buildNormalizedChatMessagePayload,
   CANONICAL_BRIEFS_COLLECTION,
   canDownloadFinalFiles,
   computeRevisionAllowance,
@@ -23,6 +26,7 @@ import {
   MAX_CLIENT_UPLOAD_BYTES,
   MAX_REVISION_NOTE_LENGTH,
   MIN_REVISION_NOTE_LENGTH,
+  normalizeChatMessageRecord,
   normalizeWorkflowStatus,
   resolveFinalFilesUrl,
   resolvePaymentBadgeState,
@@ -33,8 +37,15 @@ import {
   SHARED_FIREBASE_PROJECT_ID,
   SHARED_FIRESTORE_DATABASE_ID,
   shouldShowQuotePaymentPanel,
+  stripSensitiveInternalFields,
   validateClientUploadFile,
 } from './clientWorkflow';
+import {
+  evaluateFinalFilesBackendAccess,
+  isSafePublicHttpsDownloadUrl,
+  verifyFirebaseIdTokenString,
+} from './backendVerification';
+import { createApp } from '../server';
 import { buildBriefFirestorePayload } from './briefFormShared';
 import { getEmailJsConfigurationStatus } from './emailjsService';
 import {
@@ -354,7 +365,7 @@ test('client file upload and payment confirmation helpers validate inputs withou
   assert.match(msg.lastUpdateSummary, /TXN-99482/);
 });
 
-test('client portal enforces Admin UI separation, server-gated deliverable queries, and simplified deliverable storage access', () => {
+test('client portal enforces Admin UI separation, backend-gated deliverable downloads, and admin-only deliverable storage rules', () => {
   const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
   const firestoreRules = fs.readFileSync(path.join(WORKSPACE_ROOT, 'firestore.rules'), 'utf8');
   const storageRules = fs.readFileSync(path.join(WORKSPACE_ROOT, 'storage.rules'), 'utf8');
@@ -365,10 +376,18 @@ test('client portal enforces Admin UI separation, server-gated deliverable queri
   assert.match(portalSrc, /where\('category', '==', 'proof_preview'\)/);
   assert.match(portalSrc, /where\('category', '==', 'deliverable'\)/);
   assert.match(portalSrc, /syncDeliverablesSubscription/);
+  assert.match(portalSrc, /verifyBackendFinalFilesAccess/);
+  assert.match(portalSrc, /triggerAuthorizedBackendDownload/);
+  assert.match(portalSrc, /\/api\/orders\/\$\{encodeURIComponent\(/);
 
   assert.match(firestoreRules, /function isBriefDeliverableUnlocked\(briefId\)/);
+  assert.match(firestoreRules, /match \/internal\/\{internalId\}\s*\{\s*allow read, write: if isAdmin\(\)/);
+  assert.match(firestoreRules, /match \/revisions\/\{revisionId\}/);
 
-  assert.match(storageRules, /\/briefs\/\{clientUid\}\/\{briefId\}\/deliverables\/\{fileName\}/);
+  assert.match(
+    storageRules,
+    /match \/briefs\/\{clientUid\}\/\{briefId\}\/deliverables\/\{fileName\}\s*\{\s*allow read: if isAdmin\(\);/
+  );
   assert.match(storageRules, /request\.auth\.uid == clientUid/);
 });
 
@@ -972,4 +991,497 @@ test('client subcollection listeners handle empty lists by orderId and Accept De
   assert.match(reviewSubmitMatch[0], /if \(brief\.status !== 'Order Completed'\)/);
   assert.match(reviewSubmitMatch[0], /logSnapshotErrorSafely\(err, OperationType\.WRITE/);
 });
+
+function createSignedTestFirebaseJwt(params: {
+  privateKeyPem: string;
+  kid: string;
+  uid: string;
+  email: string;
+  emailVerified?: boolean;
+  projectId?: string;
+  nowSec?: number;
+  expOffsetSec?: number;
+}): string {
+  const nowSec = params.nowSec ?? 1_800_000_000;
+  const projectId = params.projectId ?? SHARED_FIREBASE_PROJECT_ID;
+  const header = { alg: 'RS256', typ: 'JWT', kid: params.kid };
+  const payload = {
+    iss: `https://securetoken.google.com/${projectId}`,
+    aud: projectId,
+    auth_time: nowSec - 60,
+    iat: nowSec - 60,
+    exp: nowSec + (params.expOffsetSec ?? 3600),
+    sub: params.uid,
+    user_id: params.uid,
+    email: params.email,
+    email_verified: params.emailVerified ?? true,
+  };
+  const encode = (obj: unknown) => Buffer.from(JSON.stringify(obj)).toString('base64url');
+  const signingInput = `${encode(header)}.${encode(payload)}`;
+  const signer = crypto.createSign('RSA-SHA256');
+  signer.update(signingInput);
+  signer.end();
+  const signature = signer.sign(params.privateKeyPem).toString('base64url');
+  return `${signingInput}.${signature}`;
+}
+
+test('two-client cross-access isolation blocks clientB from clientA briefs, files, revisions, reviews, and private fields', async () => {
+  const clientA = { uid: 'client-a-uid', email: 'alice@studio-a.example', emailVerified: true };
+  const clientB = { uid: 'client-b-uid', email: 'bob@studio-b.example', emailVerified: true };
+  const briefA = {
+    id: 'brief_client_a',
+    clientUid: clientA.uid,
+    clientEmail: clientA.email,
+    clientEmailLower: clientA.email,
+    status: 'Order Completed',
+    paymentStatus: 'verified',
+    proofApproved: true,
+    acceptanceStatus: 'accepted',
+    adminNotes: 'VIP client discount only',
+    internalNotes: 'Margin calculation 42%',
+    internalActivityLogs: [{ action: 'manual_verify', by: 'txrespect6@gmail.com' }],
+    paymentVerifiedAt: '2026-11-01T00:00:00Z',
+    paymentVerifiedBy: 'txrespect6@gmail.com',
+    privateFilePath: 'briefs/client-a-uid/brief_client_a/deliverables/final.zip',
+    storagePath: 'briefs/client-a-uid/brief_client_a/deliverables/final.zip',
+    trackingToken: 'secret_token_should_not_exist',
+  };
+
+  assert.equal(isClientRecordOwner(briefA, clientA), true);
+  assert.equal(isClientRecordOwner(briefA, clientB), false);
+
+  const stripped = stripSensitiveInternalFields(briefA);
+  for (const sensitiveKey of [
+    'adminNotes',
+    'internalNotes',
+    'internalActivityLogs',
+    'paymentVerifiedAt',
+    'paymentVerifiedBy',
+    'privateFilePath',
+    'storagePath',
+    'trackingToken',
+  ]) {
+    assert.equal(sensitiveKey in stripped, false, `Sensitive field ${sensitiveKey} must be stripped`);
+  }
+  assert.equal(stripped.status, 'Order Completed');
+
+  const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
+  assert.match(portalSrc, /stripSensitiveInternalFields\(/);
+  assert.match(portalSrc, /ensureVerifiedClientTokenClaims\(activeUser\)/);
+  assert.match(portalSrc, /isClientRecordOwner\(brief,\s*currentUser\)/);
+
+  const firestoreRules = fs.readFileSync(path.join(WORKSPACE_ROOT, 'firestore.rules'), 'utf8');
+  assert.match(firestoreRules, /match \/files\/\{fileId\}[\s\S]*?allow get:[\s\S]*?isParentBriefOwner\(briefId\)/);
+  assert.match(firestoreRules, /match \/reviews\/\{reviewId\}[\s\S]*?allow get:[\s\S]*?isParentBriefOwner\(briefId\)/);
+  assert.match(firestoreRules, /match \/revisions\/\{revisionId\}[\s\S]*?allow get, list:[\s\S]*?isParentBriefOwner\(briefId\)/);
+  assert.match(firestoreRules, /match \/internal\/\{internalId\}[\s\S]*?allow read, write: if isAdmin\(\)/);
+});
+
+test('chat normalization aligns client and admin message schemas with read receipts and clientEmail validation', () => {
+  const clientPayload = buildNormalizedChatMessagePayload(
+    {
+      briefId: 'brief_chat_1',
+      clientUid: 'client-a-uid',
+      clientEmail: 'Alice@Studio-A.example',
+      senderUid: 'client-a-uid',
+      senderName: 'Alice',
+      senderRole: 'client',
+      kind: 'message',
+      text: 'Attached payment screenshot',
+      attachmentName: 'receipt.png',
+      attachmentUrl: 'https://firebasestorage.googleapis.com/v0/b/round-benefit-5zp2g.firebasestorage.app/o/receipt.png',
+      attachmentContentType: 'image/png',
+      attachmentSizeBytes: 2048,
+    },
+    'SERVER_TS'
+  );
+
+  assert.equal(clientPayload.clientEmail, 'alice@studio-a.example');
+  assert.equal(clientPayload.senderUid, 'client-a-uid');
+  assert.equal(clientPayload.senderId, 'client-a-uid');
+  assert.equal(clientPayload.senderRole, 'client');
+  assert.equal(clientPayload.text, 'Attached payment screenshot');
+  assert.equal(clientPayload.content, 'Attached payment screenshot');
+  assert.equal(clientPayload.createdAt, 'SERVER_TS');
+  assert.equal(clientPayload.updatedAt, 'SERVER_TS');
+  assert.ok(Array.isArray(clientPayload.attachments) && clientPayload.attachments.length === 1);
+  assert.deepEqual(clientPayload.readReceipts, {
+    clientUid: 'client-a-uid',
+    clientReadAt: 'SERVER_TS',
+    adminReadAt: null,
+  });
+
+  // Legacy Admin Panel message missing senderId/content/attachments/readReceipts still normalizes cleanly
+  const normalizedAdminLegacy = normalizeChatMessageRecord(
+    'msg_admin_1',
+    {
+      briefId: 'brief_chat_1',
+      clientUid: 'client-a-uid',
+      senderUid: 'admin-uid-1',
+      senderName: 'Press Ready Art',
+      senderRole: 'admin',
+      kind: 'delivery_note',
+      text: 'Watermarked proof is ready.',
+      attachmentName: 'proof.png',
+      attachmentUrl: 'https://firebasestorage.googleapis.com/v0/b/round-benefit-5zp2g.firebasestorage.app/o/proof.png',
+      internalNotes: 'must be stripped',
+    },
+    'brief_chat_1',
+    'client-a-uid'
+  );
+
+  assert.equal(normalizedAdminLegacy.senderId, 'admin-uid-1');
+  assert.equal(normalizedAdminLegacy.content, 'Watermarked proof is ready.');
+  assert.equal(normalizedAdminLegacy.attachments.length, 1);
+  assert.equal('internalNotes' in normalizedAdminLegacy, false);
+
+  const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
+  assert.match(portalSrc, /buildNormalizedChatMessagePayload\(/);
+  assert.match(portalSrc, /normalizeChatMessageRecord\(/);
+  assert.match(portalSrc, /'readReceipts\.clientUid': activeUser\.uid/);
+  assert.match(portalSrc, /'readReceipts\.clientReadAt': serverTimestamp\(\)/);
+});
+
+test('revision requests, explicit authenticated acceptance, and public tracking sanitization enforce strict rules', () => {
+  const revPayload = buildClientRevisionUpdatePayload('Increase bleed margin on label edges by 2mm.');
+  assert.equal(revPayload.status, 'Revision');
+  assert.equal(revPayload.proofApproved, false);
+
+  const acceptPayload = buildClientAcceptDeliveryPayload(true, 'client-a-uid');
+  assert.equal(acceptPayload.status, 'Order Completed');
+  assert.equal(acceptPayload.proofApproved, true);
+  assert.equal(acceptPayload.acceptanceStatus, 'accepted');
+  assert.equal(acceptPayload.acceptedByUid, 'client-a-uid');
+
+  const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
+  assert.equal((portalSrc.match(/doc\(db, 'briefs', brief\.id, 'revisions', revId\)/g) || []).length, 2);
+  assert.match(portalSrc, /acceptedAt: serverTimestamp\(\)/);
+
+  const blueprint = JSON.parse(fs.readFileSync(path.join(WORKSPACE_ROOT, 'firebase-blueprint.json'), 'utf8')) as {
+    entities?: {
+      OrderTracking?: { properties?: Record<string, unknown> };
+      InternalBriefAdminData?: { properties?: Record<string, unknown> };
+      BriefRevisionRequest?: { properties?: Record<string, unknown> };
+    };
+  };
+  assert.ok(blueprint.entities?.InternalBriefAdminData?.properties?.internalNotes);
+  assert.ok(blueprint.entities?.BriefRevisionRequest?.properties?.note);
+
+  const trackingProps = blueprint.entities?.OrderTracking?.properties || {};
+  for (const forbiddenPublicField of [
+    'finalFilesUrl',
+    'finalFileUrl',
+    'proofUrl',
+    'proofImageUrl',
+    'paymentLink',
+    'paid',
+    'paymentStatus',
+    'revisionNote',
+  ]) {
+    assert.equal(
+      forbiddenPublicField in trackingProps,
+      false,
+      `OrderTracking must not expose ${forbiddenPublicField}`
+    );
+  }
+
+  const firestoreRules = fs.readFileSync(path.join(WORKSPACE_ROOT, 'firestore.rules'), 'utf8');
+  const orderTrackingFnMatch = firestoreRules.match(/function isValidOrderTracking\(data, tokenId\)[\s\S]*?\n    \}/);
+  assert.ok(orderTrackingFnMatch);
+  assert.match(orderTrackingFnMatch[0], /data\.keys\(\)\.hasOnly\(/);
+  for (const forbiddenRuleField of ['finalFilesUrl', 'finalFileUrl', 'proofUrl', 'proofImageUrl', 'paymentLink', 'paid', 'paymentStatus']) {
+    assert.equal(orderTrackingFnMatch[0].includes(forbiddenRuleField), false);
+  }
+});
+
+test('backend verification API enforces RS256 Firebase JWT, owner isolation, payment + acceptance gating, SSRF blocking, and private downloads', async () => {
+  assert.equal(isSafePublicHttpsDownloadUrl('https://firebasestorage.googleapis.com/v0/b/x/o/y.zip?alt=media'), true);
+  assert.equal(isSafePublicHttpsDownloadUrl('https://127.0.0.1/secret.zip'), false);
+  assert.equal(isSafePublicHttpsDownloadUrl('https://169.254.169.254/latest/meta-data'), false);
+  assert.equal(isSafePublicHttpsDownloadUrl('https://10.0.0.5/internal.zip'), false);
+  assert.equal(isSafePublicHttpsDownloadUrl('https://service.internal/file.zip'), false);
+
+  const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+  });
+  const nowSec = 1_800_000_000;
+  const certsOverride = { 'test-kid-1': publicKey };
+
+  const tokenClientA = createSignedTestFirebaseJwt({
+    privateKeyPem: privateKey,
+    kid: 'test-kid-1',
+    uid: 'client-a-uid',
+    email: 'alice@example.com',
+    emailVerified: true,
+    nowSec,
+  });
+  const tokenClientB = createSignedTestFirebaseJwt({
+    privateKeyPem: privateKey,
+    kid: 'test-kid-1',
+    uid: 'client-b-uid',
+    email: 'bob@example.com',
+    emailVerified: true,
+    nowSec,
+  });
+  const tokenUnverifiedA = createSignedTestFirebaseJwt({
+    privateKeyPem: privateKey,
+    kid: 'test-kid-1',
+    uid: 'client-a-uid',
+    email: 'alice@example.com',
+    emailVerified: false,
+    nowSec,
+  });
+
+  const verifiedA = await verifyFirebaseIdTokenString(tokenClientA, SHARED_FIREBASE_PROJECT_ID, {
+    certsOverride,
+    nowSec,
+  });
+  assert.equal(verifiedA.uid, 'client-a-uid');
+  assert.equal(verifiedA.email, 'alice@example.com');
+
+  await assert.rejects(
+    verifyFirebaseIdTokenString(tokenUnverifiedA, SHARED_FIREBASE_PROJECT_ID, { certsOverride, nowSec }),
+    /Verified email address is required/i
+  );
+
+  // Mock Firestore REST + Storage upstream responses for end-to-end HTTP verification
+  const dbFixtures: Record<
+    string,
+    {
+      briefFields: Record<string, unknown>;
+      deliverableUrl: string;
+    }
+  > = {
+    order_unpaid_accepted: {
+      briefFields: {
+        clientUid: { stringValue: 'client-a-uid' },
+        clientEmail: { stringValue: 'alice@example.com' },
+        status: { stringValue: 'Order Completed' },
+        paymentStatus: { stringValue: 'pending' },
+        proofApproved: { booleanValue: true },
+        acceptanceStatus: { stringValue: 'accepted' },
+      },
+      deliverableUrl: 'https://firebasestorage.googleapis.com/v0/b/round-benefit-5zp2g.firebasestorage.app/o/final-a.zip',
+    },
+    order_paid_unaccepted: {
+      briefFields: {
+        clientUid: { stringValue: 'client-a-uid' },
+        clientEmail: { stringValue: 'alice@example.com' },
+        status: { stringValue: 'Ready for Review' },
+        paymentStatus: { stringValue: 'verified' },
+        proofApproved: { booleanValue: false },
+        acceptanceStatus: { stringValue: 'pending' },
+      },
+      deliverableUrl: 'https://firebasestorage.googleapis.com/v0/b/round-benefit-5zp2g.firebasestorage.app/o/final-b.zip',
+    },
+    order_deleted: {
+      briefFields: {
+        clientUid: { stringValue: 'client-a-uid' },
+        clientEmail: { stringValue: 'alice@example.com' },
+        status: { stringValue: 'Order Completed' },
+        paymentStatus: { stringValue: 'verified' },
+        proofApproved: { booleanValue: true },
+        clientDeletedAt: { timestampValue: '2026-11-01T00:00:00Z' },
+      },
+      deliverableUrl: 'https://firebasestorage.googleapis.com/v0/b/round-benefit-5zp2g.firebasestorage.app/o/final-c.zip',
+    },
+    order_unlocked: {
+      briefFields: {
+        clientUid: { stringValue: 'client-a-uid' },
+        clientEmail: { stringValue: 'alice@example.com' },
+        status: { stringValue: 'Order Completed' },
+        paymentStatus: { stringValue: 'verified' },
+        proofApproved: { booleanValue: true },
+        acceptanceStatus: { stringValue: 'accepted' },
+        finalFilesUrl: {
+          stringValue: 'https://firebasestorage.googleapis.com/v0/b/round-benefit-5zp2g.firebasestorage.app/o/pack.zip',
+        },
+      },
+      deliverableUrl: 'https://firebasestorage.googleapis.com/v0/b/round-benefit-5zp2g.firebasestorage.app/o/final-unlocked.pdf',
+    },
+  };
+
+  const mockFetch: typeof fetch = async (input) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+    if (url.startsWith('https://firestore.googleapis.com/')) {
+      for (const [id, fixture] of Object.entries(dbFixtures)) {
+        if (url.endsWith(`/documents/briefs/${id}`)) {
+          return new Response(JSON.stringify({ fields: fixture.briefFields }), {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+          });
+        }
+        if (url.endsWith(`/documents/briefs/${id}:runQuery`)) {
+          return new Response(
+            JSON.stringify([
+              {
+                document: {
+                  name: `projects/p/databases/d/documents/briefs/${id}/files/file_deliv_1`,
+                  fields: {
+                    category: { stringValue: 'deliverable' },
+                    name: { stringValue: 'Print-Ready-Master.pdf' },
+                    contentType: { stringValue: 'application/pdf' },
+                    sizeBytes: { integerValue: '12' },
+                    storagePath: { stringValue: 'briefs/client-a-uid/hidden/path.pdf' },
+                    downloadUrl: { stringValue: fixture.deliverableUrl },
+                  },
+                },
+              },
+            ]),
+            { status: 200, headers: { 'content-type': 'application/json' } }
+          );
+        }
+      }
+      return new Response(JSON.stringify({ error: { status: 'NOT_FOUND' } }), { status: 404 });
+    }
+    if (url.startsWith('https://firebasestorage.googleapis.com/')) {
+      return new Response('PDF-BINARY-OK', {
+        status: 200,
+        headers: { 'content-type': 'application/pdf' },
+      });
+    }
+    return new Response('Not found', { status: 404 });
+  };
+
+  const app = createApp({
+    fetchImpl: mockFetch,
+    certsOverride,
+    nowSec: () => nowSec,
+  });
+
+  const server = http.createServer(app);
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+  const address = server.address();
+  assert.ok(address && typeof address === 'object');
+  const baseUrl = `http://127.0.0.1:${address.port}`;
+
+  try {
+    // 1. Missing token -> 401
+    const resNoAuth = await fetch(`${baseUrl}/api/orders/order_unlocked/final-files/verify`);
+    assert.equal(resNoAuth.status, 401);
+
+    // 2. Unverified email claim -> 403
+    const resUnverified = await fetch(`${baseUrl}/api/orders/order_unlocked/final-files/verify`, {
+      headers: { Authorization: `Bearer ${tokenUnverifiedA}` },
+    });
+    assert.equal(resUnverified.status, 403);
+    assert.equal(((await resUnverified.json()) as { reason: string }).reason, 'unverified_email');
+
+    // 3. Cross-client access (Client B requesting Client A's unlocked order) -> 403 forbidden_not_owner
+    const resCrossClient = await fetch(`${baseUrl}/api/orders/order_unlocked/final-files/verify`, {
+      headers: { Authorization: `Bearer ${tokenClientB}` },
+    });
+    assert.equal(resCrossClient.status, 403);
+    assert.equal(((await resCrossClient.json()) as { reason: string }).reason, 'forbidden_not_owner');
+
+    const resCrossDownload = await fetch(
+      `${baseUrl}/api/orders/order_unlocked/final-files/download?fileId=file_deliv_1`,
+      { headers: { Authorization: `Bearer ${tokenClientB}` } }
+    );
+    assert.equal(resCrossDownload.status, 403);
+
+    // 4. Unpaid + accepted -> 403 payment_required
+    const resUnpaid = await fetch(`${baseUrl}/api/orders/order_unpaid_accepted/final-files/verify`, {
+      headers: { Authorization: `Bearer ${tokenClientA}` },
+    });
+    assert.equal(resUnpaid.status, 403);
+    assert.equal(((await resUnpaid.json()) as { reason: string }).reason, 'payment_required');
+
+    // 5. Paid + unaccepted -> 403 acceptance_required
+    const resUnaccepted = await fetch(`${baseUrl}/api/orders/order_paid_unaccepted/final-files/verify`, {
+      headers: { Authorization: `Bearer ${tokenClientA}` },
+    });
+    assert.equal(resUnaccepted.status, 403);
+    assert.equal(((await resUnaccepted.json()) as { reason: string }).reason, 'acceptance_required');
+
+    // 6. Soft-deleted order -> 403 order_deleted
+    const resDeleted = await fetch(`${baseUrl}/api/orders/order_deleted/final-files/verify`, {
+      headers: { Authorization: `Bearer ${tokenClientA}` },
+    });
+    assert.equal(resDeleted.status, 403);
+    assert.equal(((await resDeleted.json()) as { reason: string }).reason, 'order_deleted');
+
+    // 7. Paid + accepted + owner -> 200 unlocked with zero private source URLs or storagePath leaked
+    const resUnlocked = await fetch(`${baseUrl}/api/orders/order_unlocked/final-files/verify`, {
+      headers: { Authorization: `Bearer ${tokenClientA}` },
+    });
+    assert.equal(resUnlocked.status, 200);
+    const unlockedBody = (await resUnlocked.json()) as {
+      unlocked: boolean;
+      files: Array<Record<string, unknown>>;
+      hasDirectFinalLink: boolean;
+      directDownloadEndpoint: string;
+    };
+    assert.equal(unlockedBody.unlocked, true);
+    assert.equal(unlockedBody.files.length, 1);
+    assert.equal('sourceUrl' in unlockedBody.files[0], false);
+    assert.equal('storagePath' in unlockedBody.files[0], false);
+    assert.equal('downloadUrl' in unlockedBody.files[0], false);
+    assert.equal(
+      unlockedBody.files[0].downloadEndpoint,
+      '/api/orders/order_unlocked/final-files/download?fileId=file_deliv_1'
+    );
+    assert.equal(unlockedBody.hasDirectFinalLink, true);
+    assert.equal(unlockedBody.directDownloadEndpoint, '/api/orders/order_unlocked/final-files/download?direct=1');
+
+    // 8. Authenticated final file download streams payload with no-store private cache headers
+    const resDownload = await fetch(
+      `${baseUrl}/api/orders/order_unlocked/final-files/download?fileId=file_deliv_1`,
+      { headers: { Authorization: `Bearer ${tokenClientA}` } }
+    );
+    assert.equal(resDownload.status, 200);
+    assert.equal(resDownload.headers.get('cache-control'), 'private, no-store, max-age=0');
+    assert.match(resDownload.headers.get('content-disposition') || '', /attachment; filename="Print-Ready-Master\.pdf"/);
+    assert.equal(await resDownload.text(), 'PDF-BINARY-OK');
+
+    // 9. Pure decision helper sanity check
+    const pureDecision = evaluateFinalFilesBackendAccess({
+      briefId: 'order_unlocked',
+      briefDoc: {
+        clientUid: 'client-a-uid',
+        clientEmail: 'alice@example.com',
+        paymentStatus: 'verified',
+        proofApproved: true,
+      },
+      deliverableDocs: [],
+      caller: verifiedA,
+    });
+    assert.equal(pureDecision.allowed, true);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+});
+
+test('brief save error handlers surface permission, quota, auth, and network errors accurately via describeFirebaseActionError', () => {
+  assert.match(
+    describeFirebaseActionError({ code: 'resource-exhausted', message: 'Quota exceeded.' }, 'save your brief'),
+    /quota exceeded/i
+  );
+  assert.match(
+    describeFirebaseActionError({ code: 'permission-denied', message: 'Missing or insufficient permissions.' }, 'save your brief'),
+    /Permission denied/i
+  );
+  assert.match(
+    describeFirebaseActionError({ code: 'unavailable', message: 'Network unavailable' }, 'save your brief'),
+    /Network connection interrupted/i
+  );
+
+  const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
+  assert.equal(
+    portalSrc.includes('Could not save your brief. Please check your connection and try again.'),
+    false
+  );
+  assert.equal(
+    portalSrc.includes('Could not save brief. Please check your connection and retry.'),
+    false
+  );
+  assert.equal(
+    (portalSrc.match(/describeFirebaseActionError\([^,]+,\s*'save your brief'\)/g) || []).length,
+    2
+  );
+});
+
+
 

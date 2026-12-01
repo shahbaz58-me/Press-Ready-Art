@@ -33,9 +33,10 @@ service firebase.storage {
         request.resource.size <= 50 * 1024 * 1024;
     }
 
-    // Admin & Client deliverable files: /briefs/{clientUid}/{briefId}/deliverables/{fileName}
+    // Final deliverable files: /briefs/{clientUid}/{briefId}/deliverables/{fileName}
+    // Direct client Storage SDK reads are denied; deliverables must be verified and streamed via the backend API after payment & acceptance.
     match /briefs/{clientUid}/{briefId}/deliverables/{fileName} {
-      allow read: if isVerifiedUser() && (request.auth.uid == clientUid || isAdmin());
+      allow read: if isAdmin();
       allow write: if isAdmin() &&
         request.resource != null &&
         request.resource.size <= 50 * 1024 * 1024;
