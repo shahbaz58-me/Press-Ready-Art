@@ -27,7 +27,7 @@ export async function updateBrief(briefId: string, changes: Tables<'briefs'>['st
 }
 export async function subscribeBrief(briefId: string, callback: (brief: SupabaseBrief | null) => void) {
   const client = requireSupabase();
-  const channel = client.channel('brief:'+briefId).on('postgres_changes', { event: '*', schema: 'public', table: 'briefs', filter: 'id=eq.'+briefId }, async () => {
+  // Initial fetch closes the gap before the realtime subscription becomes active.\n  const refresh = async () => { const { data, error } = await client.from('briefs').select('*').eq('id', briefId).maybeSingle(); if (!error) callback(data); };\n  void refresh();\n  const channel = client.channel('brief:'+briefId).on('postgres_changes', { event: '*', schema: 'public', table: 'briefs', filter: 'id=eq.'+briefId }, async () => {
     const { data, error } = await client.from('briefs').select('*').eq('id', briefId).maybeSingle();
     if (!error) callback(data);
   }).subscribe();
@@ -45,7 +45,7 @@ export async function listMessages(briefId: string) {
 }
 export async function subscribeMessages(briefId: string, callback: (rows: Tables<'messages'>[]) => void) {
   const client = requireSupabase();
-  const channel = client.channel('messages:'+briefId).on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: 'brief_id=eq.'+briefId }, async () => {
+  const refresh = async () => { const { data, error } = await client.from('messages').select('*').eq('brief_id', briefId).order('created_at', { ascending: true }); if (!error) callback(data ?? []); };\n  void refresh();\n  const channel = client.channel('messages:'+briefId).on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: 'brief_id=eq.'+briefId }, async () => {
     const { data, error } = await client.from('messages').select('*').eq('brief_id', briefId).order('created_at', { ascending: true });
     if (!error) callback(data ?? []);
   }).subscribe();
