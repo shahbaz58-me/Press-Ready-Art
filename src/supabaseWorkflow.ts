@@ -67,3 +67,11 @@ export async function requestClientRevision(briefId: string, note: string) {
   if (error) throw error;
   return data;
 }
+
+
+/** Client acceptance is server-validated against the latest non-preview delivery. */
+export async function acceptLatestDelivery(briefId: string) {
+  const { data, error } = await requireSupabase().rpc('client_accept_delivery', { p_brief_id: briefId });
+  if (error) throw error;
+  return data;
+}
