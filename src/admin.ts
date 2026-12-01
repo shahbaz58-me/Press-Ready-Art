@@ -1,45 +1,39 @@
-import { initializeApp } from 'firebase/app';
+import type { User as SupabaseUser } from '@supabase/supabase-js';
+import { supabase } from './supabase';
+import type { Json, Tables } from './supabase.types';
 import {
-  getAuth,
-  GoogleAuthProvider,
-  signInWithPopup,
-  signOut,
-  onAuthStateChanged,
-  User,
-} from 'firebase/auth';
+  SUPABASE_BUCKETS,
+  createPrivateDownloadUrl,
+  resolveStorageLocation,
+  uploadPrivateFile,
+} from './supabaseStorage';
 import {
-  getFirestore,
-  collection,
-  doc,
-  getDocFromServer,
-  setDoc,
-  updateDoc,
-  writeBatch,
-  query,
-  where,
-  onSnapshot,
-  serverTimestamp,
-  Timestamp,
-  Unsubscribe,
-} from 'firebase/firestore';
-import {
-  getStorage,
-  ref as storageRef,
-  uploadBytes,
-  getDownloadURL,
-} from 'firebase/storage';
-import firebaseConfig from '../firebase-applet-config.json';
+  addDeliverable,
+  addMessage,
+  addNotification,
+  checkIsAdmin,
+  listMessages,
+  markAllNotificationsReadForUser,
+  markMessageAdminRead,
+  markNotificationRead,
+  subscribeAllBriefsAdmin,
+  subscribeDeliverables,
+  subscribeMessages,
+  subscribeNotifications,
+  updateBrief,
+  type SupabaseBrief,
+} from './supabaseWorkflow';
 import {
   applyTurnaroundBadgeElement,
   isActiveTurnaroundOrderStatus,
   refreshLiveTurnaroundTimers,
-  resolveBriefOrderNumber,
   resolveBriefDeliveryTime,
   resolveBriefNumberOfRevisions,
+  resolveBriefOrderNumber,
   type ArtworkComplexityLevel,
 } from './briefFormShared';
 import {
-  describeFirebaseActionError,
+  describeSupabaseActionError,
   extractMessageText,
   isOrderPaymentVerified,
   isValidExternalHttpsUrl,
@@ -52,29 +46,51 @@ import {
   formatCompactMessageNotification,
   isIncomingChatMessage,
   isIncomingMessageNotification,
+  toTimestampMillis,
   type BriefWorkflowStatus,
   type NotificationRecord,
   type NotificationType,
+  type PortalTimestamp,
 } from './notificationService';
 import { incomingMessageSound } from './notificationSound';
 
 // ============================================================================
-// 1. FIREBASE INITIALIZATION (SINGLE SOURCE OF TRUTH)
+// 1. SUPABASE ADMIN INITIALIZATION & HELPERS
 // ============================================================================
-const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
-export const auth = getAuth(app);
-export const storage = getStorage(app);
-const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({ prompt: 'select_account' });
 incomingMessageSound.bindAutoplayUnlock();
 
-const ADMIN_EMAIL = 'txrespect6@gmail.com';
+type Unsubscribe = () => void;
+
+export interface AdminUser {
+  id: string;
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  raw: SupabaseUser;
+}
+
+function mapSupabaseUser(user: SupabaseUser | null | undefined): AdminUser | null {
+  if (!user) return null;
+  const meta = (user.user_metadata || {}) as Record<string, unknown>;
+  const displayName =
+    (typeof meta.full_name === 'string' && meta.full_name.trim()) ||
+    (typeof meta.name === 'string' && meta.name.trim()) ||
+    'Press Ready Art';
+  return {
+    id: user.id,
+    uid: user.id,
+    email: user.email || null,
+    displayName,
+    raw: user,
+  };
+}
 
 function generateSafeId(prefix: string): string {
-  const ts = Date.now().toString(36);
-  const rnd = Math.random().toString(36).substring(2, 10);
-  return `${prefix}_${ts}_${rnd}`;
+  const randomPart = Array.from(crypto.getRandomValues(new Uint8Array(6)))
+    .map((b) => b.toString(36).padStart(2, '0'))
+    .join('')
+    .slice(0, 10);
+  return `${prefix}_${Date.now().toString(36)}_${randomPart}`.replace(/[^a-zA-Z0-9_-]/g, '');
 }
 
 function formatBytes(bytes: number): string {
@@ -84,9 +100,10 @@ function formatBytes(bytes: number): string {
   return `${(bytes / Math.pow(1024, i)).toFixed(1)} ${units[i]}`;
 }
 
-function formatRelativeOrDate(ts: Timestamp | null | undefined): string {
-  if (!ts) return 'Just now';
-  const date = ts.toDate ? ts.toDate() : new Date();
+function formatRelativeOrDate(ts: PortalTimestamp): string {
+  const ms = toTimestampMillis(ts);
+  if (!ms) return 'Just now';
+  const date = new Date(ms);
   const diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
   if (diffSec < 60) return 'Just now';
   if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
@@ -96,6 +113,18 @@ function formatRelativeOrDate(ts: Timestamp | null | undefined): string {
     day: 'numeric',
     year: 'numeric',
   });
+}
+
+async function resolveAdminSignedUrl(
+  storagePathOrUrl: string,
+  defaultBucket: string = SUPABASE_BUCKETS.deliverables
+): Promise<string> {
+  const trimmed = (storagePathOrUrl || '').trim();
+  if (!trimmed || trimmed === '#') return '';
+  if (isValidExternalHttpsUrl(trimmed)) return trimmed;
+  const loc = resolveStorageLocation(trimmed, defaultBucket);
+  if (!loc.path) return '';
+  return createPrivateDownloadUrl(loc.bucket, loc.path, 300);
 }
 
 // ============================================================================
@@ -125,16 +154,17 @@ export interface AdminBrief {
   paid?: boolean;
   paymentVerified?: boolean;
   paymentStatus?: string;
-  paymentVerifiedAt?: Timestamp | null;
+  paymentVerifiedAt?: PortalTimestamp;
   paymentVerifiedBy?: string;
   proofApproved?: boolean;
-  proofApprovedAt?: Timestamp | null;
+  proofApprovedAt?: PortalTimestamp;
   proofImageUrl?: string;
   revisionFeedback?: string;
-  createdAt: Timestamp | null;
-  startedAt?: Timestamp | null;
-  updatedAt: Timestamp | null;
-  clientDeletedAt?: Timestamp | null;
+  createdAt: PortalTimestamp;
+  startedAt?: PortalTimestamp;
+  updatedAt: PortalTimestamp;
+  clientDeletedAt?: PortalTimestamp;
+  rawBriefData: Record<string, unknown>;
 }
 
 export interface BriefFileRecord {
@@ -143,13 +173,14 @@ export interface BriefFileRecord {
   clientUid: string;
   uploadedByUid: string;
   uploadedByRole: 'client' | 'admin';
-  category: 'reference' | 'deliverable';
+  category: 'reference' | 'deliverable' | 'proof_preview';
   name: string;
   sizeBytes: number;
   contentType: string;
   downloadUrl: string;
   storagePath: string;
-  createdAt: Timestamp | null;
+  bucket?: string;
+  createdAt: PortalTimestamp;
 }
 
 export interface BriefMessageRecord {
@@ -163,7 +194,9 @@ export interface BriefMessageRecord {
   text: string;
   attachmentName: string;
   attachmentUrl: string;
-  createdAt: Timestamp | null;
+  attachmentStoragePath?: string;
+  attachmentBucket?: string;
+  createdAt: PortalTimestamp;
 }
 
 export interface BriefReviewRecord {
@@ -171,13 +204,13 @@ export interface BriefReviewRecord {
   rating: number;
   headline?: string;
   comment: string;
-  createdAt: Timestamp | null;
+  createdAt: PortalTimestamp;
 }
 
 // ============================================================================
 // 3. APPLICATION STATE
 // ============================================================================
-let currentUser: User | null = null;
+let currentUser: AdminUser | null = null;
 let isAuthorizedAdmin = false;
 let allBriefs: AdminBrief[] = [];
 let selectedBriefId: string | null = null;
@@ -189,11 +222,11 @@ let currentSort: 'newest' | 'oldest' | 'updated' = 'newest';
 let searchQuery: string = '';
 
 let briefsUnsub: Unsubscribe | null = null;
-let filesUnsub: Unsubscribe | null = null;
+let deliverablesUnsub: Unsubscribe | null = null;
 let messagesUnsub: Unsubscribe | null = null;
-let reviewUnsub: Unsubscribe | null = null;
 let adminNotificationsUnsub: Unsubscribe | null = null;
 let latestAdminMessageNotifications: NotificationRecord[] = [];
+const markingAdminReadSet = new Set<string>();
 
 // ============================================================================
 // 4. DOM ELEMENTS
@@ -307,18 +340,16 @@ const reviewDateText = document.getElementById('reviewDateText');
 // ============================================================================
 // 5. AUTHENTICATION & ACCESS CONTROL
 // ============================================================================
-async function checkAdminStatus(user: User | null): Promise<boolean> {
-  if (!user) return false;
-  if (user.email === ADMIN_EMAIL) return true;
+async function checkAdminStatus(user: AdminUser | null): Promise<boolean> {
+  if (!user || !supabase) return false;
   try {
-    const tokenResult = await user.getIdTokenResult();
-    return Boolean(tokenResult.claims.admin);
+    return await checkIsAdmin();
   } catch {
     return false;
   }
 }
 
-function renderAuthHeader(user: User | null, isAdmin: boolean): void {
+function renderAuthHeader(user: AdminUser | null, _isAdmin: boolean): void {
   if (!adminAuthControls) return;
   adminAuthControls.innerHTML = '';
 
@@ -357,8 +388,19 @@ function renderAuthHeader(user: User | null, isAdmin: boolean): void {
 }
 
 async function handleGoogleSignIn(): Promise<void> {
+  if (!supabase) {
+    console.error('Supabase client is not configured (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY).');
+    return;
+  }
   try {
-    await signInWithPopup(auth, googleProvider);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.href,
+        queryParams: { prompt: 'select_account' },
+      },
+    });
+    if (error) throw error;
   } catch (error) {
     console.error('Admin Google sign-in failed:', error);
   }
@@ -378,24 +420,45 @@ function cleanupAdminNotifications(): void {
 
 async function markAdminBriefMessageNotificationsRead(briefId: string): Promise<void> {
   if (!briefId || !latestAdminMessageNotifications.length) return;
-  const unreadForBrief = latestAdminMessageNotifications.filter(
-    (item) => item.briefId === briefId && item.read !== true
-  );
-  if (!unreadForBrief.length) return;
+  const unreadIds = latestAdminMessageNotifications
+    .filter((item) => item.briefId === briefId && item.read !== true)
+    .map((item) => item.id);
+  if (!unreadIds.length) return;
   try {
-    const batch = writeBatch(db);
-    unreadForBrief.forEach((item) => {
-      batch.update(doc(db, 'notifications', item.id), { read: true });
-    });
-    await batch.commit();
+    await markAllNotificationsReadForUser(unreadIds);
   } catch (err) {
     console.warn('Could not mark admin message notifications read:', err);
   }
 }
 
-function initAdminNotifications(user: User): void {
+function mapSupabaseNotificationAdmin(
+  row: Tables<'notifications'>,
+  adminUid: string
+): NotificationRecord {
+  const matchedBrief = allBriefs.find((b) => b.id === row.brief_id);
+  return {
+    id: row.id,
+    briefId: row.brief_id || '',
+    briefTitle: matchedBrief?.title || row.title || 'Order Notification',
+    clientUid: matchedBrief?.clientUid || '',
+    actorUid: matchedBrief?.clientUid || '',
+    actorName: matchedBrief?.clientName || 'Client',
+    actorRole: 'client',
+    recipientRole: 'admin',
+    recipientUid: adminUid,
+    type: (row.type as NotificationType) || 'message',
+    status: matchedBrief?.status || 'Brief Submitted',
+    title: row.title,
+    body: row.body,
+    read: Boolean(row.read_at),
+    link: row.brief_id ? `admin.html?brief=${encodeURIComponent(row.brief_id)}` : 'admin.html',
+    createdAt: row.created_at || null,
+  };
+}
+
+function initAdminNotifications(user: AdminUser): void {
   cleanupAdminNotifications();
-  if (!adminNotifSlot) return;
+  if (!adminNotifSlot || !supabase) return;
   adminNotifSlot.classList.remove('hidden');
 
   const wrapper = document.createElement('div');
@@ -432,14 +495,12 @@ function initAdminNotifications(user: User): void {
     'hidden px-2.5 py-1 rounded-full text-[10px] font-semibold text-[#095d39] hover:bg-[#e6f7ee] cursor-pointer transition-colors';
   markAllBtn.textContent = 'Mark all read';
   markAllBtn.addEventListener('click', async () => {
-    const unread = latestAdminMessageNotifications.filter((item) => item.read !== true);
-    if (!unread.length) return;
+    const unreadIds = latestAdminMessageNotifications
+      .filter((item) => item.read !== true)
+      .map((item) => item.id);
+    if (!unreadIds.length) return;
     try {
-      const batch = writeBatch(db);
-      unread.forEach((item) => {
-        batch.update(doc(db, 'notifications', item.id), { read: true });
-      });
-      await batch.commit();
+      await markAllNotificationsReadForUser(unreadIds);
     } catch (err) {
       console.warn('Could not mark all admin notifications read:', err);
     }
@@ -477,43 +538,34 @@ function initAdminNotifications(user: User): void {
 
   let initialNotifSnapshotDone = false;
   const knownNotifIds = new Set<string>();
-  const adminNotifQuery = query(
-    collection(db, 'notifications'),
-    where('recipientRole', '==', 'admin')
-  );
 
-  adminNotificationsUnsub = onSnapshot(
-    adminNotifQuery,
-    (snapshot) => {
-      const items: NotificationRecord[] = snapshot.docs
-        .map((item) => ({ id: item.id, ...(item.data() as Omit<NotificationRecord, 'id'>) }))
+  adminNotificationsUnsub = subscribeNotifications(
+    user.uid,
+    (rows) => {
+      const mapped = rows.map((row) => mapSupabaseNotificationAdmin(row, user.uid));
+      const items: NotificationRecord[] = mapped
         .filter((item) => isIncomingMessageNotification(item, user.uid, 'admin'))
-        .sort((a, b) => {
-          const aTime = a.createdAt?.toMillis?.() || 0;
-          const bTime = b.createdAt?.toMillis?.() || 0;
-          return bTime - aTime;
-        });
+        .sort((a, b) => toTimestampMillis(b.createdAt) - toTimestampMillis(a.createdAt));
 
       latestAdminMessageNotifications = items;
 
       if (!initialNotifSnapshotDone) {
-        snapshot.docs.forEach((d) => knownNotifIds.add(d.id));
+        items.forEach((d) => knownNotifIds.add(d.id));
         initialNotifSnapshotDone = true;
       } else {
-        snapshot.docChanges().forEach((change) => {
-          if (change.type === 'added' && !knownNotifIds.has(change.doc.id)) {
-            knownNotifIds.add(change.doc.id);
-            const data = change.doc.data() as Omit<NotificationRecord, 'id'>;
-            if (isIncomingMessageNotification(data, user.uid, 'admin') && data.read !== true) {
+        items.forEach((data) => {
+          if (!knownNotifIds.has(data.id)) {
+            knownNotifIds.add(data.id);
+            if (data.read !== true) {
               incomingMessageSound.evaluateAndPlay({
-                eventId: change.doc.id,
+                eventId: data.id,
                 briefId: String(data.briefId || ''),
                 preview: String(data.body || ''),
                 senderUid: String(data.actorUid || ''),
                 senderRole: String(data.actorRole || ''),
                 currentUserUid: user.uid,
                 viewerRole: 'admin',
-                createdAtMs: data.createdAt?.toMillis?.() ?? null,
+                createdAtMs: toTimestampMillis(data.createdAt) || null,
               });
             }
           }
@@ -592,7 +644,7 @@ function initAdminNotifications(user: User): void {
           panel.classList.add('hidden');
           toggle.setAttribute('aria-expanded', 'false');
           if (isUnread) {
-            void updateDoc(doc(db, 'notifications', item.id), { read: true }).catch((err) => {
+            void markNotificationRead(item.id).catch((err) => {
               console.warn('Could not mark admin notification read:', err);
             });
           }
@@ -632,17 +684,13 @@ function initAdminNotifications(user: User): void {
 }
 
 function unsubscribeAdminBriefResources(): void {
-  if (filesUnsub) {
-    filesUnsub();
-    filesUnsub = null;
+  if (deliverablesUnsub) {
+    deliverablesUnsub();
+    deliverablesUnsub = null;
   }
   if (messagesUnsub) {
     messagesUnsub();
     messagesUnsub = null;
-  }
-  if (reviewUnsub) {
-    reviewUnsub();
-    reviewUnsub = null;
   }
   subscribedAdminBriefId = null;
 }
@@ -656,11 +704,15 @@ async function handleSignOut(): Promise<void> {
   selectedBriefId = null;
   isAdminStatusFormDirty = false;
   serverConfirmedAdminUpdatedAtMs.clear();
+  markingAdminReadSet.clear();
   cleanupAdminNotifications();
-  await signOut(auth);
+  if (supabase) {
+    await supabase.auth.signOut();
+  }
 }
 
-onAuthStateChanged(auth, async (user) => {
+async function applyAdminAuthState(rawUser: SupabaseUser | null): Promise<void> {
+  const user = mapSupabaseUser(rawUser);
   currentUser = user;
   isAuthorizedAdmin = await checkAdminStatus(user);
 
@@ -678,6 +730,7 @@ onAuthStateChanged(auth, async (user) => {
     selectedBriefId = null;
     isAdminStatusFormDirty = false;
     serverConfirmedAdminUpdatedAtMs.clear();
+    markingAdminReadSet.clear();
     cleanupAdminNotifications();
   } else if (!isAuthorizedAdmin) {
     viewUnauthenticated?.classList.add('hidden');
@@ -694,6 +747,7 @@ onAuthStateChanged(auth, async (user) => {
     selectedBriefId = null;
     isAdminStatusFormDirty = false;
     serverConfirmedAdminUpdatedAtMs.clear();
+    markingAdminReadSet.clear();
     cleanupAdminNotifications();
   } else {
     viewUnauthenticated?.classList.add('hidden');
@@ -702,103 +756,169 @@ onAuthStateChanged(auth, async (user) => {
     initAdminDataSync();
     initAdminNotifications(user);
   }
-});
+}
+
+if (supabase) {
+  void supabase.auth.getSession().then(({ data }) => {
+    void applyAdminAuthState(data.session?.user || null);
+  });
+  supabase.auth.onAuthStateChange((_event, session) => {
+    void applyAdminAuthState(session?.user || null);
+  });
+} else {
+  void applyAdminAuthState(null);
+}
 
 adminLoginBtn?.addEventListener('click', () => void handleGoogleSignIn());
 switchAccountBtn?.addEventListener('click', () => void handleGoogleSignIn());
 
 // ============================================================================
-// 6. FIRESTORE REAL-TIME BRIEF SYNCHRONIZATION
+// 6. SUPABASE REAL-TIME BRIEF SYNCHRONIZATION
 // ============================================================================
+function parseReferenceFilesFromBriefDataAdmin(
+  briefId: string,
+  clientUid: string,
+  rawBriefData: Record<string, unknown>
+): BriefFileRecord[] {
+  const list = Array.isArray(rawBriefData.referenceFiles) ? rawBriefData.referenceFiles : [];
+  const files: BriefFileRecord[] = [];
+  list.forEach((entry, idx) => {
+    if (!entry || typeof entry !== 'object') return;
+    const rec = entry as Record<string, unknown>;
+    const rawPath = typeof rec.storagePath === 'string' ? rec.storagePath.trim() : '';
+    const rawUrl = typeof rec.downloadUrl === 'string' ? rec.downloadUrl.trim() : '';
+    if (!rawPath && !isValidExternalHttpsUrl(rawUrl)) return;
+    files.push({
+      id: typeof rec.id === 'string' && rec.id ? rec.id : `ref_${idx}`,
+      briefId,
+      clientUid,
+      uploadedByUid: typeof rec.uploadedByUid === 'string' ? rec.uploadedByUid : clientUid,
+      uploadedByRole: rec.uploadedByRole === 'admin' ? 'admin' : 'client',
+      category: 'reference',
+      name: typeof rec.name === 'string' && rec.name ? rec.name : 'Reference File',
+      sizeBytes: typeof rec.sizeBytes === 'number' ? rec.sizeBytes : 0,
+      contentType: typeof rec.contentType === 'string' ? rec.contentType : 'application/octet-stream',
+      downloadUrl: isValidExternalHttpsUrl(rawUrl) ? rawUrl : '',
+      storagePath: rawPath,
+      bucket: typeof rec.bucket === 'string' ? rec.bucket : SUPABASE_BUCKETS.references,
+      createdAt: (rec.createdAt as PortalTimestamp) || null,
+    });
+  });
+  return files;
+}
+
+function mapSupabaseBriefToAdminBrief(row: SupabaseBrief): AdminBrief {
+  const rawBriefData =
+    row.brief_data && typeof row.brief_data === 'object' && !Array.isArray(row.brief_data)
+      ? { ...(row.brief_data as Record<string, unknown>) }
+      : {};
+
+  const mergedForHelpers: Record<string, unknown> = {
+    ...rawBriefData,
+    orderNumber: row.order_number ?? rawBriefData.orderNumber,
+    quotedPrice: row.quote_amount ?? rawBriefData.quotedPrice,
+    currency: row.currency ?? rawBriefData.currency,
+    deliveryTime: row.delivery_time ?? rawBriefData.deliveryTime,
+    numberOfRevisions: row.number_of_revisions ?? rawBriefData.numberOfRevisions,
+    paymentStatus: row.payment_status,
+    paymentLink: row.payment_link ?? rawBriefData.paymentLink,
+    paymentVerifiedAt: row.payment_verified_at ?? rawBriefData.paymentVerifiedAt,
+    paymentVerifiedBy: row.payment_verified_by ?? rawBriefData.paymentVerifiedBy,
+    revisionNote: row.revision_note ?? rawBriefData.revisionNote,
+    acceptedAt: row.accepted_at ?? rawBriefData.acceptedAt,
+    acceptedByUid: row.accepted_by ?? rawBriefData.acceptedByUid,
+  };
+
+  const quoteInfo = resolveQuotedPrice(mergedForHelpers);
+  const paid = isOrderPaymentVerified(mergedForHelpers);
+  const proofApproved = Boolean(row.accepted_at) || row.status === 'Order Completed' || rawBriefData.proofApproved === true;
+
+  return {
+    id: row.id,
+    orderNumber: resolveBriefOrderNumber(row.id, mergedForHelpers),
+    clientUid: row.client_id || '',
+    clientName:
+      (typeof row.client_name === 'string' && row.client_name) ||
+      (typeof rawBriefData.clientName === 'string' && rawBriefData.clientName) ||
+      'Client',
+    clientEmail: row.client_email || '',
+    title:
+      (typeof rawBriefData.title === 'string' && rawBriefData.title) || 'Untitled Brief',
+    description: typeof rawBriefData.description === 'string' ? rawBriefData.description : '',
+    serviceCategory:
+      typeof rawBriefData.serviceCategory === 'string' && rawBriefData.serviceCategory
+        ? rawBriefData.serviceCategory
+        : 'General Artwork',
+    printMethod: typeof rawBriefData.printMethod === 'string' ? rawBriefData.printMethod : '',
+    specs: typeof rawBriefData.specs === 'string' ? rawBriefData.specs : '',
+    numberOfItems: typeof rawBriefData.numberOfItems === 'number' ? rawBriefData.numberOfItems : null,
+    artworkComplexity: (typeof rawBriefData.artworkComplexity === 'string'
+      ? rawBriefData.artworkComplexity
+      : '') as ArtworkComplexityLevel | '',
+    deliveryTime: resolveBriefDeliveryTime(mergedForHelpers),
+    numberOfRevisions: resolveBriefNumberOfRevisions(mergedForHelpers),
+    quotedPriceAmount: quoteInfo.amount,
+    quotedPriceFormatted: quoteInfo.formatted,
+    currency: quoteInfo.currency,
+    paymentLink:
+      typeof row.payment_link === 'string'
+        ? row.payment_link.trim()
+        : typeof rawBriefData.paymentLink === 'string'
+        ? rawBriefData.paymentLink.trim()
+        : '',
+    status: normalizeWorkflowStatus(row.status),
+    lastUpdateSummary:
+      typeof rawBriefData.lastUpdateSummary === 'string' ? rawBriefData.lastUpdateSummary : '',
+    paid,
+    paymentVerified: paid,
+    paymentStatus: row.payment_status || '',
+    paymentVerifiedAt: row.payment_verified_at || (rawBriefData.paymentVerifiedAt as PortalTimestamp) || null,
+    paymentVerifiedBy: row.payment_verified_by || (typeof rawBriefData.paymentVerifiedBy === 'string' ? rawBriefData.paymentVerifiedBy : ''),
+    proofApproved,
+    proofApprovedAt: row.accepted_at || (rawBriefData.proofApprovedAt as PortalTimestamp) || null,
+    proofImageUrl:
+      typeof rawBriefData.proofUrl === 'string' && rawBriefData.proofUrl.trim()
+        ? rawBriefData.proofUrl.trim()
+        : typeof rawBriefData.proofImageUrl === 'string'
+        ? rawBriefData.proofImageUrl.trim()
+        : '',
+    revisionFeedback:
+      typeof row.revision_note === 'string' && row.revision_note.trim()
+        ? row.revision_note.trim()
+        : typeof rawBriefData.revisionFeedback === 'string'
+        ? rawBriefData.revisionFeedback.trim()
+        : '',
+    createdAt: row.created_at || null,
+    startedAt: (rawBriefData.startedAt as PortalTimestamp) || null,
+    updatedAt: row.updated_at || null,
+    clientDeletedAt: (rawBriefData.clientDeletedAt as PortalTimestamp) || null,
+    rawBriefData,
+  };
+}
+
 function initAdminDataSync(): void {
   if (briefsUnsub) {
     briefsUnsub();
     briefsUnsub = null;
   }
   serverConfirmedAdminUpdatedAtMs.clear();
+  if (!supabase) return;
 
-  const briefsCol = collection(db, 'briefs');
-  // Admin rules permit unrestricted listing of briefs
-  briefsUnsub = onSnapshot(
-    briefsCol,
-    (snapshot) => {
-      const prevMap = new Map(allBriefs.map((b) => [b.id, b]));
-      const records: AdminBrief[] = [];
-      snapshot.forEach((docSnap) => {
-        const d = docSnap.data() as Record<string, unknown>;
-        const updatedAtTs = (d.updatedAt as Timestamp | null) || null;
-        const updatedAtMs =
-          updatedAtTs && typeof updatedAtTs.toMillis === 'function' ? updatedAtTs.toMillis() : 0;
-
-        if (!snapshot.metadata.fromCache && updatedAtMs > 0) {
-          serverConfirmedAdminUpdatedAtMs.set(docSnap.id, updatedAtMs);
-        } else if (snapshot.metadata.fromCache) {
-          const lastServerMs = serverConfirmedAdminUpdatedAtMs.get(docSnap.id);
-          const existingRecord = prevMap.get(docSnap.id);
-          if (lastServerMs && updatedAtMs < lastServerMs && existingRecord) {
-            records.push(existingRecord);
-            return;
-          }
+  briefsUnsub = subscribeAllBriefsAdmin(
+    (rows) => {
+      const records = rows.map((row) => {
+        const mapped = mapSupabaseBriefToAdminBrief(row);
+        const updatedAtMs = toTimestampMillis(mapped.updatedAt);
+        if (updatedAtMs > 0) {
+          serverConfirmedAdminUpdatedAtMs.set(mapped.id, updatedAtMs);
         }
-
-        const quoteInfo = resolveQuotedPrice(d);
-        records.push({
-          id: docSnap.id,
-          orderNumber: resolveBriefOrderNumber(docSnap.id, d),
-          clientUid: typeof d.clientUid === 'string' ? d.clientUid : '',
-          clientName: typeof d.clientName === 'string' && d.clientName ? d.clientName : 'Client',
-          clientEmail: typeof d.clientEmail === 'string' ? d.clientEmail : '',
-          title: typeof d.title === 'string' && d.title ? d.title : 'Untitled Brief',
-          description: typeof d.description === 'string' ? d.description : '',
-          serviceCategory:
-            typeof d.serviceCategory === 'string' && d.serviceCategory
-              ? d.serviceCategory
-              : 'General Artwork',
-          printMethod: typeof d.printMethod === 'string' ? d.printMethod : '',
-          specs: typeof d.specs === 'string' ? d.specs : '',
-          numberOfItems: typeof d.numberOfItems === 'number' ? d.numberOfItems : null,
-          artworkComplexity: (typeof d.artworkComplexity === 'string'
-            ? d.artworkComplexity
-            : '') as ArtworkComplexityLevel | '',
-          deliveryTime: resolveBriefDeliveryTime(d),
-          numberOfRevisions: resolveBriefNumberOfRevisions(d),
-          quotedPriceAmount: quoteInfo.amount,
-          quotedPriceFormatted: quoteInfo.formatted,
-          currency: quoteInfo.currency,
-          paymentLink: typeof d.paymentLink === 'string' ? d.paymentLink.trim() : '',
-          status: normalizeWorkflowStatus(d.status),
-          lastUpdateSummary: typeof d.lastUpdateSummary === 'string' ? d.lastUpdateSummary : '',
-          paid: isOrderPaymentVerified(d),
-          paymentVerified: d.paymentVerified === true,
-          paymentStatus: typeof d.paymentStatus === 'string' ? d.paymentStatus : '',
-          paymentVerifiedAt: (d.paymentVerifiedAt as Timestamp | null) || null,
-          paymentVerifiedBy: typeof d.paymentVerifiedBy === 'string' ? d.paymentVerifiedBy : '',
-          proofApproved: typeof d.proofApproved === 'boolean' ? d.proofApproved : false,
-          proofApprovedAt: (d.proofApprovedAt as Timestamp | null) || null,
-          proofImageUrl:
-            typeof d.proofUrl === 'string' && d.proofUrl.trim()
-              ? d.proofUrl.trim()
-              : typeof d.proofImageUrl === 'string'
-              ? d.proofImageUrl.trim()
-              : '',
-          revisionFeedback:
-            typeof d.revisionNote === 'string' && d.revisionNote.trim()
-              ? d.revisionNote.trim()
-              : typeof d.revisionFeedback === 'string'
-              ? d.revisionFeedback.trim()
-              : '',
-          createdAt: (d.createdAt as Timestamp | null) || null,
-          startedAt: (d.startedAt as Timestamp | null) || null,
-          updatedAt: updatedAtTs,
-          clientDeletedAt: (d.clientDeletedAt as Timestamp | null) || null,
-        });
+        return mapped;
       });
 
       allBriefs = records;
       updateKpisAndFilters();
       renderBriefsList();
 
-      // If the currently selected brief was updated, re-render workbench without tearing down sub-listeners
       if (selectedBriefId) {
         const updated = allBriefs.find((b) => b.id === selectedBriefId);
         if (updated) {
@@ -873,19 +993,13 @@ function getFilteredBriefs(): AdminBrief[] {
   // Sort
   list.sort((a, b) => {
     if (currentSort === 'newest') {
-      const ta = a.createdAt?.toMillis() || 0;
-      const tb = b.createdAt?.toMillis() || 0;
-      return tb - ta;
+      return toTimestampMillis(b.createdAt) - toTimestampMillis(a.createdAt);
     }
     if (currentSort === 'oldest') {
-      const ta = a.createdAt?.toMillis() || 0;
-      const tb = b.createdAt?.toMillis() || 0;
-      return ta - tb;
+      return toTimestampMillis(a.createdAt) - toTimestampMillis(b.createdAt);
     }
     if (currentSort === 'updated') {
-      const ta = a.updatedAt?.toMillis() || 0;
-      const tb = b.updatedAt?.toMillis() || 0;
-      return tb - ta;
+      return toTimestampMillis(b.updatedAt) - toTimestampMillis(a.updatedAt);
     }
     return 0;
   });
@@ -961,7 +1075,7 @@ function renderBriefsList(): void {
 
     if (isActiveTurnaroundOrderStatus(brief.status) && !brief.clientDeletedAt) {
       const anchorTs = brief.startedAt || brief.createdAt;
-      const startMs = anchorTs?.toMillis ? anchorTs.toMillis() : Date.now();
+      const startMs = toTimestampMillis(anchorTs) || Date.now();
       const timerBadge = document.createElement('span');
       applyTurnaroundBadgeElement(timerBadge, startMs);
       footerRow.appendChild(timerBadge);
@@ -1106,7 +1220,7 @@ function renderWorkbenchBrief(brief: AdminBrief): void {
   if (wbTurnaroundBadge) {
     if (isActiveTurnaroundOrderStatus(brief.status) && !brief.clientDeletedAt) {
       const anchorTs = brief.startedAt || brief.createdAt;
-      const startMs = anchorTs?.toMillis ? anchorTs.toMillis() : Date.now();
+      const startMs = toTimestampMillis(anchorTs) || Date.now();
       applyTurnaroundBadgeElement(wbTurnaroundBadge, startMs);
     } else {
       wbTurnaroundBadge.className = 'hidden';
@@ -1157,7 +1271,7 @@ function renderWorkbenchBrief(brief: AdminBrief): void {
   }
 
   if (wbProofCurrentLink) {
-    if (brief.proofImageUrl && brief.proofImageUrl.startsWith('https://')) {
+    if (brief.proofImageUrl && isValidExternalHttpsUrl(brief.proofImageUrl)) {
       wbProofCurrentLink.href = brief.proofImageUrl;
       wbProofCurrentLink.classList.remove('hidden');
     } else {
@@ -1210,12 +1324,12 @@ function renderWorkbenchBrief(brief: AdminBrief): void {
     manualPaymentVerifyBanner.classList.toggle('hidden', !showVerifyBanner);
   }
 
-  // Attach subcollection listeners ONLY when switching to a different brief
+  // Refresh review from brief_data & re-subscribe resources ONLY when switching to a different brief
+  renderBriefReviewFromData(brief);
   if (isBriefSwitch) {
     subscribedAdminBriefId = brief.id;
     subscribeBriefFiles(brief);
     subscribeBriefMessages(brief);
-    subscribeBriefReview(brief);
   }
 }
 
@@ -1275,9 +1389,7 @@ adminStatusForm?.addEventListener('submit', async (e) => {
     return;
   }
 
-  // Validate payment link rules cleanly while keeping Order Status and Payment Status separate
   if (targetPaid) {
-    // Once payment is manually verified, clear external Pay Now link so client card disappears
     targetPaymentLink = '';
   } else if (targetStatus === 'Payment Pending') {
     if (!targetPaymentLink) {
@@ -1303,16 +1415,18 @@ adminStatusForm?.addEventListener('submit', async (e) => {
   showFeedback('Updating brief and notifying client...', false);
 
   try {
-    const batch = writeBatch(db);
-    const briefRef = doc(db, 'briefs', brief.id);
+    const nowIso = new Date().toISOString();
     const nextPaymentStatus = targetPaid
       ? 'verified'
       : targetStatus === 'Payment Pending' || Boolean(targetPaymentLink)
       ? 'pending'
       : 'none';
 
-    const updatePayload: Record<string, unknown> = {
-      status: targetStatus,
+    const revMatch = targetRevisions.match(/\d+/);
+    const parsedRevNum = revMatch ? Number(revMatch[0]) : null;
+
+    const nextBriefData: Record<string, unknown> = {
+      ...brief.rawBriefData,
       orderNumber: targetOrderNo,
       lastUpdateSummary: summary,
       paid: targetPaid,
@@ -1320,55 +1434,38 @@ adminStatusForm?.addEventListener('submit', async (e) => {
       paymentStatus: nextPaymentStatus,
       proofImageUrl: targetProofUrl,
       paymentLink: targetPaymentLink,
-      updatedAt: serverTimestamp(),
+      ...(targetDeliveryTime ? { deliveryTime: targetDeliveryTime } : {}),
+      ...(targetRevisions ? { numberOfRevisions: targetRevisions } : {}),
+      ...(targetPaid && !brief.paid
+        ? {
+            paymentVerifiedAt: nowIso,
+            paymentVerifiedBy: (currentUser.email || currentUser.uid).slice(0, 180),
+          }
+        : {}),
+      ...(targetStatus === 'Ready for Review' || targetStatus === 'Revision'
+        ? { proofApproved: false }
+        : {}),
+      ...(targetStatus === 'Order In Progress' && !brief.startedAt ? { startedAt: nowIso } : {}),
     };
 
-    if (targetPaid && !brief.paid) {
-      updatePayload.paymentVerifiedAt = serverTimestamp();
-      updatePayload.paymentVerifiedBy = (currentUser.email || currentUser.uid).slice(0, 180);
-    }
+    await updateBrief(brief.id, {
+      status: targetStatus,
+      order_number: targetOrderNo,
+      delivery_time: targetDeliveryTime || null,
+      number_of_revisions: parsedRevNum,
+      payment_link: targetPaymentLink || null,
+      payment_status: nextPaymentStatus,
+      ...(targetPaid && !brief.paid
+        ? {
+            payment_verified_at: nowIso,
+            payment_verified_by: currentUser.uid,
+          }
+        : {}),
+      brief_data: nextBriefData as unknown as Json,
+    });
 
-    if (targetStatus === 'Ready for Review' || targetStatus === 'Revision') {
-      updatePayload.proofApproved = false;
-    }
-
-    if (targetStatus === 'Order In Progress' && !brief.startedAt) {
-      updatePayload.startedAt = serverTimestamp();
-    }
-
-    if (targetDeliveryTime) {
-      updatePayload.deliveryTime = targetDeliveryTime;
-    }
-    if (targetRevisions) {
-      updatePayload.numberOfRevisions = targetRevisions;
-    }
-
-    batch.update(briefRef, updatePayload);
-
-    // Trigger email notification by queueing job in /mail if status is Quote Ready, Files Delivered, or Payment Pending
-    if (targetStatus === 'Quote Ready' || targetStatus === 'Files Delivered' || targetStatus === 'Payment Pending') {
-      const mailId = generateSafeId('mail');
-      const mailPayload: Record<string, unknown> = {
-        briefId: brief.id,
-        to: brief.clientEmail,
-        message: {
-          subject: `Press Ready Art Update: ${targetStatus} — ${brief.title}`,
-          text: `Hello ${brief.clientName},\n\nYour project brief "${brief.title}" (${brief.orderNumber}) status has been updated to "${targetStatus}".\n\nStudio Note: ${summary}\n\nPlease visit your Client Portal to view details and proceed.\n\nBest regards,\nPress Ready Art Studio`,
-          html: `<p>Hello <strong>${brief.clientName}</strong>,</p><p>Your project brief <strong>"${brief.title}"</strong> (<code>${brief.orderNumber}</code>) status has been updated to <strong>${targetStatus}</strong>.</p><p><em>${summary}</em></p><p>Please log in to your <a href="brief.html?brief=${brief.id}">Client Portal</a> to view details.</p><p>Best regards,<br>Press Ready Art Studio</p>`,
-        },
-        createdAt: serverTimestamp(),
-      };
-      if (targetStatus === 'Payment Pending' && targetPaymentLink) {
-        mailPayload.paymentLink = targetPaymentLink;
-      }
-      batch.set(doc(db, 'mail', mailId), mailPayload);
-    }
-
-    await batch.commit();
     isAdminStatusFormDirty = false;
-    await getDocFromServer(briefRef).catch(() => null);
 
-    // Emit Real-Time Notification to Client
     let notifType: NotificationType = 'status_update';
     if (targetStatus === 'Payment Pending' && !targetPaid) notifType = 'payment_pending';
     else if (
@@ -1399,7 +1496,7 @@ adminStatusForm?.addEventListener('submit', async (e) => {
     showFeedback('Status updated successfully and client notified!', false);
   } catch (error) {
     console.error('Failed to update status:', error);
-    showFeedback(describeFirebaseActionError(error, 'update brief status'), true);
+    showFeedback(describeSupabaseActionError(error, 'update brief status'), true);
   } finally {
     if (saveStatusBtn) saveStatusBtn.disabled = false;
   }
@@ -1418,7 +1515,7 @@ verifyPaymentQuickBtn?.addEventListener('click', async () => {
   if (verifyPaymentQuickBtn) (verifyPaymentQuickBtn as HTMLButtonElement).disabled = true;
 
   try {
-    const briefRef = doc(db, 'briefs', brief.id);
+    const nowIso = new Date().toISOString();
     const advanceableStatuses: BriefWorkflowStatus[] = [
       'Brief Submitted',
       'Brief Reviewed',
@@ -1433,24 +1530,28 @@ verifyPaymentQuickBtn?.addEventListener('click', async () => {
         ? 'Payment verified manually by Studio Admin. Production started.'
         : 'Payment verified manually by Studio Admin.';
 
-    const verifyPayload: Record<string, unknown> = {
-      status: nextStatus,
+    const nextBriefData: Record<string, unknown> = {
+      ...brief.rawBriefData,
       paymentLink: '',
       paid: true,
       paymentVerified: true,
       paymentStatus: 'verified',
-      paymentVerifiedAt: serverTimestamp(),
+      paymentVerifiedAt: nowIso,
       paymentVerifiedBy: (currentUser.email || currentUser.uid).slice(0, 180),
       lastUpdateSummary: summary,
-      updatedAt: serverTimestamp(),
+      ...(!brief.startedAt && nextStatus === 'Order In Progress' ? { startedAt: nowIso } : {}),
     };
-    if (!brief.startedAt && nextStatus === 'Order In Progress') {
-      verifyPayload.startedAt = serverTimestamp();
-    }
 
-    await updateDoc(briefRef, verifyPayload);
+    await updateBrief(brief.id, {
+      status: nextStatus,
+      payment_link: null,
+      payment_status: 'verified',
+      payment_verified_at: nowIso,
+      payment_verified_by: currentUser.uid,
+      brief_data: nextBriefData as unknown as Json,
+    });
+
     isAdminStatusFormDirty = false;
-    await getDocFromServer(briefRef).catch(() => null);
 
     try {
       await emitClientNotification({
@@ -1469,7 +1570,7 @@ verifyPaymentQuickBtn?.addEventListener('click', async () => {
     showFeedback('Payment verified & marked paid! Client Payment Card is now hidden.', false);
   } catch (error) {
     console.error('Payment verification error:', error);
-    showFeedback(describeFirebaseActionError(error, 'verify payment'), true);
+    showFeedback(describeSupabaseActionError(error, 'verify payment'), true);
   } finally {
     if (verifyPaymentQuickBtn) (verifyPaymentQuickBtn as HTMLButtonElement).disabled = false;
   }
@@ -1493,24 +1594,13 @@ async function emitClientNotification(params: {
   title: string;
   body: string;
 }): Promise<void> {
-  if (!currentUser || !params.clientUid) return;
-  const notifId = generateSafeId('notif');
-  await setDoc(doc(db, 'notifications', notifId), {
-    briefId: params.briefId,
-    briefTitle: params.briefTitle.slice(0, 160),
-    clientUid: params.clientUid,
-    actorUid: currentUser.uid,
-    actorName: (currentUser.displayName || 'Press Ready Art').slice(0, 120),
-    actorRole: 'admin',
-    recipientRole: 'client',
-    recipientUid: params.clientUid,
+  if (!currentUser || !params.clientUid || !supabase) return;
+  await addNotification({
+    recipient_id: params.clientUid,
+    brief_id: params.briefId,
     type: params.type,
-    status: params.status,
     title: params.title.slice(0, 180),
     body: params.body.slice(0, 500),
-    read: false,
-    link: `brief.html?brief=${params.briefId}`,
-    createdAt: serverTimestamp(),
   });
 }
 
@@ -1518,46 +1608,54 @@ async function emitClientNotification(params: {
 // 9. FILES & DELIVERABLES REAL-TIME SYNC
 // ============================================================================
 function subscribeBriefFiles(brief: AdminBrief): void {
-  if (filesUnsub) {
-    filesUnsub();
-    filesUnsub = null;
+  if (deliverablesUnsub) {
+    deliverablesUnsub();
+    deliverablesUnsub = null;
   }
 
-  const filesCol = collection(db, 'briefs', brief.id, 'files');
-  filesUnsub = onSnapshot(
-    filesCol,
-    (snapshot) => {
-      const referenceFiles: BriefFileRecord[] = [];
-      const deliverableFiles: BriefFileRecord[] = [];
+  const referenceFiles = parseReferenceFilesFromBriefDataAdmin(
+    brief.id,
+    brief.clientUid,
+    brief.rawBriefData
+  );
+  renderFilesList(clientReferenceFilesList, refFilesCount, referenceFiles, false);
 
-      snapshot.forEach((docSnap) => {
-        const d = docSnap.data();
-        const item: BriefFileRecord = {
-          id: docSnap.id,
-          briefId: brief.id,
-          clientUid: d.clientUid,
-          uploadedByUid: d.uploadedByUid,
-          uploadedByRole: d.uploadedByRole || 'client',
-          category: d.category || 'reference',
-          name: d.name || 'File',
-          sizeBytes: d.sizeBytes || 0,
-          contentType: d.contentType || '',
-          downloadUrl: d.downloadUrl || '',
-          storagePath: d.storagePath || '',
-          createdAt: d.createdAt || null,
-        };
-        if (item.category === 'deliverable') {
-          deliverableFiles.push(item);
-        } else {
-          referenceFiles.push(item);
-        }
-      });
+  deliverablesUnsub = subscribeDeliverables(
+    brief.id,
+    (rows) => {
+      const deliverableFiles: BriefFileRecord[] = rows.map((row) => ({
+        id: row.id,
+        briefId: row.brief_id,
+        clientUid: brief.clientUid,
+        uploadedByUid: row.uploaded_by,
+        uploadedByRole: 'admin',
+        category: row.is_preview ? 'proof_preview' : 'deliverable',
+        name: row.name || (row.is_preview ? 'Watermarked Proof Preview' : 'Deliverable File'),
+        sizeBytes: row.size_bytes || 0,
+        contentType: row.content_type || 'application/octet-stream',
+        downloadUrl: '',
+        storagePath: row.storage_path,
+        bucket: SUPABASE_BUCKETS.deliverables,
+        createdAt: row.created_at || null,
+      }));
 
-      renderFilesList(clientReferenceFilesList, refFilesCount, referenceFiles, false);
-      renderFilesList(studioDeliverablesList, delivFilesCount, deliverableFiles, true);
+      const nonPreviewDeliverables = deliverableFiles.filter((f) => f.category === 'deliverable');
+      renderFilesList(studioDeliverablesList, delivFilesCount, nonPreviewDeliverables, true);
+
+      const latestPreview = deliverableFiles.find((f) => f.category === 'proof_preview');
+      if (latestPreview && wbProofCurrentLink && latestPreview.storagePath) {
+        void resolveAdminSignedUrl(latestPreview.storagePath, SUPABASE_BUCKETS.deliverables)
+          .then((signedUrl) => {
+            if (signedUrl && wbProofCurrentLink) {
+              wbProofCurrentLink.href = signedUrl;
+              wbProofCurrentLink.classList.remove('hidden');
+            }
+          })
+          .catch(() => {});
+      }
     },
     (err) => {
-      console.error('Error fetching files:', err);
+      console.error('Error fetching deliverables:', err);
     }
   );
 }
@@ -1603,15 +1701,35 @@ function renderFilesList(
 
     infoDiv.append(icon, nameSpan, sizeSpan);
 
-    const downloadLink = document.createElement('a');
-    downloadLink.href = f.downloadUrl;
-    downloadLink.target = '_blank';
-    downloadLink.rel = 'noopener noreferrer';
-    downloadLink.className =
-      'px-2 py-1 rounded bg-[#e6f7ee] hover:bg-[#d1fae5] text-[#095d39] text-[11px] font-semibold transition-colors shrink-0';
-    downloadLink.innerHTML = '<i class="fa-solid fa-download mr-1"></i>Download';
+    const downloadBtn = document.createElement('button');
+    downloadBtn.type = 'button';
+    downloadBtn.className =
+      'px-2 py-1 rounded bg-[#e6f7ee] hover:bg-[#d1fae5] text-[#095d39] text-[11px] font-semibold transition-colors shrink-0 cursor-pointer';
+    downloadBtn.innerHTML = '<i class="fa-solid fa-download mr-1"></i>Download';
+    downloadBtn.addEventListener('click', async () => {
+      try {
+        downloadBtn.disabled = true;
+        const url = await resolveAdminSignedUrl(
+          f.storagePath || f.downloadUrl,
+          f.bucket || (isDeliverable ? SUPABASE_BUCKETS.deliverables : SUPABASE_BUCKETS.references)
+        );
+        if (!url) return;
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.target = '_blank';
+        anchor.rel = 'noopener noreferrer';
+        anchor.download = f.name || 'file';
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+      } catch (err) {
+        console.error('Admin file download failed:', err);
+      } finally {
+        downloadBtn.disabled = false;
+      }
+    });
 
-    row.append(infoDiv, downloadLink);
+    row.append(infoDiv, downloadBtn);
     container.appendChild(row);
   });
 }
@@ -1631,41 +1749,33 @@ adminUploadDeliverableBtn?.addEventListener('click', async () => {
   }
 
   adminUploadDeliverableBtn.disabled = true;
-  showDeliverableFeedback('Uploading deliverable to Firebase Storage...', false);
+  showDeliverableFeedback('Uploading deliverable to Supabase Storage...', false);
 
   try {
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 200);
-    const storagePath = `briefs/${brief.clientUid || 'unclaimed'}/${brief.id}/deliverables/${safeName}`;
-    const fileRef = storageRef(storage, storagePath);
+    const objectPath = `${brief.clientUid || 'unclaimed'}/${brief.id}/${Date.now()}_${safeName}`;
+    await uploadPrivateFile(SUPABASE_BUCKETS.deliverables, objectPath, file);
+    const storedPath = `${SUPABASE_BUCKETS.deliverables}/${objectPath}`;
 
-    await uploadBytes(fileRef, file, {
-      contentType: file.type || 'application/octet-stream',
-    });
-
-    const downloadUrl = await getDownloadURL(fileRef);
-
-    const fileId = generateSafeId('deliv');
-    await setDoc(doc(db, 'briefs', brief.id, 'files', fileId), {
-      briefId: brief.id,
-      clientUid: brief.clientUid,
-      uploadedByUid: currentUser.uid,
-      uploadedByRole: 'admin',
-      category: 'deliverable',
+    await addDeliverable({
+      brief_id: brief.id,
       name: safeName,
-      sizeBytes: file.size,
-      contentType: (file.type || 'application/octet-stream').slice(0, 120),
-      downloadUrl,
-      storagePath,
-      createdAt: serverTimestamp(),
+      storage_path: storedPath,
+      content_type: (file.type || 'application/octet-stream').slice(0, 120),
+      size_bytes: file.size,
+      is_preview: false,
+      uploaded_by: currentUser.uid,
     });
 
     // Auto-update status to Delivered if checked
-    const autoDeliver = markDeliveredCheckbox?.checked;
+    const autoDeliver = Boolean(markDeliveredCheckbox?.checked);
     if (autoDeliver) {
-      await updateDoc(doc(db, 'briefs', brief.id), {
+      await updateBrief(brief.id, {
         status: 'Order Delivered',
-        lastUpdateSummary: `Studio delivered print file: ${safeName}`,
-        updatedAt: serverTimestamp(),
+        brief_data: {
+          ...brief.rawBriefData,
+          lastUpdateSummary: `Studio delivered print file: ${safeName}`,
+        } as unknown as Json,
       });
     }
 
@@ -1684,7 +1794,7 @@ adminUploadDeliverableBtn?.addEventListener('click', async () => {
     if (adminDeliverableInput) adminDeliverableInput.value = '';
   } catch (error) {
     console.error('Deliverable upload error:', error);
-    showDeliverableFeedback(describeFirebaseActionError(error, 'upload deliverable'), true);
+    showDeliverableFeedback(describeSupabaseActionError(error, 'upload deliverable'), true);
   } finally {
     adminUploadDeliverableBtn.disabled = false;
   }
@@ -1729,31 +1839,36 @@ adminProofUploadBtn?.addEventListener('click', async () => {
 
   try {
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 180);
-    // Stored under /deliverables/proof_* so it satisfies storage.rules without extra rule deployment
-    const storagePath = `briefs/${brief.clientUid || 'unclaimed'}/${brief.id}/deliverables/proof_${Date.now()}_${safeName}`;
-    const fileRef = storageRef(storage, storagePath);
+    const objectPath = `${brief.clientUid || 'unclaimed'}/${brief.id}/proof_${Date.now()}_${safeName}`;
+    await uploadPrivateFile(SUPABASE_BUCKETS.deliverables, objectPath, file);
+    const storedPath = `${SUPABASE_BUCKETS.deliverables}/${objectPath}`;
 
-    await uploadBytes(fileRef, file, {
-      contentType: file.type || 'image/png',
+    await addDeliverable({
+      brief_id: brief.id,
+      name: safeName,
+      storage_path: storedPath,
+      content_type: (file.type || 'image/png').slice(0, 120),
+      size_bytes: file.size,
+      is_preview: true,
+      uploaded_by: currentUser.uid,
     });
 
-    const downloadUrl = await getDownloadURL(fileRef);
     const setReady = Boolean(markReadyForReviewCheckbox?.checked);
     const nextStatus: BriefWorkflowStatus = setReady ? 'Ready for Review' : brief.status;
 
-    const updateData: Record<string, unknown> = {
-      proofImageUrl: downloadUrl,
+    const nextBriefData: Record<string, unknown> = {
+      ...brief.rawBriefData,
+      proofStoragePath: storedPath,
       proofApproved: false,
       lastUpdateSummary: setReady
         ? 'Studio uploaded a watermarked proof preview for your approval.'
         : 'Studio updated the watermarked proof preview.',
-      updatedAt: serverTimestamp(),
     };
-    if (setReady) {
-      updateData.status = 'Ready for Review';
-    }
 
-    await updateDoc(doc(db, 'briefs', brief.id), updateData);
+    await updateBrief(brief.id, {
+      ...(setReady ? { status: 'Ready for Review' } : {}),
+      brief_data: nextBriefData as unknown as Json,
+    });
 
     await emitClientNotification({
       briefId: brief.id,
@@ -1769,7 +1884,7 @@ adminProofUploadBtn?.addEventListener('click', async () => {
     showProofFeedback('Proof preview uploaded and client notified!', false);
   } catch (error) {
     console.error('Proof upload error:', error);
-    showProofFeedback(describeFirebaseActionError(error, 'upload proof preview'), true);
+    showProofFeedback(describeSupabaseActionError(error, 'upload proof preview'), true);
   } finally {
     adminProofUploadBtn.disabled = false;
   }
@@ -1778,6 +1893,55 @@ adminProofUploadBtn?.addEventListener('click', async () => {
 // ============================================================================
 // 10. REAL-TIME CLIENT-ADMIN CHAT
 // ============================================================================
+function mapSupabaseMessageAdmin(
+  row: Tables<'messages'>,
+  brief: AdminBrief
+): BriefMessageRecord {
+  const rawAttachments = Array.isArray(row.attachments) ? row.attachments : [];
+  const firstAtt =
+    rawAttachments.length > 0 && rawAttachments[0] && typeof rawAttachments[0] === 'object'
+      ? (rawAttachments[0] as Record<string, unknown>)
+      : null;
+
+  const attachmentName =
+    firstAtt && typeof firstAtt.name === 'string' && firstAtt.name.trim()
+      ? firstAtt.name.trim()
+      : '';
+  const attachmentUrl =
+    firstAtt && typeof firstAtt.url === 'string' && isValidExternalHttpsUrl(firstAtt.url)
+      ? firstAtt.url.trim()
+      : '';
+  const attachmentStoragePath =
+    firstAtt && typeof firstAtt.storagePath === 'string' ? firstAtt.storagePath.trim() : '';
+  const attachmentBucket =
+    firstAtt && typeof firstAtt.bucket === 'string' && firstAtt.bucket.trim()
+      ? firstAtt.bucket.trim()
+      : SUPABASE_BUCKETS.references;
+
+  const kind: BriefMessageRecord['kind'] =
+    row.kind === 'revision_request' ||
+    row.kind === 'delivery_note' ||
+    row.kind === 'status_update'
+      ? row.kind
+      : 'message';
+
+  return {
+    id: row.id,
+    briefId: row.brief_id || brief.id,
+    clientUid: brief.clientUid,
+    senderUid: row.sender_id || '',
+    senderName: row.sender_name || (row.sender_role === 'admin' ? 'Press Ready Art' : brief.clientName),
+    senderRole: row.sender_role === 'admin' ? 'admin' : 'client',
+    kind,
+    text: extractMessageText(row as unknown as Record<string, unknown>) || row.content || '',
+    attachmentName,
+    attachmentUrl,
+    attachmentStoragePath,
+    attachmentBucket,
+    createdAt: row.created_at || null,
+  };
+}
+
 function subscribeBriefMessages(brief: AdminBrief): void {
   if (messagesUnsub) {
     messagesUnsub();
@@ -1786,73 +1950,45 @@ function subscribeBriefMessages(brief: AdminBrief): void {
 
   let initialMessagesSnapshotDone = false;
   const knownMessageIds = new Set<string>();
-  const msgsCol = collection(db, 'briefs', brief.id, 'messages');
-  messagesUnsub = onSnapshot(
-    msgsCol,
-    (snapshot) => {
-      if (!initialMessagesSnapshotDone) {
-        snapshot.docs.forEach((d) => knownMessageIds.add(d.id));
-        initialMessagesSnapshotDone = true;
-      } else {
-        snapshot.docChanges().forEach((change) => {
-          if (change.type === 'added' && !knownMessageIds.has(change.doc.id)) {
-            knownMessageIds.add(change.doc.id);
-            const d = change.doc.data() as Record<string, unknown>;
-            if (isIncomingChatMessage(d, currentUser?.uid, 'admin')) {
-              incomingMessageSound.evaluateAndPlay({
-                eventId: change.doc.id,
-                briefId: brief.id,
-                preview: extractMessageText(d) || String(d.attachmentName || ''),
-                senderUid: String(d.senderUid || ''),
-                senderRole: String(d.senderRole || ''),
-                currentUserUid: currentUser?.uid,
-                viewerRole: 'admin',
-                createdAtMs:
-                  typeof (d.createdAt as Timestamp | null)?.toMillis === 'function'
-                    ? (d.createdAt as Timestamp).toMillis()
-                    : null,
-              });
-            }
+  messagesUnsub = subscribeMessages(brief.id, (rows) => {
+    const messages = rows
+      .map((row) => mapSupabaseMessageAdmin(row, brief))
+      .sort((a, b) => toTimestampMillis(a.createdAt) - toTimestampMillis(b.createdAt));
+
+    if (!initialMessagesSnapshotDone) {
+      messages.forEach((m) => knownMessageIds.add(m.id));
+      initialMessagesSnapshotDone = true;
+    } else {
+      messages.forEach((msg) => {
+        if (!knownMessageIds.has(msg.id)) {
+          knownMessageIds.add(msg.id);
+          if (isIncomingChatMessage(msg as unknown as Record<string, unknown>, currentUser?.uid, 'admin')) {
+            incomingMessageSound.evaluateAndPlay({
+              eventId: msg.id,
+              briefId: brief.id,
+              preview: msg.text || msg.attachmentName,
+              senderUid: msg.senderUid,
+              senderRole: msg.senderRole,
+              currentUserUid: currentUser?.uid,
+              viewerRole: 'admin',
+              createdAtMs: toTimestampMillis(msg.createdAt) || null,
+            });
           }
+        }
+      });
+    }
+
+    rows.forEach((row) => {
+      if (row.sender_role !== 'admin' && !row.admin_read_at && !markingAdminReadSet.has(row.id)) {
+        markingAdminReadSet.add(row.id);
+        void markMessageAdminRead(row.id).catch(() => {
+          markingAdminReadSet.delete(row.id);
         });
       }
+    });
 
-      const messages: BriefMessageRecord[] = [];
-      snapshot.forEach((docSnap) => {
-        const d = docSnap.data() as Record<string, unknown>;
-        messages.push({
-          id: docSnap.id,
-          briefId: brief.id,
-          clientUid: String(d.clientUid || brief.clientUid),
-          senderUid: String(d.senderUid || ''),
-          senderName: String(d.senderName || 'Sender'),
-          senderRole: d.senderRole === 'admin' ? 'admin' : 'client',
-          kind:
-            d.kind === 'revision_request' ||
-            d.kind === 'delivery_note' ||
-            d.kind === 'status_update'
-              ? d.kind
-              : 'message',
-          text: extractMessageText(d),
-          attachmentName: String(d.attachmentName || ''),
-          attachmentUrl: String(d.attachmentUrl || ''),
-          createdAt: (d.createdAt as Timestamp | null) || null,
-        });
-      });
-
-      // Sort chronological
-      messages.sort((a, b) => {
-        const ta = a.createdAt?.toMillis() || 0;
-        const tb = b.createdAt?.toMillis() || 0;
-        return ta - tb;
-      });
-
-      renderMessageHistory(messages);
-    },
-    (err) => {
-      console.error('Messages sync error:', err);
-    }
-  );
+    renderMessageHistory(messages);
+  });
 }
 
 function renderMessageHistory(messages: BriefMessageRecord[]): void {
@@ -1899,25 +2035,43 @@ function renderMessageHistory(messages: BriefMessageRecord[]): void {
       bubble.textContent = m.text;
     }
 
-    if (m.attachmentUrl) {
-      const attA = document.createElement('a');
-      attA.href = m.attachmentUrl;
-      attA.target = '_blank';
-      attA.rel = 'noopener noreferrer';
-      attA.className = 'mt-2 inline-flex items-center gap-1.5 text-[11px] underline font-semibold';
+    if (m.attachmentUrl || m.attachmentStoragePath) {
+      const attBtn = document.createElement('button');
+      attBtn.type = 'button';
+      attBtn.className = 'mt-2 inline-flex items-center gap-1.5 text-[11px] underline font-semibold cursor-pointer block';
       const iconEl = document.createElement('i');
       iconEl.className = 'fa-solid fa-paperclip';
       const labelEl = document.createElement('span');
       labelEl.textContent = m.attachmentName || 'Attachment';
-      attA.append(iconEl, labelEl);
-      bubble.appendChild(attA);
+      attBtn.append(iconEl, labelEl);
+      attBtn.addEventListener('click', async () => {
+        try {
+          attBtn.disabled = true;
+          const resolved = await resolveAdminSignedUrl(
+            m.attachmentUrl || m.attachmentStoragePath || '',
+            m.attachmentBucket || SUPABASE_BUCKETS.references
+          );
+          if (!resolved) return;
+          const a = document.createElement('a');
+          a.href = resolved;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        } catch (err) {
+          console.warn('Could not open chat attachment:', err);
+        } finally {
+          attBtn.disabled = false;
+        }
+      });
+      bubble.appendChild(attBtn);
     }
 
     msgWrap.append(metaSpan, bubble);
     adminMessageHistory.appendChild(msgWrap);
   });
 
-  // Auto-scroll to bottom
   adminMessageHistory.scrollTop = adminMessageHistory.scrollHeight;
 }
 
@@ -1979,44 +2133,60 @@ adminMessageForm?.addEventListener('submit', async (e) => {
   if (adminSendMsgBtn) adminSendMsgBtn.disabled = true;
 
   let attachmentName = '';
-  let attachmentUrl = '';
   let attachmentWarning = '';
+  const messageAttachments: Array<Record<string, unknown>> = [];
 
   if (attachedFile) {
     try {
       const safeName = attachedFile.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 180);
-      const storagePath = `briefs/${brief.clientUid || 'unclaimed'}/${brief.id}/reference/${Date.now()}_${safeName}`;
-      const fileRef = storageRef(storage, storagePath);
-      await uploadBytes(fileRef, attachedFile, {
-        contentType: attachedFile.type || 'application/octet-stream',
-      });
-      const downloadUrl = await getDownloadURL(fileRef);
+      const objectPath = `${brief.clientUid || 'unclaimed'}/${brief.id}/${Date.now()}_${safeName}`;
+      await uploadPrivateFile(SUPABASE_BUCKETS.references, objectPath, attachedFile);
+      const storedPath = `${SUPABASE_BUCKETS.references}/${objectPath}`;
+      const contentType = (attachedFile.type || 'application/octet-stream').slice(0, 120);
+      const sizeBytes = Math.min(52428800, Math.max(0, attachedFile.size || 0));
 
       attachmentName = attachedFile.name.slice(0, 200);
-      attachmentUrl = downloadUrl.slice(0, 2000);
+      messageAttachments.push({
+        name: attachmentName,
+        storagePath: storedPath,
+        bucket: SUPABASE_BUCKETS.references,
+        contentType,
+        sizeBytes,
+      });
 
-      const fileId = generateSafeId('file');
-      await setDoc(doc(db, 'briefs', brief.id, 'files', fileId), {
+      const existingRefs = Array.isArray(brief.rawBriefData?.referenceFiles)
+        ? brief.rawBriefData.referenceFiles
+        : [];
+      const refEntry = {
+        id: generateSafeId('file'),
         briefId: brief.id,
         clientUid: brief.clientUid,
         uploadedByUid: currentUser.uid,
         uploadedByRole: 'admin',
         category: 'reference',
         name: attachmentName,
-        sizeBytes: Math.min(52428800, Math.max(0, attachedFile.size || 0)),
-        contentType: (attachedFile.type || 'application/octet-stream').slice(0, 120),
-        downloadUrl: attachmentUrl,
-        storagePath: storagePath.slice(0, 500),
-        createdAt: serverTimestamp(),
+        sizeBytes,
+        contentType,
+        storagePath: storedPath,
+        bucket: SUPABASE_BUCKETS.references,
+        createdAt: new Date().toISOString(),
+      };
+      const nextBriefData = {
+        ...brief.rawBriefData,
+        referenceFiles: [...existingRefs, refEntry],
+      };
+      await updateBrief(brief.id, {
+        brief_data: nextBriefData as unknown as Json,
       });
+      brief.rawBriefData = nextBriefData;
     } catch (attachErr) {
       console.error('Admin chat attachment upload error:', attachErr);
       if (!text) {
-        showAdminMessageFeedback(describeFirebaseActionError(attachErr, 'upload attachment'), true);
+        showAdminMessageFeedback(describeSupabaseActionError(attachErr, 'upload attachment'), true);
         if (adminSendMsgBtn) adminSendMsgBtn.disabled = false;
         return;
       }
-      attachmentWarning = `Text sent, but attachment failed to upload: ${describeFirebaseActionError(
+      attachmentWarning = `Text sent, but attachment failed to upload: ${describeSupabaseActionError(
         attachErr,
         'upload attachment'
       )}`;
@@ -2026,19 +2196,25 @@ adminMessageForm?.addEventListener('submit', async (e) => {
   const bodyText = (text || `Attached file: ${attachmentName || 'file'}`).slice(0, 2000);
 
   try {
-    const msgId = generateSafeId('msg');
-    await setDoc(doc(db, 'briefs', brief.id, 'messages', msgId), {
-      briefId: brief.id,
-      clientUid: brief.clientUid,
-      senderUid: currentUser.uid,
-      senderName: (currentUser.displayName || 'Press Ready Art').slice(0, 120),
-      senderRole: 'admin',
+    const createdMsg = await addMessage({
+      brief_id: brief.id,
+      sender_id: currentUser.uid,
+      sender_name: (currentUser.displayName || 'Press Ready Art').slice(0, 120),
+      sender_role: 'admin',
       kind: 'message',
-      text: bodyText,
-      attachmentName,
-      attachmentUrl,
-      createdAt: serverTimestamp(),
+      content: bodyText,
+      attachments: messageAttachments as unknown as Json,
     });
+
+    try {
+      const latestRows = await listMessages(brief.id);
+      const mapped = (latestRows.length ? latestRows : [createdMsg]).map((r) =>
+        mapSupabaseMessageAdmin(r, brief)
+      );
+      renderMessageHistory(mapped);
+    } catch (_syncErr) {
+      renderMessageHistory([mapSupabaseMessageAdmin(createdMsg, brief)]);
+    }
 
     if (adminMessageInput) adminMessageInput.value = '';
     if (adminMessageAttachment) adminMessageAttachment.value = '';
@@ -2047,10 +2223,15 @@ adminMessageForm?.addEventListener('submit', async (e) => {
 
     // Non-blocking brief summary & notification updates so message send never triggers false errors
     try {
-      await updateDoc(doc(db, 'briefs', brief.id), {
-        lastUpdateSummary: `Studio: "${bodyText.slice(0, 110)}${bodyText.length > 110 ? '...' : ''}"`,
-        updatedAt: serverTimestamp(),
+      const summaryText = `Studio: "${bodyText.slice(0, 110)}${bodyText.length > 110 ? '...' : ''}"`;
+      const nextBriefData = {
+        ...brief.rawBriefData,
+        lastUpdateSummary: summaryText,
+      };
+      await updateBrief(brief.id, {
+        brief_data: nextBriefData as unknown as Json,
       });
+      brief.rawBriefData = nextBriefData;
     } catch (summaryErr) {
       console.warn('Admin message sent, summary update skipped:', summaryErr);
     }
@@ -2060,7 +2241,7 @@ adminMessageForm?.addEventListener('submit', async (e) => {
         briefId: brief.id,
         briefTitle: brief.title,
         clientUid: brief.clientUid,
-        type: attachmentUrl ? 'file_upload' : 'message',
+        type: messageAttachments.length > 0 ? 'file_upload' : 'message',
         status: brief.status,
         title: brief.orderNumber,
         body: bodyText.slice(0, 140),
@@ -2071,7 +2252,7 @@ adminMessageForm?.addEventListener('submit', async (e) => {
     void markAdminBriefMessageNotificationsRead(brief.id);
   } catch (err) {
     console.error('Failed to send admin message:', err);
-    showAdminMessageFeedback(describeFirebaseActionError(err, 'send message'), true);
+    showAdminMessageFeedback(describeSupabaseActionError(err, 'send message'), true);
   } finally {
     if (adminSendMsgBtn) adminSendMsgBtn.disabled = false;
   }
@@ -2080,34 +2261,21 @@ adminMessageForm?.addEventListener('submit', async (e) => {
 // ============================================================================
 // 11. CLIENT REVIEW RETRIEVAL
 // ============================================================================
-function subscribeBriefReview(brief: AdminBrief): void {
-  if (reviewUnsub) {
-    reviewUnsub();
-    reviewUnsub = null;
+function renderBriefReviewFromData(brief: AdminBrief): void {
+  const rawRev = brief.rawBriefData?.review;
+  if (rawRev && typeof rawRev === 'object' && !Array.isArray(rawRev)) {
+    const d = rawRev as Record<string, unknown>;
+    const rev: BriefReviewRecord = {
+      id: typeof d.id === 'string' && d.id ? d.id : brief.id,
+      rating: typeof d.rating === 'number' ? d.rating : 5,
+      headline: typeof d.headline === 'string' ? d.headline : '',
+      comment: typeof d.comment === 'string' ? d.comment : '',
+      createdAt: (d.createdAt as PortalTimestamp) || null,
+    };
+    renderReview(rev);
+  } else {
+    clientReviewSection?.classList.add('hidden');
   }
-
-  const reviewsCol = collection(db, 'briefs', brief.id, 'reviews');
-  reviewUnsub = onSnapshot(
-    reviewsCol,
-    (snapshot) => {
-      if (!snapshot.empty) {
-        const d = snapshot.docs[0].data();
-        const rev: BriefReviewRecord = {
-          id: snapshot.docs[0].id,
-          rating: typeof d.rating === 'number' ? d.rating : 5,
-          headline: d.headline || '',
-          comment: d.comment || '',
-          createdAt: d.createdAt || null,
-        };
-        renderReview(rev);
-      } else {
-        clientReviewSection?.classList.add('hidden');
-      }
-    },
-    (err) => {
-      console.warn('Reviews listener warning:', err);
-    }
-  );
 }
 
 function renderReview(rev: BriefReviewRecord): void {

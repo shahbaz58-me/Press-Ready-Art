@@ -94,7 +94,7 @@ export interface BriefSubmissionFieldsInput {
   artworkComplexity: ArtworkComplexityLevel;
 }
 
-export function buildBriefFirestorePayload(
+export function buildBriefPayload(
   input: BriefSubmissionFieldsInput
 ): Omit<BriefSubmissionFieldsInput, 'printMethod' | 'specs'> & {
   userId: string;
@@ -124,6 +124,48 @@ export function buildBriefFirestorePayload(
     lastUpdateSummary: `Brief submitted (${input.numberOfItems} ${
       input.numberOfItems === 1 ? 'item' : 'items'
     }, ${input.artworkComplexity} complexity).`,
+  };
+}
+
+export function buildSupabaseBriefInsertPayload(
+  id: string,
+  input: BriefSubmissionFieldsInput
+): {
+  id: string;
+  client_id: string;
+  client_email: string;
+  client_name: string;
+  status: 'Brief Submitted';
+  brief_data: {
+    title: string;
+    description: string;
+    serviceCategory: string;
+    printMethod: string;
+    specs: string;
+    numberOfItems: number;
+    artworkComplexity: ArtworkComplexityLevel;
+    lastUpdateSummary: string;
+    referenceFiles: Array<Record<string, string | number | boolean | null>>;
+  };
+} {
+  const normalized = buildBriefPayload(input);
+  return {
+    id,
+    client_id: normalized.clientUid,
+    client_email: normalized.clientEmail,
+    client_name: normalized.clientName,
+    status: 'Brief Submitted',
+    brief_data: {
+      title: normalized.title,
+      description: normalized.description,
+      serviceCategory: normalized.serviceCategory,
+      printMethod: normalized.printMethod,
+      specs: normalized.specs,
+      numberOfItems: normalized.numberOfItems,
+      artworkComplexity: normalized.artworkComplexity,
+      lastUpdateSummary: normalized.lastUpdateSummary,
+      referenceFiles: [],
+    },
   };
 }
 

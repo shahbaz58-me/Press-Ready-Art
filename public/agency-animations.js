@@ -3,7 +3,7 @@
  * Handles scroll progress bar, ambient particle canvas, magnetic cursor,
  * 3D card tilt, scroll reveal animations, mobile nav, and FAQ accordion.
  * All authenticated briefs, files, status workflows, and conversations are
- * powered by Firebase in /src/portal.ts.
+ * powered by Supabase in /src/portal.ts.
  */
 
 document.addEventListener('DOMContentLoaded', () => {

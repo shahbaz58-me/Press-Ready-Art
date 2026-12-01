@@ -7,8 +7,6 @@ export default defineConfig(() => {
   return {
     plugins: [react(), tailwindcss()],
     build: {
-      // Firestore's required realtime SDK chunk is ~549 kB minified and ~146 kB gzip.
-      // Keep the warning threshold just above that measured chunk instead of hiding an app bundle.
       chunkSizeWarningLimit: 600,
       rollupOptions: {
         input: {
@@ -22,33 +20,8 @@ export default defineConfig(() => {
             const modulePath = id.replace(/\\/g, '/');
             if (!modulePath.includes('/node_modules/')) return;
 
-            if (
-              modulePath.includes('/firebase/auth/') ||
-              modulePath.includes('/@firebase/auth/')
-            ) {
-              return 'firebase-auth';
-            }
-            if (
-              modulePath.includes('/firebase/firestore/') ||
-              modulePath.includes('/@firebase/firestore/')
-            ) {
-              return 'firebase-firestore';
-            }
-            if (
-              modulePath.includes('/firebase/storage/') ||
-              modulePath.includes('/@firebase/storage/')
-            ) {
-              return 'firebase-storage';
-            }
-            if (
-              modulePath.includes('/firebase/app/') ||
-              modulePath.includes('/@firebase/app/') ||
-              modulePath.includes('/@firebase/component/') ||
-              modulePath.includes('/@firebase/logger/') ||
-              modulePath.includes('/@firebase/util/') ||
-              modulePath.includes('/@firebase/installations/')
-            ) {
-              return 'firebase-core';
+            if (modulePath.includes('/@supabase/')) {
+              return 'supabase';
             }
           },
         },

@@ -1,19 +1,23 @@
-export const SHARED_FIREBASE_PROJECT_ID = 'round-benefit-5zp2g';
-export const SHARED_FIRESTORE_DATABASE_ID = 'ai-studio-7913c6fb-2aa9-4386-acf7-210eb4b17b26';
-export const CANONICAL_BRIEFS_COLLECTION = 'briefs';
+export const SUPABASE_PROJECT_ID = 'gjafmjbsnkkoofxhybky';
+export const SUPABASE_PROJECT_URL = 'https://gjafmjbsnkkoofxhybky.supabase.co';
+export const CANONICAL_BRIEFS_TABLE = 'briefs';
 
 export const MIN_REVISION_NOTE_LENGTH = 5;
 export const MAX_REVISION_NOTE_LENGTH = 1000;
 
 export interface ClientIdentity {
+  id?: string | null;
   uid?: string | null;
   email?: string | null;
   emailVerified?: boolean | null;
+  email_confirmed_at?: string | null;
 }
 
 export interface ClientBriefOwnershipFields {
+  client_id?: unknown;
   clientUid?: unknown;
   userId?: unknown;
+  client_email?: unknown;
   clientEmail?: unknown;
   clientEmailLower?: unknown;
 }
@@ -25,16 +29,23 @@ export interface ClientBriefWorkflowFields {
   paymentConfirmed?: unknown;
   isPaid?: unknown;
   paymentStatus?: unknown;
+  payment_status?: unknown;
   paymentVerifiedAt?: unknown;
+  payment_verified_at?: unknown;
   paymentVerifiedBy?: unknown;
+  payment_verified_by?: unknown;
   paymentLink?: unknown;
+  payment_link?: unknown;
   quotedPrice?: unknown;
   quoteAmount?: unknown;
+  quote_amount?: unknown;
   price?: unknown;
   amount?: unknown;
   currency?: unknown;
   deliveryTime?: unknown;
+  delivery_time?: unknown;
   numberOfRevisions?: unknown;
+  number_of_revisions?: unknown;
   proofApproved?: unknown;
   acceptanceStatus?: unknown;
   approvalStatus?: unknown;
@@ -43,23 +54,30 @@ export interface ClientBriefWorkflowFields {
   finalFilesUrl?: unknown;
   finalFileUrl?: unknown;
   revisionNote?: unknown;
+  revision_note?: unknown;
   revisionFeedback?: unknown;
   acceptedAt?: unknown;
+  accepted_at?: unknown;
   acceptedByUid?: unknown;
+  accepted_by?: unknown;
   clientDeletedAt?: unknown;
 }
 
 export const INTERNAL_ONLY_BRIEF_FIELDS = [
   'adminNotes',
+  'admin_notes',
   'internalNotes',
   'internalActivityLogs',
   'activityLog',
   'activityLogs',
   'paymentVerifiedAt',
+  'payment_verified_at',
   'paymentVerifiedBy',
+  'payment_verified_by',
   'paymentVerificationMetadata',
   'privateFilePath',
   'storagePath',
+  'storage_path',
   'trackingToken',
 ] as const;
 
@@ -129,84 +147,15 @@ export function isVerifiedClientIdentity<T extends ClientIdentity>(
   user: T | null | undefined
 ): user is T & { uid: string; email: string; emailVerified: true } {
   if (!user) return false;
-  const uid = typeof user.uid === 'string' ? user.uid.trim() : '';
+  const uid =
+    typeof user.uid === 'string' && user.uid.trim()
+      ? user.uid.trim()
+      : typeof user.id === 'string'
+      ? user.id.trim()
+      : '';
   const email = typeof user.email === 'string' ? user.email.trim() : '';
-  return Boolean(uid && email && email.includes('@') && user.emailVerified === true);
-}
-
-export interface TokenCapableClientIdentity extends ClientIdentity {
-  reload?: () => Promise<void>;
-  getIdToken?: (forceRefresh?: boolean) => Promise<string>;
-  getIdTokenResult?: (forceRefresh?: boolean) => Promise<{
-    claims?: Record<string, unknown>;
-  } | null>;
-}
-
-export interface VerifiedClientTokenCheckResult {
-  verified: boolean;
-  refreshed: boolean;
-  reason?:
-    | 'unauthenticated'
-    | 'unverified_identity'
-    | 'unverified_token_claim'
-    | 'token_check_failed';
-}
-
-export async function ensureVerifiedClientTokenClaims(
-  user: TokenCapableClientIdentity | null | undefined
-): Promise<VerifiedClientTokenCheckResult> {
-  if (!user) {
-    return { verified: false, refreshed: false, reason: 'unauthenticated' };
-  }
-
-  if (!isVerifiedClientIdentity(user)) {
-    if (typeof user.reload === 'function') {
-      try {
-        await user.reload();
-      } catch {
-        return { verified: false, refreshed: false, reason: 'token_check_failed' };
-      }
-    }
-    if (!isVerifiedClientIdentity(user)) {
-      return { verified: false, refreshed: false, reason: 'unverified_identity' };
-    }
-  }
-
-  if (typeof user.getIdTokenResult !== 'function') {
-    return { verified: true, refreshed: false };
-  }
-
-  try {
-    const currentResult = await user.getIdTokenResult(false);
-    const isCurrentVerified =
-      currentResult?.claims?.email_verified === true ||
-      currentResult?.claims?.email_verified === 'true';
-    if (isCurrentVerified) {
-      return { verified: true, refreshed: false };
-    }
-
-    if (typeof user.reload === 'function') {
-      await user.reload();
-    }
-    if (!isVerifiedClientIdentity(user)) {
-      return { verified: false, refreshed: false, reason: 'unverified_identity' };
-    }
-    if (typeof user.getIdToken === 'function') {
-      await user.getIdToken(true);
-    }
-
-    const refreshedResult = await user.getIdTokenResult(true);
-    const isRefreshedVerified =
-      refreshedResult?.claims?.email_verified === true ||
-      refreshedResult?.claims?.email_verified === 'true';
-    if (isRefreshedVerified) {
-      return { verified: true, refreshed: true };
-    }
-
-    return { verified: false, refreshed: true, reason: 'unverified_token_claim' };
-  } catch {
-    return { verified: false, refreshed: false, reason: 'token_check_failed' };
-  }
+  const isVerified = user.emailVerified === true || Boolean(user.email_confirmed_at);
+  return Boolean(uid && email && email.includes('@') && isVerified);
 }
 
 export function isClientRecordOwner(
@@ -214,6 +163,7 @@ export function isClientRecordOwner(
   user: ClientIdentity | null | undefined
 ): boolean {
   if (!record || !isVerifiedClientIdentity(user)) return false;
+  const effectiveUserId = (user.uid || user.id || '').trim();
   const userEmail = user.email.trim().toLowerCase();
   const recordEmailLower =
     typeof record.clientEmailLower === 'string'
@@ -222,15 +172,22 @@ export function isClientRecordOwner(
   const recordEmail =
     typeof record.clientEmail === 'string'
       ? record.clientEmail.trim().toLowerCase()
+      : typeof record.client_email === 'string'
+      ? record.client_email.trim().toLowerCase()
       : '';
   const effectiveRecordEmail = recordEmailLower || recordEmail;
   if (effectiveRecordEmail.length === 0 || effectiveRecordEmail !== userEmail) {
     return false;
   }
 
-  const recordUid = typeof record.clientUid === 'string' ? record.clientUid.trim() : '';
+  const recordUid =
+    typeof record.client_id === 'string' && record.client_id.trim()
+      ? record.client_id.trim()
+      : typeof record.clientUid === 'string'
+      ? record.clientUid.trim()
+      : '';
   const recordUserId = typeof record.userId === 'string' ? record.userId.trim() : '';
-  if (recordUid === user.uid || recordUserId === user.uid) {
+  if (recordUid === effectiveUserId || recordUserId === effectiveUserId) {
     return true;
   }
   return effectiveRecordEmail === userEmail;
@@ -296,16 +253,13 @@ export function resolveQuotedPrice(docData: Record<string, unknown>): {
 
 export function isOrderPaymentVerified(
   docData:
-    | Pick<
-        ClientBriefWorkflowFields,
-        'paymentStatus'
-      >
+    | Pick<ClientBriefWorkflowFields, 'paymentStatus' | 'payment_status'>
     | null
     | undefined
 ): boolean {
   if (!docData) return false;
-  const payStatus =
-    typeof docData.paymentStatus === 'string' ? docData.paymentStatus.trim().toLowerCase() : '';
+  const raw = docData.payment_status ?? docData.paymentStatus;
+  const payStatus = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
   return payStatus === 'verified' || payStatus === 'paid' || payStatus === 'confirmed';
 }
 
@@ -424,7 +378,7 @@ export function resolvePaymentBadgeState(docData: ClientBriefWorkflowFields): {
   };
 }
 
-export function describeFirebaseActionError(
+export function describeSupabaseActionError(
   error: unknown,
   actionLabel = 'complete action'
 ): string {
@@ -432,67 +386,83 @@ export function describeFirebaseActionError(
     typeof error === 'object' && error !== null && 'code' in error
       ? String((error as { code?: unknown }).code || '').trim().toLowerCase()
       : '';
+  const status =
+    typeof error === 'object' && error !== null && 'status' in error
+      ? Number((error as { status?: unknown }).status)
+      : NaN;
   const rawMessage =
     error instanceof Error
       ? error.message
+      : typeof error === 'object' && error !== null && 'message' in error
+      ? String((error as { message?: unknown }).message || '')
       : typeof error === 'string'
       ? error
       : '';
   const msgLower = rawMessage.toLowerCase();
 
   if (
-    code === 'unauthenticated' ||
-    code.startsWith('auth/') ||
+    status === 401 ||
+    code === 'pgrst301' ||
+    msgLower.includes('jwt') ||
+    msgLower.includes('not authenticated') ||
     msgLower.includes('unauthenticated') ||
-    msgLower.includes('auth/')
+    msgLower.includes('invalid login')
   ) {
     return `Authentication required to ${actionLabel}. Please sign in again with a verified account.`;
   }
 
-  if (code === 'storage/unauthorized') {
-    return `Storage upload denied (storage/unauthorized). Verify you are signed in with a verified email account and the file path is permitted.`;
-  }
-
-  if (code === 'storage/quota-exceeded') {
-    return `Storage quota exceeded (storage/quota-exceeded). Please reduce file size or share a link instead.`;
-  }
-
-  if (code === 'storage/canceled') {
-    return `File upload was canceled before completing.`;
-  }
-
   if (
+    status === 403 ||
+    code === '42501' ||
     code === 'permission-denied' ||
-    code === 'firestore/permission-denied' ||
-    msgLower.includes('permission_denied') ||
-    msgLower.includes('missing or insufficient permissions')
+    msgLower.includes('row-level security') ||
+    msgLower.includes('permission denied') ||
+    msgLower.includes('insufficient_privilege') ||
+    msgLower.includes('not authorized')
   ) {
-    return `Permission denied while attempting to ${actionLabel} (${code || 'permission-denied'}). Check account verification or order permissions.`;
+    return `Permission denied while attempting to ${actionLabel} (${code || 'rls-denied'}). Check account verification or order permissions.`;
+  }
+
+  if (msgLower.includes('supabase is not configured')) {
+    return 'Supabase environment configuration is missing (VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY).';
   }
 
   if (
+    status === 413 ||
+    msgLower.includes('payload too large') ||
+    msgLower.includes('exceeded the maximum allowed size')
+  ) {
+    return `File exceeds storage size limits while attempting to ${actionLabel}.`;
+  }
+
+  if (
+    status === 429 ||
     code === 'resource-exhausted' ||
+    msgLower.includes('rate limit') ||
     msgLower.includes('quota exceeded')
   ) {
-    return `Firestore daily usage quota exceeded (${code || 'resource-exhausted'}) while attempting to ${actionLabel}. Please wait until the quota resets tomorrow or upgrade your Firebase plan.`;
+    return `Service rate or usage limit reached while attempting to ${actionLabel}. Please try again shortly.`;
   }
 
   if (
-    code === 'unavailable' ||
-    code === 'storage/retry-limit-exceeded' ||
-    msgLower.includes('network-request-failed') ||
-    msgLower.includes('client is offline') ||
+    msgLower.includes('failed to fetch') ||
+    msgLower.includes('networkerror') ||
+    msgLower.includes('network request failed') ||
     (typeof navigator !== 'undefined' && navigator.onLine === false)
   ) {
     return `Network connection interrupted while trying to ${actionLabel}. Please check your internet connection and retry.`;
   }
 
-  if (code === 'invalid-argument' || code === 'failed-precondition') {
-    return `Validation failed while attempting to ${actionLabel} (${code}). Please review your input and try again.`;
+  if (code === '23505') {
+    return `Duplicate record detected while attempting to ${actionLabel}. Please refresh and try again.`;
   }
 
-  if (code) {
-    return `Could not ${actionLabel} (${code}). Please try again.`;
+  if (code === '22p02' || code === '23514' || code === 'p0001') {
+    return rawMessage || `Validation failed while attempting to ${actionLabel}. Please review your input and try again.`;
+  }
+
+  if (rawMessage && rawMessage.length <= 220) {
+    return rawMessage;
   }
 
   return `Could not ${actionLabel}. Please verify your permissions and input, then try again.`;
@@ -517,12 +487,14 @@ export function isRevisionStageStatus(status: unknown): boolean {
 
 export function isDeliveryAccepted(
   docData:
-    | Pick<ClientBriefWorkflowFields, 'proofApproved' | 'status' | 'acceptanceStatus' | 'approvalStatus'>
+    | Pick<ClientBriefWorkflowFields, 'proofApproved' | 'status' | 'acceptanceStatus' | 'approvalStatus' | 'accepted_at' | 'acceptedAt'>
     | null
     | undefined
 ): boolean {
   if (!docData) return false;
   return (
+    Boolean(docData.accepted_at) ||
+    Boolean(docData.acceptedAt) ||
     docData.acceptanceStatus === 'accepted' ||
     docData.approvalStatus === 'approved' ||
     docData.proofApproved === true ||
@@ -535,7 +507,10 @@ export function isDeliveryAccepted(
 
 export function canDownloadFinalFiles(
   docData:
-    | Pick<ClientBriefWorkflowFields, 'paid' | 'paymentVerified' | 'paymentStatus' | 'proofApproved' | 'status' | 'acceptanceStatus'>
+    | Pick<
+        ClientBriefWorkflowFields,
+        'paid' | 'paymentVerified' | 'paymentStatus' | 'payment_status' | 'proofApproved' | 'status' | 'acceptanceStatus' | 'accepted_at' | 'acceptedAt'
+      >
     | null
     | undefined
 ): boolean {

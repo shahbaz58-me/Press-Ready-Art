@@ -87,14 +87,14 @@
         <section class="p-6 sm:p-7 rounded-2xl bg-[#ffffff] border border-[#d4e6dc] shadow-sm space-y-2.5">
           <h2 class="font-display text-lg sm:text-xl font-bold text-[#0f3325]">1. Account Authentication &amp; Brief Data</h2>
           <p>
-            When you sign in with Apple or Google to submit a project brief or open Your Order, Firebase Authentication verifies your account ID, display name, and verified email address. Your briefs store your project description, optional selected service, workflow status, and brief conversation messages.
+            When you sign in with Apple or Google to submit a project brief or open Your Order, Supabase Auth verifies your account ID, display name, and verified email address. Your briefs store your project description, optional selected service, workflow status, and brief conversation messages.
           </p>
         </section>
 
         <section class="p-6 sm:p-7 rounded-2xl bg-[#ffffff] border border-[#d4e6dc] shadow-sm space-y-2.5">
           <h2 class="font-display text-lg sm:text-xl font-bold text-[#0f3325]">2. Storage &amp; Access Control</h2>
           <p>
-            Brief records and conversations are stored in Google Cloud Firestore, and reference or deliverable files are stored in Firebase Storage. Security rules enforce strict account ownership so that only your authenticated account and authorized studio production staff can access your briefs, files, and messages.
+            Brief records and conversations are stored in Supabase PostgreSQL with Row Level Security, and reference or deliverable files are stored in private Supabase Storage buckets. Database security policies enforce strict account ownership so that only your authenticated account and authorized studio production staff can access your briefs, files, and messages.
           </p>
         </section>
 

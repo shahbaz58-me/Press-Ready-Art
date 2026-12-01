@@ -70,7 +70,7 @@ function buildPlainSummary(input: BriefReceivedEmailInput, portalLink: string): 
 
 /**
  * Sends non-blocking 'Brief Received' confirmation emails via EmailJS after
- * a project brief has been persisted to Firestore.
+ * a project brief has been persisted to Supabase.
  * Never throws or blocks the caller if configuration is missing or delivery fails.
  */
 export async function sendBriefReceivedEmail(

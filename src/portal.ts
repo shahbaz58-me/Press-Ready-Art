@@ -1,50 +1,45 @@
-import { initializeApp } from 'firebase/app';
+import type { User as SupabaseUser } from '@supabase/supabase-js';
+import { supabase, requireSupabase } from './supabase';
+import type { Json, Tables } from './supabase.types';
 import {
-  getAuth,
-  GoogleAuthProvider,
-  OAuthProvider,
-  signInWithPopup,
-  signOut,
-  onAuthStateChanged,
-  User,
-} from 'firebase/auth';
+  SUPABASE_BUCKETS,
+  createPrivateDownloadUrl,
+  resolveStorageLocation,
+  uploadPrivateFile,
+} from './supabaseStorage';
 import {
-  getFirestore,
-  collection,
-  doc,
-  getDocFromServer,
-  getDocs,
-  setDoc,
-  updateDoc,
-  query,
-  where,
-  orderBy,
-  onSnapshot,
-  writeBatch,
-  serverTimestamp,
-  Timestamp,
-  Unsubscribe,
-} from 'firebase/firestore';
-import {
-  getStorage,
-  ref as storageRef,
-  uploadBytes,
-  getDownloadURL,
-} from 'firebase/storage';
+  addMessage,
+  createBrief,
+  insertOrderEvent,
+  listMessages,
+  markAllNotificationsReadForUser,
+  markMessageClientRead,
+  markNotificationRead,
+  requestClientRevision,
+  acceptLatestDelivery,
+  subscribeClientBriefs,
+  subscribeDeliverables,
+  subscribeMessages,
+  subscribeNotifications,
+  updateBrief,
+  type SupabaseBrief,
+} from './supabaseWorkflow';
 import {
   formatCompactMessageNotification,
   getNotificationMeta,
   isIncomingChatMessage,
   isIncomingMessageNotification,
+  toTimestampMillis,
   type BriefWorkflowStatus,
   type NotificationRecord,
   type NotificationType,
+  type PortalTimestamp,
 } from './notificationService';
 import { incomingMessageSound } from './notificationSound';
 import {
   applyTurnaroundBadgeElement,
   bindSharedBriefOrderFields,
-  buildBriefFirestorePayload,
+  buildSupabaseBriefInsertPayload,
   formatBriefSummaryWithSpecs,
   isActiveTurnaroundOrderStatus,
   normalizeArtworkComplexity,
@@ -60,13 +55,9 @@ import {
 import { showToastNotification } from './toastNotification';
 import { sendBriefReceivedEmail } from './emailjsService';
 import {
-  buildClientAcceptDeliveryPayload,
-  buildClientRevisionUpdatePayload,
-  buildNormalizedChatMessagePayload,
   canDownloadFinalFiles,
   computeRevisionAllowance,
-  describeFirebaseActionError,
-  ensureVerifiedClientTokenClaims,
+  describeSupabaseActionError,
   isClientRecordOwner,
   isDeliveryAccepted,
   isImageAttachment,
@@ -75,30 +66,65 @@ import {
   isRevisionStageStatus,
   isValidExternalHttpsUrl,
   isVerifiedClientIdentity,
-  normalizeChatMessageRecord,
   normalizeWorkflowStatus,
   resolvePaymentBadgeState,
   resolveProofPreviewUrl,
   resolveQuotedPrice,
   sanitizeRevisionNote,
-  shouldShowQuotePaymentPanel,
   stripSensitiveInternalFields,
   validateClientUploadFile,
   type ChatAttachmentItem,
   type ChatReadReceipts,
 } from './clientWorkflow';
-import firebaseConfig from '../firebase-applet-config.json';
+import { evaluateFinalFilesAccess, type VerifiedDeliverableFileDescriptor } from './backendVerification';
 
 // ============================================================================
-// 1. FIREBASE INITIALIZATION & CONNECTION VALIDATION
+// 1. SUPABASE AUTH & CLIENT PORTAL SETUP
 // ============================================================================
-const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
-export const auth = getAuth(app);
-export const storage = getStorage(app);
-const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({ prompt: 'select_account' });
 incomingMessageSound.bindAutoplayUnlock();
+
+type Unsubscribe = () => void;
+
+export interface PortalUser {
+  id: string;
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  photoURL: string | null;
+  emailVerified: boolean;
+  email_confirmed_at: string | null;
+  raw: SupabaseUser;
+}
+
+function mapSupabaseUser(user: SupabaseUser | null | undefined): PortalUser | null {
+  if (!user) return null;
+  const meta = (user.user_metadata || {}) as Record<string, unknown>;
+  const displayName =
+    (typeof meta.full_name === 'string' && meta.full_name.trim()) ||
+    (typeof meta.name === 'string' && meta.name.trim()) ||
+    (typeof meta.user_name === 'string' && meta.user_name.trim()) ||
+    null;
+  const photoURL =
+    (typeof meta.avatar_url === 'string' && meta.avatar_url.trim()) ||
+    (typeof meta.picture === 'string' && meta.picture.trim()) ||
+    null;
+  const emailConfirmedAt =
+    user.email_confirmed_at ||
+    ((user as { confirmed_at?: string | null }).confirmed_at ?? null);
+  const emailVerified = Boolean(
+    emailConfirmedAt || meta.email_verified === true || meta.email_verified === 'true'
+  );
+  return {
+    id: user.id,
+    uid: user.id,
+    email: user.email ?? null,
+    displayName,
+    photoURL,
+    emailVerified,
+    email_confirmed_at: emailConfirmedAt,
+    raw: user,
+  };
+}
 
 export enum OperationType {
   CREATE = 'create',
@@ -109,59 +135,13 @@ export enum OperationType {
   WRITE = 'write',
 }
 
-export interface FirestoreErrorInfo {
-  error: string;
-  operationType: OperationType;
-  path: string | null;
-  authInfo: {
-    userId?: string | null;
-    email?: string | null;
-    emailVerified?: boolean | null;
-    isAnonymous?: boolean | null;
-    tenantId?: string | null;
-    providerInfo?: {
-      providerId?: string | null;
-      email?: string | null;
-    }[];
-  };
+function logPortalError(operationType: OperationType, contextPath: string, error: unknown): void {
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(
+    'Supabase Portal Error:',
+    JSON.stringify({ operationType, path: contextPath, error: message, userId: currentUser?.uid ?? null })
+  );
 }
-
-export function handleFirestoreError(
-  error: unknown,
-  operationType: OperationType,
-  path: string | null
-): never {
-  const errInfo: FirestoreErrorInfo = {
-    error: error instanceof Error ? error.message : String(error),
-    authInfo: {
-      userId: auth.currentUser?.uid,
-      email: auth.currentUser?.email,
-      emailVerified: auth.currentUser?.emailVerified,
-      isAnonymous: auth.currentUser?.isAnonymous,
-      tenantId: auth.currentUser?.tenantId,
-      providerInfo:
-        auth.currentUser?.providerData?.map((provider) => ({
-          providerId: provider.providerId,
-          email: provider.email,
-        })) || [],
-    },
-    operationType,
-    path,
-  };
-  console.error('Firestore Error: ', JSON.stringify(errInfo));
-  throw new Error(JSON.stringify(errInfo));
-}
-
-async function testConnection(): Promise<void> {
-  try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
-    }
-  }
-}
-void testConnection();
 
 // ============================================================================
 // 2. DATA MODELS & EXACT WORKFLOW STATUSES
@@ -191,6 +171,11 @@ export const WORKFLOW_STATUSES: BriefStatus[] = [
   'Order Completed',
 ];
 
+export interface PortalChatAttachment extends ChatAttachmentItem {
+  storagePath?: string;
+  bucket?: string;
+}
+
 export interface BriefRecord {
   id: string;
   orderNumber: string;
@@ -206,15 +191,17 @@ export interface BriefRecord {
   artworkComplexity?: ArtworkComplexityLevel | '';
   deliveryTime: string;
   numberOfRevisions: string;
+  revisionsUsed: number;
   quotedPrice: number | null;
   currency: string;
   paymentLink: string;
+  paymentInstructions: string;
   paid: boolean;
   paymentVerified: boolean;
   paymentStatus: string;
   proofApproved: boolean;
   acceptanceStatus: string;
-  proofApprovedAt?: Timestamp | null;
+  proofApprovedAt?: PortalTimestamp;
   proofUrl: string;
   proofImageUrl: string;
   finalFileUrl: string;
@@ -223,10 +210,13 @@ export interface BriefRecord {
   revisionNote: string;
   status: BriefStatus;
   lastUpdateSummary: string;
-  createdAt: Timestamp | null;
-  startedAt: Timestamp | null;
-  updatedAt: Timestamp | null;
-  clientDeletedAt: Timestamp | null;
+  createdAt: PortalTimestamp;
+  startedAt: PortalTimestamp;
+  updatedAt: PortalTimestamp;
+  clientDeletedAt: PortalTimestamp;
+  referenceFiles: BriefFileRecord[];
+  rawBriefData: Record<string, unknown>;
+  rawSupabaseRow: SupabaseBrief;
 }
 
 export interface BriefFileRecord {
@@ -239,9 +229,11 @@ export interface BriefFileRecord {
   name: string;
   sizeBytes: number;
   contentType: string;
+  storagePath?: string;
+  bucket?: string;
   downloadUrl: string;
   downloadEndpoint?: string;
-  createdAt: Timestamp | null;
+  createdAt: PortalTimestamp;
 }
 
 export interface BriefMessageRecord {
@@ -258,10 +250,10 @@ export interface BriefMessageRecord {
   content: string;
   attachmentName: string;
   attachmentUrl: string;
-  attachments: ChatAttachmentItem[];
+  attachments: PortalChatAttachment[];
   readReceipts: ChatReadReceipts;
-  createdAt: Timestamp | null;
-  updatedAt?: Timestamp | null;
+  createdAt: PortalTimestamp;
+  updatedAt?: PortalTimestamp;
 }
 
 // ============================================================================
@@ -367,19 +359,11 @@ export function deriveTitleFromDescription(rawTitle: string, description: string
   return truncated.length >= 3 ? `${truncated}...` : 'Custom Print Production Brief';
 }
 
-export function formatRelativeOrDate(ts: Timestamp | null | undefined | Date | number): string {
-  if (!ts) return 'Just now';
-  let date: Date;
-  if (typeof (ts as Timestamp).toDate === 'function') {
-    date = (ts as Timestamp).toDate();
-  } else if (ts instanceof Date) {
-    date = ts;
-  } else if (typeof ts === 'number') {
-    date = new Date(ts);
-  } else {
-    return 'Just now';
-  }
-  const diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
+export function formatRelativeOrDate(ts: PortalTimestamp): string {
+  const millis = toTimestampMillis(ts);
+  if (!millis) return 'Just now';
+  const date = new Date(millis);
+  const diffSec = Math.floor((Date.now() - millis) / 1000);
   if (diffSec < 45) return 'Just now';
   if (diffSec < 3600) {
     const mins = Math.max(1, Math.floor(diffSec / 60));
@@ -396,18 +380,10 @@ export function formatRelativeOrDate(ts: Timestamp | null | undefined | Date | n
   });
 }
 
-export function formatFullTimestamp(ts: Timestamp | null | undefined | Date | number): string {
-  if (!ts) return 'Just now';
-  let date: Date;
-  if (typeof (ts as Timestamp).toDate === 'function') {
-    date = (ts as Timestamp).toDate();
-  } else if (ts instanceof Date) {
-    date = ts;
-  } else if (typeof ts === 'number') {
-    date = new Date(ts);
-  } else {
-    return 'Just now';
-  }
+export function formatFullTimestamp(ts: PortalTimestamp): string {
+  const millis = toTimestampMillis(ts);
+  if (!millis) return 'Just now';
+  const date = new Date(millis);
   return date.toLocaleString(undefined, {
     month: 'short',
     day: 'numeric',
@@ -436,35 +412,62 @@ function resolveOrderClientEmail(
   return (brief?.clientEmail || user?.email || '').trim().toLowerCase().slice(0, 180);
 }
 
+const signedUrlCache = new Map<string, { url: string; expiresAt: number }>();
+
+async function resolveSignedUrlForStoragePath(
+  storagePath: string,
+  defaultBucket: string,
+  expiresIn = 300
+): Promise<string> {
+  const trimmed = (storagePath || '').trim();
+  if (!trimmed) return '';
+  if (isValidExternalHttpsUrl(trimmed)) return trimmed;
+  const cacheKey = `${defaultBucket}::${trimmed}`;
+  const cached = signedUrlCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now() + 10_000) {
+    return cached.url;
+  }
+  const { bucket, path } = resolveStorageLocation(trimmed, defaultBucket);
+  if (!path) return '';
+  const signedUrl = await createPrivateDownloadUrl(bucket, path, expiresIn);
+  signedUrlCache.set(cacheKey, {
+    url: signedUrl,
+    expiresAt: Date.now() + Math.max(30, expiresIn - 30) * 1000,
+  });
+  return signedUrl;
+}
+
 async function uploadFileToPortalStorage(
   file: File,
   clientUid: string,
   briefId: string,
   category: 'reference' | 'deliverable'
-): Promise<{ downloadUrl: string; storagePath: string }> {
+): Promise<{ bucket: string; objectPath: string; storagePath: string; sizeBytes: number; contentType: string }> {
   const safeFilename = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120);
-  const storageCategory = category === 'deliverable' ? 'deliverables' : 'reference';
-  const path = `briefs/${clientUid}/${briefId}/${storageCategory}/${Date.now()}_${safeFilename}`;
-  const fileRef = storageRef(storage, path);
-  const snapshot = await uploadBytes(fileRef, file, {
-    contentType: file.type || 'application/octet-stream',
-  });
-  const downloadUrl = await getDownloadURL(snapshot.ref);
-  return { downloadUrl, storagePath: path };
+  const bucket = category === 'deliverable' ? SUPABASE_BUCKETS.deliverables : SUPABASE_BUCKETS.references;
+  const objectPath = `${clientUid}/${briefId}/${Date.now()}_${safeFilename}`;
+  const uploaded = await uploadPrivateFile(bucket, objectPath, file);
+  return {
+    bucket: uploaded.bucket,
+    objectPath: uploaded.path,
+    storagePath: `${uploaded.bucket}/${uploaded.path}`,
+    sizeBytes: uploaded.sizeBytes,
+    contentType: uploaded.contentType,
+  };
 }
 
 // ============================================================================
 // 5. GLOBAL AUTH STATE & HEADER NAVIGATION UPDATER
 // ============================================================================
-let currentUser: User | null = null;
+let currentUser: PortalUser | null = null;
 let authReady = false;
-const authListeners: Array<(user: User | null) => void> = [];
+const authListeners: Array<(user: PortalUser | null) => void> = [];
 
 function notifyAuthListeners(): void {
   authListeners.forEach((cb) => cb(currentUser));
 }
 
-export function onPortalAuthChange(cb: (user: User | null) => void): void {
+export function onPortalAuthChange(cb: (user: PortalUser | null) => void): void {
   authListeners.push(cb);
   if (authReady) {
     cb(currentUser);
@@ -477,60 +480,41 @@ export function getLastAuthNotice(): string | null {
   return lastAuthNotice;
 }
 
-export async function triggerGoogleSignIn(): Promise<User | null> {
+export async function triggerGoogleSignIn(): Promise<PortalUser | null> {
   lastAuthNotice = null;
   try {
-    const cred = await signInWithPopup(auth, googleProvider);
-    return cred.user;
+    const client = requireSupabase();
+    const { error } = await client.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.href,
+        queryParams: { prompt: 'select_account' },
+      },
+    });
+    if (error) throw error;
+    return currentUser;
   } catch (err) {
-    const code =
-      typeof err === 'object' && err !== null && 'code' in err
-        ? String((err as { code?: unknown }).code || '')
-        : '';
-
-    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-      lastAuthNotice = 'Sign-in popup closed. Click Sign in with Google whenever you are ready.';
-      return null;
-    }
-
-    if (code === 'auth/popup-blocked') {
-      lastAuthNotice =
-        'Your browser blocked the Google sign-in popup. Please allow popups for this site and try again.';
-      return null;
-    }
-
-    console.warn('Google Sign-In could not complete:', code || err);
-    lastAuthNotice =
-      err instanceof Error
-        ? `Google sign-in could not complete (${err.message}).`
-        : 'Google sign-in could not complete. Please try again.';
+    console.warn('Google Sign-In could not complete:', err);
+    lastAuthNotice = describeSupabaseActionError(err, 'sign in with Google');
     return null;
   }
 }
 
-const appleProvider = new OAuthProvider('apple.com');
-appleProvider.addScope('email');
-appleProvider.addScope('name');
-
-export async function triggerAppleSignIn(): Promise<User | null> {
+export async function triggerAppleSignIn(): Promise<PortalUser | null> {
   lastAuthNotice = null;
   try {
-    const cred = await signInWithPopup(auth, appleProvider);
-    return cred.user;
+    const client = requireSupabase();
+    const { error } = await client.auth.signInWithOAuth({
+      provider: 'apple',
+      options: {
+        redirectTo: window.location.href,
+      },
+    });
+    if (error) throw error;
+    return currentUser;
   } catch (err) {
-    const code =
-      typeof err === 'object' && err !== null && 'code' in err
-        ? String((err as { code?: unknown }).code || '')
-        : '';
-    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-      lastAuthNotice = 'Apple sign-in popup closed. Click Sign in with Apple whenever you are ready.';
-      return null;
-    }
-    console.warn('Apple Sign-In could not complete:', code || err);
-    lastAuthNotice =
-      err instanceof Error
-        ? `Apple sign-in could not complete (${err.message}).`
-        : 'Apple sign-in could not complete. Please try again.';
+    console.warn('Apple Sign-In could not complete:', err);
+    lastAuthNotice = describeSupabaseActionError(err, 'sign in with Apple');
     return null;
   }
 }
@@ -574,6 +558,8 @@ export function showAuthModal(): void {
         </button>
       </div>
 
+      <p id="studioAuthModalNotice" class="hidden text-xs text-center text-[#991b1b] bg-[#fef2f2] border border-[#fecaca] rounded-xl px-3 py-2"></p>
+
       <p class="text-xs text-center text-[#567365] leading-relaxed">
         By continuing, you secure your submitted briefs, artwork files, and real-time studio conversations. <a href="privacy.html" class="text-[#0b7a4b] hover:underline font-medium">Privacy Policy</a>
       </p>
@@ -584,6 +570,7 @@ export function showAuthModal(): void {
   const closeBtn = modal.querySelector('#closeStudioAuthModal');
   const googleBtn = modal.querySelector('#modalGoogleSignInBtn') as HTMLButtonElement | null;
   const appleBtn = modal.querySelector('#modalAppleSignInBtn') as HTMLButtonElement | null;
+  const noticeEl = modal.querySelector('#studioAuthModalNotice');
 
   const closeModal = () => {
     modal?.classList.add('hidden');
@@ -598,7 +585,10 @@ export function showAuthModal(): void {
     googleBtn.disabled = true;
     const user = await triggerGoogleSignIn();
     googleBtn.disabled = false;
-    if (user) {
+    if (lastAuthNotice && noticeEl) {
+      noticeEl.textContent = lastAuthNotice;
+      noticeEl.classList.remove('hidden');
+    } else if (user) {
       closeModal();
       window.location.assign('brief.html');
     }
@@ -608,7 +598,10 @@ export function showAuthModal(): void {
     appleBtn.disabled = true;
     const user = await triggerAppleSignIn();
     appleBtn.disabled = false;
-    if (user) {
+    if (lastAuthNotice && noticeEl) {
+      noticeEl.textContent = lastAuthNotice;
+      noticeEl.classList.remove('hidden');
+    } else if (user) {
       closeModal();
       window.location.assign('brief.html');
     }
@@ -625,7 +618,8 @@ document.addEventListener('click', (e) => {
 
 export async function triggerSignOut(): Promise<void> {
   lastAuthNotice = null;
-  await signOut(auth);
+  if (!supabase) return;
+  await supabase.auth.signOut();
 }
 
 let headerAuthAbortController: AbortController | null = null;
@@ -668,10 +662,7 @@ function renderHeaderAuthControls(): void {
     const displayName =
       currentUser.displayName || currentUser.email?.split('@')[0] || 'Account';
     const initial = (displayName.trim().charAt(0) || 'A').toUpperCase();
-    const photoUrl =
-      currentUser.photoURL ||
-      currentUser.providerData?.find((provider) => Boolean(provider?.photoURL))?.photoURL ||
-      '';
+    const photoUrl = currentUser.photoURL || '';
 
     const wrapper = document.createElement('div');
     wrapper.className = 'relative';
@@ -826,11 +817,7 @@ async function markBriefMessageNotificationsRead(briefId: string): Promise<void>
   );
   if (!unreadForBrief.length) return;
   try {
-    const batch = writeBatch(db);
-    unreadForBrief.forEach((item) => {
-      batch.update(doc(db, 'notifications', item.id), { read: true });
-    });
-    await batch.commit();
+    await markAllNotificationsReadForUser(unreadForBrief.map((item) => item.id));
   } catch (err) {
     console.warn('Could not mark brief message notifications as read:', err);
   }
@@ -930,7 +917,7 @@ function showPortalToastNotification(params: {
     viewBtn.innerHTML = '<span>Open order</span><i class="fa-solid fa-arrow-right text-[9px]"></i>';
     viewBtn.addEventListener('click', () => {
       if (params.notificationId) {
-        void updateDoc(doc(db, 'notifications', params.notificationId), { read: true }).catch(() => {});
+        void markNotificationRead(params.notificationId).catch(() => {});
       }
       toast.remove();
       navigateToBriefOrder(params.briefId || '');
@@ -990,28 +977,28 @@ export interface OutstandingBriefInfo {
 }
 
 export async function checkOutstandingPayment(clientUid: string): Promise<OutstandingBriefInfo | null> {
-  if (!clientUid || !isVerifiedClientIdentity(currentUser)) return null;
+  if (!clientUid || !isVerifiedClientIdentity(currentUser) || !supabase) return null;
   try {
-    const normalizedEmail = currentUser.email.toLowerCase().trim();
-    const briefsCol = collection(db, 'briefs');
-    const q = query(
-      briefsCol,
-      where('clientEmail', '==', normalizedEmail),
-      where('status', '==', 'Payment Pending')
-    );
+    const { data: rows, error } = await supabase
+      .from('briefs')
+      .select('*')
+      .eq('client_id', clientUid)
+      .eq('status', 'Payment Pending');
 
-    const snap = await getDocs(q);
-    if (snap.empty) return null;
-    for (const docSnap of snap.docs) {
-      const data = docSnap.data() as Record<string, unknown>;
-      if (data.clientDeletedAt) continue;
-      if (!isClientRecordOwner(data, currentUser)) continue;
-      if (isOrderPaymentVerified(data)) continue;
-      const rawLink = typeof data.paymentLink === 'string' ? data.paymentLink.trim() : '';
+    if (error || !rows?.length) return null;
+    for (const row of rows) {
+      const briefData =
+        row.brief_data && typeof row.brief_data === 'object' && !Array.isArray(row.brief_data)
+          ? stripSensitiveInternalFields(row.brief_data as Record<string, unknown>)
+          : {};
+      if (briefData.clientDeletedAt) continue;
+      if (!isClientRecordOwner(row, currentUser)) continue;
+      if (isOrderPaymentVerified(row)) continue;
+      const rawLink = typeof row.payment_link === 'string' ? row.payment_link.trim() : '';
       return {
-        id: docSnap.id,
-        orderNumber: resolveBriefOrderNumber(docSnap.id, data),
-        title: (data.title as string) || 'Project Brief',
+        id: row.id,
+        orderNumber: resolveBriefOrderNumber(row.id, { orderNumber: row.order_number, ...briefData }),
+        title: (typeof briefData.title === 'string' && briefData.title) || 'Project Brief',
         status: 'Payment Pending',
         paymentLink: isValidPaymentUrl(rawLink) ? rawLink : '',
       };
@@ -1132,36 +1119,51 @@ async function emitPortalNotification(params: {
   title: string;
   body: string;
 }): Promise<void> {
-  if (!currentUser) return;
+  if (!currentUser || !supabase || !params.briefId) return;
   try {
-    const notifId = generateSafeId('notif');
-    const actorName = (
-      currentUser.displayName ||
-      (params.actorRole === 'admin' ? 'Press Ready Art' : 'Client')
-    ).slice(0, 120);
-    await setDoc(doc(db, 'notifications', notifId), {
-      briefId: params.briefId,
-      briefTitle: (params.briefTitle || 'Project Brief').slice(0, 160),
-      clientUid: params.clientUid,
-      actorUid: currentUser.uid,
-      actorName,
-      actorRole: params.actorRole,
-      recipientRole: params.recipientRole,
-      recipientUid: params.recipientUid,
-      type: params.type,
-      status: params.status,
-      title: params.title.slice(0, 180),
-      body: params.body.slice(0, 500),
-      read: false,
-      link: `brief.html?brief=${params.briefId}`,
-      createdAt: serverTimestamp(),
+    await insertOrderEvent({
+      brief_id: params.briefId,
+      actor_id: currentUser.uid,
+      actor_role: params.actorRole,
+      action: params.type,
+      details: {
+        briefTitle: (params.briefTitle || 'Project Brief').slice(0, 160),
+        status: params.status,
+        title: params.title.slice(0, 180),
+        body: params.body.slice(0, 500),
+      },
+      visible_to_client: true,
     });
   } catch (err) {
-    console.warn('Notification dispatch skipped:', err);
+    console.warn('Order event dispatch skipped:', err);
   }
 }
 
-function renderHeaderNotifications(user: User | null): void {
+function mapSupabaseNotificationRow(
+  row: Tables<'notifications'>,
+  clientId: string
+): NotificationRecord {
+  return {
+    id: row.id,
+    briefId: row.brief_id || '',
+    briefTitle: '',
+    clientUid: clientId,
+    actorUid: '',
+    actorName: 'Press Ready Art',
+    actorRole: 'admin',
+    recipientRole: 'client',
+    recipientUid: row.recipient_id,
+    type: (row.type as NotificationType) || 'message',
+    status: 'Brief Submitted',
+    title: row.title,
+    body: row.body,
+    read: Boolean(row.read_at),
+    link: row.brief_id ? `brief.html?brief=${row.brief_id}` : 'brief.html',
+    createdAt: row.created_at,
+  };
+}
+
+function renderHeaderNotifications(user: PortalUser | null): void {
   if (headerNotificationsUnsub) {
     headerNotificationsUnsub();
     headerNotificationsUnsub = null;
@@ -1172,7 +1174,7 @@ function renderHeaderNotifications(user: User | null): void {
   slots.forEach((slot) => {
     slot.replaceChildren();
   });
-  if (!user) return;
+  if (!user || !supabase) return;
 
   type BellSlotUI = {
     badge: HTMLElement;
@@ -1187,11 +1189,7 @@ function renderHeaderNotifications(user: User | null): void {
     const unread = latestClientMessageNotifications.filter((item) => item.read !== true);
     if (!unread.length) return;
     try {
-      const batch = writeBatch(db);
-      unread.forEach((item) => {
-        batch.update(doc(db, 'notifications', item.id), { read: true });
-      });
-      await batch.commit();
+      await markAllNotificationsReadForUser(unread.map((item) => item.id));
     } catch (err) {
       console.warn('Could not mark all notifications as read:', err);
     }
@@ -1267,44 +1265,34 @@ function renderHeaderNotifications(user: User | null): void {
 
   if (!slotUIs.length) return;
 
-  // Live Firestore /notifications listener scoped strictly to incoming messages from Studio
   let initialNotifSnapshotDone = false;
   const knownNotifIds = new Set<string>();
-  const notificationsQuery = query(
-    collection(db, 'notifications'),
-    where('recipientUid', '==', user.uid)
-  );
-  headerNotificationsUnsub = onSnapshot(
-    notificationsQuery,
-    (snapshot) => {
-      const items: NotificationRecord[] = snapshot.docs
-        .map((item) => ({ id: item.id, ...(item.data() as Omit<NotificationRecord, 'id'>) }))
+  headerNotificationsUnsub = subscribeNotifications(
+    user.uid,
+    (rows) => {
+      const mapped = rows.map((row) => mapSupabaseNotificationRow(row, user.uid));
+      const items = mapped
         .filter((item) => isIncomingMessageNotification(item, user.uid, 'client'))
-        .sort((a, b) => {
-          const aTime = a.createdAt?.toMillis?.() || 0;
-          const bTime = b.createdAt?.toMillis?.() || 0;
-          return bTime - aTime;
-        });
+        .sort((a, b) => toTimestampMillis(b.createdAt) - toTimestampMillis(a.createdAt));
       latestClientMessageNotifications = items;
 
       if (!initialNotifSnapshotDone) {
-        snapshot.docs.forEach((d) => knownNotifIds.add(d.id));
+        items.forEach((d) => knownNotifIds.add(d.id));
         initialNotifSnapshotDone = true;
       } else {
-        snapshot.docChanges().forEach((change) => {
-          if (change.type === 'added' && !knownNotifIds.has(change.doc.id)) {
-            knownNotifIds.add(change.doc.id);
-            const data = change.doc.data() as Omit<NotificationRecord, 'id'>;
-            if (isIncomingMessageNotification(data, user.uid, 'client') && data.read !== true) {
+        items.forEach((item) => {
+          if (!knownNotifIds.has(item.id)) {
+            knownNotifIds.add(item.id);
+            if (!item.read) {
               incomingMessageSound.evaluateAndPlay({
-                eventId: change.doc.id,
-                briefId: String(data.briefId || ''),
-                preview: String(data.body || ''),
-                senderUid: String(data.actorUid || ''),
-                senderRole: String(data.actorRole || ''),
+                eventId: item.id,
+                briefId: item.briefId,
+                preview: item.body,
+                senderUid: item.actorUid,
+                senderRole: item.actorRole,
                 currentUserUid: user.uid,
                 viewerRole: 'client',
-                createdAtMs: data.createdAt?.toMillis?.() ?? null,
+                createdAtMs: toTimestampMillis(item.createdAt) || null,
               });
             }
           }
@@ -1383,8 +1371,7 @@ function renderHeaderNotifications(user: User | null): void {
           row.addEventListener('click', () => {
             panel.classList.add('hidden');
             toggle.setAttribute('aria-expanded', 'false');
-            const notificationRef = doc(db, 'notifications', item.id);
-            const markRead = isUnread ? updateDoc(notificationRef, { read: true }) : Promise.resolve();
+            const markRead = isUnread ? markNotificationRead(item.id) : Promise.resolve();
             void markRead
               .catch((error) => {
                 console.warn('Could not mark notification as read:', error);
@@ -1420,20 +1407,24 @@ function renderHeaderNotifications(user: User | null): void {
   );
 }
 
-onAuthStateChanged(auth, async (user) => {
-  if (user) {
-    try {
-      await ensureVerifiedClientTokenClaims(auth.currentUser || user);
-    } catch (_err) {
-      // Ignore offline/network errors during background reload/token sync
-    }
-  }
-  currentUser = auth.currentUser || user;
+function applyPortalAuthState(nextUser: SupabaseUser | null): void {
+  currentUser = mapSupabaseUser(nextUser);
   authReady = true;
   renderHeaderAuthControls();
   renderHeaderNotifications(currentUser);
   notifyAuthListeners();
-});
+}
+
+if (supabase) {
+  void supabase.auth.getSession().then(({ data }) => {
+    applyPortalAuthState(data.session?.user ?? null);
+  });
+  supabase.auth.onAuthStateChange((_event, session) => {
+    applyPortalAuthState(session?.user ?? null);
+  });
+} else {
+  authReady = true;
+}
 
 // ============================================================================
 // 6. HOMEPAGE & PORTAL SUBMIT BRIEF FORM
@@ -1729,7 +1720,7 @@ function initBriefSubmissionForm(): void {
 
   restoreBriefDraftFromLocalStorage();
 
-  function renderAuthBanner(user: User | null): void {
+  function renderAuthBanner(user: PortalUser | null): void {
     if (!authGateBanner) return;
     authGateBanner.innerHTML = '';
 
@@ -2142,7 +2133,7 @@ function initBriefSubmissionForm(): void {
     ).slice(0, 120);
     const clientEmail = (activeUser.email || '').trim().toLowerCase().slice(0, 180);
 
-    const briefId = generateSafeId('brief');
+    const briefId = crypto.randomUUID();
     const briefPath = `briefs/${briefId}`;
 
     isSubmittingBrief = true;
@@ -2152,18 +2143,6 @@ function initBriefSubmissionForm(): void {
     if (feedback) feedback.className = 'hidden';
 
     try {
-      // Ensure Firebase ID token carries fresh email_verified claim required by Firestore rules
-      const tokenCheck = await ensureVerifiedClientTokenClaims(activeUser);
-      if (!tokenCheck.verified && tokenCheck.reason !== 'token_check_failed') {
-        if (feedback) {
-          feedback.className =
-            'mb-6 p-4 rounded-2xl text-xs font-medium bg-[#eefaf3] text-[#0f3325] border border-[#2cd48b] flex items-center gap-2.5';
-          feedback.textContent =
-            'Your account email verification could not be confirmed on your session token. Please sign out and sign back in with a verified Google or Apple account.';
-        }
-        return;
-      }
-
       // Business Rule: One-active-unpaid-brief restriction
       const unpaidBrief = await checkOutstandingPayment(activeUser.uid);
       if (unpaidBrief) {
@@ -2171,7 +2150,7 @@ function initBriefSubmissionForm(): void {
         return;
       }
 
-      const briefPayload = buildBriefFirestorePayload({
+      const supabaseBriefInsert = buildSupabaseBriefInsertPayload(briefId, {
         clientUid: activeUser.uid,
         clientName,
         clientEmail,
@@ -2185,11 +2164,7 @@ function initBriefSubmissionForm(): void {
       });
 
       try {
-        await setDoc(doc(db, 'briefs', briefId), {
-          ...briefPayload,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
+        await createBrief(supabaseBriefInsert);
         void sendBriefReceivedEmail({
           briefId,
           title,
@@ -2211,68 +2186,72 @@ function initBriefSubmissionForm(): void {
         if (feedback) {
           feedback.className =
             'mb-6 p-4 rounded-2xl text-xs font-medium bg-[#fef2f2] text-[#991b1b] border border-[#ef4444]/60 block';
-          feedback.textContent = describeFirebaseActionError(error, 'save your brief');
+          feedback.textContent = describeSupabaseActionError(error, 'save your brief');
         }
-        handleFirestoreError(error, OperationType.CREATE, briefPath);
+        logPortalError(OperationType.CREATE, briefPath, error);
         return;
       }
 
-      // Upload any attached reference files to Firebase Storage
+      // Upload any attached reference files to private Supabase Storage and save metadata in brief_data.referenceFiles
       let storageWarning = '';
+      const uploadedReferenceFiles: Array<Record<string, unknown>> = [];
       for (const item of selectedFiles) {
         try {
-          const { downloadUrl, storagePath } = await uploadFileToPortalStorage(
+          const uploaded = await uploadFileToPortalStorage(
             item.file,
             activeUser.uid,
             briefId,
             'reference'
           );
-          const fileId = generateSafeId('file');
-          await setDoc(doc(db, 'briefs', briefId, 'files', fileId), {
+          uploadedReferenceFiles.push({
+            id: generateSafeId('file'),
             briefId,
             clientUid: activeUser.uid,
             uploadedByUid: activeUser.uid,
             uploadedByRole: 'client',
             category: 'reference',
             name: item.name.slice(0, 200),
-            sizeBytes: Math.min(52428800, Math.max(0, item.file.size || 0)),
-            contentType: (item.file.type || 'application/octet-stream').slice(0, 120),
-            downloadUrl: downloadUrl.slice(0, 2000),
-            storagePath: storagePath.slice(0, 500),
-            createdAt: serverTimestamp(),
+            sizeBytes: Math.min(52428800, Math.max(0, uploaded.sizeBytes || 0)),
+            contentType: (uploaded.contentType || 'application/octet-stream').slice(0, 120),
+            storagePath: uploaded.storagePath.slice(0, 500),
+            bucket: uploaded.bucket,
+            createdAt: new Date().toISOString(),
           });
         } catch (storageErr) {
           console.warn('Reference file upload issue:', storageErr);
           storageWarning =
-            'Note: One or more reference files could not be uploaded to Firebase Storage. You can also share file links in the brief conversation.';
+            'Note: One or more reference files could not be uploaded to storage. You can also share file links in the brief conversation.';
+        }
+      }
+      if (uploadedReferenceFiles.length > 0) {
+        try {
+          await updateBrief(briefId, {
+            brief_data: {
+              ...supabaseBriefInsert.brief_data,
+              referenceFiles: uploadedReferenceFiles,
+            } as unknown as Json,
+          });
+        } catch (metaErr) {
+          console.warn('Reference file metadata sync issue:', metaErr);
         }
       }
 
       // Create initial conversation message on the brief
       try {
-        const msgId = generateSafeId('msg');
-        const initialMsgPayload = buildNormalizedChatMessagePayload(
-          {
-            briefId,
-            clientUid: activeUser.uid,
-            clientEmail: clientEmail.trim().toLowerCase(),
-            senderUid: activeUser.uid,
-            senderName: clientName,
-            senderRole: 'client',
-            kind: 'message',
-            text: description,
-          },
-          serverTimestamp()
-        );
-        await setDoc(doc(db, 'briefs', briefId, 'messages', msgId), {
-          ...initialMsgPayload,
-          clientEmail: clientEmail.trim().toLowerCase(),
+        await addMessage({
+          brief_id: briefId,
+          sender_id: activeUser.uid,
+          sender_name: clientName,
+          sender_role: 'client',
+          kind: 'message',
+          content: description.slice(0, 2000),
+          attachments: [],
         });
       } catch (msgErr) {
         console.warn('Initial message creation warning:', msgErr);
       }
 
-      // Notify studio admin + save client confirmation notification
+      // Record brief submission activity event
       await emitPortalNotification({
         briefId,
         briefTitle: title,
@@ -2484,8 +2463,8 @@ function initClientPortalDashboard(): void {
     rating: number;
     headline?: string;
     comment: string;
-    createdAt?: Timestamp | null;
-    updatedAt?: Timestamp | null;
+    createdAt?: PortalTimestamp;
+    updatedAt?: PortalTimestamp;
   } | null = null;
   let reviewsUnsub: Unsubscribe | null = null;
 
@@ -2535,7 +2514,7 @@ function initClientPortalDashboard(): void {
   let proofPreviewUnsub: Unsubscribe | null = null;
   let deliverablesUnsub: Unsubscribe | null = null;
   let messagesUnsub: Unsubscribe | null = null;
-  const messageNodeMap = new Map<string, { el: HTMLElement; ts: number }>();
+  const messageNodeMap = new Map<string, { el: HTMLElement; ts: number; signature: string }>();
   const serverConfirmedClientUpdatedAtMs = new Map<string, number>();
   const markingMessageReadSet = new Set<string>();
 
@@ -2543,14 +2522,7 @@ function initClientPortalDashboard(): void {
     status: 'idle' | 'verifying' | 'unlocked' | 'locked';
     reason?: string;
     error?: string;
-    files: Array<{
-      id: string;
-      briefId: string;
-      name: string;
-      sizeBytes: number;
-      contentType: string;
-      downloadEndpoint: string;
-    }>;
+    files: VerifiedDeliverableFileDescriptor[];
     directDownloadEndpoint: string;
   }
 
@@ -2566,11 +2538,7 @@ function initClientPortalDashboard(): void {
     operationType: OperationType,
     path: string
   ): void {
-    try {
-      handleFirestoreError(error, operationType, path);
-    } catch (_logged) {
-      // Structured error logged via handleFirestoreError; keep UI resilient
-    }
+    logPortalError(operationType, path, error);
   }
 
   function updateConnectionBanner(isOffline: boolean, customMessage?: string): void {
@@ -2657,12 +2625,118 @@ function initClientPortalDashboard(): void {
     }
   });
 
+  function parseReferenceFilesFromBriefData(
+    briefId: string,
+    clientUid: string,
+    briefData: Record<string, unknown>
+  ): BriefFileRecord[] {
+    const rawList = Array.isArray(briefData.referenceFiles) ? briefData.referenceFiles : [];
+    const parsed: BriefFileRecord[] = [];
+    rawList.forEach((entry, idx) => {
+      if (!entry || typeof entry !== 'object') return;
+      const rec = entry as Record<string, unknown>;
+      const rawPath = typeof rec.storagePath === 'string' ? rec.storagePath.trim() : '';
+      const rawUrl = typeof rec.downloadUrl === 'string' ? rec.downloadUrl.trim() : '';
+      if (!rawPath && !isValidExternalHttpsUrl(rawUrl)) return;
+      parsed.push({
+        id: typeof rec.id === 'string' && rec.id ? rec.id : `ref_${idx}`,
+        briefId,
+        clientUid,
+        uploadedByUid: typeof rec.uploadedByUid === 'string' ? rec.uploadedByUid : clientUid,
+        uploadedByRole: rec.uploadedByRole === 'admin' ? 'admin' : 'client',
+        category: 'reference',
+        name: typeof rec.name === 'string' && rec.name ? rec.name : 'Reference File',
+        sizeBytes: typeof rec.sizeBytes === 'number' ? rec.sizeBytes : 0,
+        contentType: typeof rec.contentType === 'string' ? rec.contentType : 'application/octet-stream',
+        storagePath: rawPath,
+        bucket: typeof rec.bucket === 'string' ? rec.bucket : SUPABASE_BUCKETS.references,
+        downloadUrl: isValidExternalHttpsUrl(rawUrl) ? rawUrl : '#',
+        createdAt: (rec.createdAt as PortalTimestamp) || null,
+      });
+    });
+    return parsed;
+  }
+
+  function mapSupabaseBriefToRecord(row: SupabaseBrief, activeUser: PortalUser): BriefRecord {
+    const rawBriefData =
+      row.brief_data && typeof row.brief_data === 'object' && !Array.isArray(row.brief_data)
+        ? stripSensitiveInternalFields(row.brief_data as Record<string, unknown>)
+        : {};
+    const strippedRow = stripSensitiveInternalFields(row as unknown as Record<string, unknown>);
+    const mergedForHelpers: Record<string, unknown> = {
+      ...rawBriefData,
+      ...strippedRow,
+      orderNumber: row.order_number ?? rawBriefData.orderNumber,
+      quotedPrice: row.quote_amount ?? rawBriefData.quotedPrice,
+      currency: row.currency ?? rawBriefData.currency,
+      deliveryTime: row.delivery_time ?? rawBriefData.deliveryTime,
+      numberOfRevisions: row.number_of_revisions ?? rawBriefData.numberOfRevisions,
+      paymentStatus: row.payment_status,
+      paymentLink: row.payment_link ?? rawBriefData.paymentLink,
+      revisionNote: row.revision_note ?? rawBriefData.revisionNote,
+      acceptedAt: row.accepted_at ?? rawBriefData.acceptedAt,
+      acceptedByUid: row.accepted_by ?? rawBriefData.acceptedByUid,
+    };
+
+    const quoteInfo = resolveQuotedPrice(mergedForHelpers);
+    const normalizedStatus = normalizeBriefStatus(row.status);
+    const approved = isDeliveryAccepted(mergedForHelpers);
+    const briefUnlocked = canDownloadFinalFiles(mergedForHelpers);
+    const clientUid = row.client_id || activeUser.uid;
+    const referenceFiles = parseReferenceFilesFromBriefData(row.id, clientUid, rawBriefData);
+
+    return {
+      id: row.id,
+      orderNumber: resolveBriefOrderNumber(row.id, mergedForHelpers),
+      clientUid,
+      clientName: row.client_name || (typeof rawBriefData.clientName === 'string' && rawBriefData.clientName) || 'Client',
+      clientEmail: row.client_email || '',
+      title: (typeof rawBriefData.title === 'string' && rawBriefData.title) || 'Project Brief',
+      description: typeof rawBriefData.description === 'string' ? rawBriefData.description : '',
+      serviceCategory: typeof rawBriefData.serviceCategory === 'string' ? rawBriefData.serviceCategory : '',
+      printMethod: typeof rawBriefData.printMethod === 'string' ? rawBriefData.printMethod : '',
+      specs: typeof rawBriefData.specs === 'string' ? rawBriefData.specs : '',
+      numberOfItems: parsePositiveWholeNumber(rawBriefData.numberOfItems),
+      artworkComplexity: normalizeArtworkComplexity(rawBriefData.artworkComplexity),
+      deliveryTime: resolveBriefDeliveryTime(mergedForHelpers),
+      numberOfRevisions: resolveBriefNumberOfRevisions(mergedForHelpers),
+      revisionsUsed: typeof row.revisions_used === 'number' ? row.revisions_used : 0,
+      quotedPrice: quoteInfo.amount,
+      currency: quoteInfo.currency,
+      paymentLink: typeof row.payment_link === 'string' ? row.payment_link.trim() : '',
+      paymentInstructions: typeof row.payment_instructions === 'string' ? row.payment_instructions.trim() : '',
+      paid: isOrderPaymentVerified(mergedForHelpers),
+      paymentVerified: isOrderPaymentVerified(mergedForHelpers),
+      paymentStatus: row.payment_status || '',
+      proofApproved: approved,
+      acceptanceStatus: approved ? 'accepted' : 'pending',
+      proofApprovedAt: row.accepted_at || null,
+      proofUrl: typeof rawBriefData.proofUrl === 'string' ? rawBriefData.proofUrl.trim() : '',
+      proofImageUrl: typeof rawBriefData.proofImageUrl === 'string' ? rawBriefData.proofImageUrl.trim() : '',
+      finalFileUrl: briefUnlocked ? '[verified-via-backend]' : '',
+      finalFilesUrl: briefUnlocked ? '[verified-via-backend]' : '',
+      revisionFeedback: typeof rawBriefData.revisionFeedback === 'string' ? rawBriefData.revisionFeedback : '',
+      revisionNote: typeof row.revision_note === 'string' ? row.revision_note : '',
+      status: normalizedStatus,
+      lastUpdateSummary:
+        (typeof rawBriefData.lastUpdateSummary === 'string' && rawBriefData.lastUpdateSummary) ||
+        `Order status: ${normalizedStatus}`,
+      createdAt: row.created_at || null,
+      startedAt: (rawBriefData.startedAt as PortalTimestamp) || null,
+      updatedAt: row.updated_at || null,
+      clientDeletedAt: (rawBriefData.clientDeletedAt as PortalTimestamp) || null,
+      referenceFiles,
+      rawBriefData,
+      rawSupabaseRow: row,
+    };
+  }
+
   function subscribeToBriefsList(): void {
     if (briefsUnsub) {
       briefsUnsub();
       briefsUnsub = null;
     }
-    if (!isVerifiedClientIdentity(currentUser)) return;
+    if (!isVerifiedClientIdentity(currentUser) || !supabase) return;
     const activeUser = currentUser;
     serverConfirmedClientUpdatedAtMs.clear();
 
@@ -2670,98 +2744,28 @@ function initClientPortalDashboard(): void {
     if (briefsErrorEl) briefsErrorEl.classList.add('hidden');
     if (briefsEmptyEl) briefsEmptyEl.classList.add('hidden');
 
-    const normalizedEmail = activeUser.email.toLowerCase().trim();
-    const briefsCol = collection(db, 'briefs');
-    const q = query(briefsCol, where('clientEmail', '==', normalizedEmail));
-
-    briefsUnsub = onSnapshot(
-      q,
-      (snap) => {
+    briefsUnsub = subscribeClientBriefs(
+      activeUser.uid,
+      (rows) => {
         if (briefsLoadingEl) briefsLoadingEl.classList.add('hidden');
         if (briefsErrorEl) briefsErrorEl.classList.add('hidden');
         updateConnectionBanner(false);
 
-        const prevMap = new Map(briefs.map((b) => [b.id, b]));
         const items: BriefRecord[] = [];
-        const fromCache = snap.metadata.fromCache;
-
-        snap.forEach((docSnap) => {
-          const docRecord = stripSensitiveInternalFields(docSnap.data() as Record<string, unknown>);
-          if (docRecord.clientDeletedAt) return;
-          if (!isClientRecordOwner(docRecord, activeUser)) return;
-
-          const updatedAtTs = (docRecord.updatedAt as Timestamp | null) || null;
-          const updatedAtMs =
-            updatedAtTs && typeof updatedAtTs.toMillis === 'function' ? updatedAtTs.toMillis() : 0;
-          if (!fromCache && updatedAtMs > 0) {
-            serverConfirmedClientUpdatedAtMs.set(docSnap.id, updatedAtMs);
-          } else if (fromCache) {
-            const lastServerMs = serverConfirmedClientUpdatedAtMs.get(docSnap.id);
-            const existing = prevMap.get(docSnap.id);
-            if (lastServerMs && updatedAtMs < lastServerMs && existing) {
-              items.push(existing);
-              return;
-            }
+        for (const row of rows) {
+          const mapped = mapSupabaseBriefToRecord(row, activeUser);
+          if (mapped.clientDeletedAt) continue;
+          if (!isClientRecordOwner(row, activeUser)) continue;
+          const updatedAtMs = toTimestampMillis(mapped.updatedAt);
+          if (updatedAtMs > 0) {
+            serverConfirmedClientUpdatedAtMs.set(mapped.id, updatedAtMs);
           }
+          items.push(mapped);
+        }
 
-          const quoteInfo = resolveQuotedPrice(docRecord);
-          const briefUnlocked = canDownloadFinalFiles(docRecord);
-          items.push({
-            id: docSnap.id,
-            orderNumber: resolveBriefOrderNumber(docSnap.id, docRecord),
-            clientUid:
-              typeof docRecord.clientUid === 'string' && docRecord.clientUid
-                ? docRecord.clientUid
-                : activeUser.uid,
-            clientName: (typeof docRecord.clientName === 'string' && docRecord.clientName) || 'Client',
-            clientEmail: typeof docRecord.clientEmail === 'string' ? docRecord.clientEmail : '',
-            title: (typeof docRecord.title === 'string' && docRecord.title) || 'Project Brief',
-            description: typeof docRecord.description === 'string' ? docRecord.description : '',
-            serviceCategory: typeof docRecord.serviceCategory === 'string' ? docRecord.serviceCategory : '',
-            printMethod: typeof docRecord.printMethod === 'string' ? docRecord.printMethod : '',
-            specs: typeof docRecord.specs === 'string' ? docRecord.specs : '',
-            numberOfItems: parsePositiveWholeNumber(docRecord.numberOfItems),
-            artworkComplexity: normalizeArtworkComplexity(docRecord.artworkComplexity),
-            deliveryTime: resolveBriefDeliveryTime(docRecord),
-            numberOfRevisions: resolveBriefNumberOfRevisions(docRecord),
-            quotedPrice: quoteInfo.amount,
-            currency: quoteInfo.currency,
-            paymentLink: typeof docRecord.paymentLink === 'string' ? docRecord.paymentLink.trim() : '',
-            paid: isOrderPaymentVerified(docRecord),
-            paymentVerified: docRecord.paymentVerified === true,
-            paymentStatus: typeof docRecord.paymentStatus === 'string' ? docRecord.paymentStatus : '',
-            proofApproved: docRecord.proofApproved === true,
-            acceptanceStatus:
-              typeof docRecord.acceptanceStatus === 'string'
-                ? docRecord.acceptanceStatus
-                : docRecord.proofApproved === true
-                ? 'accepted'
-                : 'pending',
-            proofApprovedAt: (docRecord.proofApprovedAt as Timestamp | null) || null,
-            proofUrl: typeof docRecord.proofUrl === 'string' ? docRecord.proofUrl.trim() : '',
-            proofImageUrl:
-              typeof docRecord.proofImageUrl === 'string' ? docRecord.proofImageUrl.trim() : '',
-            finalFileUrl: briefUnlocked && typeof docRecord.finalFileUrl === 'string' ? '[verified-via-backend]' : '',
-            finalFilesUrl:
-              briefUnlocked && typeof docRecord.finalFilesUrl === 'string' ? '[verified-via-backend]' : '',
-            revisionFeedback:
-              typeof docRecord.revisionFeedback === 'string' ? docRecord.revisionFeedback : '',
-            revisionNote: typeof docRecord.revisionNote === 'string' ? docRecord.revisionNote : '',
-            status: normalizeBriefStatus(docRecord.status),
-            lastUpdateSummary:
-              (typeof docRecord.lastUpdateSummary === 'string' && docRecord.lastUpdateSummary) ||
-              'Brief submitted.',
-            createdAt: (docRecord.createdAt as Timestamp | null) || null,
-            startedAt: (docRecord.startedAt as Timestamp | null) || null,
-            updatedAt: updatedAtTs,
-            clientDeletedAt: (docRecord.clientDeletedAt as Timestamp | null) || null,
-          });
-        });
-
-        // Sort client queries descending by updatedAt (then createdAt)
         items.sort((a, b) => {
-          const tA = a.updatedAt?.toMillis ? a.updatedAt.toMillis() : a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
-          const tB = b.updatedAt?.toMillis ? b.updatedAt.toMillis() : b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+          const tA = toTimestampMillis(a.updatedAt) || toTimestampMillis(a.createdAt);
+          const tB = toTimestampMillis(b.updatedAt) || toTimestampMillis(b.createdAt);
           return tB - tA;
         });
 
@@ -2796,7 +2800,7 @@ function initClientPortalDashboard(): void {
           true,
           'Unable to sync your briefs right now. Click Retry Sync when ready.'
         );
-        logSnapshotErrorSafely(error, OperationType.LIST, 'briefs(clientEmail)');
+        logSnapshotErrorSafely(error, OperationType.LIST, 'briefs(client_id)');
       }
     );
   }
@@ -2895,7 +2899,7 @@ function initClientPortalDashboard(): void {
         orderCodeEl.textContent = brief.orderNumber;
 
         const anchorTs = brief.startedAt || brief.createdAt;
-        const startMs = anchorTs?.toMillis ? anchorTs.toMillis() : Date.now();
+        const startMs = toTimestampMillis(anchorTs) || Date.now();
         const timerBadge = document.createElement('span');
         applyTurnaroundBadgeElement(timerBadge, startMs);
 
@@ -3027,7 +3031,7 @@ function initClientPortalDashboard(): void {
     if (detailTurnaroundBadgeEl) {
       if (isActiveTurnaroundOrderStatus(brief.status) && !brief.clientDeletedAt) {
         const anchorTs = brief.startedAt || brief.createdAt;
-        const startMs = anchorTs?.toMillis ? anchorTs.toMillis() : Date.now();
+        const startMs = toTimestampMillis(anchorTs) || Date.now();
         applyTurnaroundBadgeElement(detailTurnaroundBadgeEl, startMs);
       } else {
         detailTurnaroundBadgeEl.className = 'hidden';
@@ -3043,7 +3047,7 @@ function initClientPortalDashboard(): void {
     }
 
     const isOwner = isClientRecordOwner(brief, currentUser);
-    const createdAtMs = brief.createdAt?.toMillis ? brief.createdAt.toMillis() : 0;
+    const createdAtMs = toTimestampMillis(brief.createdAt);
     const withinEditWindow =
       createdAtMs > 0 && Date.now() >= createdAtMs && Date.now() - createdAtMs < 2 * 60 * 60 * 1000;
     const canClientEdit = Boolean(
@@ -3263,16 +3267,18 @@ function initClientPortalDashboard(): void {
       }
 
       try {
-        await updateDoc(doc(db, 'briefs', brief.id), {
-          title,
-          description,
-          serviceCategory: (clientEditBriefService?.value.trim() || '').slice(0, 120),
-          numberOfItems: itemsCheck.value,
-          artworkComplexity: complexityCheck.value,
-          printMethod: (clientEditBriefMethod?.value.trim() || '').slice(0, 120),
-          specs: (clientEditBriefSpecs?.value.trim() || '').slice(0, 500),
-          lastUpdateSummary: 'Client updated brief details.',
-          updatedAt: serverTimestamp(),
+        await updateBrief(brief.id, {
+          brief_data: {
+            ...brief.rawBriefData,
+            title,
+            description,
+            serviceCategory: (clientEditBriefService?.value.trim() || '').slice(0, 120),
+            numberOfItems: itemsCheck.value,
+            artworkComplexity: complexityCheck.value,
+            printMethod: (clientEditBriefMethod?.value.trim() || '').slice(0, 120),
+            specs: (clientEditBriefSpecs?.value.trim() || '').slice(0, 500),
+            lastUpdateSummary: 'Client updated brief details.',
+          } as unknown as Json,
         });
         const safeStatus = normalizeBriefStatus(brief.status);
         await emitPortalNotification({
@@ -3304,7 +3310,7 @@ function initClientPortalDashboard(): void {
           clientEditBriefFeedback.className = 'text-xs text-[#b91c1c] block';
           clientEditBriefFeedback.textContent = 'Could not save changes. The 2-hour window may have ended or the order may have moved forward.';
         }
-        handleFirestoreError(error, OperationType.UPDATE, `briefs/${brief.id}`);
+        logPortalError(OperationType.UPDATE, `briefs/${brief.id}`, error);
       } finally {
         if (clientSaveBriefEditBtn) clientSaveBriefEditBtn.disabled = false;
       }
@@ -3330,10 +3336,12 @@ function initClientPortalDashboard(): void {
         clientDeleteBriefFeedback.textContent = 'Deleting brief…';
       }
       try {
-        await updateDoc(doc(db, 'briefs', brief.id), {
-          clientDeletedAt: serverTimestamp(),
-          lastUpdateSummary: 'Client deleted this brief within the 2-hour deletion window.',
-          updatedAt: serverTimestamp(),
+        await updateBrief(brief.id, {
+          brief_data: {
+            ...brief.rawBriefData,
+            clientDeletedAt: new Date().toISOString(),
+            lastUpdateSummary: 'Client deleted this brief within the 2-hour deletion window.',
+          } as unknown as Json,
         });
         const safeStatus = normalizeBriefStatus(brief.status);
         await emitPortalNotification({
@@ -3361,67 +3369,56 @@ function initClientPortalDashboard(): void {
           clientDeleteBriefFeedback.className = 'text-xs text-[#b91c1c] block';
           clientDeleteBriefFeedback.textContent = 'Could not delete the brief. The time limit or order status may have changed.';
         }
-        handleFirestoreError(error, OperationType.UPDATE, `briefs/${brief.id}`);
+        logPortalError(OperationType.UPDATE, `briefs/${brief.id}`, error);
       }
     });
   }
 
   async function triggerAuthorizedBackendDownload(
-    endpoint: string,
+    storagePathOrUrl: string,
     filename: string
   ): Promise<void> {
-    if (!endpoint || !isVerifiedClientIdentity(currentUser)) return;
+    if (!storagePathOrUrl || !isVerifiedClientIdentity(currentUser)) return;
     if (detailFilesErrorEl) detailFilesErrorEl.classList.add('hidden');
     try {
-      const idToken = await currentUser.getIdToken();
-      const res = await fetch(endpoint, {
-        headers: {
-          Authorization: `Bearer ${idToken}`,
-        },
-      });
-      if (!res.ok) {
-        let errMessage = 'Unable to verify final file entitlement.';
-        try {
-          const payload = (await res.json()) as { error?: string };
-          if (payload.error) errMessage = payload.error;
-        } catch {
-          // ignore
-        }
-        if (detailFilesErrorEl) {
-          detailFilesErrorEl.textContent = errMessage;
-          detailFilesErrorEl.classList.remove('hidden');
-        }
-        return;
+      const signedUrl = await resolveSignedUrlForStoragePath(
+        storagePathOrUrl,
+        SUPABASE_BUCKETS.deliverables,
+        120
+      );
+      if (!signedUrl || !isValidExternalHttpsUrl(signedUrl)) {
+        throw new Error('Unable to generate a signed download link for this file.');
       }
 
-      const contentType = res.headers.get('content-type') || '';
-      if (contentType.includes('application/json')) {
-        const payload = (await res.json()) as { verifiedUrl?: string; fileName?: string };
-        if (payload.verifiedUrl && isValidExternalHttpsUrl(payload.verifiedUrl)) {
+      try {
+        const res = await fetch(signedUrl);
+        if (res.ok) {
+          const blob = await res.blob();
+          const blobUrl = URL.createObjectURL(blob);
           const link = document.createElement('a');
-          link.href = payload.verifiedUrl;
-          link.download = payload.fileName || filename;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
+          link.href = blobUrl;
+          link.download = filename;
           document.body.appendChild(link);
           link.click();
           link.remove();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
           return;
         }
+      } catch {
+        // Fallback to signed URL navigation below
       }
 
-      const blob = await res.blob();
-      const blobUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      link.href = blobUrl;
+      link.href = signedUrl;
       link.download = filename;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
       document.body.appendChild(link);
       link.click();
       link.remove();
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
     } catch (err) {
       if (detailFilesErrorEl) {
-        detailFilesErrorEl.textContent = describeFirebaseActionError(err, 'download final file');
+        detailFilesErrorEl.textContent = describeSupabaseActionError(err, 'download final file');
         detailFilesErrorEl.classList.remove('hidden');
       }
     }
@@ -3448,6 +3445,7 @@ function initClientPortalDashboard(): void {
             name: vf.name,
             sizeBytes: vf.sizeBytes,
             contentType: vf.contentType,
+            storagePath: vf.downloadEndpoint,
             downloadUrl: '',
             downloadEndpoint: vf.downloadEndpoint,
             createdAt: null,
@@ -3455,7 +3453,7 @@ function initClientPortalDashboard(): void {
         : currentDeliverablesList.map((f) => ({
             ...f,
             downloadUrl: '',
-            downloadEndpoint: `/api/orders/${encodeURIComponent(orderId)}/final-files/download?fileId=${encodeURIComponent(f.id)}`,
+            downloadEndpoint: f.storagePath || f.downloadEndpoint || '',
           }))
       : [];
 
@@ -3564,26 +3562,32 @@ function initClientPortalDashboard(): void {
     const requestPromise = (async () => {
       try {
         if (!currentUser) return;
-        const idToken = await currentUser.getIdToken();
-        const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}/final-files/verify`, {
-          method: 'GET',
-          headers: {
-            Authorization: `Bearer ${idToken}`,
+        const activeBrief = briefs.find((b) => b.id === orderId) || brief;
+        const decision = evaluateFinalFilesAccess({
+          briefId: orderId,
+          briefDoc: activeBrief.rawSupabaseRow as unknown as Record<string, unknown>,
+          deliverableDocs: currentDeliverablesList.map((file) => ({
+            id: file.id,
+            data: {
+              name: file.name,
+              size_bytes: file.sizeBytes,
+              content_type: file.contentType,
+              storage_path: file.storagePath || file.downloadEndpoint || '',
+              is_preview: false,
+            },
+          })),
+          caller: {
+            uid: currentUser.uid,
+            email: currentUser.email || '',
+            emailVerified: currentUser.emailVerified,
           },
         });
-        const data = (await res.json()) as {
-          unlocked?: boolean;
-          reason?: string;
-          error?: string;
-          files?: BackendVerificationEntry['files'];
-          directDownloadEndpoint?: string;
-        };
 
-        if (!res.ok || !data.unlocked) {
+        if (!decision.allowed) {
           backendVerificationState.set(orderId, {
             status: 'locked',
-            reason: data.reason,
-            error: data.error || 'Final files remain locked pending backend verification.',
+            reason: decision.reason,
+            error: decision.error || 'Final files remain locked pending verification.',
             files: [],
             directDownloadEndpoint: '',
           });
@@ -3591,16 +3595,15 @@ function initClientPortalDashboard(): void {
           backendVerificationState.set(orderId, {
             status: 'unlocked',
             reason: 'ok',
-            files: Array.isArray(data.files) ? data.files : [],
-            directDownloadEndpoint:
-              typeof data.directDownloadEndpoint === 'string' ? data.directDownloadEndpoint : '',
+            files: decision.files,
+            directDownloadEndpoint: decision.directDownloadEndpoint || '',
           });
         }
       } catch {
         backendVerificationState.set(orderId, {
           status: 'locked',
           reason: 'verification_unavailable',
-          error: 'Could not reach backend verification service. Final downloads remain locked.',
+          error: 'Could not verify final deliverable permissions. Final downloads remain locked.',
           files: [],
           directDownloadEndpoint: '',
         });
@@ -3617,36 +3620,23 @@ function initClientPortalDashboard(): void {
     await requestPromise;
   }
 
-  function mapBriefFileDoc(
-    docSnapId: string,
-    rawDoc: Record<string, unknown>,
-    brief: BriefRecord
-  ): BriefFileRecord {
-    const d = stripSensitiveInternalFields(rawDoc);
-    const rawCat = d.category;
-    const category: BriefFileRecord['category'] =
-      rawCat === 'deliverable'
-        ? 'deliverable'
-        : rawCat === 'proof_preview'
-        ? 'proof_preview'
-        : 'reference';
-    const orderId = (brief.id || '').trim();
+  function mapDeliverableRow(row: Tables<'deliverables'>, brief: BriefRecord): BriefFileRecord {
+    const category: BriefFileRecord['category'] = row.is_preview ? 'proof_preview' : 'deliverable';
     return {
-      id: docSnapId,
-      briefId: (d.briefId as string) || brief.id,
-      clientUid: (d.clientUid as string) || brief.clientUid,
-      uploadedByUid: (d.uploadedByUid as string) || '',
-      uploadedByRole: d.uploadedByRole === 'admin' ? 'admin' : 'client',
+      id: row.id,
+      briefId: row.brief_id || brief.id,
+      clientUid: brief.clientUid,
+      uploadedByUid: row.uploaded_by || '',
+      uploadedByRole: 'admin',
       category,
-      name: (d.name as string) || 'File',
-      sizeBytes: typeof d.sizeBytes === 'number' ? d.sizeBytes : 0,
-      contentType: (d.contentType as string) || '',
-      downloadUrl: category === 'deliverable' ? '' : (d.downloadUrl as string) || '#',
-      downloadEndpoint:
-        category === 'deliverable' && orderId
-          ? `/api/orders/${encodeURIComponent(orderId)}/final-files/download?fileId=${encodeURIComponent(docSnapId)}`
-          : undefined,
-      createdAt: (d.createdAt as Timestamp | null) || null,
+      name: row.name || 'File',
+      sizeBytes: typeof row.size_bytes === 'number' ? row.size_bytes : 0,
+      contentType: row.content_type || '',
+      storagePath: row.storage_path || '',
+      bucket: SUPABASE_BUCKETS.deliverables,
+      downloadUrl: '',
+      downloadEndpoint: category === 'deliverable' ? row.storage_path || '' : undefined,
+      createdAt: row.created_at || null,
     };
   }
 
@@ -3654,45 +3644,32 @@ function initClientPortalDashboard(): void {
     const orderId = (brief.id || '').trim();
     const unlocked = canDownloadFinalFiles(brief);
     if (!orderId || !unlocked || !isVerifiedClientIdentity(currentUser) || !isClientRecordOwner(brief, currentUser)) {
-      if (deliverablesUnsub) {
-        deliverablesUnsub();
-        deliverablesUnsub = null;
+      if (!unlocked) {
+        currentDeliverablesList = [];
+        backendVerificationState.delete(orderId);
       }
       subscribedDeliverablesBriefId = null;
-      currentDeliverablesList = [];
-      backendVerificationState.delete(orderId);
       return;
     }
 
-    if (subscribedDeliverablesBriefId === orderId && deliverablesUnsub) {
+    if (subscribedDeliverablesBriefId === orderId) {
+      void verifyBackendFinalFilesAccess(brief);
       return;
     }
 
+    subscribedDeliverablesBriefId = orderId;
     if (deliverablesUnsub) {
       deliverablesUnsub();
       deliverablesUnsub = null;
     }
-
-    subscribedDeliverablesBriefId = orderId;
-    const filesCol = collection(db, 'briefs', orderId, 'files');
-    const delivQuery = query(
-      filesCol,
-      where('category', '==', 'deliverable')
-    );
-
-    deliverablesUnsub = onSnapshot(
-      delivQuery,
-      (snap) => {
-        const files: BriefFileRecord[] = [];
-        snap.forEach((docSnap) => {
-          files.push(mapBriefFileDoc(docSnap.id, docSnap.data() as Record<string, unknown>, brief));
-        });
-        files.sort((a, b) => {
-          const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
-          const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
-          return tB - tA;
-        });
-        currentDeliverablesList = files;
+    deliverablesUnsub = subscribeDeliverables(
+      orderId,
+      (rows) => {
+        const mappedDeliverables = rows
+          .filter((row) => row.is_preview !== true)
+          .map((row) => mapDeliverableRow(row, brief))
+          .sort((a, b) => toTimestampMillis(b.createdAt) - toTimestampMillis(a.createdAt));
+        currentDeliverablesList = mappedDeliverables;
 
         const activeBrief = briefs.find((b) => b.id === brief.id) || brief;
         void verifyBackendFinalFilesAccess(activeBrief);
@@ -3706,9 +3683,164 @@ function initClientPortalDashboard(): void {
           detailFilesErrorEl.textContent =
             'Unable to load final deliverables right now. Please refresh or retry sync.';
         }
-        logSnapshotErrorSafely(error, OperationType.LIST, `briefs/${brief.id}/files(deliverable)`);
+        logSnapshotErrorSafely(error, OperationType.LIST, `deliverables(${brief.id})`);
       }
     );
+  }
+
+  function mapSupabaseMessageToRecord(
+    row: Tables<'messages'>,
+    fallbackBriefId: string,
+    fallbackClientUid: string,
+    fallbackClientEmail: string
+  ): BriefMessageRecord {
+    const rawAttachments = Array.isArray(row.attachments) ? row.attachments : [];
+    const attachments: PortalChatAttachment[] = [];
+    rawAttachments.forEach((item) => {
+      if (!item || typeof item !== 'object') return;
+      const rec = item as Record<string, unknown>;
+      const rawUrl = typeof rec.url === 'string' ? rec.url.trim() : '';
+      const rawPath = typeof rec.storagePath === 'string' ? rec.storagePath.trim() : '';
+      const urlOrPath = isValidExternalHttpsUrl(rawUrl) ? rawUrl : rawPath;
+      if (!urlOrPath) return;
+      attachments.push({
+        name: typeof rec.name === 'string' && rec.name ? rec.name : 'Attachment',
+        url: isValidExternalHttpsUrl(rawUrl) ? rawUrl : '',
+        storagePath: rawPath || undefined,
+        bucket: typeof rec.bucket === 'string' ? rec.bucket : SUPABASE_BUCKETS.references,
+        contentType: typeof rec.contentType === 'string' ? rec.contentType : 'application/octet-stream',
+        sizeBytes: typeof rec.sizeBytes === 'number' ? rec.sizeBytes : 0,
+      });
+    });
+
+    const primaryAtt = attachments[0];
+    const senderRole: 'client' | 'admin' = row.sender_role === 'admin' ? 'admin' : 'client';
+    const rawKind = row.kind;
+    const kind: BriefMessageRecord['kind'] =
+      rawKind === 'revision_request' ||
+      rawKind === 'delivery_note' ||
+      rawKind === 'status_update'
+        ? rawKind
+        : 'message';
+
+    return {
+      id: row.id,
+      briefId: row.brief_id || fallbackBriefId,
+      clientUid: fallbackClientUid,
+      clientEmail: fallbackClientEmail,
+      senderUid: row.sender_id || '',
+      senderId: row.sender_id || '',
+      senderName: row.sender_name || (senderRole === 'admin' ? 'Press Ready Art' : 'Client'),
+      senderRole,
+      kind,
+      text: row.content || '',
+      content: row.content || '',
+      attachmentName: primaryAtt?.name || '',
+      attachmentUrl: primaryAtt?.url || '',
+      attachments,
+      readReceipts: {
+        clientUid: fallbackClientUid,
+        clientReadAt: row.client_read_at,
+        adminReadAt: row.admin_read_at,
+      },
+      createdAt: row.created_at || null,
+      updatedAt: row.created_at || null,
+    };
+  }
+
+  function reconcileMessagesList(rows: Tables<'messages'>[], brief: BriefRecord, activeUser: PortalUser): void {
+    const orderId = (brief.id || '').trim();
+    if (detailMessagesErrorEl) detailMessagesErrorEl.classList.add('hidden');
+    if (messagesListEl) {
+      messagesListEl.querySelector('[data-loading-messages]')?.remove();
+    }
+
+    const mappedMessages = rows
+      .map((row) => mapSupabaseMessageToRecord(row, orderId, brief.clientUid, brief.clientEmail))
+      .sort((a, b) => toTimestampMillis(a.createdAt) - toTimestampMillis(b.createdAt));
+
+    const revisionMessageCount = mappedMessages.filter((m) => m.kind === 'revision_request').length;
+    const activeBrief = briefs.find((b) => b.id === orderId) || brief;
+    currentRevisionRequestCount = Math.max(activeBrief.revisionsUsed || 0, revisionMessageCount);
+
+    if (detailRevisionsEl) {
+      const allowance = computeRevisionAllowance(
+        activeBrief.numberOfRevisions,
+        currentRevisionRequestCount,
+        isRevisionStageStatus(activeBrief.status) ||
+          Boolean(activeBrief.revisionNote || activeBrief.revisionFeedback)
+      );
+      if (activeBrief.numberOfRevisions) {
+        detailRevisionsEl.textContent = allowance.displayText;
+        detailRevisionsEl.className = 'mt-0.5 text-sm sm:text-[15px] font-medium text-[#0f3325]';
+      }
+    }
+    renderProofApprovalSection(activeBrief);
+
+    if (!messagesListEl) return;
+
+    const incomingIds = new Set(mappedMessages.map((m) => m.id));
+    for (const [existingId, existingEntry] of messageNodeMap.entries()) {
+      if (!incomingIds.has(existingId)) {
+        existingEntry.el.remove();
+        messageNodeMap.delete(existingId);
+      }
+    }
+
+    let hasNewAddition = false;
+    mappedMessages.forEach((msg) => {
+      if (
+        msg.senderRole === 'admin' &&
+        !msg.readReceipts?.clientReadAt &&
+        !markingMessageReadSet.has(msg.id)
+      ) {
+        markingMessageReadSet.add(msg.id);
+        void markMessageClientRead(msg.id).catch(() => {
+          markingMessageReadSet.delete(msg.id);
+        });
+      }
+
+      const ts = toTimestampMillis(msg.createdAt) || Date.now();
+      const signature = `${ts}|${msg.content}|${String(msg.readReceipts.clientReadAt || '')}|${String(
+        msg.readReceipts.adminReadAt || ''
+      )}|${msg.attachments.map((a) => `${a.name}:${a.storagePath || a.url}`).join(',')}`;
+
+      const prev = messageNodeMap.get(msg.id);
+      if (!prev) {
+        hasNewAddition = true;
+        const nextEl = buildMessageBubbleElement(msg, ts);
+        insertMessageElementInOrder(messagesListEl, nextEl, ts);
+        messageNodeMap.set(msg.id, { el: nextEl, ts, signature });
+      } else if (prev.signature !== signature) {
+        const nextEl = buildMessageBubbleElement(msg, ts);
+        if (prev.ts !== ts) {
+          prev.el.remove();
+          insertMessageElementInOrder(messagesListEl, nextEl, ts);
+        } else if (prev.el.parentElement === messagesListEl) {
+          messagesListEl.replaceChild(nextEl, prev.el);
+        } else {
+          insertMessageElementInOrder(messagesListEl, nextEl, ts);
+        }
+        messageNodeMap.set(msg.id, { el: nextEl, ts, signature });
+      }
+    });
+
+    const emptyPlaceholder = messagesListEl.querySelector('[data-empty-conversation]');
+    if (messageNodeMap.size === 0) {
+      if (!emptyPlaceholder) {
+        const emptyDiv = document.createElement('div');
+        emptyDiv.dataset.emptyConversation = 'true';
+        emptyDiv.className = 'p-6 text-center font-sans text-sm sm:text-[15px] font-normal leading-relaxed text-[#567365]';
+        emptyDiv.textContent =
+          'No messages in this conversation yet. Send a message below to discuss artwork or print specifications.';
+        messagesListEl.appendChild(emptyDiv);
+      }
+    } else {
+      if (emptyPlaceholder) emptyPlaceholder.remove();
+      if (hasNewAddition) {
+        messagesListEl.scrollTop = messagesListEl.scrollHeight;
+      }
+    }
   }
 
   function subscribeToBriefFilesAndMessages(brief: BriefRecord): void {
@@ -3734,14 +3866,10 @@ function initClientPortalDashboard(): void {
     currentDeliverablesList = [];
     currentProofPreviewFiles = [];
     currentReferenceFilesList = [];
-    currentRevisionRequestCount = 0;
+    currentRevisionRequestCount = brief.revisionsUsed || 0;
     messageNodeMap.clear();
     if (detailFilesErrorEl) detailFilesErrorEl.classList.add('hidden');
     if (detailMessagesErrorEl) detailMessagesErrorEl.classList.add('hidden');
-    if (referenceFilesListEl) {
-      referenceFilesListEl.innerHTML =
-        '<p data-loading-files="true" class="text-xs text-[#567365] py-2"><i class="fa-solid fa-circle-notch fa-spin mr-1.5 text-[#17b978]" aria-hidden="true"></i>Loading reference files...</p>';
-    }
     if (messagesListEl) {
       messagesListEl.innerHTML =
         '<div data-loading-messages="true" class="p-6 text-center text-xs text-[#567365]"><i class="fa-solid fa-circle-notch fa-spin mr-1.5 text-[#17b978]" aria-hidden="true"></i>Loading messages...</div>';
@@ -3757,245 +3885,82 @@ function initClientPortalDashboard(): void {
 
     subscribedBriefId = orderId;
 
-    // 1A. Reference Files Listener (briefs/{orderId}/files scoped to reference category)
-    const filesCol = collection(db, 'briefs', orderId, 'files');
-    const refFilesQuery = query(
-      filesCol,
-      where('category', '==', 'reference')
+    // 1A. Reference Files from brief_data.referenceFiles (private signed URLs resolved on click/render)
+    currentReferenceFilesList = [...brief.referenceFiles].sort(
+      (a, b) => toTimestampMillis(b.createdAt) - toTimestampMillis(a.createdAt)
+    );
+    renderReferenceFilesCollection(
+      referenceFilesListEl,
+      currentReferenceFilesList,
+      'No reference files uploaded yet.'
     );
 
-    filesUnsub = onSnapshot(
-      refFilesQuery,
-      (snap) => {
-        if (detailFilesErrorEl) detailFilesErrorEl.classList.add('hidden');
+    // 1B. Watermarked Proof Preview Listener (deliverables table where is_preview = true; NEVER final deliverables pre-unlock)
+    proofPreviewUnsub = subscribeDeliverables(
+      orderId,
+      async (rows) => {
+        const previews = rows
+          .filter((row) => row.is_preview === true)
+          .map((row) => mapDeliverableRow(row, brief))
+          .sort((a, b) => toTimestampMillis(b.createdAt) - toTimestampMillis(a.createdAt));
 
-        const referenceFiles: BriefFileRecord[] = [];
-        if (!snap.empty) {
-          snap.forEach((docSnap) => {
-            referenceFiles.push(
-              mapBriefFileDoc(docSnap.id, docSnap.data() as Record<string, unknown>, brief)
-            );
-          });
-          referenceFiles.sort((a, b) => {
-            const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
-            const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
-            return tB - tA;
-          });
-        }
-
-        currentReferenceFilesList = referenceFiles;
-        renderReferenceFilesCollection(
-          referenceFilesListEl,
-          referenceFiles,
-          'No reference files uploaded yet.'
-        );
-      },
-      (error) => {
-        renderReferenceFilesCollection(
-          referenceFilesListEl,
-          currentReferenceFilesList,
-          'No reference files uploaded yet.'
-        );
-        if (detailFilesErrorEl) {
-          detailFilesErrorEl.classList.remove('hidden');
-          detailFilesErrorEl.textContent =
-            'Unable to load reference files right now. Please check your connection.';
-        }
-        logSnapshotErrorSafely(error, OperationType.LIST, `briefs/${orderId}/files(reference)`);
-      }
-    );
-
-    // 1B. Watermarked Proof Preview Listener (briefs/{orderId}/files scoped to proof_preview; NEVER raw deliverables)
-    const proofPreviewQuery = query(
-      filesCol,
-      where('category', '==', 'proof_preview')
-    );
-
-    proofPreviewUnsub = onSnapshot(
-      proofPreviewQuery,
-      (snap) => {
-        const previews: BriefFileRecord[] = [];
-        if (!snap.empty) {
-          snap.forEach((docSnap) => {
-            previews.push(
-              mapBriefFileDoc(docSnap.id, docSnap.data() as Record<string, unknown>, brief)
-            );
-          });
-          previews.sort((a, b) => {
-            const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
-            const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
-            return tB - tA;
-          });
+        for (const preview of previews) {
+          if (preview.storagePath && !isValidExternalHttpsUrl(preview.downloadUrl)) {
+            try {
+              const signed = await resolveSignedUrlForStoragePath(
+                preview.storagePath,
+                SUPABASE_BUCKETS.deliverables,
+                300
+              );
+              if (signed) preview.downloadUrl = signed;
+            } catch (_err) {
+              // Leave downloadUrl empty if preview cannot be signed
+            }
+          }
         }
         currentProofPreviewFiles = previews;
         const activeBrief = briefs.find((b) => b.id === orderId) || brief;
         renderProofApprovalSection(activeBrief);
       },
       (error) => {
-        logSnapshotErrorSafely(
-          error,
-          OperationType.LIST,
-          `briefs/${orderId}/files(proof_preview)`
-        );
+        logSnapshotErrorSafely(error, OperationType.LIST, `deliverables(${orderId}:preview)`);
       }
     );
 
     // 1C. Gated Deliverables Listener (attached ONLY once delivery accepted + payment verified)
     syncDeliverablesSubscription(brief);
 
-    // 2. Real-Time Messages Subcollection Listener (briefs/{orderId}/messages)
+    // 2. Real-Time Messages Listener (Supabase messages table)
     let initialMessagesSnapshotDone = false;
-    const msgsCol = collection(db, 'briefs', orderId, 'messages');
-    const msgsQuery = query(msgsCol, orderBy('createdAt', 'asc'));
+    const knownMessageIds = new Set<string>();
 
-    messagesUnsub = onSnapshot(
-      msgsQuery,
-      (snap) => {
-        if (detailMessagesErrorEl) detailMessagesErrorEl.classList.add('hidden');
-        if (messagesListEl) {
-          messagesListEl.querySelector('[data-loading-messages]')?.remove();
-        }
-        currentRevisionRequestCount = snap.empty
-          ? 0
-          : snap.docs.filter((docSnap) => docSnap.data().kind === 'revision_request').length;
-
-        const activeBrief = briefs.find((b) => b.id === orderId) || brief;
-        if (detailRevisionsEl) {
-          const allowance = computeRevisionAllowance(
-            activeBrief.numberOfRevisions,
-            currentRevisionRequestCount,
-            isRevisionStageStatus(activeBrief.status) ||
-              Boolean(activeBrief.revisionNote || activeBrief.revisionFeedback)
-          );
-          if (activeBrief.numberOfRevisions) {
-            detailRevisionsEl.textContent = allowance.displayText;
-            detailRevisionsEl.className = 'mt-0.5 text-sm sm:text-[15px] font-medium text-[#0f3325]';
-          }
-        }
-        renderProofApprovalSection(activeBrief);
-
-        if (!messagesListEl) return;
-
-        let hasNewAddition = false;
-
-        if (snap.empty) {
-          messageNodeMap.clear();
-          Array.from(messagesListEl.children).forEach((child) => {
-            if (!(child as HTMLElement).dataset.emptyConversation) {
-              child.remove();
-            }
-          });
-        } else {
-          snap.docChanges().forEach((change) => {
-            const docSnap = change.doc;
-            if (change.type === 'removed') {
-              const existing = messageNodeMap.get(docSnap.id);
-              if (existing) {
-                existing.el.remove();
-                messageNodeMap.delete(docSnap.id);
-              }
-              return;
-            }
-
-            const d = docSnap.data() as Record<string, unknown>;
-            const normalized = normalizeChatMessageRecord(docSnap.id, d, orderId, brief.clientUid);
-            const msg: BriefMessageRecord = {
-              ...normalized,
-              createdAt: (d.createdAt as Timestamp | null) || null,
-              updatedAt: (d.updatedAt as Timestamp | null) || null,
-            };
-
-            if (
-              msg.senderRole === 'admin' &&
-              !msg.readReceipts?.clientReadAt &&
-              !markingMessageReadSet.has(docSnap.id)
-            ) {
-              markingMessageReadSet.add(docSnap.id);
-              void updateDoc(doc(db, 'briefs', orderId, 'messages', docSnap.id), {
-                'readReceipts.clientUid': activeUser.uid,
-                'readReceipts.clientReadAt': serverTimestamp(),
-                updatedAt: serverTimestamp(),
-              }).catch(() => {
-                markingMessageReadSet.delete(docSnap.id);
+    messagesUnsub = subscribeMessages(orderId, (rows) => {
+      if (!initialMessagesSnapshotDone) {
+        rows.forEach((r) => knownMessageIds.add(r.id));
+        initialMessagesSnapshotDone = true;
+      } else {
+        rows.forEach((r) => {
+          if (!knownMessageIds.has(r.id)) {
+            knownMessageIds.add(r.id);
+            const msgRec = mapSupabaseMessageToRecord(r, orderId, brief.clientUid, brief.clientEmail);
+            if (currentUser && isIncomingChatMessage(msgRec, currentUser.uid, 'client')) {
+              incomingMessageSound.evaluateAndPlay({
+                eventId: msgRec.id,
+                briefId: msgRec.briefId,
+                preview: msgRec.text || msgRec.attachmentName,
+                senderUid: msgRec.senderUid,
+                senderRole: msgRec.senderRole,
+                currentUserUid: currentUser.uid,
+                viewerRole: 'client',
+                createdAtMs: toTimestampMillis(msgRec.createdAt) || null,
               });
             }
-
-            const ts = msg.createdAt?.toMillis ? msg.createdAt.toMillis() : Date.now();
-            const nextEl = buildMessageBubbleElement(msg, ts);
-
-            const prev = messageNodeMap.get(msg.id);
-            if (prev) {
-              if (prev.ts !== ts) {
-                prev.el.remove();
-                insertMessageElementInOrder(messagesListEl, nextEl, ts);
-              } else {
-                messagesListEl.replaceChild(nextEl, prev.el);
-              }
-              messageNodeMap.set(msg.id, { el: nextEl, ts });
-            } else {
-              hasNewAddition = true;
-              insertMessageElementInOrder(messagesListEl, nextEl, ts);
-              messageNodeMap.set(msg.id, { el: nextEl, ts });
-
-              if (
-                initialMessagesSnapshotDone &&
-                currentUser &&
-                isIncomingChatMessage(msg, currentUser.uid, 'client')
-              ) {
-                incomingMessageSound.evaluateAndPlay({
-                  eventId: msg.id,
-                  briefId: msg.briefId,
-                  preview: msg.text || msg.attachmentName,
-                  senderUid: msg.senderUid,
-                  senderRole: msg.senderRole,
-                  currentUserUid: currentUser.uid,
-                  viewerRole: 'client',
-                  createdAtMs: msg.createdAt?.toMillis?.() ?? null,
-                });
-              }
-            }
-          });
-        }
-
-        initialMessagesSnapshotDone = true;
-
-        const emptyPlaceholder = messagesListEl.querySelector('[data-empty-conversation]');
-        if (messageNodeMap.size === 0) {
-          if (!emptyPlaceholder) {
-            const emptyDiv = document.createElement('div');
-            emptyDiv.dataset.emptyConversation = 'true';
-            emptyDiv.className = 'p-6 text-center font-sans text-sm sm:text-[15px] font-normal leading-relaxed text-[#567365]';
-            emptyDiv.textContent =
-              'No messages in this conversation yet. Send a message below to discuss artwork or print specifications.';
-            messagesListEl.appendChild(emptyDiv);
           }
-        } else {
-          if (emptyPlaceholder) emptyPlaceholder.remove();
-          if (hasNewAddition) {
-            messagesListEl.scrollTop = messagesListEl.scrollHeight;
-          }
-        }
-      },
-      (error) => {
-        if (messagesListEl) {
-          messagesListEl.querySelector('[data-loading-messages]')?.remove();
-          if (messageNodeMap.size === 0 && !messagesListEl.querySelector('[data-empty-conversation]')) {
-            const emptyDiv = document.createElement('div');
-            emptyDiv.dataset.emptyConversation = 'true';
-            emptyDiv.className = 'p-6 text-center font-sans text-sm sm:text-[15px] font-normal leading-relaxed text-[#567365]';
-            emptyDiv.textContent =
-              'No messages in this conversation yet. Send a message below to discuss artwork or print specifications.';
-            messagesListEl.appendChild(emptyDiv);
-          }
-        }
-        if (detailMessagesErrorEl) {
-          detailMessagesErrorEl.classList.remove('hidden');
-          detailMessagesErrorEl.textContent =
-            'Unable to load messages right now. Please check your connection and try again.';
-        }
-        logSnapshotErrorSafely(error, OperationType.LIST, `briefs/${orderId}/messages`);
+        });
       }
-    );
+
+      reconcileMessagesList(rows, brief, activeUser);
+    });
   }
 
   function renderReferenceFilesCollection(
@@ -4016,11 +3981,39 @@ function initClientPortalDashboard(): void {
 
     files.forEach((f) => {
       const row = document.createElement('a');
-      row.href = f.downloadUrl;
+      row.href = isValidExternalHttpsUrl(f.downloadUrl) ? f.downloadUrl : '#';
       row.target = '_blank';
       row.rel = 'noopener noreferrer';
       row.className =
         'p-2.5 rounded-xl bg-[#f4fbf7] hover:bg-[#eefaf3] border border-[#d4e6dc] hover:border-[#17b978] flex items-center justify-between gap-2.5 text-xs transition-colors';
+
+      if (f.storagePath && !isValidExternalHttpsUrl(f.downloadUrl)) {
+        row.addEventListener('click', (evt) => {
+          evt.preventDefault();
+          void resolveSignedUrlForStoragePath(
+            f.storagePath || '',
+            f.bucket || SUPABASE_BUCKETS.references,
+            300
+          )
+            .then((signedUrl) => {
+              if (signedUrl) {
+                const win = document.createElement('a');
+                win.href = signedUrl;
+                win.target = '_blank';
+                win.rel = 'noopener noreferrer';
+                document.body.appendChild(win);
+                win.click();
+                win.remove();
+              }
+            })
+            .catch((err) => {
+              if (detailFilesErrorEl) {
+                detailFilesErrorEl.textContent = describeSupabaseActionError(err, 'open reference file');
+                detailFilesErrorEl.classList.remove('hidden');
+              }
+            });
+        });
+      }
 
       const left = document.createElement('div');
       left.className = 'flex items-center gap-2.5 min-w-0';
@@ -4113,7 +4106,7 @@ function initClientPortalDashboard(): void {
       const rightActions = document.createElement('div');
       rightActions.className = 'flex items-center gap-2 shrink-0';
 
-      if (isUnlocked && f.downloadEndpoint) {
+      if (isUnlocked && (f.downloadEndpoint || f.storagePath)) {
         const viewBtn = document.createElement('button');
         viewBtn.type = 'button';
         viewBtn.className =
@@ -4129,7 +4122,7 @@ function initClientPortalDashboard(): void {
           'px-3.5 py-1.5 rounded-full btn-emerald-gradient text-xs font-semibold inline-flex items-center gap-1.5 shadow-2xs cursor-pointer';
         dlBtn.innerHTML = '<i class="fa-solid fa-download text-[10px]"></i><span>Download</span>';
         dlBtn.addEventListener('click', () => {
-          void triggerAuthorizedBackendDownload(f.downloadEndpoint || '', f.name);
+          void triggerAuthorizedBackendDownload(f.downloadEndpoint || f.storagePath || '', f.name);
         });
 
         rightActions.appendChild(viewBtn);
@@ -4231,7 +4224,7 @@ function initClientPortalDashboard(): void {
       bubble.appendChild(header);
     }
 
-    const attachmentList: ChatAttachmentItem[] = m.attachments?.length
+    const attachmentList: PortalChatAttachment[] = m.attachments?.length
       ? m.attachments
       : isValidExternalHttpsUrl(m.attachmentUrl)
       ? [
@@ -4245,30 +4238,12 @@ function initClientPortalDashboard(): void {
       : [];
 
     for (const att of attachmentList) {
-      if (!isValidExternalHttpsUrl(att.url)) continue;
-      if (isImageAttachment(att.name, att.url)) {
-        const imgLink = document.createElement('a');
-        imgLink.href = att.url;
-        imgLink.target = '_blank';
-        imgLink.rel = 'noopener noreferrer';
-        imgLink.className = 'block mt-2.5';
-
-        const img = document.createElement('img');
-        img.src = att.url;
-        img.alt = att.name || 'Chat image attachment';
-        img.loading = 'lazy';
-        img.referrerPolicy = 'no-referrer';
-        img.className =
-          'max-h-52 w-auto max-w-full rounded-xl border border-[#cde3d7] bg-white object-contain shadow-2xs';
-        img.addEventListener('error', () => {
-          imgLink.remove();
-        });
-        imgLink.appendChild(img);
-        bubble.appendChild(imgLink);
-      }
+      const hasDirectUrl = isValidExternalHttpsUrl(att.url);
+      const storagePath = att.storagePath || '';
+      if (!hasDirectUrl && !storagePath) continue;
 
       const attLink = document.createElement('a');
-      attLink.href = att.url;
+      attLink.href = hasDirectUrl ? att.url : '#';
       attLink.target = '_blank';
       attLink.rel = 'noopener noreferrer';
       attLink.className =
@@ -4276,7 +4251,45 @@ function initClientPortalDashboard(): void {
       attLink.innerHTML = '<i class="fa-solid fa-paperclip"></i><span></span>';
       const span = attLink.querySelector('span');
       if (span) span.textContent = att.name || 'View attachment';
+
+      const appendResolvedAttachment = (resolvedUrl: string) => {
+        if (!isValidExternalHttpsUrl(resolvedUrl)) return;
+        attLink.href = resolvedUrl;
+        if (isImageAttachment(att.name, resolvedUrl) && !attLink.previousElementSibling?.classList.contains('chat-att-img-wrap')) {
+          const imgLink = document.createElement('a');
+          imgLink.href = resolvedUrl;
+          imgLink.target = '_blank';
+          imgLink.rel = 'noopener noreferrer';
+          imgLink.className = 'chat-att-img-wrap block mt-2.5';
+
+          const img = document.createElement('img');
+          img.src = resolvedUrl;
+          img.alt = att.name || 'Chat image attachment';
+          img.loading = 'lazy';
+          img.referrerPolicy = 'no-referrer';
+          img.className =
+            'max-h-52 w-auto max-w-full rounded-xl border border-[#cde3d7] bg-white object-contain shadow-2xs';
+          img.addEventListener('error', () => {
+            imgLink.remove();
+          });
+          imgLink.appendChild(img);
+          bubble.insertBefore(imgLink, attLink);
+        }
+      };
+
       bubble.appendChild(attLink);
+
+      if (hasDirectUrl) {
+        appendResolvedAttachment(att.url);
+      } else if (storagePath) {
+        void resolveSignedUrlForStoragePath(
+          storagePath,
+          att.bucket || SUPABASE_BUCKETS.references,
+          300
+        )
+          .then((signedUrl) => appendResolvedAttachment(signedUrl))
+          .catch(() => {});
+      }
     }
 
     if (isMe && m.senderRole === 'client') {
@@ -4831,20 +4844,8 @@ function initClientPortalDashboard(): void {
     if (proofRevisionError) proofRevisionError.classList.add('hidden');
 
     try {
-      const tokenCheck = await ensureVerifiedClientTokenClaims(auth.currentUser || activeUser);
-      if (!tokenCheck.verified && tokenCheck.reason !== 'token_check_failed') {
-        if (proofRevisionError) {
-          proofRevisionError.textContent =
-            'A verified email session is required before submitting a revision request.';
-          proofRevisionError.classList.remove('hidden');
-        }
-        return;
-      }
-
-      let attachmentUrl = '';
-      let attachmentName = '';
-      let attachmentContentType = '';
-      let attachmentSizeBytes = 0;
+      let uploadedAttachment: PortalChatAttachment | null = null;
+      let uploadedRefMeta: Record<string, unknown> | null = null;
       if (revFile) {
         const uploadRes = await uploadFileToPortalStorage(
           revFile,
@@ -4852,12 +4853,20 @@ function initClientPortalDashboard(): void {
           brief.id,
           'reference'
         );
-        attachmentUrl = uploadRes.downloadUrl.slice(0, 2000);
-        attachmentName = revFile.name.slice(0, 200);
-        attachmentContentType = (revFile.type || 'application/octet-stream').slice(0, 120);
-        attachmentSizeBytes = Math.min(52428800, Math.max(0, revFile.size || 0));
-        const fileId = generateSafeId('file');
-        await setDoc(doc(db, 'briefs', brief.id, 'files', fileId), {
+        const attachmentName = revFile.name.slice(0, 200);
+        const attachmentContentType = (uploadRes.contentType || 'application/octet-stream').slice(0, 120);
+        const attachmentSizeBytes = Math.min(52428800, Math.max(0, uploadRes.sizeBytes || 0));
+        const safeStoragePath = uploadRes.storagePath.slice(0, 500);
+        uploadedAttachment = {
+          name: attachmentName,
+          url: '',
+          storagePath: safeStoragePath,
+          bucket: uploadRes.bucket,
+          contentType: attachmentContentType,
+          sizeBytes: attachmentSizeBytes,
+        };
+        uploadedRefMeta = {
+          id: generateSafeId('file'),
           briefId: brief.id,
           clientUid: activeUser.uid,
           uploadedByUid: activeUser.uid,
@@ -4866,53 +4875,51 @@ function initClientPortalDashboard(): void {
           name: attachmentName,
           sizeBytes: attachmentSizeBytes,
           contentType: attachmentContentType,
-          downloadUrl: attachmentUrl,
-          storagePath: uploadRes.storagePath.slice(0, 500),
-          createdAt: serverTimestamp(),
-        });
+          storagePath: safeStoragePath,
+          bucket: uploadRes.bucket,
+          createdAt: new Date().toISOString(),
+        };
       }
 
-      const orderClientEmail = resolveOrderClientEmail(brief, activeUser);
-      const revId = generateSafeId('rev');
-      const msgId = generateSafeId('msg');
-      const revMsgPayload = buildNormalizedChatMessagePayload(
-        {
-          briefId: brief.id,
-          clientUid: activeUser.uid,
-          clientEmail: orderClientEmail,
-          senderUid: activeUser.uid,
-          senderName: (activeUser.displayName || 'Client').slice(0, 120),
-          senderRole: 'client',
-          kind: 'revision_request',
-          text: sanitized.note,
-          attachmentName,
-          attachmentUrl,
-          attachmentContentType,
-          attachmentSizeBytes,
-        },
-        serverTimestamp()
-      );
+      const updatedBriefRow = await requestClientRevision(brief.id, sanitized.note);
 
-      const batch = writeBatch(db);
-      batch.update(doc(db, 'briefs', brief.id), {
-        ...buildClientRevisionUpdatePayload(sanitized.note),
-        updatedAt: serverTimestamp(),
-      });
-      batch.set(doc(db, 'briefs', brief.id, 'revisions', revId), {
-        briefId: brief.id,
-        clientUid: activeUser.uid,
-        clientEmail: orderClientEmail,
-        note: sanitized.note,
-        attachmentName,
-        attachmentUrl,
-        status: 'Revision',
-        createdAt: serverTimestamp(),
-      });
-      batch.set(doc(db, 'briefs', brief.id, 'messages', msgId), {
-        ...revMsgPayload,
-        clientEmail: orderClientEmail,
-      });
-      await batch.commit();
+      if (uploadedRefMeta) {
+        try {
+          const latestBriefData =
+            updatedBriefRow?.brief_data &&
+            typeof updatedBriefRow.brief_data === 'object' &&
+            !Array.isArray(updatedBriefRow.brief_data)
+              ? (updatedBriefRow.brief_data as Record<string, unknown>)
+              : brief.rawBriefData;
+          const existingRefs = Array.isArray(latestBriefData.referenceFiles)
+            ? latestBriefData.referenceFiles
+            : [];
+          await updateBrief(brief.id, {
+            brief_data: {
+              ...latestBriefData,
+              referenceFiles: [...existingRefs, uploadedRefMeta],
+            } as unknown as Json,
+          });
+        } catch (metaErr) {
+          console.warn('Revision attachment metadata update skipped:', metaErr);
+        }
+      }
+
+      try {
+        await addMessage({
+          brief_id: brief.id,
+          sender_id: activeUser.uid,
+          sender_name: (activeUser.displayName || 'Client').slice(0, 120),
+          sender_role: 'client',
+          kind: 'revision_request',
+          content: sanitized.note,
+          attachments: (uploadedAttachment ? [uploadedAttachment] : []) as unknown as Json,
+        });
+        const latestMsgs = await listMessages(brief.id);
+        reconcileMessagesList(latestMsgs, brief, activeUser);
+      } catch (msgErr) {
+        console.warn('Revision saved, but revision chat message insert was skipped:', msgErr);
+      }
 
       await emitPortalNotification({
         briefId: brief.id,
@@ -4943,7 +4950,7 @@ function initClientPortalDashboard(): void {
       });
     } catch (err) {
       if (proofRevisionError) {
-        proofRevisionError.textContent = describeFirebaseActionError(err, 'submit revision note');
+        proofRevisionError.textContent = describeSupabaseActionError(err, 'submit revision note');
         proofRevisionError.classList.remove('hidden');
       }
       logSnapshotErrorSafely(err, OperationType.UPDATE, `briefs/${brief.id}`);
@@ -5038,28 +5045,24 @@ function initClientPortalDashboard(): void {
     if (revisionModalError) revisionModalError.classList.add('hidden');
 
     try {
-      const tokenCheck = await ensureVerifiedClientTokenClaims(auth.currentUser || activeUser);
-      if (!tokenCheck.verified && tokenCheck.reason !== 'token_check_failed') {
-        if (revisionModalError) {
-          revisionModalError.textContent =
-            'A verified email session is required before submitting a revision request.';
-          revisionModalError.classList.remove('hidden');
-        }
-        return;
-      }
-
-      let attachmentUrl = '';
-      let attachmentName = '';
-      let attachmentContentType = '';
-      let attachmentSizeBytes = 0;
+      let uploadedAttachment: PortalChatAttachment | null = null;
+      let uploadedRefMeta: Record<string, unknown> | null = null;
       if (file) {
         const uploadRes = await uploadFileToPortalStorage(file, activeUser.uid, brief.id, 'reference');
-        attachmentUrl = uploadRes.downloadUrl.slice(0, 2000);
-        attachmentName = file.name.slice(0, 200);
-        attachmentContentType = (file.type || 'application/octet-stream').slice(0, 120);
-        attachmentSizeBytes = Math.min(52428800, Math.max(0, file.size || 0));
-        const fileId = generateSafeId('file');
-        await setDoc(doc(db, 'briefs', brief.id, 'files', fileId), {
+        const attachmentName = file.name.slice(0, 200);
+        const attachmentContentType = (uploadRes.contentType || 'application/octet-stream').slice(0, 120);
+        const attachmentSizeBytes = Math.min(52428800, Math.max(0, uploadRes.sizeBytes || 0));
+        const safeStoragePath = uploadRes.storagePath.slice(0, 500);
+        uploadedAttachment = {
+          name: attachmentName,
+          url: '',
+          storagePath: safeStoragePath,
+          bucket: uploadRes.bucket,
+          contentType: attachmentContentType,
+          sizeBytes: attachmentSizeBytes,
+        };
+        uploadedRefMeta = {
+          id: generateSafeId('file'),
           briefId: brief.id,
           clientUid: activeUser.uid,
           uploadedByUid: activeUser.uid,
@@ -5068,53 +5071,51 @@ function initClientPortalDashboard(): void {
           name: attachmentName,
           sizeBytes: attachmentSizeBytes,
           contentType: attachmentContentType,
-          downloadUrl: attachmentUrl,
-          storagePath: uploadRes.storagePath.slice(0, 500),
-          createdAt: serverTimestamp(),
-        });
+          storagePath: safeStoragePath,
+          bucket: uploadRes.bucket,
+          createdAt: new Date().toISOString(),
+        };
       }
 
-      const orderClientEmail = resolveOrderClientEmail(brief, activeUser);
-      const revId = generateSafeId('rev');
-      const msgId = generateSafeId('msg');
-      const modalRevMsgPayload = buildNormalizedChatMessagePayload(
-        {
-          briefId: brief.id,
-          clientUid: activeUser.uid,
-          clientEmail: orderClientEmail,
-          senderUid: activeUser.uid,
-          senderName: (activeUser.displayName || 'Client').slice(0, 120),
-          senderRole: 'client',
-          kind: 'revision_request',
-          text: sanitized.note,
-          attachmentName,
-          attachmentUrl,
-          attachmentContentType,
-          attachmentSizeBytes,
-        },
-        serverTimestamp()
-      );
+      const updatedBriefRow = await requestClientRevision(brief.id, sanitized.note);
 
-      const batch = writeBatch(db);
-      batch.update(doc(db, 'briefs', brief.id), {
-        ...buildClientRevisionUpdatePayload(sanitized.note),
-        updatedAt: serverTimestamp(),
-      });
-      batch.set(doc(db, 'briefs', brief.id, 'revisions', revId), {
-        briefId: brief.id,
-        clientUid: activeUser.uid,
-        clientEmail: orderClientEmail,
-        note: sanitized.note,
-        attachmentName,
-        attachmentUrl,
-        status: 'Revision',
-        createdAt: serverTimestamp(),
-      });
-      batch.set(doc(db, 'briefs', brief.id, 'messages', msgId), {
-        ...modalRevMsgPayload,
-        clientEmail: orderClientEmail,
-      });
-      await batch.commit();
+      if (uploadedRefMeta) {
+        try {
+          const latestBriefData =
+            updatedBriefRow?.brief_data &&
+            typeof updatedBriefRow.brief_data === 'object' &&
+            !Array.isArray(updatedBriefRow.brief_data)
+              ? (updatedBriefRow.brief_data as Record<string, unknown>)
+              : brief.rawBriefData;
+          const existingRefs = Array.isArray(latestBriefData.referenceFiles)
+            ? latestBriefData.referenceFiles
+            : [];
+          await updateBrief(brief.id, {
+            brief_data: {
+              ...latestBriefData,
+              referenceFiles: [...existingRefs, uploadedRefMeta],
+            } as unknown as Json,
+          });
+        } catch (metaErr) {
+          console.warn('Modal revision attachment metadata update skipped:', metaErr);
+        }
+      }
+
+      try {
+        await addMessage({
+          brief_id: brief.id,
+          sender_id: activeUser.uid,
+          sender_name: (activeUser.displayName || 'Client').slice(0, 120),
+          sender_role: 'client',
+          kind: 'revision_request',
+          content: sanitized.note,
+          attachments: (uploadedAttachment ? [uploadedAttachment] : []) as unknown as Json,
+        });
+        const latestMsgs = await listMessages(brief.id);
+        reconcileMessagesList(latestMsgs, brief, activeUser);
+      } catch (msgErr) {
+        console.warn('Revision requested, but chat message insert was skipped:', msgErr);
+      }
 
       await emitPortalNotification({
         briefId: brief.id,
@@ -5146,7 +5147,7 @@ function initClientPortalDashboard(): void {
       revisionModalForm.reset();
     } catch (err) {
       if (revisionModalError) {
-        revisionModalError.textContent = describeFirebaseActionError(err, 'submit revision request');
+        revisionModalError.textContent = describeSupabaseActionError(err, 'submit revision request');
         revisionModalError.classList.remove('hidden');
       }
       logSnapshotErrorSafely(err, OperationType.UPDATE, `briefs/${brief.id}`);
@@ -5197,53 +5198,28 @@ function initClientPortalDashboard(): void {
     const isPaid = isOrderPaymentVerified(brief);
 
     try {
-      const tokenCheck = await ensureVerifiedClientTokenClaims(auth.currentUser || activeUser);
-      if (!tokenCheck.verified && tokenCheck.reason !== 'token_check_failed') {
-        if (acceptModalError) {
-          acceptModalError.textContent =
-            'A verified email session is required before accepting delivery.';
-          acceptModalError.classList.remove('hidden');
-        }
-        return;
-      }
-
       const orderId = (brief.id || '').trim();
       const notes = acceptModalNotes?.value.trim() || '';
 
-      // Primary write: update ONLY allowed client status & approval fields (never paymentStatus, fee, proofUrl, finalFilesUrl)
-      await updateDoc(doc(db, 'briefs', orderId), {
-        ...buildClientAcceptDeliveryPayload(isPaid),
-        acceptedByUid: activeUser.uid,
-        acceptedAt: serverTimestamp(),
-        proofApprovedAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+      await acceptLatestDelivery(orderId);
 
-      // Secondary non-blocking audit message & notification
+      // Secondary non-blocking audit message & activity event
       try {
-        const orderClientEmail = resolveOrderClientEmail(brief, activeUser);
-        const msgId = generateSafeId('msg');
-        const acceptMsgPayload = buildNormalizedChatMessagePayload(
-          {
-            briefId: orderId,
-            clientUid: activeUser.uid,
-            clientEmail: orderClientEmail,
-            senderUid: activeUser.uid,
-            senderName: (activeUser.displayName || 'Client').slice(0, 120),
-            senderRole: 'client',
-            kind: 'delivery_note',
-            text: notes
-              ? `Delivery accepted and approved by client: ${notes.slice(0, 1800)}`
-              : isPaid
-              ? 'Delivery accepted and approved by client. Final print files unlocked.'
-              : 'Delivery accepted by client. Final files remain locked until admin verifies payment.',
-          },
-          serverTimestamp()
-        );
-        await setDoc(doc(db, 'briefs', orderId, 'messages', msgId), {
-          ...acceptMsgPayload,
-          clientEmail: orderClientEmail,
+        await addMessage({
+          brief_id: orderId,
+          sender_id: activeUser.uid,
+          sender_name: (activeUser.displayName || 'Client').slice(0, 120),
+          sender_role: 'client',
+          kind: 'delivery_note',
+          content: notes
+            ? `Delivery accepted and approved by client: ${notes.slice(0, 1800)}`
+            : isPaid
+            ? 'Delivery accepted and approved by client. Final print files unlocked.'
+            : 'Delivery accepted by client. Final files remain locked until admin verifies payment.',
+          attachments: [],
         });
+        const latestMsgs = await listMessages(orderId);
+        reconcileMessagesList(latestMsgs, brief, activeUser);
       } catch (noteErr) {
         console.warn('Delivery accepted, but delivery note message was skipped:', noteErr);
       }
@@ -5279,7 +5255,7 @@ function initClientPortalDashboard(): void {
       }
     } catch (err) {
       if (acceptModalError) {
-        acceptModalError.textContent = describeFirebaseActionError(err, 'accept delivery');
+        acceptModalError.textContent = describeSupabaseActionError(err, 'accept delivery');
         acceptModalError.classList.remove('hidden');
       }
       logSnapshotErrorSafely(err, OperationType.UPDATE, `briefs/${brief.id}`);
@@ -5675,17 +5651,6 @@ function initClientPortalDashboard(): void {
 
       let briefId = '';
       try {
-        const tokenCheck = await ensureVerifiedClientTokenClaims(activeUser);
-        if (!tokenCheck.verified && tokenCheck.reason !== 'token_check_failed') {
-          if (feedbackEl) {
-            feedbackEl.className =
-              'p-3 rounded-xl text-xs font-medium bg-[#fff7ed] text-[#9a3412] border border-[#fed7aa] block';
-            feedbackEl.textContent =
-              'Your account email verification could not be confirmed on your session token. Please sign out and sign back in with a verified Google or Apple account.';
-          }
-          return;
-        }
-
         // Business Rule: One-active-unpaid-brief restriction
         const unpaidBrief = await checkOutstandingPayment(activeUser.uid);
         if (unpaidBrief) {
@@ -5696,9 +5661,9 @@ function initClientPortalDashboard(): void {
 
         const rawTitle = titleInput?.value.trim() || '';
         const title = (rawTitle || (service ? `${service} - ${clientName}` : `Print Production - ${clientName}`)).slice(0, 160);
-        briefId = generateSafeId('brief');
+        briefId = crypto.randomUUID();
 
-        const modalBriefPayload = buildBriefFirestorePayload({
+        const modalBriefInsert = buildSupabaseBriefInsertPayload(briefId, {
           clientUid: activeUser.uid,
           clientName,
           clientEmail,
@@ -5712,11 +5677,7 @@ function initClientPortalDashboard(): void {
         });
 
         try {
-          await setDoc(doc(db, 'briefs', briefId), {
-            ...modalBriefPayload,
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-          });
+          await createBrief(modalBriefInsert);
           void sendBriefReceivedEmail({
             briefId,
             title: title.slice(0, 160),
@@ -5733,14 +5694,15 @@ function initClientPortalDashboard(): void {
           if (feedbackEl) {
             feedbackEl.className =
               'p-3 rounded-xl text-xs font-medium bg-[#fef2f2] text-[#991b1b] border border-[#ef4444]/60 block';
-            feedbackEl.textContent = describeFirebaseActionError(saveErr, 'save your brief');
+            feedbackEl.textContent = describeSupabaseActionError(saveErr, 'save your brief');
           }
-          handleFirestoreError(saveErr, OperationType.CREATE, `briefs/${briefId}`);
+          logPortalError(OperationType.CREATE, `briefs/${briefId}`, saveErr);
           return;
         }
 
-        // Upload reference files
+        // Upload reference files to private Supabase Storage
         let modalStorageWarning = '';
+        const uploadedRefFiles: Array<Record<string, unknown>> = [];
         if (modalSelectedFiles.length > 0 && progressWrap && progressBar && progressPct && progressLabel) {
           progressWrap.classList.remove('hidden');
           const total = modalSelectedFiles.length;
@@ -5752,25 +5714,25 @@ function initClientPortalDashboard(): void {
             progressPct.textContent = `${pct}%`;
 
             try {
-              const { downloadUrl, storagePath } = await uploadFileToPortalStorage(
+              const uploaded = await uploadFileToPortalStorage(
                 file,
                 activeUser.uid,
                 briefId,
                 'reference'
               );
-              const fileId = generateSafeId('file');
-              await setDoc(doc(db, 'briefs', briefId, 'files', fileId), {
+              uploadedRefFiles.push({
+                id: generateSafeId('file'),
                 briefId,
                 clientUid: activeUser.uid,
                 uploadedByUid: activeUser.uid,
                 uploadedByRole: 'client',
                 category: 'reference',
                 name: file.name.slice(0, 200),
-                sizeBytes: Math.min(52428800, Math.max(0, file.size || 0)),
-                contentType: (file.type || 'application/octet-stream').slice(0, 120),
-                downloadUrl: downloadUrl.slice(0, 2000),
-                storagePath: storagePath.slice(0, 500),
-                createdAt: serverTimestamp(),
+                sizeBytes: Math.min(52428800, Math.max(0, uploaded.sizeBytes || 0)),
+                contentType: (uploaded.contentType || 'application/octet-stream').slice(0, 120),
+                storagePath: uploaded.storagePath.slice(0, 500),
+                bucket: uploaded.bucket,
+                createdAt: new Date().toISOString(),
               });
             } catch (fileErr) {
               console.warn('Modal file upload warning:', fileErr);
@@ -5778,33 +5740,36 @@ function initClientPortalDashboard(): void {
                 'Brief saved, but one or more reference files could not be uploaded. You can share file links in the brief chat.';
             }
           }
+          if (uploadedRefFiles.length > 0) {
+            try {
+              await updateBrief(briefId, {
+                brief_data: {
+                  ...modalBriefInsert.brief_data,
+                  referenceFiles: uploadedRefFiles,
+                } as unknown as Json,
+              });
+            } catch (metaErr) {
+              console.warn('Modal reference metadata update skipped:', metaErr);
+            }
+          }
         }
 
-        // Create initial message
+        // Create initial conversation message
         try {
-          const msgId = generateSafeId('msg');
-          const modalInitMsgPayload = buildNormalizedChatMessagePayload(
-            {
-              briefId,
-              clientUid: activeUser.uid,
-              clientEmail: clientEmail.trim().toLowerCase(),
-              senderUid: activeUser.uid,
-              senderName: clientName,
-              senderRole: 'client',
-              kind: 'message',
-              text: desc.slice(0, 2000),
-            },
-            serverTimestamp()
-          );
-          await setDoc(doc(db, 'briefs', briefId, 'messages', msgId), {
-            ...modalInitMsgPayload,
-            clientEmail: clientEmail.trim().toLowerCase(),
+          await addMessage({
+            brief_id: briefId,
+            sender_id: activeUser.uid,
+            sender_name: clientName,
+            sender_role: 'client',
+            kind: 'message',
+            content: desc.slice(0, 2000),
+            attachments: [],
           });
         } catch (_mErr) {
           // Ignore
         }
 
-        // Notify studio admin
+        // Record brief submission activity event
         try {
           await emitPortalNotification({
             briefId,
@@ -5853,7 +5818,7 @@ function initClientPortalDashboard(): void {
   initNewBriefModal();
 
   // ==========================================================================
-  // Client Review Section Handlers & Firestore Sync
+  // Client Review Section Handlers & Supabase Sync
   // ==========================================================================
   function subscribeToBriefReviews(brief: BriefRecord): void {
     if (reviewsUnsub) {
@@ -5862,41 +5827,29 @@ function initClientPortalDashboard(): void {
     }
     if (!isVerifiedClientIdentity(currentUser) || !isClientRecordOwner(brief, currentUser)) return;
 
-    const reviewsCol = collection(db, 'briefs', brief.id, 'reviews');
-    const q = query(reviewsCol);
-
-    reviewsUnsub = onSnapshot(
-      q,
-      (snap) => {
-        if (!snap.empty) {
-          const docSnap = snap.docs[0];
-          const d = docSnap.data();
-          currentBriefReview = {
-            id: docSnap.id,
-            rating: typeof d.rating === 'number' ? d.rating : 5,
-            headline: typeof d.headline === 'string' ? d.headline : '',
-            comment: typeof d.comment === 'string' ? d.comment : '',
-            createdAt: d.createdAt || null,
-            updatedAt: d.updatedAt || null,
-          };
-          renderSavedReview(currentBriefReview);
-        } else {
-          currentBriefReview = null;
-          showReviewForm(true);
-        }
-      },
-      (error) => {
-        currentBriefReview = null;
-        logSnapshotErrorSafely(error, OperationType.LIST, `briefs/${brief.id}/reviews`);
-      }
-    );
+    const rawRev = brief.rawBriefData?.review;
+    if (rawRev && typeof rawRev === 'object' && !Array.isArray(rawRev)) {
+      const revObj = rawRev as Record<string, unknown>;
+      currentBriefReview = {
+        id: typeof revObj.id === 'string' && revObj.id ? revObj.id : generateSafeId('rev'),
+        rating: typeof revObj.rating === 'number' ? revObj.rating : 5,
+        headline: typeof revObj.headline === 'string' ? revObj.headline : '',
+        comment: typeof revObj.comment === 'string' ? revObj.comment : '',
+        createdAt: (revObj.createdAt as PortalTimestamp) || null,
+        updatedAt: (revObj.updatedAt as PortalTimestamp) || null,
+      };
+      renderSavedReview(currentBriefReview);
+    } else {
+      currentBriefReview = null;
+      showReviewForm(true);
+    }
   }
 
   function renderSavedReview(rev: {
     rating: number;
     headline?: string;
     comment: string;
-    createdAt?: Timestamp | null;
+    createdAt?: PortalTimestamp | null;
   }): void {
     if (!savedReviewCard || !reviewForm) return;
     reviewForm.classList.add('hidden');
@@ -6035,38 +5988,33 @@ function initClientPortalDashboard(): void {
       const headline = (reviewHeadlineInput?.value || '').trim().slice(0, 120);
       const isEditing = Boolean(currentBriefReview?.id);
       const reviewId = currentBriefReview?.id || generateSafeId('rev');
+      const nowIso = new Date().toISOString();
+      const nextReview = {
+        id: reviewId,
+        briefId: brief.id,
+        clientUid: currentUser.uid,
+        clientName: (currentUser.displayName || 'Client').slice(0, 120),
+        rating: selectedRating,
+        headline,
+        comment: comment.slice(0, 1500),
+        createdAt: currentBriefReview?.createdAt || nowIso,
+        updatedAt: nowIso,
+      };
 
       try {
-        if (isEditing) {
-          await updateDoc(doc(db, 'briefs', brief.id, 'reviews', reviewId), {
-            rating: selectedRating,
-            headline,
-            comment: comment.slice(0, 1500),
-            updatedAt: serverTimestamp(),
-          });
-        } else {
-          await setDoc(doc(db, 'briefs', brief.id, 'reviews', reviewId), {
-            briefId: brief.id,
-            clientUid: currentUser.uid,
-            clientName: (currentUser.displayName || 'Client').slice(0, 120),
-            rating: selectedRating,
-            headline,
-            comment: comment.slice(0, 1500),
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-          });
-        }
+        await updateBrief(brief.id, {
+          brief_data: {
+            ...brief.rawBriefData,
+            review: nextReview,
+            ...(brief.status !== 'Order Completed'
+              ? { lastUpdateSummary: `Client submitted a ${selectedRating}-star review.` }
+              : {}),
+          } as unknown as Json,
+        });
 
-        if (brief.status !== 'Order Completed') {
-          try {
-            await updateDoc(doc(db, 'briefs', brief.id), {
-              lastUpdateSummary: `Client submitted a ${selectedRating}-star review.`,
-              updatedAt: serverTimestamp(),
-            });
-          } catch (summaryErr) {
-            console.warn('Review saved, but brief summary sync was skipped:', summaryErr);
-          }
-        }
+        currentBriefReview = nextReview;
+        brief.rawBriefData = { ...brief.rawBriefData, review: nextReview };
+        renderSavedReview(nextReview);
 
         try {
           await emitPortalNotification({
@@ -6082,7 +6030,7 @@ function initClientPortalDashboard(): void {
             body: `“${brief.title}” received a ${selectedRating}-star review.`,
           });
         } catch (notifErr) {
-          console.warn('Review saved, but notification could not be dispatched:', notifErr);
+          console.warn('Review saved, but activity event could not be dispatched:', notifErr);
         }
 
         showPortalToastNotification({
@@ -6104,7 +6052,7 @@ function initClientPortalDashboard(): void {
       } catch (err) {
         if (reviewErrorEl) {
           reviewErrorEl.className = 'text-xs font-medium text-[#b91c1c] block';
-          reviewErrorEl.textContent = describeFirebaseActionError(err, 'submit review');
+          reviewErrorEl.textContent = describeSupabaseActionError(err, 'submit review');
         }
         logSnapshotErrorSafely(err, OperationType.WRITE, `briefs/${brief.id}/reviews/${reviewId}`);
       } finally {
@@ -6171,23 +6119,9 @@ function initClientPortalDashboard(): void {
       if (messageSendBtn) messageSendBtn.disabled = true;
 
       try {
-        const tokenCheck = await ensureVerifiedClientTokenClaims(auth.currentUser || currentUser);
-        if (!tokenCheck.verified && tokenCheck.reason !== 'token_check_failed') {
-          if (messageErrorEl) {
-            messageErrorEl.textContent =
-              'Please verify your email address (or sign out and sign back in) before sending chat messages.';
-            messageErrorEl.className = 'text-xs font-medium text-[#dc2626]';
-            messageErrorEl.classList.remove('hidden');
-          }
-          return;
-        }
-
         let attachmentName = '';
-        let attachmentUrl = '';
         let attachmentWarning = '';
-
-        let attachmentContentType = '';
-        let attachmentSizeBytes = 0;
+        const messageAttachments: PortalChatAttachment[] = [];
 
         // Step 1: Isolate attachment upload so a storage error does not block sending a text message
         if (attachedFile) {
@@ -6199,29 +6133,53 @@ function initClientPortalDashboard(): void {
               'reference'
             );
             attachmentName = attachedFile.name.slice(0, 200);
-            attachmentUrl = uploaded.downloadUrl.slice(0, 2000);
-            attachmentContentType = (attachedFile.type || 'application/octet-stream').slice(0, 120);
-            attachmentSizeBytes = Math.min(52428800, Math.max(0, attachedFile.size || 0));
+            const attachmentContentType = (uploaded.contentType || 'application/octet-stream').slice(0, 120);
+            const attachmentSizeBytes = Math.min(52428800, Math.max(0, uploaded.sizeBytes || 0));
+            const safeStoragePath = uploaded.storagePath.slice(0, 500);
 
-            const fileId = generateSafeId('file');
-            await setDoc(doc(db, 'briefs', brief.id, 'files', fileId), {
-              briefId: brief.id,
-              clientUid: currentUser.uid,
-              uploadedByUid: currentUser.uid,
-              uploadedByRole: 'client',
-              category: 'reference',
+            messageAttachments.push({
               name: attachmentName,
-              sizeBytes: attachmentSizeBytes,
+              url: '',
+              storagePath: safeStoragePath,
+              bucket: uploaded.bucket,
               contentType: attachmentContentType,
-              downloadUrl: attachmentUrl,
-              storagePath: uploaded.storagePath.slice(0, 500),
-              createdAt: serverTimestamp(),
+              sizeBytes: attachmentSizeBytes,
             });
+
+            try {
+              const existingRefs = Array.isArray(brief.rawBriefData?.referenceFiles)
+                ? brief.rawBriefData.referenceFiles
+                : [];
+              const nextRefEntry = {
+                id: generateSafeId('file'),
+                briefId: brief.id,
+                clientUid: currentUser.uid,
+                uploadedByUid: currentUser.uid,
+                uploadedByRole: 'client',
+                category: 'reference',
+                name: attachmentName,
+                sizeBytes: attachmentSizeBytes,
+                contentType: attachmentContentType,
+                storagePath: safeStoragePath,
+                bucket: uploaded.bucket,
+                createdAt: new Date().toISOString(),
+              };
+              const nextBriefData = {
+                ...brief.rawBriefData,
+                referenceFiles: [...existingRefs, nextRefEntry],
+              };
+              await updateBrief(brief.id, {
+                brief_data: nextBriefData as unknown as Json,
+              });
+              brief.rawBriefData = nextBriefData;
+            } catch (metaErr) {
+              console.warn('Chat attachment metadata sync skipped:', metaErr);
+            }
           } catch (attachErr) {
             logSnapshotErrorSafely(attachErr, OperationType.CREATE, `briefs/${brief.id}/files`);
             if (!text) {
               if (messageErrorEl) {
-                messageErrorEl.textContent = describeFirebaseActionError(
+                messageErrorEl.textContent = describeSupabaseActionError(
                   attachErr,
                   'upload attachment'
                 );
@@ -6231,10 +6189,7 @@ function initClientPortalDashboard(): void {
               return;
             }
             attachmentName = '';
-            attachmentUrl = '';
-            attachmentContentType = '';
-            attachmentSizeBytes = 0;
-            attachmentWarning = `Text message sent, but attachment failed to upload: ${describeFirebaseActionError(
+            attachmentWarning = `Text message sent, but attachment failed to upload: ${describeSupabaseActionError(
               attachErr,
               'upload attachment'
             )}`;
@@ -6243,31 +6198,28 @@ function initClientPortalDashboard(): void {
 
         const senderName = (currentUser.displayName || 'Client').slice(0, 120);
         const bodyText = (text || `Attached file: ${attachmentName || 'file'}`).slice(0, 2000);
-        const orderClientEmail = resolveOrderClientEmail(brief, currentUser);
 
-        // Step 2: Primary write to /briefs/{briefId}/messages/{msgId}
-        const msgId = generateSafeId('msg');
-        const chatMsgPayload = buildNormalizedChatMessagePayload(
-          {
-            briefId: brief.id,
-            clientUid: currentUser.uid,
-            clientEmail: orderClientEmail,
-            senderUid: currentUser.uid,
-            senderName,
-            senderRole: 'client',
-            kind: 'message',
-            text: bodyText,
-            attachmentName,
-            attachmentUrl,
-            attachmentContentType,
-            attachmentSizeBytes,
-          },
-          serverTimestamp()
-        );
-        await setDoc(doc(db, 'briefs', brief.id, 'messages', msgId), {
-          ...chatMsgPayload,
-          clientEmail: orderClientEmail,
+        // Step 2: Primary insert into public.messages
+        const createdMessage = await addMessage({
+          brief_id: brief.id,
+          sender_id: currentUser.uid,
+          sender_name: senderName,
+          sender_role: 'client',
+          kind: 'message',
+          content: bodyText,
+          attachments: messageAttachments as unknown as Json,
         });
+
+        try {
+          const latestMsgs = await listMessages(brief.id);
+          reconcileMessagesList(
+            latestMsgs.length ? latestMsgs : [createdMessage],
+            brief,
+            currentUser
+          );
+        } catch (_syncErr) {
+          reconcileMessagesList([createdMessage], brief, currentUser);
+        }
 
         // Clear composer immediately after message write succeeds
         messageInput.value = '';
@@ -6288,12 +6240,17 @@ function initClientPortalDashboard(): void {
         // Step 3: Non-blocking summary & notification updates so side-effect failures never report message failure
         if (brief.status !== 'Order Completed') {
           try {
-            await updateDoc(doc(db, 'briefs', brief.id), {
-              lastUpdateSummary: `Client message: "${bodyText.slice(0, 110)}${
-                bodyText.length > 110 ? '...' : ''
-              }"`,
-              updatedAt: serverTimestamp(),
+            const summaryText = `Client message: "${bodyText.slice(0, 110)}${
+              bodyText.length > 110 ? '...' : ''
+            }"`;
+            const nextBriefData = {
+              ...brief.rawBriefData,
+              lastUpdateSummary: summaryText,
+            };
+            await updateBrief(brief.id, {
+              brief_data: nextBriefData as unknown as Json,
             });
+            brief.rawBriefData = nextBriefData;
           } catch (summaryErr) {
             console.warn('Message sent, but brief summary sync was skipped:', summaryErr);
           }
@@ -6307,7 +6264,7 @@ function initClientPortalDashboard(): void {
             actorRole: 'client',
             recipientRole: 'admin',
             recipientUid: 'studio_admin',
-            type: attachmentUrl ? 'file_upload' : 'message',
+            type: messageAttachments.length > 0 ? 'file_upload' : 'message',
             status: brief.status,
             title: brief.orderNumber,
             body: bodyText.slice(0, 140),
@@ -6318,7 +6275,7 @@ function initClientPortalDashboard(): void {
         void markBriefMessageNotificationsRead(brief.id);
       } catch (err) {
         if (messageErrorEl) {
-          messageErrorEl.textContent = describeFirebaseActionError(err, 'send message');
+          messageErrorEl.textContent = describeSupabaseActionError(err, 'send message');
           messageErrorEl.className = 'text-xs font-medium text-[#dc2626]';
           messageErrorEl.classList.remove('hidden');
         }

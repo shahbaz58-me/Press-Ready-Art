@@ -1,18 +1,34 @@
-import { User } from 'firebase/auth';
-import {
-  Firestore,
-  collection,
-  doc,
-  setDoc,
-  updateDoc,
-  query,
-  where,
-  onSnapshot,
-  serverTimestamp,
-  Timestamp,
-  Unsubscribe,
-} from 'firebase/firestore';
 import { resolveBriefOrderNumber } from './briefFormShared';
+
+export type PortalTimestamp =
+  | string
+  | Date
+  | number
+  | { toDate?: () => Date; toMillis?: () => number }
+  | null
+  | undefined;
+
+export function toTimestampMillis(ts: PortalTimestamp): number {
+  if (!ts) return 0;
+  if (typeof ts === 'string') {
+    const parsed = Date.parse(ts);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+  if (typeof ts === 'number') {
+    return Number.isFinite(ts) ? ts : 0;
+  }
+  if (ts instanceof Date) {
+    return Number.isFinite(ts.getTime()) ? ts.getTime() : 0;
+  }
+  if (typeof ts.toMillis === 'function') {
+    return ts.toMillis();
+  }
+  if (typeof ts.toDate === 'function') {
+    const d = ts.toDate();
+    return Number.isFinite(d.getTime()) ? d.getTime() : 0;
+  }
+  return 0;
+}
 
 export type BriefWorkflowStatus =
   | 'Brief Submitted'
@@ -61,7 +77,7 @@ export interface NotificationRecord {
   body: string;
   read: boolean;
   link: string;
-  createdAt: Timestamp | null;
+  createdAt: PortalTimestamp;
 }
 
 export interface NotificationVisualMeta {
