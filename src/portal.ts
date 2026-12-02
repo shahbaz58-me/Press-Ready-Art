@@ -500,12 +500,12 @@ export async function triggerGoogleSignIn(): Promise<PortalUser | null> {
   }
 }
 
-export async function triggerAppleSignIn(): Promise<PortalUser | null> {
+export async function triggerLinkedInSignIn(): Promise<PortalUser | null> {
   lastAuthNotice = null;
   try {
     const client = requireSupabase();
     const { error } = await client.auth.signInWithOAuth({
-      provider: 'apple',
+      provider: 'linkedin_oidc',
       options: {
         redirectTo: window.location.href,
       },
@@ -513,8 +513,8 @@ export async function triggerAppleSignIn(): Promise<PortalUser | null> {
     if (error) throw error;
     return currentUser;
   } catch (err) {
-    console.warn('Apple Sign-In could not complete:', err);
-    lastAuthNotice = describeSupabaseActionError(err, 'sign in with Apple');
+    console.warn('LinkedIn Sign-In could not complete:', err);
+    lastAuthNotice = describeSupabaseActionError(err, 'sign in with LinkedIn');
     return null;
   }
 }
@@ -537,9 +537,47 @@ export async function triggerMagicLinkSignIn(email: string): Promise<boolean> {
     if (error) throw error;
     return true;
   } catch (err) {
-    console.warn('Magic link sign-in error:', err);
-    lastAuthNotice = describeSupabaseActionError(err, 'send sign-in link');
+    console.warn('Magic link & code sign-in error:', err);
+    lastAuthNotice = describeSupabaseActionError(err, 'send magic link and code');
     return false;
+  }
+}
+
+export async function verifyEmailOtpCode(email: string, token: string): Promise<PortalUser | null> {
+  lastAuthNotice = null;
+  const cleanEmail = (email || '').trim().toLowerCase();
+  const cleanToken = (token || '').replace(/\s+/g, '').trim();
+  if (!cleanEmail || !cleanEmail.includes('@')) {
+    lastAuthNotice = 'Please enter the email address you requested the code for.';
+    return null;
+  }
+  if (!/^\d{6}$/.test(cleanToken)) {
+    lastAuthNotice = 'Please enter the 6-digit verification code from your email.';
+    return null;
+  }
+  try {
+    const client = requireSupabase();
+    const { data, error } = await client.auth.verifyOtp({
+      email: cleanEmail,
+      token: cleanToken,
+      type: 'email',
+    });
+    if (error) throw error;
+    if (data?.user) {
+      const mapped = mapSupabaseUser(data.user);
+      if (mapped) {
+        currentUser = mapped;
+        authReady = true;
+        renderHeaderAuthControls();
+        notifyAuthListeners();
+      }
+      return currentUser;
+    }
+    return currentUser;
+  } catch (err) {
+    console.warn('Email OTP verification error:', err);
+    lastAuthNotice = describeSupabaseActionError(err, 'verify email code');
+    return null;
   }
 }
 
@@ -549,6 +587,8 @@ export function showAuthModal(): void {
     modal.classList.remove('hidden');
     return;
   }
+
+  let pendingOtpEmail = '';
 
   modal = document.createElement('div');
   modal.id = 'studioAuthModal';
@@ -562,7 +602,7 @@ export function showAuthModal(): void {
           </div>
           <div>
             <h3 class="font-display text-lg font-bold">Sign in to Press Ready Art</h3>
-            <p class="text-xs text-[#3d5a4c]">Access your orders, briefs &amp; live chat</p>
+            <p class="text-xs text-[#3d5a4c]">Passwordless sign-in for orders, briefs &amp; live chat</p>
           </div>
         </div>
         <button type="button" id="closeStudioAuthModal" class="w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#0f3325] flex items-center justify-center cursor-pointer transition-colors" aria-label="Close">
@@ -570,45 +610,67 @@ export function showAuthModal(): void {
         </button>
       </div>
 
+      <!-- (1) Top: Passwordless Email Login ('Send Magic Link & Code') + Inline 6-digit OTP -->
       <div class="space-y-3">
-        <button type="button" id="modalGoogleSignInBtn" class="w-full py-3.5 px-5 rounded-2xl bg-white hover:bg-[#f3faf6] border border-[#b9d7c7] hover:border-[#17b978] text-sm font-semibold text-[#0f3325] flex items-center justify-center gap-3 transition-colors cursor-pointer shadow-xs focus-visible:outline-2 focus-visible:outline-[#17b978]">
+        <form id="modalMagicLinkForm" class="space-y-2.5">
+          <div>
+            <label for="modalMagicLinkEmail" class="block text-xs font-semibold text-[#0f3325] mb-1.5">Email address</label>
+            <div class="relative">
+              <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-[#567365] text-xs pointer-events-none" aria-hidden="true"></i>
+              <input type="email" id="modalMagicLinkEmail" required autocomplete="email" placeholder="name@company.com" class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white border border-[#b9d7c7] text-[#0f3325] text-xs sm:text-sm placeholder-[#8caaa0] focus:outline-none focus:border-[#17b978] transition-colors" />
+            </div>
+          </div>
+          <button type="submit" id="modalMagicLinkSubmitBtn" class="w-full py-3 px-4 rounded-xl btn-emerald-gradient text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-[#17b978]">
+            <i class="fa-solid fa-paper-plane text-[11px]" aria-hidden="true"></i>
+            <span>Send Magic Link &amp; Code</span>
+          </button>
+        </form>
+
+        <div id="modalMagicLinkSuccess" class="hidden p-4 rounded-2xl bg-[#eefaf3] border border-[#a7dfc0] text-xs text-[#095d39] space-y-3" role="status">
+          <div class="space-y-1">
+            <p class="font-semibold flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-[#17b978]" aria-hidden="true"></i><span>Magic link &amp; 6-digit code sent!</span></p>
+            <p class="text-[#3d5a4c] leading-relaxed">Click the link sent to <strong id="modalOtpEmailTarget" class="text-[#0f3325]"></strong> or enter the 6-digit code below:</p>
+          </div>
+          <form id="modalOtpVerifyForm" class="space-y-2">
+            <div>
+              <label for="modalOtpCodeInput" class="sr-only">6-digit verification code</label>
+              <input type="text" id="modalOtpCodeInput" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required placeholder="Enter 6-digit code" class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#b9d7c7] text-center font-mono tracking-[0.35em] text-sm font-bold text-[#0f3325] placeholder-[#8caaa0] placeholder:tracking-normal placeholder:font-sans placeholder:font-normal focus:outline-none focus:border-[#17b978] transition-colors" />
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="submit" id="modalOtpVerifyBtn" class="flex-1 py-2.5 px-4 rounded-xl btn-emerald-gradient text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-[#17b978]">
+                <i class="fa-solid fa-shield-check text-[11px]" aria-hidden="true"></i>
+                <span>Verify Code</span>
+              </button>
+              <button type="button" id="modalOtpResetBtn" class="px-3 py-2.5 rounded-xl bg-white hover:bg-[#f3faf6] border border-[#b9d7c7] text-xs font-medium text-[#3d5a4c] cursor-pointer transition-colors">
+                Resend
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- (2) Divider: 'OR CONTINUE WITH' -->
+      <div class="relative py-1 text-center">
+        <div class="absolute inset-0 flex items-center" aria-hidden="true">
+          <div class="w-full border-t border-[#d4e6dc]"></div>
+        </div>
+        <span class="relative bg-white px-3 text-[11px] text-[#567365] font-semibold uppercase tracking-wider">OR CONTINUE WITH</span>
+      </div>
+
+      <!-- (3) Below: Google & LinkedIn OAuth -->
+      <div class="space-y-2.5">
+        <button type="button" id="modalGoogleSignInBtn" class="w-full py-3 px-5 rounded-2xl bg-white hover:bg-[#f3faf6] border border-[#b9d7c7] hover:border-[#17b978] text-sm font-semibold text-[#0f3325] flex items-center justify-center gap-3 transition-colors cursor-pointer shadow-xs focus-visible:outline-2 focus-visible:outline-[#17b978]">
           <i class="fa-brands fa-google text-[#0b7a4b] text-base" aria-hidden="true"></i>
           <span>Continue with Google</span>
         </button>
 
-        <!-- Temporarily hidden until Apple Developer credentials are added -->
-        <button type="button" id="modalAppleSignInBtn" class="hidden" aria-hidden="true" tabindex="-1">
-          <span>Continue with Apple</span>
+        <button type="button" id="modalLinkedInSignInBtn" class="w-full py-3 px-5 rounded-2xl bg-white hover:bg-[#f3faf6] border border-[#b9d7c7] hover:border-[#17b978] text-sm font-semibold text-[#0f3325] flex items-center justify-center gap-3 transition-colors cursor-pointer shadow-xs focus-visible:outline-2 focus-visible:outline-[#17b978]">
+          <i class="fa-brands fa-linkedin text-[#0a66c2] text-base" aria-hidden="true"></i>
+          <span>Continue with LinkedIn</span>
         </button>
-
-        <div class="relative py-1 text-center">
-          <div class="absolute inset-0 flex items-center" aria-hidden="true">
-            <div class="w-full border-t border-[#d4e6dc]"></div>
-          </div>
-          <span class="relative bg-white px-3 text-[11px] text-[#567365] font-semibold uppercase tracking-wider">or sign in with email</span>
-        </div>
-
-        <form id="modalMagicLinkForm" class="space-y-2.5">
-          <div>
-            <label for="modalMagicLinkEmail" class="sr-only">Email address</label>
-            <div class="relative">
-              <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-[#567365] text-xs pointer-events-none" aria-hidden="true"></i>
-              <input type="email" id="modalMagicLinkEmail" required placeholder="name@company.com" class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white border border-[#b9d7c7] text-[#0f3325] text-xs sm:text-sm placeholder-[#8caaa0] focus:outline-none focus:border-[#17b978] transition-colors" />
-            </div>
-          </div>
-          <button type="submit" id="modalMagicLinkSubmitBtn" class="w-full py-2.5 px-4 rounded-xl btn-emerald-gradient text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-[#17b978]">
-            <i class="fa-solid fa-paper-plane text-[11px]" aria-hidden="true"></i>
-            <span>Send Magic Link</span>
-          </button>
-        </form>
       </div>
 
-      <div id="modalMagicLinkSuccess" class="hidden p-3.5 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] text-xs text-[#095d39] space-y-1 text-center" role="status">
-        <p class="font-semibold flex items-center justify-center gap-1.5"><i class="fa-solid fa-circle-check text-[#17b978]" aria-hidden="true"></i><span>Magic link sent!</span></p>
-        <p class="text-[#3d5a4c]">Check your inbox and click the sign-in link to open your order workspace.</p>
-      </div>
-
-      <p id="studioAuthModalNotice" class="hidden text-xs text-center text-[#991b1b] bg-[#fef2f2] border border-[#fecaca] rounded-xl px-3 py-2"></p>
+      <p id="studioAuthModalNotice" class="hidden text-xs text-center text-[#991b1b] bg-[#fef2f2] border border-[#fecaca] rounded-xl px-3 py-2" role="alert"></p>
 
       <p class="text-xs text-center text-[#567365] leading-relaxed">
         By continuing, you agree to our <a href="/privacy-policy" class="text-[#0b7a4b] hover:underline font-medium">Privacy Policy</a> and <a href="/terms-of-service" class="text-[#0b7a4b] hover:underline font-medium">Terms of Service</a>.
@@ -618,12 +680,17 @@ export function showAuthModal(): void {
   document.body.appendChild(modal);
 
   const closeBtn = modal.querySelector('#closeStudioAuthModal');
-  const googleBtn = modal.querySelector('#modalGoogleSignInBtn') as HTMLButtonElement | null;
-  const appleBtn = modal.querySelector('#modalAppleSignInBtn') as HTMLButtonElement | null;
   const magicLinkForm = modal.querySelector('#modalMagicLinkForm') as HTMLFormElement | null;
   const magicLinkEmail = modal.querySelector('#modalMagicLinkEmail') as HTMLInputElement | null;
   const magicLinkSubmitBtn = modal.querySelector('#modalMagicLinkSubmitBtn') as HTMLButtonElement | null;
   const magicLinkSuccess = modal.querySelector('#modalMagicLinkSuccess') as HTMLElement | null;
+  const otpEmailTarget = modal.querySelector('#modalOtpEmailTarget') as HTMLElement | null;
+  const otpVerifyForm = modal.querySelector('#modalOtpVerifyForm') as HTMLFormElement | null;
+  const otpCodeInput = modal.querySelector('#modalOtpCodeInput') as HTMLInputElement | null;
+  const otpVerifyBtn = modal.querySelector('#modalOtpVerifyBtn') as HTMLButtonElement | null;
+  const otpResetBtn = modal.querySelector('#modalOtpResetBtn') as HTMLButtonElement | null;
+  const googleBtn = modal.querySelector('#modalGoogleSignInBtn') as HTMLButtonElement | null;
+  const linkedInBtn = modal.querySelector('#modalLinkedInSignInBtn') as HTMLButtonElement | null;
   const noticeEl = modal.querySelector('#studioAuthModalNotice');
 
   const closeModal = () => {
@@ -635,6 +702,68 @@ export function showAuthModal(): void {
     if (e.target === modal) closeModal();
   });
 
+  magicLinkForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!magicLinkEmail || !magicLinkEmail.value.trim()) return;
+    if (noticeEl) noticeEl.classList.add('hidden');
+    if (magicLinkSubmitBtn) magicLinkSubmitBtn.disabled = true;
+
+    const cleanEmail = magicLinkEmail.value.trim().toLowerCase();
+    const ok = await triggerMagicLinkSignIn(cleanEmail);
+    if (magicLinkSubmitBtn) magicLinkSubmitBtn.disabled = false;
+
+    if (ok) {
+      pendingOtpEmail = cleanEmail;
+      if (otpEmailTarget) otpEmailTarget.textContent = cleanEmail;
+      if (magicLinkSuccess) magicLinkSuccess.classList.remove('hidden');
+      if (otpCodeInput) {
+        otpCodeInput.value = '';
+        otpCodeInput.focus();
+      }
+    } else if (lastAuthNotice && noticeEl) {
+      noticeEl.textContent = lastAuthNotice;
+      noticeEl.classList.remove('hidden');
+    }
+  });
+
+  otpResetBtn?.addEventListener('click', async () => {
+    const emailToUse = (magicLinkEmail?.value.trim() || pendingOtpEmail).toLowerCase();
+    if (!emailToUse) return;
+    if (noticeEl) noticeEl.classList.add('hidden');
+    otpResetBtn.disabled = true;
+    const ok = await triggerMagicLinkSignIn(emailToUse);
+    otpResetBtn.disabled = false;
+    if (ok) {
+      pendingOtpEmail = emailToUse;
+      if (otpEmailTarget) otpEmailTarget.textContent = emailToUse;
+      if (otpCodeInput) {
+        otpCodeInput.value = '';
+        otpCodeInput.focus();
+      }
+    } else if (lastAuthNotice && noticeEl) {
+      noticeEl.textContent = lastAuthNotice;
+      noticeEl.classList.remove('hidden');
+    }
+  });
+
+  otpVerifyForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const emailToUse = (magicLinkEmail?.value.trim() || pendingOtpEmail).toLowerCase();
+    const code = otpCodeInput?.value.trim() || '';
+    if (noticeEl) noticeEl.classList.add('hidden');
+    if (otpVerifyBtn) otpVerifyBtn.disabled = true;
+
+    const user = await verifyEmailOtpCode(emailToUse, code);
+    if (otpVerifyBtn) otpVerifyBtn.disabled = false;
+
+    if (lastAuthNotice && noticeEl) {
+      noticeEl.textContent = lastAuthNotice;
+      noticeEl.classList.remove('hidden');
+    } else if (user) {
+      closeModal();
+    }
+  });
+
   googleBtn?.addEventListener('click', async () => {
     googleBtn.disabled = true;
     const user = await triggerGoogleSignIn();
@@ -644,40 +773,18 @@ export function showAuthModal(): void {
       noticeEl.classList.remove('hidden');
     } else if (user) {
       closeModal();
-      window.location.assign('brief.html');
     }
   });
 
-  appleBtn?.addEventListener('click', async () => {
-    appleBtn.disabled = true;
-    const user = await triggerAppleSignIn();
-    appleBtn.disabled = false;
+  linkedInBtn?.addEventListener('click', async () => {
+    linkedInBtn.disabled = true;
+    const user = await triggerLinkedInSignIn();
+    linkedInBtn.disabled = false;
     if (lastAuthNotice && noticeEl) {
       noticeEl.textContent = lastAuthNotice;
       noticeEl.classList.remove('hidden');
     } else if (user) {
       closeModal();
-      window.location.assign('brief.html');
-    }
-  });
-
-  magicLinkForm?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!magicLinkEmail || !magicLinkEmail.value.trim()) return;
-    if (noticeEl) noticeEl.classList.add('hidden');
-    if (magicLinkSuccess) magicLinkSuccess.classList.add('hidden');
-    if (magicLinkSubmitBtn) magicLinkSubmitBtn.disabled = true;
-
-    const ok = await triggerMagicLinkSignIn(magicLinkEmail.value.trim());
-    if (magicLinkSubmitBtn) magicLinkSubmitBtn.disabled = false;
-
-    if (ok) {
-      if (magicLinkSuccess) magicLinkSuccess.classList.remove('hidden');
-      if (noticeEl) noticeEl.classList.add('hidden');
-      magicLinkEmail.value = '';
-    } else if (lastAuthNotice && noticeEl) {
-      noticeEl.textContent = lastAuthNotice;
-      noticeEl.classList.remove('hidden');
     }
   });
 }
@@ -1808,34 +1915,46 @@ function initBriefSubmissionForm(): void {
         'mb-5 p-4 rounded-2xl bg-[#eefaf3] border border-[#8ccaa9] flex flex-col sm:flex-row sm:items-center justify-between gap-3';
       const infoDiv = document.createElement('div');
       infoDiv.innerHTML = `
-        <p class="text-xs font-semibold text-[#0f3325]">Sign in with Google or Email required to submit a brief</p>
+        <p class="text-xs font-semibold text-[#0f3325]">Sign in required to submit a brief</p>
         <p class="text-[11px] text-[#3d5a4c] mt-0.5">Your brief, reference files, live status, and studio conversation will be attached securely to your account.</p>
       `;
       const btnGroup = document.createElement('div');
       btnGroup.className = 'flex items-center gap-2 shrink-0 flex-wrap';
 
+      const emailBtn = document.createElement('button');
+      emailBtn.type = 'button';
+      emailBtn.className =
+        'px-4 py-2.5 rounded-full btn-emerald-gradient text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978]';
+      emailBtn.innerHTML = '<i class="fa-regular fa-envelope"></i><span>Email &amp; Code</span>';
+      emailBtn.addEventListener('click', () => {
+        showAuthModal();
+      });
+
       const googleBtn = document.createElement('button');
       googleBtn.type = 'button';
       googleBtn.className =
-        'px-4 py-2.5 rounded-full btn-emerald-gradient text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978]';
-      googleBtn.innerHTML = '<i class="fa-brands fa-google"></i><span>Google</span>';
+        'px-4 py-2.5 rounded-full bg-white hover:bg-[#f4fbf7] border border-[#b9d7c7] hover:border-[#17b978] text-[#0f3325] text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]';
+      googleBtn.innerHTML = '<i class="fa-brands fa-google text-[#0b7a4b]"></i><span>Google</span>';
       googleBtn.addEventListener('click', async () => {
         googleBtn.disabled = true;
         await triggerGoogleSignIn();
         googleBtn.disabled = false;
       });
 
-      const emailBtn = document.createElement('button');
-      emailBtn.type = 'button';
-      emailBtn.className =
-        'px-4 py-2.5 rounded-full bg-white hover:bg-[#f4fbf7] border border-[#b9d7c7] hover:border-[#17b978] text-[#0f3325] text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors';
-      emailBtn.innerHTML = '<i class="fa-regular fa-envelope"></i><span>Email / Magic Link</span>';
-      emailBtn.addEventListener('click', () => {
-        showAuthModal();
+      const linkedInBtn = document.createElement('button');
+      linkedInBtn.type = 'button';
+      linkedInBtn.className =
+        'px-4 py-2.5 rounded-full bg-white hover:bg-[#f4fbf7] border border-[#b9d7c7] hover:border-[#17b978] text-[#0f3325] text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]';
+      linkedInBtn.innerHTML = '<i class="fa-brands fa-linkedin text-[#0a66c2]"></i><span>LinkedIn</span>';
+      linkedInBtn.addEventListener('click', async () => {
+        linkedInBtn.disabled = true;
+        await triggerLinkedInSignIn();
+        linkedInBtn.disabled = false;
       });
 
-      btnGroup.appendChild(googleBtn);
       btnGroup.appendChild(emailBtn);
+      btnGroup.appendChild(googleBtn);
+      btnGroup.appendChild(linkedInBtn);
 
       authGateBanner.appendChild(infoDiv);
       authGateBanner.appendChild(btnGroup);
@@ -1843,7 +1962,7 @@ function initBriefSubmissionForm(): void {
       authGateBanner.className =
         'mb-5 p-4 rounded-2xl bg-[#fffaf0] border border-[#ead7a8] text-xs text-[#513b0b] space-y-1';
       authGateBanner.innerHTML =
-        '<p class="font-semibold">Verified email required before submitting a brief</p><p class="text-[11px] text-[#6d5a2d]">Please sign in with a verified Google account or Email magic link matching your email address.</p>';
+        '<p class="font-semibold">Verified email required before submitting a brief</p><p class="text-[11px] text-[#6d5a2d]">Please sign in with a verified Email code/magic link, Google, or LinkedIn account matching your email address.</p>';
     } else {
       authGateBanner.className =
         'mb-5 px-4 py-3 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] flex flex-wrap items-center justify-between gap-2 text-xs';
@@ -2153,7 +2272,7 @@ function initBriefSubmissionForm(): void {
           'mb-6 p-4 rounded-2xl text-xs font-medium bg-[#eefaf3] text-[#0f3325] border border-[#2cd48b] flex items-center gap-2.5';
         feedback.textContent = currentUser
           ? 'A verified email account is required to submit a project brief.'
-          : 'Please sign in with Google or Email / Magic Link to submit your project brief.';
+          : 'Please sign in with Email, Google, or LinkedIn to submit your project brief.';
       }
       return;
     }
@@ -2422,7 +2541,7 @@ function initClientPortalDashboard(): void {
   const authPromptSection = document.getElementById('portalAuthRequiredSection');
   const authVerificationNotice = document.getElementById('portalAuthVerificationNotice');
   const portalGoogleSignInBtn = document.getElementById('portalGoogleSignInBtn');
-  const portalAppleSignInBtn = document.getElementById('portalAppleSignInBtn');
+  const portalLinkedInSignInBtn = document.getElementById('portalLinkedInSignInBtn');
   const workspaceSection = document.getElementById('portalWorkspaceSection');
   const statusFilterSelect = document.getElementById(
     'portalStatusFilter'
@@ -2668,9 +2787,9 @@ function initClientPortalDashboard(): void {
       await triggerGoogleSignIn();
     });
   }
-  if (portalAppleSignInBtn) {
-    portalAppleSignInBtn.addEventListener('click', async () => {
-      await triggerAppleSignIn();
+  if (portalLinkedInSignInBtn) {
+    portalLinkedInSignInBtn.addEventListener('click', async () => {
+      await triggerLinkedInSignIn();
     });
   }
 

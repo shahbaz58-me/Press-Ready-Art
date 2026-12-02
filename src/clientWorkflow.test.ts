@@ -503,7 +503,7 @@ test('brief.html Payment Pending UI has single payment status badge, concise ins
   assert.equal(briefHtml.includes('detailBriefPaymentStatusText'), false);
 
   assert.match(briefHtml, /id="portalGoogleSignInBtn"/);
-  assert.match(briefHtml, /id="portalAppleSignInBtn"/);
+  assert.match(briefHtml, /id="portalLinkedInSignInBtn"/);
   assert.match(briefHtml, /id="clientPayNowBtn"/);
   assert.match(briefHtml, /id="clientPaymentOrderMeta"/);
   assert.match(briefHtml, /id="clientPaymentPanelStatusLabel"/);
@@ -1105,7 +1105,7 @@ test('evaluateFinalFilesAccess and server /api/health enforce gating rules, SSRF
   }
 });
 
-test('client interface enforces Google/Email login with Apple hidden, legal pages & footer links, zero admin links, and client scope', () => {
+test('client interface enforces Email OTP + Google + LinkedIn modal order, removes Apple & password fields, preserves legal pages & client scope', () => {
   const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
   const briefHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'brief.html'), 'utf8');
   const privacyPolicyHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'privacy-policy.html'), 'utf8');
@@ -1153,15 +1153,22 @@ test('client interface enforces Google/Email login with Apple hidden, legal page
     assert.match(content, /href="\/terms-of-service"/, `Missing /terms-of-service link in ${name}`);
   }
 
-  // Continue with Google & Email/Magic Link active; Continue with Apple temporarily hidden
-  assert.match(portalSrc, /signInWithOAuth\(\{\s*provider:\s*'google'/);
+  // Exact Login/Signup modal order: (1) Top Email + 6-digit OTP -> (2) OR CONTINUE WITH -> (3) Google & LinkedIn; Zero Apple or password fields
   assert.match(portalSrc, /signInWithOtp\(/);
+  assert.match(portalSrc, /verifyOtp\(\{\s*email:\s*cleanEmail,\s*token:\s*cleanToken,\s*type:\s*'email'/);
+  assert.match(portalSrc, /signInWithOAuth\(\{\s*provider:\s*'google'/);
+  assert.match(portalSrc, /signInWithOAuth\(\{\s*provider:\s*'linkedin_oidc'/);
+
+  assert.match(
+    portalSrc,
+    /id="modalMagicLinkForm"[\s\S]*?Send Magic Link &amp; Code[\s\S]*?id="modalOtpVerifyForm"[\s\S]*?id="modalOtpCodeInput"[\s\S]*?OR CONTINUE WITH[\s\S]*?id="modalGoogleSignInBtn"[\s\S]*?Continue with Google[\s\S]*?id="modalLinkedInSignInBtn"[\s\S]*?Continue with LinkedIn/
+  );
   assert.match(briefHtml, /id="portalGoogleSignInBtn"[\s\S]*?Continue with Google/);
-  assert.match(briefHtml, /Email \/ Magic Link/);
-  assert.match(briefHtml, /id="portalAppleSignInBtn"[^>]*class="hidden"/);
-  assert.match(portalSrc, /id="modalGoogleSignInBtn"[\s\S]*?Continue with Google/);
-  assert.match(portalSrc, /id="modalMagicLinkForm"/);
-  assert.match(portalSrc, /id="modalAppleSignInBtn"[^>]*class="hidden"/);
+  assert.match(briefHtml, /id="portalLinkedInSignInBtn"[\s\S]*?Continue with LinkedIn/);
+
+  assert.equal(/triggerAppleSignIn|modalAppleSignInBtn|portalAppleSignInBtn|provider:\s*'apple'/i.test(portalSrc), false);
+  assert.equal(/portalAppleSignInBtn|Continue with Apple/i.test(briefHtml), false);
+  assert.equal(/type=["']password["']/i.test(portalSrc + briefHtml + indexHtml), false);
 
   // Client Scope: only view own orders, submit new briefs, send messages in order chat, request revisions, accept delivery
   assert.match(portalSrc, /subscribeClientBriefs\(/);
