@@ -13,7 +13,7 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_a-_vh2tKHtGhP6qY2Wh0BA_R7_KV297
  * user's JWT. Remove only the publishable-key bearer value and preserve real
  * user access tokens.
  */
-const supabaseFetch: typeof fetch = async (input, init = {}) => {
+const supabaseFetch: typeof fetch = async (input, init: RequestInit = {}) => {
   const requestHeaders =
     typeof Request !== 'undefined' && input instanceof Request ? input.headers : undefined;
   const headers = new Headers(init.headers ?? requestHeaders ?? {});
