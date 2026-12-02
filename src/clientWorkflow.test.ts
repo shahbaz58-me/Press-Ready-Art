@@ -1161,7 +1161,7 @@ test('client interface enforces Email OTP + Google + LinkedIn modal order, remov
 
   assert.match(
     portalSrc,
-    /id="modalEmailOtpForm"[\\s\\S]*?Send 6-Digit OTP[\\s\\S]*?id="modalOtpVerifyForm"[\s\S]*?id="modalOtpCodeInput"[\s\S]*?OR CONTINUE WITH[\s\S]*?id="modalGoogleSignInBtn"[\s\S]*?Continue with Google[\s\S]*?id="modalLinkedInSignInBtn"[\s\S]*?Continue with LinkedIn/
+    /id="modalEmailOtpForm"[\s\S]*?Send 6-Digit OTP[\s\S]*?id="modalOtpVerifyForm"[\s\S]*?id="modalOtpCodeInput"[\s\S]*?OR CONTINUE WITH[\s\S]*?id="modalGoogleSignInBtn"[\s\S]*?Continue with Google[\s\S]*?id="modalLinkedInSignInBtn"[\s\S]*?Continue with LinkedIn/
   );
   assert.match(briefHtml, /id="portalGoogleSignInBtn"[\s\S]*?Continue with Google/);
   assert.equal(/Magic Link|magic link/i.test(portalSrc), false, 'Email login UI must be OTP-only');
