@@ -3,6 +3,7 @@ name: Supabase migration branch checks
 on:
   push:
     branches:
+      - Client-Panel
       - migration/supabase-phase1
   pull_request:
     branches:
