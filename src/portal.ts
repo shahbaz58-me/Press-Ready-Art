@@ -25,7 +25,6 @@ import {
   subscribeDeliverables,
   subscribeMessages,
   subscribeNotifications,
-  updateBrief,
   type SupabaseBrief,
 } from './supabaseWorkflow';
 import {
