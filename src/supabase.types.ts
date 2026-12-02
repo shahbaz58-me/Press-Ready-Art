@@ -335,6 +335,11 @@ export type Database = {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       client_request_revision: { Args: { p_brief_id: string; p_note: string }; Returns: Database['public']['Tables']['briefs']['Row'] }
       client_accept_delivery: { Args: { p_brief_id: string }; Returns: Database['public']['Tables']['briefs']['Row'] }
+      client_add_reference_files: { Args: { p_brief_id: string; p_files: Json }; Returns: Database['public']['Tables']['briefs']['Row'] }
+      client_update_brief_details: { Args: { p_brief_id: string; p_title: string; p_description: string; p_service_category: string; p_number_of_items: number; p_artwork_complexity: string; p_print_method: string; p_specs: string }; Returns: Database['public']['Tables']['briefs']['Row'] }
+      client_archive_brief: { Args: { p_brief_id: string }; Returns: Database['public']['Tables']['briefs']['Row'] }
+      client_submit_review: { Args: { p_brief_id: string; p_rating: number; p_headline: string; p_comment: string }; Returns: Database['public']['Tables']['briefs']['Row'] }
+      client_log_order_event: { Args: { p_brief_id: string; p_action: string; p_details: Json }; Returns: Database['public']['Tables']['order_events']['Row'] }
     }
     Enums: {
       [_ in never]: never
