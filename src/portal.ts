@@ -519,7 +519,7 @@ export async function triggerLinkedInSignIn(): Promise<PortalUser | null> {
   }
 }
 
-export async function triggerMagicLinkSignIn(email: string): Promise<boolean> {
+export async function sendEmailOtp(email: string): Promise<boolean> {
   lastAuthNotice = null;
   const cleanEmail = (email || '').trim().toLowerCase();
   if (!cleanEmail || !cleanEmail.includes('@')) {
@@ -537,7 +537,7 @@ export async function triggerMagicLinkSignIn(email: string): Promise<boolean> {
     if (error) throw error;
     return true;
   } catch (err) {
-    console.warn('Magic link & code sign-in error:', err);
+    console.warn('email OTP sign-in error:', err);
     lastAuthNotice = describeSupabaseActionError(err, 'send magic link and code');
     return false;
   }
@@ -622,27 +622,27 @@ export function showAuthModal(): void {
           </div>
           <button type="submit" id="modalMagicLinkSubmitBtn" class="w-full py-3 px-4 rounded-xl btn-emerald-gradient text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-[#17b978]">
             <i class="fa-solid fa-paper-plane text-[11px]" aria-hidden="true"></i>
-            <span>Send Magic Link &amp; Code</span>
+            <span>Send 6-Digit OTP</span>
           </button>
         </form>
 
         <div id="modalMagicLinkSuccess" class="hidden p-4 rounded-2xl bg-[#eefaf3] border border-[#a7dfc0] text-xs text-[#095d39] space-y-3" role="status">
           <div class="space-y-1">
-            <p class="font-semibold flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-[#17b978]" aria-hidden="true"></i><span>Magic link &amp; 6-digit code sent!</span></p>
-            <p class="text-[#3d5a4c] leading-relaxed">Click the link sent to <strong id="modalOtpEmailTarget" class="text-[#0f3325]"></strong> or enter the 6-digit code below:</p>
+            <p class="font-semibold flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-[#17b978]" aria-hidden="true"></i><span>6-digit OTP sent!</span></p>
+            <p class="text-[#3d5a4c] leading-relaxed">Enter the 6-digit OTP sent to <strong id="modalOtpEmailTarget" class="text-[#0f3325]"></strong> below:</p>
           </div>
           <form id="modalOtpVerifyForm" class="space-y-2">
             <div>
               <label for="modalOtpCodeInput" class="sr-only">6-digit verification code</label>
-              <input type="text" id="modalOtpCodeInput" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required placeholder="Enter 6-digit code" class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#b9d7c7] text-center font-mono tracking-[0.35em] text-sm font-bold text-[#0f3325] placeholder-[#8caaa0] placeholder:tracking-normal placeholder:font-sans placeholder:font-normal focus:outline-none focus:border-[#17b978] transition-colors" />
+              <input type="text" id="modalOtpCodeInput" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required placeholder="Enter 6-digit OTP" class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#b9d7c7] text-center font-mono tracking-[0.35em] text-sm font-bold text-[#0f3325] placeholder-[#8caaa0] placeholder:tracking-normal placeholder:font-sans placeholder:font-normal focus:outline-none focus:border-[#17b978] transition-colors" />
             </div>
             <div class="flex items-center gap-2">
               <button type="submit" id="modalOtpVerifyBtn" class="flex-1 py-2.5 px-4 rounded-xl btn-emerald-gradient text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-[#17b978]">
                 <i class="fa-solid fa-shield-check text-[11px]" aria-hidden="true"></i>
-                <span>Verify Code</span>
+                <span>Verify OTP</span>
               </button>
               <button type="button" id="modalOtpResetBtn" class="px-3 py-2.5 rounded-xl bg-white hover:bg-[#f3faf6] border border-[#b9d7c7] text-xs font-medium text-[#3d5a4c] cursor-pointer transition-colors">
-                Resend
+                Resend OTP
               </button>
             </div>
           </form>
@@ -709,7 +709,7 @@ export function showAuthModal(): void {
     if (magicLinkSubmitBtn) magicLinkSubmitBtn.disabled = true;
 
     const cleanEmail = magicLinkEmail.value.trim().toLowerCase();
-    const ok = await triggerMagicLinkSignIn(cleanEmail);
+    const ok = await sendEmailOtp(cleanEmail);
     if (magicLinkSubmitBtn) magicLinkSubmitBtn.disabled = false;
 
     if (ok) {
@@ -731,7 +731,7 @@ export function showAuthModal(): void {
     if (!emailToUse) return;
     if (noticeEl) noticeEl.classList.add('hidden');
     otpResetBtn.disabled = true;
-    const ok = await triggerMagicLinkSignIn(emailToUse);
+    const ok = await sendEmailOtp(emailToUse);
     otpResetBtn.disabled = false;
     if (ok) {
       pendingOtpEmail = emailToUse;
