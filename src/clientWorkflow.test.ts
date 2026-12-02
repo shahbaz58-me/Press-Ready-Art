@@ -800,7 +800,7 @@ test('Studio Chat decouples attachments from text sends, reconciles immediately 
   const adminSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/admin.ts'), 'utf8');
 
   assert.match(portalSrc, /describeSupabaseActionError\(err,\s*'send message'\)/);
-  assert.match(portalSrc, /console\.warn\('Message sent, but brief summary sync was skipped:'/);
+  assert.match(portalSrc, /console\\.warn\\('Message sent, but notification could not be dispatched:'/);
   assert.match(portalSrc, /const latestMsgs = await listMessages\(brief\.id\);\s*reconcileMessagesList\(/);
 
   assert.match(adminHtml, /id="adminMessageAttachment"/);
