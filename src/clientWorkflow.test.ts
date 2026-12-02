@@ -1133,6 +1133,7 @@ test('client interface enforces Email OTP + Google + LinkedIn modal order, remov
   assert.match(serverSrc, /\/terms-of-service/);
   assert.match(viteConfigSrc, /privacy-policy\.html/);
   assert.match(viteConfigSrc, /terms-of-service\.html/);
+  assert.doesNotMatch(viteConfigSrc, /admin:\s*path\.resolve\(__dirname,\s*['"]admin\.html['"]\)/);
 
   assert.match(privacyPolicyHtml, /txrespect6@gmail\.com/);
   assert.match(privacyPolicyHtml, /Payoneer/i);
