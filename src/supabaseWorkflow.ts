@@ -68,8 +68,77 @@ export function subscribeMessages(briefId: string, callback: (rows: Tables<'mess
 }
 
 export async function insertOrderEvent(input: TablesInsert<'order_events'>) {
-  const { error } = await requireSupabase().from('order_events').insert(input);
+  if (!input.brief_id || input.actor_role !== 'client') {
+    throw new Error('Client activity event requires an owned brief and client actor.');
+  }
+  const { data, error } = await requireSupabase().rpc('client_log_order_event', {
+    p_brief_id: input.brief_id,
+    p_action: input.action,
+    p_details: (input.details ?? {}) as Json,
+  });
   if (error) throw error;
+  return data;
+}
+
+export async function addClientReferenceFiles(
+  briefId: string,
+  files: Array<Record<string, unknown>>
+) {
+  if (!files.length) return null;
+  const { data, error } = await requireSupabase().rpc('client_add_reference_files', {
+    p_brief_id: briefId,
+    p_files: files as unknown as Json,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function updateClientBriefDetails(input: {
+  briefId: string;
+  title: string;
+  description: string;
+  serviceCategory: string;
+  numberOfItems: number;
+  artworkComplexity: string;
+  printMethod: string;
+  specs: string;
+}) {
+  const { data, error } = await requireSupabase().rpc('client_update_brief_details', {
+    p_brief_id: input.briefId,
+    p_title: input.title,
+    p_description: input.description,
+    p_service_category: input.serviceCategory,
+    p_number_of_items: input.numberOfItems,
+    p_artwork_complexity: input.artworkComplexity,
+    p_print_method: input.printMethod,
+    p_specs: input.specs,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function archiveClientBrief(briefId: string) {
+  const { data, error } = await requireSupabase().rpc('client_archive_brief', {
+    p_brief_id: briefId,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function submitClientReview(input: {
+  briefId: string;
+  rating: number;
+  headline: string;
+  comment: string;
+}) {
+  const { data, error } = await requireSupabase().rpc('client_submit_review', {
+    p_brief_id: input.briefId,
+    p_rating: input.rating,
+    p_headline: input.headline,
+    p_comment: input.comment,
+  });
+  if (error) throw error;
+  return data;
 }
 
 export async function importLegacyBrief(id: string, clientId: string, clientEmail: string, clientName: string, legacy: Record<string, unknown>) {
