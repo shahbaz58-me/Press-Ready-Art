@@ -1,33 +1,37 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './supabase.types';
 
-// Production project credentials. The publishable key is intentionally public;
-// it must be sent in the apikey header, not treated as a user JWT.
+// The production Auth gateway currently rejects this project's sb_publishable_
+// key with UNAUTHORIZED_INVALID_API_KEY (bad_length). Use its active legacy
+// anon JWT for the production project. This is a public anon key, not service_role.
 const DEFAULT_SUPABASE_URL = 'https://gjafmjbsnkkoofxhybky.supabase.co';
-const DEFAULT_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_a-_vh2tKHtGhP6qY2Wh0BA_R7_KV297';
+const DEFAULT_SUPABASE_ANON_KEY =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdqYWZtamJzbmtrb29meGh5Ymt5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMjczMjgsImV4cCI6MjExMTcwMzMyOH0.PCGIqdRXkyy85nAjLCBy1RKQ371fs2Nap-d24wLQPNg';
+
 const clientEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
-const SUPABASE_URL = clientEnv.VITE_SUPABASE_URL?.trim() || DEFAULT_SUPABASE_URL;
-const SUPABASE_PUBLISHABLE_KEY =
-  clientEnv.VITE_SUPABASE_ANON_KEY?.trim() || DEFAULT_SUPABASE_PUBLISHABLE_KEY;
+const configuredUrl = clientEnv.VITE_SUPABASE_URL?.trim();
+const SUPABASE_URL = configuredUrl || DEFAULT_SUPABASE_URL;
+const configuredAnonKey = clientEnv.VITE_SUPABASE_ANON_KEY?.trim();
+const isUnsupportedBrowserKey =
+  configuredAnonKey?.startsWith('sb_publishable_') ||
+  configuredAnonKey?.startsWith('sb_secret_');
 
-/**
- * Supabase JS currently attaches the publishable key as both apikey and a
- * compatibility Authorization header. New Supabase API-key handling expects
- * publishable keys in apikey; Authorization is reserved for the signed-in
- * user's JWT. Remove only the publishable-key bearer value and preserve real
- * user access tokens.
- */
-const supabaseFetch: typeof fetch = async (input, init: RequestInit = {}) => {
-  const requestHeaders =
-    typeof Request !== 'undefined' && input instanceof Request ? input.headers : undefined;
-  const headers = new Headers(init.headers ?? requestHeaders ?? {});
-  if (headers.get('Authorization')?.trim() === `Bearer ${SUPABASE_PUBLISHABLE_KEY}`) {
-    headers.delete('Authorization');
-  }
-  return fetch(input, { ...init, headers });
-};
+// Preserve project-specific legacy anon-key overrides (for example, staging),
+// but never send a publishable/secret-format key through this Auth gateway.
+const SUPABASE_ANON_KEY =
+  configuredAnonKey && !isUnsupportedBrowserKey
+    ? configuredAnonKey
+    : SUPABASE_URL === DEFAULT_SUPABASE_URL
+      ? DEFAULT_SUPABASE_ANON_KEY
+      : '';
 
-export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+if (!SUPABASE_ANON_KEY) {
+  throw new Error(
+    'Supabase is not configured for this project. Set VITE_SUPABASE_ANON_KEY to this project’s legacy anon JWT key; sb_publishable_ and sb_secret_ keys are not supported by this Auth configuration.'
+  );
+}
+
+export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
     autoRefreshToken: true,
     persistSession: true,
@@ -36,9 +40,6 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
     // Keep Client Panel auth storage separate from the Admin Panel session.
     // The versioned key also prevents reuse of an invalid legacy browser session.
     storageKey: 'pra-client-auth-v2',
-  },
-  global: {
-    fetch: supabaseFetch,
   },
 });
 
