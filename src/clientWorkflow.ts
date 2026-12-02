@@ -404,6 +404,30 @@ export function describeSupabaseActionError(
     return 'Too many verification requests were made. Wait a few minutes before requesting another email code.';
   }
 
+  if (
+    code === 'otp_expired' ||
+    code === 'token_expired' ||
+    code === 'bad_otp' ||
+    code === 'invalid_grant' ||
+    msgLower.includes('otp expired') ||
+    msgLower.includes('token expired') ||
+    msgLower.includes('code expired') ||
+    msgLower.includes('invalid code') ||
+    msgLower.includes('invalid otp')
+  ) {
+    return 'The verification code has expired or is invalid. Please request a new 6-digit OTP code.';
+  }
+
+  if (
+    code === 'oauth_error' ||
+    code === 'access_denied' ||
+    msgLower.includes('popup_closed') ||
+    msgLower.includes('oauth') ||
+    msgLower.includes('provider')
+  ) {
+    return `Social sign-in could not complete (${actionLabel}). Please try again or use Email OTP.`;
+  }
+
   const isOtpAction = actionLabel.toLowerCase().includes('send email otp');
 
   // Keep the production OTP configuration diagnostic distinct from an expired

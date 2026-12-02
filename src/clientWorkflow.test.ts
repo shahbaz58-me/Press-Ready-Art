@@ -1184,7 +1184,7 @@ test('client interface enforces Email OTP + Google + LinkedIn modal order, remov
 
 
 
-test('authentication errors explain production 401 and OTP rate-limit responses accurately', () => {
+test('authentication errors explain production 401, OTP rate-limit, expired OTP, and OAuth errors accurately', () => {
   const invalidProductionKey = describeSupabaseActionError(
     { status: 401, message: 'Unauthorized' },
     'send email OTP and code'
@@ -1196,4 +1196,16 @@ test('authentication errors explain production 401 and OTP rate-limit responses 
     'send email OTP and code'
   );
   assert.match(rateLimitedOtp, /too many verification requests/i);
+
+  const expiredOtp = describeSupabaseActionError(
+    { code: 'otp_expired', message: 'Token has expired' },
+    'verify email code'
+  );
+  assert.match(expiredOtp, /verification code has expired or is invalid/i);
+
+  const oauthError = describeSupabaseActionError(
+    { code: 'oauth_error', message: 'Provider error' },
+    'sign in with Google'
+  );
+  assert.match(oauthError, /social sign-in could not complete/i);
 });
