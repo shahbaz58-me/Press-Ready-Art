@@ -502,9 +502,8 @@ test('brief.html Payment Pending UI has single payment status badge, concise ins
   assert.equal(briefHtml.includes('detailBriefQuoteAmount'), false);
   assert.equal(briefHtml.includes('detailBriefPaymentStatusText'), false);
 
-  assert.ok(
-    briefHtml.includes('After payment, send your confirmation screenshot in the order chat.')
-  );
+  assert.match(briefHtml, /id="portalGoogleSignInBtn"/);
+  assert.match(briefHtml, /id="portalAppleSignInBtn"/);
   assert.match(briefHtml, /id="clientPayNowBtn"/);
   assert.match(briefHtml, /id="clientPaymentOrderMeta"/);
   assert.match(briefHtml, /id="clientPaymentPanelStatusLabel"/);
@@ -1105,3 +1104,41 @@ test('evaluateFinalFilesAccess and server /api/health enforce gating rules, SSRF
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 });
+
+test('client interface enforces social login only (Google and Apple OAuth), zero admin login links, and client scope', () => {
+  const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
+  const briefHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'brief.html'), 'utf8');
+  const privacyHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'privacy.html'), 'utf8');
+  const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
+
+  // Zero admin login links or buttons on client pages
+  for (const [name, content] of [
+    ['index.html', indexHtml],
+    ['brief.html', briefHtml],
+    ['privacy.html', privacyHtml],
+  ]) {
+    assert.equal(
+      /admin\.html|admin login|admin sign in/i.test(content),
+      false,
+      `Unexpected admin link found in ${name}`
+    );
+  }
+
+  // Social login only: Continue with Google & Continue with Apple OAuth
+  assert.match(portalSrc, /signInWithOAuth\(\{\s*provider:\s*'google'/);
+  assert.match(portalSrc, /signInWithOAuth\(\{\s*provider:\s*'apple'/);
+  assert.match(briefHtml, /id="portalGoogleSignInBtn"[\s\S]*?Continue with Google/);
+  assert.match(briefHtml, /id="portalAppleSignInBtn"[\s\S]*?Continue with Apple/);
+  assert.match(portalSrc, /id="modalGoogleSignInBtn"[\s\S]*?Continue with Google/);
+  assert.match(portalSrc, /id="modalAppleSignInBtn"[\s\S]*?Continue with Apple/);
+
+  // Client Scope: only view own orders, submit new briefs, send messages in order chat, request revisions, accept delivery
+  assert.match(portalSrc, /subscribeClientBriefs\(/);
+  assert.match(portalSrc, /isClientRecordOwner\(row,\s*activeUser\)/);
+  assert.match(portalSrc, /buildSupabaseBriefInsertPayload\(/);
+  assert.match(portalSrc, /await createBrief\(/);
+  assert.match(portalSrc, /await addMessage\(/);
+  assert.match(portalSrc, /await requestClientRevision\(/);
+  assert.match(portalSrc, /await acceptLatestDelivery\(/);
+});
+

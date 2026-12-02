@@ -150,10 +150,16 @@
             <p class="font-semibold flex items-center gap-1.5"><i class="fa-solid fa-envelope-circle-check text-[#c2410c]" aria-hidden="true"></i><span>Verified email required</span></p>
             <p id="portalAuthVerificationText" class="text-[#6d5a2d] leading-relaxed">Please sign in with a verified email account matching your order to access your briefs.</p>
           </div>
-          <button type="button" data-open-auth-modal class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full btn-emerald-gradient text-sm font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978]">
-            <i class="fa-solid fa-right-to-bracket text-xs"></i>
-            <span>Continue with Apple or Google</span>
-          </button>
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            <button type="button" id="portalGoogleSignInBtn" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-full bg-white hover:bg-[#f3faf6] border border-[#b9d7c7] hover:border-[#17b978] text-sm font-semibold text-[#0f3325] shadow-xs cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]">
+              <i class="fa-brands fa-google text-[#0b7a4b] text-base" aria-hidden="true"></i>
+              <span>Continue with Google</span>
+            </button>
+            <button type="button" id="portalAppleSignInBtn" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-full bg-[#eefaf3] hover:bg-[#e1f5ea] border border-[#a7dfc0] hover:border-[#17b978] text-sm font-semibold text-[#0f3325] shadow-xs cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]">
+              <i class="fa-brands fa-apple text-base" aria-hidden="true"></i>
+              <span>Continue with Apple</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>

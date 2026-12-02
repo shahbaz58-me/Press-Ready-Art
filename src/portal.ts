@@ -649,11 +649,9 @@ function renderHeaderAuthControls(): void {
       signInBtn.className =
         'inline-flex items-center gap-2 px-4 h-10 rounded-full bg-white hover:bg-[#f3faf6] border border-[#cde3d7] hover:border-[#17b978] text-xs font-semibold text-[#0f3325] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#17b978]';
       signInBtn.innerHTML =
-        '<i class="fa-brands fa-google text-[#0b7a4b]" aria-hidden="true"></i><span>Sign in</span>';
-      signInBtn.addEventListener('click', async () => {
-        signInBtn.disabled = true;
-        await triggerGoogleSignIn();
-        signInBtn.disabled = false;
+        '<i class="fa-solid fa-right-to-bracket text-[#0b7a4b]" aria-hidden="true"></i><span>Sign in</span>';
+      signInBtn.addEventListener('click', () => {
+        showAuthModal();
       });
       slot.appendChild(signInBtn);
       return;
@@ -2352,6 +2350,7 @@ function initClientPortalDashboard(): void {
   const authPromptSection = document.getElementById('portalAuthRequiredSection');
   const authVerificationNotice = document.getElementById('portalAuthVerificationNotice');
   const portalGoogleSignInBtn = document.getElementById('portalGoogleSignInBtn');
+  const portalAppleSignInBtn = document.getElementById('portalAppleSignInBtn');
   const workspaceSection = document.getElementById('portalWorkspaceSection');
   const statusFilterSelect = document.getElementById(
     'portalStatusFilter'
@@ -2595,6 +2594,11 @@ function initClientPortalDashboard(): void {
   if (portalGoogleSignInBtn) {
     portalGoogleSignInBtn.addEventListener('click', async () => {
       await triggerGoogleSignIn();
+    });
+  }
+  if (portalAppleSignInBtn) {
+    portalAppleSignInBtn.addEventListener('click', async () => {
+      await triggerAppleSignIn();
     });
   }
 
@@ -5426,7 +5430,7 @@ function initClientPortalDashboard(): void {
 
     const openModal = () => {
       if (!currentUser) {
-        triggerGoogleSignIn();
+        showAuthModal();
         return;
       }
       form.reset();
@@ -5583,7 +5587,7 @@ function initClientPortalDashboard(): void {
       if (isSubmittingModalBrief) return;
       if (!isVerifiedClientIdentity(currentUser)) {
         if (!currentUser) {
-          triggerGoogleSignIn();
+          showAuthModal();
         } else if (feedbackEl) {
           feedbackEl.className =
             'p-3 rounded-xl text-xs font-medium bg-[#fff7ed] text-[#9a3412] border border-[#fed7aa] block';
