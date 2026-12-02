@@ -9,6 +9,8 @@ import {
 } from './supabaseStorage';
 import {
   addMessage,
+  addClientReferenceFiles,
+  archiveClientBrief,
   createBrief,
   insertOrderEvent,
   listMessages,
@@ -17,6 +19,8 @@ import {
   markNotificationRead,
   requestClientRevision,
   acceptLatestDelivery,
+  submitClientReview,
+  updateClientBriefDetails,
   subscribeClientBriefs,
   subscribeDeliverables,
   subscribeMessages,
@@ -2444,12 +2448,7 @@ function initBriefSubmissionForm(): void {
       }
       if (uploadedReferenceFiles.length > 0) {
         try {
-          await updateBrief(briefId, {
-            brief_data: {
-              ...supabaseBriefInsert.brief_data,
-              referenceFiles: uploadedReferenceFiles,
-            } as unknown as Json,
-          });
+          await addClientReferenceFiles(briefId, uploadedReferenceFiles);
         } catch (metaErr) {
           console.warn('Reference file metadata sync issue:', metaErr);
         }
@@ -3492,18 +3491,15 @@ function initClientPortalDashboard(): void {
       }
 
       try {
-        await updateBrief(brief.id, {
-          brief_data: {
-            ...brief.rawBriefData,
-            title,
-            description,
-            serviceCategory: (clientEditBriefService?.value.trim() || '').slice(0, 120),
-            numberOfItems: itemsCheck.value,
-            artworkComplexity: complexityCheck.value,
-            printMethod: (clientEditBriefMethod?.value.trim() || '').slice(0, 120),
-            specs: (clientEditBriefSpecs?.value.trim() || '').slice(0, 500),
-            lastUpdateSummary: 'Client updated brief details.',
-          } as unknown as Json,
+        await updateClientBriefDetails({
+          briefId: brief.id,
+          title,
+          description,
+          serviceCategory: (clientEditBriefService?.value.trim() || '').slice(0, 120),
+          numberOfItems: itemsCheck.value,
+          artworkComplexity: complexityCheck.value,
+          printMethod: (clientEditBriefMethod?.value.trim() || '').slice(0, 120),
+          specs: (clientEditBriefSpecs?.value.trim() || '').slice(0, 500),
         });
         const safeStatus = normalizeBriefStatus(brief.status);
         await emitPortalNotification({
@@ -3561,13 +3557,7 @@ function initClientPortalDashboard(): void {
         clientDeleteBriefFeedback.textContent = 'Deleting brief…';
       }
       try {
-        await updateBrief(brief.id, {
-          brief_data: {
-            ...brief.rawBriefData,
-            clientDeletedAt: new Date().toISOString(),
-            lastUpdateSummary: 'Client deleted this brief within the 2-hour deletion window.',
-          } as unknown as Json,
-        });
+        await archiveClientBrief(brief.id);
         const safeStatus = normalizeBriefStatus(brief.status);
         await emitPortalNotification({
           briefId: brief.id,
@@ -5106,25 +5096,11 @@ function initClientPortalDashboard(): void {
         };
       }
 
-      const updatedBriefRow = await requestClientRevision(brief.id, sanitized.note);
+      await requestClientRevision(brief.id, sanitized.note);
 
       if (uploadedRefMeta) {
         try {
-          const latestBriefData =
-            updatedBriefRow?.brief_data &&
-            typeof updatedBriefRow.brief_data === 'object' &&
-            !Array.isArray(updatedBriefRow.brief_data)
-              ? (updatedBriefRow.brief_data as Record<string, unknown>)
-              : brief.rawBriefData;
-          const existingRefs = Array.isArray(latestBriefData.referenceFiles)
-            ? latestBriefData.referenceFiles
-            : [];
-          await updateBrief(brief.id, {
-            brief_data: {
-              ...latestBriefData,
-              referenceFiles: [...existingRefs, uploadedRefMeta],
-            } as unknown as Json,
-          });
+          await addClientReferenceFiles(brief.id, [uploadedRefMeta]);
         } catch (metaErr) {
           console.warn('Revision attachment metadata update skipped:', metaErr);
         }
@@ -5302,27 +5278,13 @@ function initClientPortalDashboard(): void {
         };
       }
 
-      const updatedBriefRow = await requestClientRevision(brief.id, sanitized.note);
+      await requestClientRevision(brief.id, sanitized.note);
 
       if (uploadedRefMeta) {
         try {
-          const latestBriefData =
-            updatedBriefRow?.brief_data &&
-            typeof updatedBriefRow.brief_data === 'object' &&
-            !Array.isArray(updatedBriefRow.brief_data)
-              ? (updatedBriefRow.brief_data as Record<string, unknown>)
-              : brief.rawBriefData;
-          const existingRefs = Array.isArray(latestBriefData.referenceFiles)
-            ? latestBriefData.referenceFiles
-            : [];
-          await updateBrief(brief.id, {
-            brief_data: {
-              ...latestBriefData,
-              referenceFiles: [...existingRefs, uploadedRefMeta],
-            } as unknown as Json,
-          });
+          await addClientReferenceFiles(brief.id, [uploadedRefMeta]);
         } catch (metaErr) {
-          console.warn('Modal revision attachment metadata update skipped:', metaErr);
+          console.warn('Revision attachment metadata update skipped:', metaErr);
         }
       }
 
@@ -5967,12 +5929,7 @@ function initClientPortalDashboard(): void {
           }
           if (uploadedRefFiles.length > 0) {
             try {
-              await updateBrief(briefId, {
-                brief_data: {
-                  ...modalBriefInsert.brief_data,
-                  referenceFiles: uploadedRefFiles,
-                } as unknown as Json,
-              });
+              await addClientReferenceFiles(briefId, uploadedRefFiles);
             } catch (metaErr) {
               console.warn('Modal reference metadata update skipped:', metaErr);
             }
@@ -6227,14 +6184,11 @@ function initClientPortalDashboard(): void {
       };
 
       try {
-        await updateBrief(brief.id, {
-          brief_data: {
-            ...brief.rawBriefData,
-            review: nextReview,
-            ...(brief.status !== 'Order Completed'
-              ? { lastUpdateSummary: `Client submitted a ${selectedRating}-star review.` }
-              : {}),
-          } as unknown as Json,
+        await submitClientReview({
+          briefId: brief.id,
+          rating: selectedRating,
+          headline,
+          comment: comment.slice(0, 1500),
         });
 
         currentBriefReview = nextReview;
@@ -6389,13 +6343,11 @@ function initClientPortalDashboard(): void {
                 bucket: uploaded.bucket,
                 createdAt: new Date().toISOString(),
               };
+              await addClientReferenceFiles(brief.id, [nextRefEntry]);
               const nextBriefData = {
                 ...brief.rawBriefData,
                 referenceFiles: [...existingRefs, nextRefEntry],
               };
-              await updateBrief(brief.id, {
-                brief_data: nextBriefData as unknown as Json,
-              });
               brief.rawBriefData = nextBriefData;
             } catch (metaErr) {
               console.warn('Chat attachment metadata sync skipped:', metaErr);
@@ -6463,23 +6415,8 @@ function initClientPortalDashboard(): void {
         }
 
         // Step 3: Non-blocking summary & notification updates so side-effect failures never report message failure
-        if (brief.status !== 'Order Completed') {
-          try {
-            const summaryText = `Client message: "${bodyText.slice(0, 110)}${
-              bodyText.length > 110 ? '...' : ''
-            }"`;
-            const nextBriefData = {
-              ...brief.rawBriefData,
-              lastUpdateSummary: summaryText,
-            };
-            await updateBrief(brief.id, {
-              brief_data: nextBriefData as unknown as Json,
-            });
-            brief.rawBriefData = nextBriefData;
-          } catch (summaryErr) {
-            console.warn('Message sent, but brief summary sync was skipped:', summaryErr);
-          }
-        }
+        // The messages table is the canonical source for client conversation activity.
+        // Do not patch protected brief_data from the browser.
 
         try {
           await emitPortalNotification({
