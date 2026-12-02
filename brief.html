@@ -109,7 +109,11 @@
         </button>
         <div class="pt-4 mt-2 border-t border-[#d4e6dc] flex flex-wrap items-center justify-between gap-3">
           <div data-portal-auth-slot class="flex items-center"></div>
-          <a href="privacy.html" class="text-xs text-[#3d5a4c] hover:text-[#0b7a4b]">Privacy Policy</a>
+          <div class="flex items-center gap-3">
+            <a href="/privacy-policy" class="text-xs text-[#3d5a4c] hover:text-[#0b7a4b]">Privacy Policy</a>
+            <span class="text-[#cde3d7]">&middot;</span>
+            <a href="/terms-of-service" class="text-xs text-[#3d5a4c] hover:text-[#0b7a4b]">Terms</a>
+          </div>
         </div>
       </nav>
     </div>
@@ -155,10 +159,12 @@
               <i class="fa-brands fa-google text-[#0b7a4b] text-base" aria-hidden="true"></i>
               <span>Continue with Google</span>
             </button>
-            <button type="button" id="portalAppleSignInBtn" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-full bg-[#eefaf3] hover:bg-[#e1f5ea] border border-[#a7dfc0] hover:border-[#17b978] text-sm font-semibold text-[#0f3325] shadow-xs cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]">
-              <i class="fa-brands fa-apple text-base" aria-hidden="true"></i>
-              <span>Continue with Apple</span>
+            <button type="button" data-open-auth-modal class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-full bg-[#eefaf3] hover:bg-[#e1f5ea] border border-[#a7dfc0] hover:border-[#17b978] text-sm font-semibold text-[#0f3325] shadow-xs cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]">
+              <i class="fa-regular fa-envelope text-base" aria-hidden="true"></i>
+              <span>Email / Magic Link</span>
             </button>
+            <!-- Temporarily hidden until Apple Developer credentials are added -->
+            <button type="button" id="portalAppleSignInBtn" class="hidden" aria-hidden="true" tabindex="-1"></button>
           </div>
         </div>
       </div>
@@ -706,10 +712,11 @@
         </a>
         <span>&copy; 2026 Press Ready Art.</span>
       </div>
-      <div class="flex items-center gap-5 text-[#f5f3ec]">
-        <a href="index.html" class="hover:text-[#5ceba9] transition-colors">Home</a>
+      <div class="flex flex-wrap items-center gap-5 text-[#f5f3ec]">
+        <a href="/" class="hover:text-[#5ceba9] transition-colors">Home</a>
         <button type="button" data-open-brief-modal class="hover:text-[#5ceba9] transition-colors cursor-pointer">New Brief</button>
-        <a href="privacy.html" class="hover:text-[#5ceba9] transition-colors">Privacy Policy</a>
+        <a href="/privacy-policy" class="hover:text-[#5ceba9] transition-colors font-semibold">Privacy Policy</a>
+        <a href="/terms-of-service" class="hover:text-[#5ceba9] transition-colors font-semibold">Terms of Service</a>
       </div>
     </div>
   </footer>

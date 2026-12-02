@@ -14,6 +14,24 @@ export function createApp() {
     res.status(200).json({ ok: true, backend: 'supabase' });
   });
 
+  app.get(['/privacy-policy', '/privacy'], (req: Request, res: Response, next) => {
+    if (process.env.NODE_ENV === 'production') {
+      res.sendFile(path.resolve(__dirname, 'dist', 'privacy-policy.html'));
+    } else {
+      req.url = '/privacy-policy.html';
+      next();
+    }
+  });
+
+  app.get('/terms-of-service', (req: Request, res: Response, next) => {
+    if (process.env.NODE_ENV === 'production') {
+      res.sendFile(path.resolve(__dirname, 'dist', 'terms-of-service.html'));
+    } else {
+      req.url = '/terms-of-service.html';
+      next();
+    }
+  });
+
   return app;
 }
 

@@ -519,6 +519,30 @@ export async function triggerAppleSignIn(): Promise<PortalUser | null> {
   }
 }
 
+export async function triggerMagicLinkSignIn(email: string): Promise<boolean> {
+  lastAuthNotice = null;
+  const cleanEmail = (email || '').trim().toLowerCase();
+  if (!cleanEmail || !cleanEmail.includes('@')) {
+    lastAuthNotice = 'Please enter a valid email address.';
+    return false;
+  }
+  try {
+    const client = requireSupabase();
+    const { error } = await client.auth.signInWithOtp({
+      email: cleanEmail,
+      options: {
+        emailRedirectTo: window.location.origin + '/brief.html',
+      },
+    });
+    if (error) throw error;
+    return true;
+  } catch (err) {
+    console.warn('Magic link sign-in error:', err);
+    lastAuthNotice = describeSupabaseActionError(err, 'send sign-in link');
+    return false;
+  }
+}
+
 export function showAuthModal(): void {
   let modal = document.getElementById('studioAuthModal');
   if (modal) {
@@ -530,7 +554,7 @@ export function showAuthModal(): void {
   modal.id = 'studioAuthModal';
   modal.className = 'fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-[#dff0e7]/80 backdrop-blur-sm animate-fadeIn';
   modal.innerHTML = `
-    <div class="relative w-full max-w-md bg-white border border-[#d4e6dc] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 text-[#0f3325]">
+    <div class="relative w-full max-w-md bg-white border border-[#d4e6dc] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5 text-[#0f3325]">
       <div class="flex items-center justify-between pb-4 border-b border-[#e3efe8]">
         <div class="flex items-center gap-2.5">
           <div class="w-10 h-10 rounded-2xl bg-[#eef9f3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b]">
@@ -538,7 +562,7 @@ export function showAuthModal(): void {
           </div>
           <div>
             <h3 class="font-display text-lg font-bold">Sign in to Press Ready Art</h3>
-            <p class="text-xs text-[#3d5a4c]">Access secure order history &amp; live updates</p>
+            <p class="text-xs text-[#3d5a4c]">Access your orders, briefs &amp; live chat</p>
           </div>
         </div>
         <button type="button" id="closeStudioAuthModal" class="w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#0f3325] flex items-center justify-center cursor-pointer transition-colors" aria-label="Close">
@@ -547,21 +571,47 @@ export function showAuthModal(): void {
       </div>
 
       <div class="space-y-3">
-        <button type="button" id="modalGoogleSignInBtn" class="w-full py-3.5 px-5 rounded-2xl bg-white hover:bg-[#f3faf6] border border-[#b9d7c7] hover:border-[#17b978] text-sm font-semibold text-[#0f3325] flex items-center justify-center gap-3 transition-colors cursor-pointer shadow-xs">
-          <i class="fa-brands fa-google text-[#0b7a4b] text-base"></i>
+        <button type="button" id="modalGoogleSignInBtn" class="w-full py-3.5 px-5 rounded-2xl bg-white hover:bg-[#f3faf6] border border-[#b9d7c7] hover:border-[#17b978] text-sm font-semibold text-[#0f3325] flex items-center justify-center gap-3 transition-colors cursor-pointer shadow-xs focus-visible:outline-2 focus-visible:outline-[#17b978]">
+          <i class="fa-brands fa-google text-[#0b7a4b] text-base" aria-hidden="true"></i>
           <span>Continue with Google</span>
         </button>
 
-        <button type="button" id="modalAppleSignInBtn" class="w-full py-3.5 px-5 rounded-2xl bg-[#eefaf3] hover:bg-[#e1f5ea] border border-[#a7dfc0] hover:border-[#17b978] text-[#0f3325] text-sm font-semibold flex items-center justify-center gap-3 transition-colors cursor-pointer shadow-xs">
-          <i class="fa-brands fa-apple text-[#0f3325] text-base"></i>
+        <!-- Temporarily hidden until Apple Developer credentials are added -->
+        <button type="button" id="modalAppleSignInBtn" class="hidden" aria-hidden="true" tabindex="-1">
           <span>Continue with Apple</span>
         </button>
+
+        <div class="relative py-1 text-center">
+          <div class="absolute inset-0 flex items-center" aria-hidden="true">
+            <div class="w-full border-t border-[#d4e6dc]"></div>
+          </div>
+          <span class="relative bg-white px-3 text-[11px] text-[#567365] font-semibold uppercase tracking-wider">or sign in with email</span>
+        </div>
+
+        <form id="modalMagicLinkForm" class="space-y-2.5">
+          <div>
+            <label for="modalMagicLinkEmail" class="sr-only">Email address</label>
+            <div class="relative">
+              <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-[#567365] text-xs pointer-events-none" aria-hidden="true"></i>
+              <input type="email" id="modalMagicLinkEmail" required placeholder="name@company.com" class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white border border-[#b9d7c7] text-[#0f3325] text-xs sm:text-sm placeholder-[#8caaa0] focus:outline-none focus:border-[#17b978] transition-colors" />
+            </div>
+          </div>
+          <button type="submit" id="modalMagicLinkSubmitBtn" class="w-full py-2.5 px-4 rounded-xl btn-emerald-gradient text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-[#17b978]">
+            <i class="fa-solid fa-paper-plane text-[11px]" aria-hidden="true"></i>
+            <span>Send Magic Link</span>
+          </button>
+        </form>
+      </div>
+
+      <div id="modalMagicLinkSuccess" class="hidden p-3.5 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] text-xs text-[#095d39] space-y-1 text-center" role="status">
+        <p class="font-semibold flex items-center justify-center gap-1.5"><i class="fa-solid fa-circle-check text-[#17b978]" aria-hidden="true"></i><span>Magic link sent!</span></p>
+        <p class="text-[#3d5a4c]">Check your inbox and click the sign-in link to open your order workspace.</p>
       </div>
 
       <p id="studioAuthModalNotice" class="hidden text-xs text-center text-[#991b1b] bg-[#fef2f2] border border-[#fecaca] rounded-xl px-3 py-2"></p>
 
       <p class="text-xs text-center text-[#567365] leading-relaxed">
-        By continuing, you secure your submitted briefs, artwork files, and real-time studio conversations. <a href="privacy.html" class="text-[#0b7a4b] hover:underline font-medium">Privacy Policy</a>
+        By continuing, you agree to our <a href="/privacy-policy" class="text-[#0b7a4b] hover:underline font-medium">Privacy Policy</a> and <a href="/terms-of-service" class="text-[#0b7a4b] hover:underline font-medium">Terms of Service</a>.
       </p>
     </div>
   `;
@@ -570,6 +620,10 @@ export function showAuthModal(): void {
   const closeBtn = modal.querySelector('#closeStudioAuthModal');
   const googleBtn = modal.querySelector('#modalGoogleSignInBtn') as HTMLButtonElement | null;
   const appleBtn = modal.querySelector('#modalAppleSignInBtn') as HTMLButtonElement | null;
+  const magicLinkForm = modal.querySelector('#modalMagicLinkForm') as HTMLFormElement | null;
+  const magicLinkEmail = modal.querySelector('#modalMagicLinkEmail') as HTMLInputElement | null;
+  const magicLinkSubmitBtn = modal.querySelector('#modalMagicLinkSubmitBtn') as HTMLButtonElement | null;
+  const magicLinkSuccess = modal.querySelector('#modalMagicLinkSuccess') as HTMLElement | null;
   const noticeEl = modal.querySelector('#studioAuthModalNotice');
 
   const closeModal = () => {
@@ -604,6 +658,26 @@ export function showAuthModal(): void {
     } else if (user) {
       closeModal();
       window.location.assign('brief.html');
+    }
+  });
+
+  magicLinkForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!magicLinkEmail || !magicLinkEmail.value.trim()) return;
+    if (noticeEl) noticeEl.classList.add('hidden');
+    if (magicLinkSuccess) magicLinkSuccess.classList.add('hidden');
+    if (magicLinkSubmitBtn) magicLinkSubmitBtn.disabled = true;
+
+    const ok = await triggerMagicLinkSignIn(magicLinkEmail.value.trim());
+    if (magicLinkSubmitBtn) magicLinkSubmitBtn.disabled = false;
+
+    if (ok) {
+      if (magicLinkSuccess) magicLinkSuccess.classList.remove('hidden');
+      if (noticeEl) noticeEl.classList.add('hidden');
+      magicLinkEmail.value = '';
+    } else if (lastAuthNotice && noticeEl) {
+      noticeEl.textContent = lastAuthNotice;
+      noticeEl.classList.remove('hidden');
     }
   });
 }
@@ -1734,7 +1808,7 @@ function initBriefSubmissionForm(): void {
         'mb-5 p-4 rounded-2xl bg-[#eefaf3] border border-[#8ccaa9] flex flex-col sm:flex-row sm:items-center justify-between gap-3';
       const infoDiv = document.createElement('div');
       infoDiv.innerHTML = `
-        <p class="text-xs font-semibold text-[#0f3325]">Sign in with Apple or Google required to submit a brief</p>
+        <p class="text-xs font-semibold text-[#0f3325]">Sign in with Google or Email required to submit a brief</p>
         <p class="text-[11px] text-[#3d5a4c] mt-0.5">Your brief, reference files, live status, and studio conversation will be attached securely to your account.</p>
       `;
       const btnGroup = document.createElement('div');
@@ -1751,19 +1825,17 @@ function initBriefSubmissionForm(): void {
         googleBtn.disabled = false;
       });
 
-      const appleBtn = document.createElement('button');
-      appleBtn.type = 'button';
-      appleBtn.className =
+      const emailBtn = document.createElement('button');
+      emailBtn.type = 'button';
+      emailBtn.className =
         'px-4 py-2.5 rounded-full bg-white hover:bg-[#f4fbf7] border border-[#b9d7c7] hover:border-[#17b978] text-[#0f3325] text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors';
-      appleBtn.innerHTML = '<i class="fa-brands fa-apple"></i><span>Apple</span>';
-      appleBtn.addEventListener('click', async () => {
-        appleBtn.disabled = true;
-        await triggerAppleSignIn();
-        appleBtn.disabled = false;
+      emailBtn.innerHTML = '<i class="fa-regular fa-envelope"></i><span>Email / Magic Link</span>';
+      emailBtn.addEventListener('click', () => {
+        showAuthModal();
       });
 
       btnGroup.appendChild(googleBtn);
-      btnGroup.appendChild(appleBtn);
+      btnGroup.appendChild(emailBtn);
 
       authGateBanner.appendChild(infoDiv);
       authGateBanner.appendChild(btnGroup);
@@ -1771,7 +1843,7 @@ function initBriefSubmissionForm(): void {
       authGateBanner.className =
         'mb-5 p-4 rounded-2xl bg-[#fffaf0] border border-[#ead7a8] text-xs text-[#513b0b] space-y-1';
       authGateBanner.innerHTML =
-        '<p class="font-semibold">Verified email required before submitting a brief</p><p class="text-[11px] text-[#6d5a2d]">Please sign in with a verified Google or Apple account matching your email address.</p>';
+        '<p class="font-semibold">Verified email required before submitting a brief</p><p class="text-[11px] text-[#6d5a2d]">Please sign in with a verified Google account or Email magic link matching your email address.</p>';
     } else {
       authGateBanner.className =
         'mb-5 px-4 py-3 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] flex flex-wrap items-center justify-between gap-2 text-xs';
@@ -2081,7 +2153,7 @@ function initBriefSubmissionForm(): void {
           'mb-6 p-4 rounded-2xl text-xs font-medium bg-[#eefaf3] text-[#0f3325] border border-[#2cd48b] flex items-center gap-2.5';
         feedback.textContent = currentUser
           ? 'A verified email account is required to submit a project brief.'
-          : 'Please sign in with Google or Apple to submit your project brief.';
+          : 'Please sign in with Google or Email / Magic Link to submit your project brief.';
       }
       return;
     }

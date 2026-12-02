@@ -1105,17 +1105,21 @@ test('evaluateFinalFilesAccess and server /api/health enforce gating rules, SSRF
   }
 });
 
-test('client interface enforces social login only (Google and Apple OAuth), zero admin login links, and client scope', () => {
+test('client interface enforces Google/Email login with Apple hidden, legal pages & footer links, zero admin links, and client scope', () => {
   const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
   const briefHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'brief.html'), 'utf8');
-  const privacyHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'privacy.html'), 'utf8');
+  const privacyPolicyHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'privacy-policy.html'), 'utf8');
+  const termsOfServiceHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'terms-of-service.html'), 'utf8');
   const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
+  const serverSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'server.ts'), 'utf8');
+  const viteConfigSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'vite.config.ts'), 'utf8');
 
   // Zero admin login links or buttons on client pages
   for (const [name, content] of [
     ['index.html', indexHtml],
     ['brief.html', briefHtml],
-    ['privacy.html', privacyHtml],
+    ['privacy-policy.html', privacyPolicyHtml],
+    ['terms-of-service.html', termsOfServiceHtml],
   ]) {
     assert.equal(
       /admin\.html|admin login|admin sign in/i.test(content),
@@ -1124,13 +1128,40 @@ test('client interface enforces social login only (Google and Apple OAuth), zero
     );
   }
 
-  // Social login only: Continue with Google & Continue with Apple OAuth
+  // Legal pages routes, builds, and global footer links
+  assert.match(serverSrc, /\/privacy-policy/);
+  assert.match(serverSrc, /\/terms-of-service/);
+  assert.match(viteConfigSrc, /privacy-policy\.html/);
+  assert.match(viteConfigSrc, /terms-of-service\.html/);
+
+  assert.match(privacyPolicyHtml, /txrespect6@gmail\.com/);
+  assert.match(privacyPolicyHtml, /Payoneer/i);
+  assert.match(privacyPolicyHtml, /Supabase/i);
+  assert.match(termsOfServiceHtml, /Vector Conversion|Vector Tracing/i);
+  assert.match(termsOfServiceHtml, /Digitizing/i);
+  assert.match(termsOfServiceHtml, /Revision Policy/i);
+  assert.match(termsOfServiceHtml, /Quote-to-Pay/i);
+  assert.match(termsOfServiceHtml, /Ownership/i);
+
+  for (const [name, content] of [
+    ['index.html', indexHtml],
+    ['brief.html', briefHtml],
+    ['privacy-policy.html', privacyPolicyHtml],
+    ['terms-of-service.html', termsOfServiceHtml],
+  ]) {
+    assert.match(content, /href="\/privacy-policy"/, `Missing /privacy-policy link in ${name}`);
+    assert.match(content, /href="\/terms-of-service"/, `Missing /terms-of-service link in ${name}`);
+  }
+
+  // Continue with Google & Email/Magic Link active; Continue with Apple temporarily hidden
   assert.match(portalSrc, /signInWithOAuth\(\{\s*provider:\s*'google'/);
-  assert.match(portalSrc, /signInWithOAuth\(\{\s*provider:\s*'apple'/);
+  assert.match(portalSrc, /signInWithOtp\(/);
   assert.match(briefHtml, /id="portalGoogleSignInBtn"[\s\S]*?Continue with Google/);
-  assert.match(briefHtml, /id="portalAppleSignInBtn"[\s\S]*?Continue with Apple/);
+  assert.match(briefHtml, /Email \/ Magic Link/);
+  assert.match(briefHtml, /id="portalAppleSignInBtn"[^>]*class="hidden"/);
   assert.match(portalSrc, /id="modalGoogleSignInBtn"[\s\S]*?Continue with Google/);
-  assert.match(portalSrc, /id="modalAppleSignInBtn"[\s\S]*?Continue with Apple/);
+  assert.match(portalSrc, /id="modalMagicLinkForm"/);
+  assert.match(portalSrc, /id="modalAppleSignInBtn"[^>]*class="hidden"/);
 
   // Client Scope: only view own orders, submit new briefs, send messages in order chat, request revisions, accept delivery
   assert.match(portalSrc, /subscribeClientBriefs\(/);
@@ -1141,4 +1172,5 @@ test('client interface enforces social login only (Google and Apple OAuth), zero
   assert.match(portalSrc, /await requestClientRevision\(/);
   assert.match(portalSrc, /await acceptLatestDelivery\(/);
 });
+
 
