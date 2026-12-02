@@ -404,13 +404,17 @@ export function describeSupabaseActionError(
     return 'Too many verification requests were made. Wait a few minutes before requesting another email code.';
   }
 
-  if (status === 401) {
-    if (actionLabel.toLowerCase().includes('send email otp')) {
-      return 'Supabase rejected the production sign-in request (HTTP 401). Refresh the page and try again; if it continues, the production publishable-key configuration must be checked.';
-    }
-    return 'Your saved sign-in session is no longer valid. Please sign in again.';
+  const isOtpAction = actionLabel.toLowerCase().includes('send email otp');
+
+  // Keep the production OTP configuration diagnostic distinct from an expired
+  // access token returned by PostgREST for an authenticated API request.
+  if (status === 401 && isOtpAction) {
+    return 'Supabase rejected the production sign-in request (HTTP 401). Refresh the page and try again; if it continues, the production publishable-key configuration must be checked.';
   }
 
+  // PostgREST's PGRST301 and explicit JWT/authentication errors identify an
+  // invalid or expired bearer token. Handle these before the generic HTTP 401
+  // session message so callers receive the actionable authentication error.
   if (
     code === 'pgrst301' ||
     msgLower.includes('jwt') ||
@@ -419,6 +423,10 @@ export function describeSupabaseActionError(
     msgLower.includes('invalid login')
   ) {
     return `Authentication required to ${actionLabel}. Please sign in again with a verified account.`;
+  }
+
+  if (status === 401) {
+    return 'Your saved sign-in session is no longer valid. Please sign in again.';
   }
 
   if (
