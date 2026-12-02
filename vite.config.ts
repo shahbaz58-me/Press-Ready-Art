@@ -15,7 +15,6 @@ export default defineConfig(() => {
           privacy: path.resolve(__dirname, 'privacy.html'),
           privacyPolicy: path.resolve(__dirname, 'privacy-policy.html'),
           termsOfService: path.resolve(__dirname, 'terms-of-service.html'),
-          admin: path.resolve(__dirname, 'admin.html'),
         },
         output: {
           manualChunks(id) {
