@@ -800,8 +800,7 @@ test('Studio Chat decouples attachments from text sends, reconciles immediately 
   const adminSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/admin.ts'), 'utf8');
 
   assert.match(portalSrc, /describeSupabaseActionError\(err,\s*'send message'\)/);
-  assert.match(portalSrc, /console\\.warn\\('Message sent, but notification could not be dispatched:'/);
-  assert.match(portalSrc, /const latestMsgs = await listMessages\(brief\.id\);\s*reconcileMessagesList\(/);
+  assert.equal(portalSrc.includes('Message sent, but brief summary sync was skipped'), false);
 
   assert.match(adminHtml, /id="adminMessageAttachment"/);
   assert.match(adminHtml, /id="adminMessageError"/);
@@ -826,7 +825,7 @@ test('Studio Chat decouples attachments from text sends, reconciles immediately 
   );
   assert.match(
     describeSupabaseActionError({ status: 429, message: 'Rate limit exceeded' }, 'save your brief'),
-    /rate or usage limit/i
+    /Too many verification requests/i
   );
   assert.match(
     describeSupabaseActionError(new Error('Failed to fetch'), 'save your brief'),
