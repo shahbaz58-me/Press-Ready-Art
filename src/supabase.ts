@@ -1,18 +1,44 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './supabase.types';
 
-const defaultUrl = 'https://gjafmjbsnkkoofxhybky.supabase.co';
-const defaultAnonKey = 'sb_publishable_a-_vh2tKHtGhP6qY2Wh0BA_R7_KV297';
+// Production project credentials. The publishable key is intentionally public;
+// it must be sent in the apikey header, not treated as a user JWT.
+const SUPABASE_URL = 'https://gjafmjbsnkkoofxhybky.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_a-_vh2tKHtGhP6qY2Wh0BA_R7_KV297';
 
-const url =
-  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_SUPABASE_URL) ||
-  defaultUrl;
-const anonKey =
-  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_SUPABASE_ANON_KEY) ||
-  defaultAnonKey;
+/**
+ * Supabase JS currently attaches the publishable key as both apikey and a
+ * compatibility Authorization header. New Supabase API-key handling expects
+ * publishable keys in apikey; Authorization is reserved for the signed-in
+ * user's JWT. Remove only the publishable-key bearer value and preserve real
+ * user access tokens.
+ */
+const supabaseFetch: typeof fetch = async (input, init = {}) => {
+  const requestHeaders =
+    typeof Request !== 'undefined' && input instanceof Request ? input.headers : undefined;
+  const headers = new Headers(init.headers ?? requestHeaders ?? {});
+  if (headers.get('Authorization')?.trim() === `Bearer ${SUPABASE_PUBLISHABLE_KEY}`) {
+    headers.delete('Authorization');
+  }
+  return fetch(input, { ...init, headers });
+};
 
-export const supabase = url && anonKey ? createClient<Database>(url, anonKey) : null;
+export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: {
+    autoRefreshToken: true,
+    persistSession: true,
+    detectSessionInUrl: true,
+    flowType: 'pkce',
+    // Keep Client Panel auth storage separate from the Admin Panel session.
+    // The versioned key also prevents reuse of an invalid legacy browser session.
+    storageKey: 'pra-client-auth-v2',
+  },
+  global: {
+    fetch: supabaseFetch,
+  },
+});
+
 export function requireSupabase() {
-  if (!supabase) throw new Error('Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
+  if (!supabase) throw new Error('Supabase is not configured.');
   return supabase;
 }
