@@ -487,7 +487,7 @@ export async function triggerGoogleSignIn(): Promise<PortalUser | null> {
     const { error } = await client.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: window.location.href,
+        redirectTo: `${window.location.origin}/brief.html`,
         queryParams: { prompt: 'select_account' },
       },
     });
@@ -507,7 +507,7 @@ export async function triggerLinkedInSignIn(): Promise<PortalUser | null> {
     const { error } = await client.auth.signInWithOAuth({
       provider: 'linkedin_oidc',
       options: {
-        redirectTo: window.location.href,
+        redirectTo: `${window.location.origin}/brief.html`,
       },
     });
     if (error) throw error;
@@ -1595,11 +1595,41 @@ function applyPortalAuthState(nextUser: SupabaseUser | null): void {
 }
 
 if (supabase) {
-  void supabase.auth.getSession().then(({ data }) => {
-    applyPortalAuthState(data.session?.user ?? null);
-  });
-  supabase.auth.onAuthStateChange((_event, session) => {
+  // Use the single auth-state stream as the source of truth. INITIAL_SESSION
+  // replaces the separate getSession() call, which could race and overwrite a
+  // newer SIGNED_IN event with a stale local session.
+  supabase.auth.onAuthStateChange((event, session) => {
     applyPortalAuthState(session?.user ?? null);
+
+    // Validate a restored local session once, outside the auth callback stack.
+    // A rejected/stale token is cleared locally; transient non-auth failures do
+    // not destroy a user's session.
+    if (event === 'INITIAL_SESSION' && session?.user) {
+      const expectedUserId = session.user.id;
+      void Promise.resolve().then(async () => {
+        const { data, error } = await supabase.auth.getUser();
+        if (error) {
+          const status =
+            typeof error === 'object' && error !== null && 'status' in error
+              ? Number((error as { status?: unknown }).status)
+              : NaN;
+          const code =
+            typeof error === 'object' && error !== null && 'code' in error
+              ? String((error as { code?: unknown }).code || '').toLowerCase()
+              : '';
+          if (status === 401 || code === 'bad_jwt' || code === 'session_not_found') {
+            await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+            applyPortalAuthState(null);
+          }
+          return;
+        }
+        if (data.user?.id === expectedUserId) {
+          applyPortalAuthState(data.user);
+        }
+      }).catch((error) => {
+        console.warn('Could not validate restored client session:', error);
+      });
+    }
   });
 } else {
   authReady = true;
