@@ -1183,3 +1183,18 @@ test('client interface enforces Email OTP + Google + LinkedIn modal order, remov
 });
 
 
+
+
+test('authentication errors explain production 401 and OTP rate-limit responses accurately', () => {
+  const invalidProductionKey = describeSupabaseActionError(
+    { status: 401, message: 'Unauthorized' },
+    'send email OTP and code'
+  );
+  assert.match(invalidProductionKey, /production sign-in request/i);
+
+  const rateLimitedOtp = describeSupabaseActionError(
+    { status: 429, code: 'over_email_send_rate_limit', message: 'Too many requests' },
+    'send email OTP and code'
+  );
+  assert.match(rateLimitedOtp, /too many verification requests/i);
+});
