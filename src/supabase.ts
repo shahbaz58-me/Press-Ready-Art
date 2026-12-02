@@ -3,8 +3,12 @@ import type { Database } from './supabase.types';
 
 // Production project credentials. The publishable key is intentionally public;
 // it must be sent in the apikey header, not treated as a user JWT.
-const SUPABASE_URL = 'https://gjafmjbsnkkoofxhybky.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_a-_vh2tKHtGhP6qY2Wh0BA_R7_KV297';
+const DEFAULT_SUPABASE_URL = 'https://gjafmjbsnkkoofxhybky.supabase.co';
+const DEFAULT_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_a-_vh2tKHtGhP6qY2Wh0BA_R7_KV297';
+const clientEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
+const SUPABASE_URL = clientEnv.VITE_SUPABASE_URL?.trim() || DEFAULT_SUPABASE_URL;
+const SUPABASE_PUBLISHABLE_KEY =
+  clientEnv.VITE_SUPABASE_ANON_KEY?.trim() || DEFAULT_SUPABASE_PUBLISHABLE_KEY;
 
 /**
  * Supabase JS currently attaches the publishable key as both apikey and a
