@@ -400,8 +400,18 @@ export function describeSupabaseActionError(
       : '';
   const msgLower = rawMessage.toLowerCase();
 
+  if (status === 429 || code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit') {
+    return 'Too many verification requests were made. Wait a few minutes before requesting another email code.';
+  }
+
+  if (status === 401) {
+    if (actionLabel.toLowerCase().includes('send email otp')) {
+      return 'Supabase rejected the production sign-in request (HTTP 401). Refresh the page and try again; if it continues, the production publishable-key configuration must be checked.';
+    }
+    return 'Your saved sign-in session is no longer valid. Please sign in again.';
+  }
+
   if (
-    status === 401 ||
     code === 'pgrst301' ||
     msgLower.includes('jwt') ||
     msgLower.includes('not authenticated') ||
