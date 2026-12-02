@@ -537,8 +537,8 @@ export async function sendEmailOtp(email: string): Promise<boolean> {
     if (error) throw error;
     return true;
   } catch (err) {
-    console.warn('email OTP sign-in error:', err);
-    lastAuthNotice = describeSupabaseActionError(err, 'send magic link and code');
+    console.warn('Email OTP request error:', err);
+    lastAuthNotice = describeSupabaseActionError(err, 'send email OTP and code');
     return false;
   }
 }
@@ -610,23 +610,23 @@ export function showAuthModal(): void {
         </button>
       </div>
 
-      <!-- (1) Top: Passwordless Email Login ('Send Magic Link & Code') + Inline 6-digit OTP -->
+      <!-- (1) Top: Passwordless Email Login ('Send Email OTP & Code') + Inline 6-digit OTP -->
       <div class="space-y-3">
-        <form id="modalMagicLinkForm" class="space-y-2.5">
+        <form id="modalEmailOtpForm" class="space-y-2.5">
           <div>
-            <label for="modalMagicLinkEmail" class="block text-xs font-semibold text-[#0f3325] mb-1.5">Email address</label>
+            <label for="modalEmailOtpEmail" class="block text-xs font-semibold text-[#0f3325] mb-1.5">Email address</label>
             <div class="relative">
               <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-[#567365] text-xs pointer-events-none" aria-hidden="true"></i>
-              <input type="email" id="modalMagicLinkEmail" required autocomplete="email" placeholder="name@company.com" class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white border border-[#b9d7c7] text-[#0f3325] text-xs sm:text-sm placeholder-[#8caaa0] focus:outline-none focus:border-[#17b978] transition-colors" />
+              <input type="email" id="modalEmailOtpEmail" required autocomplete="email" placeholder="name@company.com" class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white border border-[#b9d7c7] text-[#0f3325] text-xs sm:text-sm placeholder-[#8caaa0] focus:outline-none focus:border-[#17b978] transition-colors" />
             </div>
           </div>
-          <button type="submit" id="modalMagicLinkSubmitBtn" class="w-full py-3 px-4 rounded-xl btn-emerald-gradient text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-[#17b978]">
+          <button type="submit" id="modalEmailOtpSubmitBtn" class="w-full py-3 px-4 rounded-xl btn-emerald-gradient text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-[#17b978]">
             <i class="fa-solid fa-paper-plane text-[11px]" aria-hidden="true"></i>
             <span>Send 6-Digit OTP</span>
           </button>
         </form>
 
-        <div id="modalMagicLinkSuccess" class="hidden p-4 rounded-2xl bg-[#eefaf3] border border-[#a7dfc0] text-xs text-[#095d39] space-y-3" role="status">
+        <div id="modalEmailOtpSuccess" class="hidden p-4 rounded-2xl bg-[#eefaf3] border border-[#a7dfc0] text-xs text-[#095d39] space-y-3" role="status">
           <div class="space-y-1">
             <p class="font-semibold flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-[#17b978]" aria-hidden="true"></i><span>6-digit OTP sent!</span></p>
             <p class="text-[#3d5a4c] leading-relaxed">Enter the 6-digit OTP sent to <strong id="modalOtpEmailTarget" class="text-[#0f3325]"></strong> below:</p>
@@ -680,10 +680,10 @@ export function showAuthModal(): void {
   document.body.appendChild(modal);
 
   const closeBtn = modal.querySelector('#closeStudioAuthModal');
-  const magicLinkForm = modal.querySelector('#modalMagicLinkForm') as HTMLFormElement | null;
-  const magicLinkEmail = modal.querySelector('#modalMagicLinkEmail') as HTMLInputElement | null;
-  const magicLinkSubmitBtn = modal.querySelector('#modalMagicLinkSubmitBtn') as HTMLButtonElement | null;
-  const magicLinkSuccess = modal.querySelector('#modalMagicLinkSuccess') as HTMLElement | null;
+  const emailOtpForm = modal.querySelector('#modalEmailOtpForm') as HTMLFormElement | null;
+  const emailOtpEmail = modal.querySelector('#modalEmailOtpEmail') as HTMLInputElement | null;
+  const emailOtpSubmitBtn = modal.querySelector('#modalEmailOtpSubmitBtn') as HTMLButtonElement | null;
+  const emailOtpSuccess = modal.querySelector('#modalEmailOtpSuccess') as HTMLElement | null;
   const otpEmailTarget = modal.querySelector('#modalOtpEmailTarget') as HTMLElement | null;
   const otpVerifyForm = modal.querySelector('#modalOtpVerifyForm') as HTMLFormElement | null;
   const otpCodeInput = modal.querySelector('#modalOtpCodeInput') as HTMLInputElement | null;
@@ -702,20 +702,20 @@ export function showAuthModal(): void {
     if (e.target === modal) closeModal();
   });
 
-  magicLinkForm?.addEventListener('submit', async (e) => {
+  emailOtpForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!magicLinkEmail || !magicLinkEmail.value.trim()) return;
+    if (!emailOtpEmail || !emailOtpEmail.value.trim()) return;
     if (noticeEl) noticeEl.classList.add('hidden');
-    if (magicLinkSubmitBtn) magicLinkSubmitBtn.disabled = true;
+    if (emailOtpSubmitBtn) emailOtpSubmitBtn.disabled = true;
 
-    const cleanEmail = magicLinkEmail.value.trim().toLowerCase();
+    const cleanEmail = emailOtpEmail.value.trim().toLowerCase();
     const ok = await sendEmailOtp(cleanEmail);
-    if (magicLinkSubmitBtn) magicLinkSubmitBtn.disabled = false;
+    if (emailOtpSubmitBtn) emailOtpSubmitBtn.disabled = false;
 
     if (ok) {
       pendingOtpEmail = cleanEmail;
       if (otpEmailTarget) otpEmailTarget.textContent = cleanEmail;
-      if (magicLinkSuccess) magicLinkSuccess.classList.remove('hidden');
+      if (emailOtpSuccess) emailOtpSuccess.classList.remove('hidden');
       if (otpCodeInput) {
         otpCodeInput.value = '';
         otpCodeInput.focus();
@@ -727,7 +727,7 @@ export function showAuthModal(): void {
   });
 
   otpResetBtn?.addEventListener('click', async () => {
-    const emailToUse = (magicLinkEmail?.value.trim() || pendingOtpEmail).toLowerCase();
+    const emailToUse = (emailOtpEmail?.value.trim() || pendingOtpEmail).toLowerCase();
     if (!emailToUse) return;
     if (noticeEl) noticeEl.classList.add('hidden');
     otpResetBtn.disabled = true;
@@ -748,7 +748,7 @@ export function showAuthModal(): void {
 
   otpVerifyForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const emailToUse = (magicLinkEmail?.value.trim() || pendingOtpEmail).toLowerCase();
+    const emailToUse = (emailOtpEmail?.value.trim() || pendingOtpEmail).toLowerCase();
     const code = otpCodeInput?.value.trim() || '';
     if (noticeEl) noticeEl.classList.add('hidden');
     if (otpVerifyBtn) otpVerifyBtn.disabled = true;
@@ -1962,7 +1962,7 @@ function initBriefSubmissionForm(): void {
       authGateBanner.className =
         'mb-5 p-4 rounded-2xl bg-[#fffaf0] border border-[#ead7a8] text-xs text-[#513b0b] space-y-1';
       authGateBanner.innerHTML =
-        '<p class="font-semibold">Verified email required before submitting a brief</p><p class="text-[11px] text-[#6d5a2d]">Please sign in with a verified Email code/magic link, Google, or LinkedIn account matching your email address.</p>';
+        '<p class="font-semibold">Verified email required before submitting a brief</p><p class="text-[11px] text-[#6d5a2d]">Please sign in with a verified Email code/email OTP, Google, or LinkedIn account matching your email address.</p>';
     } else {
       authGateBanner.className =
         'mb-5 px-4 py-3 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] flex flex-wrap items-center justify-between gap-2 text-xs';
