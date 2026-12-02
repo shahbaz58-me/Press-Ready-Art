@@ -1,15 +1,35 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './supabase.types';
 
-// Keep the existing production project URL. The current publishable key is
-// rejected by the project's Auth gateway with UNAUTHORIZED_INVALID_API_KEY
-// (bad_length), so use this project's active legacy anon JWT API key instead.
-// This key is public and has the same anon role; it is not a service-role key.
+// The production Auth gateway currently rejects this project's sb_publishable_
+// key with UNAUTHORIZED_INVALID_API_KEY (bad_length). Use its active legacy
+// anon JWT for the production project. This is a public anon key, not service_role.
 const DEFAULT_SUPABASE_URL = 'https://gjafmjbsnkkoofxhybky.supabase.co';
-const SUPABASE_ANON_KEY =
+const DEFAULT_SUPABASE_ANON_KEY =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdqYWZtamJzbmtrb29meGh5Ymt5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMjczMjgsImV4cCI6MjExMTcwMzMyOH0.PCGIqdRXkyy85nAjLCBy1RKQ371fs2Nap-d24wLQPNg';
+
 const clientEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
-const SUPABASE_URL = clientEnv.VITE_SUPABASE_URL?.trim() || DEFAULT_SUPABASE_URL;
+const configuredUrl = clientEnv.VITE_SUPABASE_URL?.trim();
+const SUPABASE_URL = configuredUrl || DEFAULT_SUPABASE_URL;
+const configuredAnonKey = clientEnv.VITE_SUPABASE_ANON_KEY?.trim();
+const isUnsupportedBrowserKey =
+  configuredAnonKey?.startsWith('sb_publishable_') ||
+  configuredAnonKey?.startsWith('sb_secret_');
+
+// Preserve project-specific legacy anon-key overrides (for example, staging),
+// but never send a publishable/secret-format key through this Auth gateway.
+const SUPABASE_ANON_KEY =
+  configuredAnonKey && !isUnsupportedBrowserKey
+    ? configuredAnonKey
+    : SUPABASE_URL === DEFAULT_SUPABASE_URL
+      ? DEFAULT_SUPABASE_ANON_KEY
+      : '';
+
+if (!SUPABASE_ANON_KEY) {
+  throw new Error(
+    'Supabase is not configured for this project. Set VITE_SUPABASE_ANON_KEY to this project’s legacy anon JWT key; sb_publishable_ and sb_secret_ keys are not supported by this Auth configuration.'
+  );
+}
 
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
