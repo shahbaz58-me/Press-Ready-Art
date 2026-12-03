@@ -102,6 +102,8 @@ test('Firebase files, packages, and imports are completely removed and Supabase 
   assert.match(portalSrc, /briefs realtime \(/);
   assert.match(portalSrc, /status === 'CHANNEL_ERROR' \|\| status === 'TIMED_OUT' \|\| status === 'CLOSED'/);
   assert.match(portalSrc, /if \(!briefsRealtimeUnavailable\) updateConnectionBanner\(false\)/);
+  assert.match(portalSrc, /window\.addEventListener\('online', \(\) => \{\s*updateBriefsConnectionBanner\(\)/);
+  assert.match(portalSrc, /retryConnectionBtn\?\.addEventListener\('click', \(\) => \{\s*updateBriefsConnectionBanner\(\)/);
   const briefHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'brief.html'), 'utf8');
   assert.match(briefHtml, /No briefs linked to this account/);
   assert.match(briefHtml, /same verified email address and sign-in account/);

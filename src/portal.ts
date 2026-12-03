@@ -2774,6 +2774,15 @@ function initClientPortalDashboard(): void {
     connectionBannerEl.classList.remove('hidden');
   }
 
+  function updateBriefsConnectionBanner(): void {
+    updateConnectionBanner(
+      briefsRealtimeUnavailable || !navigator.onLine,
+      briefsRealtimeUnavailable
+        ? 'Live updates are temporarily unavailable. Your order list can still load, but automatic updates are paused. Click Retry Sync to reconnect.'
+        : undefined
+    );
+  }
+
   function cleanupSubscriptions(): void {
     if (briefsUnsub) {
       briefsUnsub();
@@ -2831,7 +2840,7 @@ function initClientPortalDashboard(): void {
   }
 
   window.addEventListener('online', () => {
-    updateConnectionBanner(false);
+    updateBriefsConnectionBanner();
     if (isVerifiedClientIdentity(currentUser)) {
       subscribeToBriefsList();
     }
@@ -2842,7 +2851,7 @@ function initClientPortalDashboard(): void {
   });
 
   retryConnectionBtn?.addEventListener('click', () => {
-    updateConnectionBanner(!navigator.onLine);
+    updateBriefsConnectionBanner();
     if (isVerifiedClientIdentity(currentUser)) {
       subscribedBriefId = null;
       subscribedDeliverablesBriefId = null;
@@ -3030,16 +3039,13 @@ function initClientPortalDashboard(): void {
       (status, realtimeError) => {
         if (status === 'SUBSCRIBED') {
           briefsRealtimeUnavailable = false;
-          updateConnectionBanner(false);
+          updateBriefsConnectionBanner();
           return;
         }
 
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
           briefsRealtimeUnavailable = true;
-          updateConnectionBanner(
-            true,
-            'Live updates are temporarily unavailable. Your order list can still load, but automatic updates are paused. Click Retry Sync to reconnect.'
-          );
+          updateBriefsConnectionBanner();
           logSnapshotErrorSafely(
             realtimeError ?? new Error(`Briefs Realtime subscription ${status.toLowerCase()}.`),
             OperationType.LIST,
