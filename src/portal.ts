@@ -61,6 +61,7 @@ import {
   canDownloadFinalFiles,
   computeRevisionAllowance,
   describeSupabaseActionError,
+  extractSupabaseErrorDetails,
   isClientRecordOwner,
   isDeliveryAccepted,
   isImageAttachment,
@@ -477,14 +478,52 @@ export function onPortalAuthChange(cb: (user: PortalUser | null) => void): void 
   }
 }
 
+export interface AuthActionDiagnostics {
+  stage: 'send_otp' | 'verify_otp' | 'oauth';
+  attemptTimestamp: string;
+  sendRequestCount: number;
+  multipleSendRequests: boolean;
+  code: string | null;
+  status: number | null;
+  message: string | null;
+}
+
 let lastAuthNotice: string | null = null;
+let lastAuthDiagnostics: AuthActionDiagnostics | null = null;
+let otpSendRequestCount = 0;
+let otpSendTargetEmail = '';
+let isSendingEmailOtp = false;
+let isVerifyingEmailOtp = false;
 
 export function getLastAuthNotice(): string | null {
   return lastAuthNotice;
 }
 
+export function getLastAuthDiagnostics(): AuthActionDiagnostics | null {
+  return lastAuthDiagnostics ? { ...lastAuthDiagnostics } : null;
+}
+
+function recordAuthDiagnostics(
+  stage: AuthActionDiagnostics['stage'],
+  error: unknown
+): AuthActionDiagnostics {
+  const details = extractSupabaseErrorDetails(error);
+  const diagnostics: AuthActionDiagnostics = {
+    stage,
+    attemptTimestamp: new Date().toISOString(),
+    sendRequestCount: otpSendRequestCount,
+    multipleSendRequests: otpSendRequestCount > 1,
+    code: details.code || null,
+    status: details.status,
+    message: details.message ? details.message.slice(0, 200) : null,
+  };
+  lastAuthDiagnostics = diagnostics;
+  return diagnostics;
+}
+
 export async function triggerGoogleSignIn(): Promise<PortalUser | null> {
   lastAuthNotice = null;
+  lastAuthDiagnostics = null;
   try {
     const client = requireSupabase();
     const { error } = await client.auth.signInWithOAuth({
@@ -497,7 +536,8 @@ export async function triggerGoogleSignIn(): Promise<PortalUser | null> {
     if (error) throw error;
     return currentUser;
   } catch (err) {
-    console.warn('Google Sign-In could not complete:', err);
+    const diagnostics = recordAuthDiagnostics('oauth', err);
+    console.warn('Google Sign-In could not complete:', diagnostics);
     lastAuthNotice = describeSupabaseActionError(err, 'sign in with Google');
     return null;
   }
@@ -505,6 +545,7 @@ export async function triggerGoogleSignIn(): Promise<PortalUser | null> {
 
 export async function triggerLinkedInSignIn(): Promise<PortalUser | null> {
   lastAuthNotice = null;
+  lastAuthDiagnostics = null;
   try {
     const client = requireSupabase();
     const { error } = await client.auth.signInWithOAuth({
@@ -516,41 +557,64 @@ export async function triggerLinkedInSignIn(): Promise<PortalUser | null> {
     if (error) throw error;
     return currentUser;
   } catch (err) {
-    console.warn('LinkedIn Sign-In could not complete:', err);
+    const diagnostics = recordAuthDiagnostics('oauth', err);
+    console.warn('LinkedIn Sign-In could not complete:', diagnostics);
     lastAuthNotice = describeSupabaseActionError(err, 'sign in with LinkedIn');
     return null;
   }
 }
 
 export async function sendEmailOtp(email: string): Promise<boolean> {
+  if (isSendingEmailOtp) {
+    return false;
+  }
   lastAuthNotice = null;
+  lastAuthDiagnostics = null;
   const cleanEmail = (email || '').trim().toLowerCase();
   if (!cleanEmail || !cleanEmail.includes('@')) {
     lastAuthNotice = 'Please enter a valid email address.';
     return false;
   }
+
+  isSendingEmailOtp = true;
+  if (otpSendTargetEmail !== cleanEmail) {
+    otpSendTargetEmail = cleanEmail;
+    otpSendRequestCount = 0;
+  }
+  otpSendRequestCount += 1;
+
   try {
     const client = requireSupabase();
     const { error } = await client.auth.signInWithOtp({
       email: cleanEmail,
       options: {
-        emailRedirectTo: window.location.origin + '/brief.html',
         shouldCreateUser: true,
       },
     });
     if (error) throw error;
     return true;
   } catch (err) {
-    console.warn('Email OTP request error:', err);
-    lastAuthNotice = describeSupabaseActionError(err, 'send email OTP and code');
+    const diagnostics = recordAuthDiagnostics('send_otp', err);
+    console.warn('Email OTP request failed:', diagnostics);
+    const baseMsg = describeSupabaseActionError(err, 'send email OTP and code');
+    const codeTag = [diagnostics.code, diagnostics.status ? `HTTP ${diagnostics.status}` : '']
+      .filter(Boolean)
+      .join(' / ');
+    lastAuthNotice = codeTag ? `${baseMsg} [${codeTag}]` : baseMsg;
     return false;
+  } finally {
+    isSendingEmailOtp = false;
   }
 }
 
 export async function verifyEmailOtpCode(email: string, token: string): Promise<PortalUser | null> {
+  if (isVerifyingEmailOtp) {
+    return null;
+  }
   lastAuthNotice = null;
+  lastAuthDiagnostics = null;
   const cleanEmail = (email || '').trim().toLowerCase();
-  const cleanToken = (token || '').replace(/\s+/g, '').trim();
+  const cleanToken = String(token ?? '').replace(/\s+/g, '').trim();
   if (!cleanEmail || !cleanEmail.includes('@')) {
     lastAuthNotice = 'Please enter the email address you requested the code for.';
     return null;
@@ -559,6 +623,8 @@ export async function verifyEmailOtpCode(email: string, token: string): Promise<
     lastAuthNotice = 'Please enter the 6-digit verification code from your email.';
     return null;
   }
+
+  isVerifyingEmailOtp = true;
   try {
     const client = requireSupabase();
     const { data, error } = await client.auth.verifyOtp({
@@ -567,27 +633,41 @@ export async function verifyEmailOtpCode(email: string, token: string): Promise<
       type: 'email',
     });
     if (error) throw error;
+    otpSendRequestCount = 0;
+    otpSendTargetEmail = '';
     if (data?.user) {
-      const mapped = mapSupabaseUser(data.user);
-      if (mapped) {
-        currentUser = mapped;
-        authReady = true;
-        renderHeaderAuthControls();
-        notifyAuthListeners();
-      }
+      applyPortalAuthState(data.user);
       return currentUser;
     }
     return currentUser;
   } catch (err) {
-    console.warn('Email OTP verification error:', err);
-    lastAuthNotice = describeSupabaseActionError(err, 'verify email code');
+    const diagnostics = recordAuthDiagnostics('verify_otp', err);
+    console.warn('Email OTP verification failed:', diagnostics);
+    let message = describeSupabaseActionError(err, 'verify email code');
+    if (
+      diagnostics.multipleSendRequests &&
+      (diagnostics.code === 'otp_expired' || diagnostics.code === 'bad_otp')
+    ) {
+      message += ` Multiple OTP requests (${diagnostics.sendRequestCount}) were sent—enter only the newest 6-digit code.`;
+    }
+    const codeTag = [diagnostics.code, diagnostics.status ? `HTTP ${diagnostics.status}` : '']
+      .filter(Boolean)
+      .join(' / ');
+    lastAuthNotice = codeTag ? `${message} [${codeTag}]` : message;
     return null;
+  } finally {
+    isVerifyingEmailOtp = false;
   }
 }
 
 export function showAuthModal(): void {
   let modal = document.getElementById('studioAuthModal');
   if (modal) {
+    const existingNotice = modal.querySelector('#studioAuthModalNotice');
+    if (existingNotice) {
+      existingNotice.textContent = '';
+      existingNotice.classList.add('hidden');
+    }
     modal.classList.remove('hidden');
     return;
   }
@@ -706,9 +786,18 @@ export function showAuthModal(): void {
     if (e.target === modal) closeModal();
   });
 
+  emailOtpEmail?.addEventListener('input', () => {
+    const typed = emailOtpEmail.value.trim().toLowerCase();
+    if (pendingOtpEmail && typed !== pendingOtpEmail) {
+      pendingOtpEmail = '';
+      if (emailOtpSuccess) emailOtpSuccess.classList.add('hidden');
+      if (otpCodeInput) otpCodeInput.value = '';
+    }
+  });
+
   emailOtpForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!emailOtpEmail || !emailOtpEmail.value.trim()) return;
+    if (isSendingEmailOtp || !emailOtpEmail || !emailOtpEmail.value.trim()) return;
     if (noticeEl) noticeEl.classList.add('hidden');
     if (emailOtpSubmitBtn) emailOtpSubmitBtn.disabled = true;
 
@@ -731,7 +820,8 @@ export function showAuthModal(): void {
   });
 
   otpResetBtn?.addEventListener('click', async () => {
-    const emailToUse = (emailOtpEmail?.value.trim() || pendingOtpEmail).toLowerCase();
+    if (isSendingEmailOtp) return;
+    const emailToUse = (pendingOtpEmail || emailOtpEmail?.value.trim() || '').toLowerCase();
     if (!emailToUse) return;
     if (noticeEl) noticeEl.classList.add('hidden');
     otpResetBtn.disabled = true;
@@ -752,8 +842,9 @@ export function showAuthModal(): void {
 
   otpVerifyForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const emailToUse = (emailOtpEmail?.value.trim() || pendingOtpEmail).toLowerCase();
-    const code = otpCodeInput?.value.trim() || '';
+    if (isVerifyingEmailOtp) return;
+    const emailToUse = (pendingOtpEmail || emailOtpEmail?.value.trim() || '').toLowerCase();
+    const code = String(otpCodeInput?.value ?? '').replace(/\s+/g, '').trim();
     if (noticeEl) noticeEl.classList.add('hidden');
     if (otpVerifyBtn) otpVerifyBtn.disabled = true;
 
@@ -764,6 +855,7 @@ export function showAuthModal(): void {
       noticeEl.textContent = lastAuthNotice;
       noticeEl.classList.remove('hidden');
     } else if (user) {
+      pendingOtpEmail = '';
       closeModal();
     }
   });

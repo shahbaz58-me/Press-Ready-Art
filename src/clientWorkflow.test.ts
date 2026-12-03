@@ -13,6 +13,7 @@ import {
   computeRevisionAllowance,
   describeSupabaseActionError,
   extractMessageText,
+  extractSupabaseErrorDetails,
   isClientRecordOwner,
   isDeliveryAccepted,
   isImageAttachment,
@@ -1208,4 +1209,58 @@ test('authentication errors explain production 401, OTP rate-limit, expired OTP,
     'sign in with Google'
   );
   assert.match(oauthError, /social sign-in could not complete/i);
+
+  // Distinct auth error codes must NOT collapse into "expired or invalid"
+  const badOtp = describeSupabaseActionError(
+    { status: 403, code: 'bad_otp', message: 'Invalid OTP' },
+    'verify email code'
+  );
+  assert.match(badOtp, /does not match/i);
+
+  const flowStateExpired = describeSupabaseActionError(
+    { status: 400, code: 'flow_state_not_found', message: 'Flow state not found' },
+    'verify email code'
+  );
+  assert.match(flowStateExpired, /verification session expired/i);
+
+  const signupDisabled = describeSupabaseActionError(
+    { status: 422, code: 'signup_disabled', message: 'Signups not allowed for otp' },
+    'send email OTP and code'
+  );
+  assert.match(signupDisabled, /signups via email otp are currently disabled/i);
+
+  const otpDisabled = describeSupabaseActionError(
+    { status: 422, code: 'email_provider_disabled', message: 'Email logins are disabled' },
+    'send email OTP and code'
+  );
+  assert.match(otpDisabled, /email otp sign-in is disabled/i);
+
+  const serverError = describeSupabaseActionError(
+    { status: 503, message: 'Service Unavailable' },
+    'verify email code'
+  );
+  assert.match(serverError, /HTTP 503/);
+
+  const parsed = extractSupabaseErrorDetails({
+    status: 403,
+    error_code: 'otp_expired',
+    msg: 'Token has expired or is invalid',
+  });
+  assert.deepEqual(parsed, {
+    code: 'otp_expired',
+    status: 403,
+    message: 'Token has expired or is invalid',
+  });
 });
+
+test('portal OTP flow prevents duplicate requests, preserves leading-zero string tokens, and captures safe diagnostics', () => {
+  const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
+  assert.match(portalSrc, /isSendingEmailOtp/);
+  assert.match(portalSrc, /isVerifyingEmailOtp/);
+  assert.match(portalSrc, /otpSendRequestCount/);
+  assert.match(portalSrc, /export function getLastAuthDiagnostics/);
+  assert.match(portalSrc, /shouldCreateUser:\s*true/);
+  assert.doesNotMatch(portalSrc, /signInWithOtp\(\{[\s\S]*?emailRedirectTo/);
+  assert.match(portalSrc, /String\(token \?\? ''\)\.replace\(\/\\s\+\/g,\s*''\)\.trim\(\)/);
+});
+

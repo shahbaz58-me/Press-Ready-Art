@@ -378,44 +378,83 @@ export function resolvePaymentBadgeState(docData: ClientBriefWorkflowFields): {
   };
 }
 
-export function describeSupabaseActionError(
-  error: unknown,
-  actionLabel = 'complete action'
-): string {
+export interface SafeSupabaseErrorDetails {
+  code: string;
+  status: number | null;
+  message: string;
+}
+
+export function extractSupabaseErrorDetails(error: unknown): SafeSupabaseErrorDetails {
   const code =
     typeof error === 'object' && error !== null && 'code' in error
       ? String((error as { code?: unknown }).code || '').trim().toLowerCase()
+      : typeof error === 'object' && error !== null && 'error_code' in error
+      ? String((error as { error_code?: unknown }).error_code || '').trim().toLowerCase()
       : '';
-  const status =
+  const rawStatus =
     typeof error === 'object' && error !== null && 'status' in error
       ? Number((error as { status?: unknown }).status)
       : NaN;
-  const rawMessage =
+  const status = Number.isFinite(rawStatus) && rawStatus > 0 ? rawStatus : null;
+  const message =
     error instanceof Error
       ? error.message
       : typeof error === 'object' && error !== null && 'message' in error
       ? String((error as { message?: unknown }).message || '')
+      : typeof error === 'object' && error !== null && 'msg' in error
+      ? String((error as { msg?: unknown }).msg || '')
       : typeof error === 'string'
       ? error
       : '';
+  return { code, status, message: message.trim() };
+}
+
+export function describeSupabaseActionError(
+  error: unknown,
+  actionLabel = 'complete action'
+): string {
+  const { code, status, message: rawMessage } = extractSupabaseErrorDetails(error);
   const msgLower = rawMessage.toLowerCase();
 
   if (status === 429 || code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit') {
     return 'Too many verification requests were made. Wait a few minutes before requesting another email code.';
   }
 
+  if (code === 'flow_state_not_found' || code === 'flow_state_expired' || code === 'bad_code_verifier') {
+    return 'This verification session expired before completion. Request a new 6-digit OTP code and verify in the same browser tab.';
+  }
+
+  if (code === 'signup_disabled' || msgLower.includes('signups not allowed')) {
+    return 'New account signups via email OTP are currently disabled for this workspace.';
+  }
+
+  if (code === 'email_provider_disabled' || code === 'otp_disabled') {
+    return 'Email OTP sign-in is disabled in the Supabase authentication configuration.';
+  }
+
+  if (code === 'email_not_confirmed') {
+    return 'This email address is not confirmed yet. Enter the 6-digit verification code from your email or request a new code.';
+  }
+
+  if (code === 'bad_otp' || msgLower.includes('invalid otp') || msgLower.includes('invalid code')) {
+    return 'The 6-digit verification code does not match. Check the latest email or request a new 6-digit OTP code.';
+  }
+
   if (
     code === 'otp_expired' ||
     code === 'token_expired' ||
-    code === 'bad_otp' ||
-    code === 'invalid_grant' ||
     msgLower.includes('otp expired') ||
     msgLower.includes('token expired') ||
     msgLower.includes('code expired') ||
-    msgLower.includes('invalid code') ||
-    msgLower.includes('invalid otp')
+    msgLower.includes('token has expired')
   ) {
     return 'The verification code has expired or is invalid. Please request a new 6-digit OTP code.';
+  }
+
+  if (code === 'invalid_grant' || code === 'invalid_credentials') {
+    return rawMessage
+      ? `Verification could not be completed (${rawMessage}). Request a new 6-digit OTP code and try again.`
+      : 'Verification could not be completed. Request a new 6-digit OTP code and try again.';
   }
 
   if (
@@ -451,6 +490,16 @@ export function describeSupabaseActionError(
 
   if (status === 401) {
     return 'Your saved sign-in session is no longer valid. Please sign in again.';
+  }
+
+  if (code === 'validation_failed' || status === 422) {
+    return rawMessage
+      ? `Validation error (${rawMessage}). Check your email address and 6-digit code.`
+      : 'The submitted email or verification code format was rejected. Check your input and try again.';
+  }
+
+  if (status !== null && status >= 500) {
+    return `Authentication service returned a temporary server error (HTTP ${status}). Wait a moment and try again.`;
   }
 
   if (
