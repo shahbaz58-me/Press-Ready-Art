@@ -3034,7 +3034,7 @@ function initClientPortalDashboard(): void {
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
           updateConnectionBanner(
             true,
-            'Live updates are temporarily unavailable. Your loaded orders remain available. Click Retry Sync to reconnect.'
+            'Live updates are temporarily unavailable. Your order list can still load, but automatic updates are paused. Click Retry Sync to reconnect.'
           );
           logSnapshotErrorSafely(
             realtimeError ?? new Error(`Briefs Realtime subscription ${status.toLowerCase()}.`),
