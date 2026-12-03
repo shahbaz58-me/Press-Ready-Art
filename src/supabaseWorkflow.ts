@@ -169,7 +169,8 @@ export async function checkIsAdmin(): Promise<boolean> {
 export function subscribeClientBriefs(
   clientId: string,
   callback: (rows: SupabaseBrief[]) => void,
-  onError?: (error: unknown) => void
+  onError?: (error: unknown) => void,
+  onRealtimeStatus?: (status: string, error?: Error | null) => void
 ) {
   const client = requireSupabase();
   const refresh = async () => {
@@ -194,10 +195,8 @@ export function subscribeClientBriefs(
         void refresh();
       }
     )
-    .subscribe((status) => {
-      if (status === 'CHANNEL_ERROR') {
-        onError?.(new Error('Realtime channel error on briefs subscription.'));
-      }
+    .subscribe((status, error) => {
+      onRealtimeStatus?.(status, error);
     });
   return () => {
     void client.removeChannel(channel);
