@@ -535,6 +535,7 @@ export async function sendEmailOtp(email: string): Promise<boolean> {
       email: cleanEmail,
       options: {
         emailRedirectTo: window.location.origin + '/brief.html',
+        shouldCreateUser: true,
       },
     });
     if (error) throw error;
