@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import vm from 'node:vm';
+import ts from 'typescript';
 import {
   buildClientAcceptDeliveryPayload,
   buildClientPaymentConfirmationMessage,
@@ -1526,5 +1527,181 @@ test('interactive feedback engine applies pressed state & non-clipping ripple, s
   assert.equal(freshBtn.classList.contains('pra-pressed'), false);
   assert.equal(freshBtn.children.length, 0);
 });
+
+test('OTP safe diagnostic logger masks emails, redacts secrets, preserves leading-zero string tokens, and detects duplicates', async () => {
+  const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
+  const sliceStart = portalSrc.indexOf('export interface AuthActionDiagnostics');
+  const sliceEnd = portalSrc.indexOf('export function showAuthModal(');
+  assert.ok(sliceStart > 0 && sliceEnd > sliceStart, 'Could not locate OTP diagnostic slice in src/portal.ts');
+
+  const otpSliceTs = `
+type PortalUser = { id: string; email: string | null };
+let currentUser: PortalUser | null = null;
+function applyPortalAuthState(user: { id: string; email?: string | null } | null) {
+  currentUser = user ? { id: user.id, email: user.email ?? null } : null;
+  syncOuterUser(currentUser);
+}
+export function getSliceCurrentUser() {
+  return currentUser;
+}
+${portalSrc.slice(sliceStart, sliceEnd)}
+`;
+  const transpiled = ts.transpileModule(otpSliceTs, {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+    },
+  }).outputText;
+
+  const signInCalls: Array<Record<string, unknown>> = [];
+  const verifyCalls: Array<Record<string, unknown>> = [];
+  const infoLogs: unknown[][] = [];
+  const warnLogs: unknown[][] = [];
+  let outerUser: { id: string; email: string | null } | null = null;
+  let releasePendingSend: (() => void) | null = null;
+  let nextVerifyError: Record<string, unknown> | null = null;
+
+  const mockExports: Record<string, unknown> = {};
+  const mockModule = { exports: mockExports };
+  const mockRequire = (id: string) => {
+    if (id === 'node:test') return test;
+    return {};
+  };
+
+  vm.runInNewContext(
+    transpiled,
+    {
+      exports: mockExports,
+      module: mockModule,
+      require: mockRequire,
+      window: { location: { origin: 'https://pressreadyart.com' } },
+      console: {
+        info: (...args: unknown[]) => infoLogs.push(args),
+        warn: (...args: unknown[]) => warnLogs.push(args),
+      },
+      getSupabaseProjectHost: () => 'gjafmjbsnkkoofxhybky.supabase.co',
+      extractSupabaseErrorDetails,
+      describeSupabaseActionError,
+      syncOuterUser: (user: { id: string; email: string | null } | null) => {
+        outerUser = user;
+      },
+      requireSupabase: () => ({
+        auth: {
+          signInWithOtp: (payload: Record<string, unknown>) => {
+            signInCalls.push(payload);
+            if (releasePendingSend === null && signInCalls.length === 1) {
+              return new Promise((resolve) => {
+                releasePendingSend = () => resolve({ error: null });
+              });
+            }
+            return Promise.resolve({ error: null });
+          },
+          verifyOtp: async (payload: Record<string, unknown>) => {
+            verifyCalls.push(payload);
+            if (nextVerifyError) {
+              const err = nextVerifyError;
+              nextVerifyError = null;
+              return { data: null, error: err };
+            }
+            return {
+              data: {
+                user: { id: 'user-123', email: String(payload.email) },
+                session: {
+                  access_token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.secretpayload.signaturepart',
+                  refresh_token: 'super-secret-refresh-token-value',
+                },
+              },
+              error: null,
+            };
+          },
+        },
+      }),
+    },
+    { filename: 'portal-otp-slice.js' }
+  );
+
+  const mod = mockModule.exports as {
+    maskEmailForDiagnostics: (email: string) => string;
+    sendEmailOtp: (email: string) => Promise<boolean>;
+    verifyEmailOtpCode: (email: string, token: string) => Promise<{ id: string; email: string | null } | null>;
+    getOtpDiagnosticHistory: () => Array<Record<string, unknown>>;
+    getLastAuthNotice: () => string | null;
+    getSliceCurrentUser: () => { id: string; email: string | null } | null;
+  };
+
+  assert.equal(mod.maskEmailForDiagnostics('txrespect6@gmail.com'), 'tx***@gmail.com');
+  assert.equal(mod.maskEmailForDiagnostics('ab@company.com'), 'a*@company.com');
+  assert.equal(mod.maskEmailForDiagnostics('a@company.com'), '*@company.com');
+
+  // 1. Concurrent send detection while first request is in flight
+  const firstSendPromise = mod.sendEmailOtp('  TxRespect6@Gmail.com  ');
+  const duplicateSendResult = await mod.sendEmailOtp('txrespect6@gmail.com');
+  assert.equal(duplicateSendResult, false);
+  releasePendingSend!();
+  assert.equal(await firstSendPromise, true);
+  assert.equal(signInCalls.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(signInCalls[0])), {
+    email: 'txrespect6@gmail.com',
+    options: { shouldCreateUser: true },
+  });
+
+  // 2. Email mismatch before verifyOtp
+  const mismatchRes = await mod.verifyEmailOtpCode('wrong@gmail.com', '004912');
+  assert.equal(mismatchRes, null);
+  assert.equal(verifyCalls.length, 0);
+
+  // 3. Error redaction & safe diagnostic capture (never exposes raw email, OTP code, JWT, or keys)
+  nextVerifyError = {
+    code: 'otp_expired',
+    status: 403,
+    message:
+      'OTP 004912 for txrespect6@gmail.com rejected with eyJhbGciOiJIUzI1NiJ9.abcdefghijkl.mnopqrstuvwx and sb_secret_testtoken123',
+  };
+  const failedVerify = await mod.verifyEmailOtpCode('txrespect6@gmail.com', ' 004912 ');
+  assert.equal(failedVerify, null);
+  assert.equal(verifyCalls.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(verifyCalls[0])), {
+    email: 'txrespect6@gmail.com',
+    token: '004912',
+    type: 'email',
+  });
+  assert.equal(typeof verifyCalls[0].token, 'string');
+
+  // 4. Successful leading-zero verification creates session state and never logs secrets
+  const verifiedUser = await mod.verifyEmailOtpCode('txrespect6@gmail.com', '004912');
+  assert.deepEqual(JSON.parse(JSON.stringify(verifiedUser)), {
+    id: 'user-123',
+    email: 'txrespect6@gmail.com',
+  });
+  assert.equal(outerUser?.id, 'user-123');
+  assert.equal(mod.getSliceCurrentUser()?.id, 'user-123');
+  assert.equal(verifyCalls.length, 2);
+
+  const history = mod.getOtpDiagnosticHistory();
+  assert.ok(history.some((e) => e.stage === 'send_otp' && e.outcome === 'duplicate_blocked' && e.duplicateSendDetected === true));
+  assert.ok(history.some((e) => e.stage === 'verify_otp' && e.outcome === 'email_mismatch' && e.emailMatchesSendRequest === false));
+  assert.ok(
+    history.some(
+      (e) =>
+        e.stage === 'verify_otp' &&
+        e.outcome === 'failed' &&
+        e.errorCode === 'otp_expired' &&
+        e.httpStatus === 403 &&
+        e.tokenIsString === true &&
+        e.tokenLength === 6 &&
+        e.preservesLeadingZeros === true
+    )
+  );
+  assert.ok(history.some((e) => e.stage === 'verify_otp' && e.outcome === 'verified' && e.verifyRequestCount === 2 && e.duplicateVerifyDetected === true));
+
+  const serializedLogs = JSON.stringify({ infoLogs, warnLogs, history });
+  assert.equal(serializedLogs.includes('004912'), false, 'OTP code must NEVER appear in logs or diagnostic history');
+  assert.equal(serializedLogs.includes('txrespect6@gmail.com'), false, 'Full email must NEVER appear in logs or diagnostic history');
+  assert.equal(serializedLogs.includes('super-secret-refresh-token-value'), false, 'Refresh token must NEVER appear in logs');
+  assert.equal(serializedLogs.includes('secretpayload'), false, 'Access token JWT must NEVER appear in logs');
+  assert.equal(serializedLogs.includes('sb_secret_testtoken123'), false, 'Secret key must NEVER appear in logs');
+  assert.match(portalSrc, /otpCodeInput\?\.addEventListener\('paste'/);
+});
+
 
 

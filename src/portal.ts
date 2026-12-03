@@ -1,5 +1,5 @@
 import type { User as SupabaseUser } from '@supabase/supabase-js';
-import { supabase, requireSupabase } from './supabase';
+import { supabase, requireSupabase, getSupabaseProjectHost } from './supabase';
 import type { Json, Tables } from './supabase.types';
 import {
   SUPABASE_BUCKETS,
@@ -488,12 +488,45 @@ export interface AuthActionDiagnostics {
   message: string | null;
 }
 
+export interface OtpDiagnosticEntry {
+  stage: 'send_otp' | 'verify_otp';
+  outcome:
+    | 'requesting'
+    | 'sent'
+    | 'verified'
+    | 'failed'
+    | 'duplicate_blocked'
+    | 'validation_rejected'
+    | 'email_mismatch';
+  supabaseHost: string;
+  maskedEmail: string;
+  options: {
+    shouldCreateUser: boolean;
+    hasRedirectOption: boolean;
+  } | null;
+  verificationType: 'email' | null;
+  emailMatchesSendRequest: boolean | null;
+  tokenIsString: boolean | null;
+  tokenLength: number | null;
+  preservesLeadingZeros: boolean | null;
+  requestTimestamp: string;
+  sendRequestCount: number;
+  verifyRequestCount: number;
+  duplicateSendDetected: boolean;
+  duplicateVerifyDetected: boolean;
+  errorCode: string | null;
+  httpStatus: number | null;
+  responseMessage: string | null;
+}
+
 let lastAuthNotice: string | null = null;
 let lastAuthDiagnostics: AuthActionDiagnostics | null = null;
 let otpSendRequestCount = 0;
+let otpVerifyRequestCount = 0;
 let otpSendTargetEmail = '';
 let isSendingEmailOtp = false;
 let isVerifyingEmailOtp = false;
+const otpDiagnosticHistory: OtpDiagnosticEntry[] = [];
 
 export function getLastAuthNotice(): string | null {
   return lastAuthNotice;
@@ -501,6 +534,65 @@ export function getLastAuthNotice(): string | null {
 
 export function getLastAuthDiagnostics(): AuthActionDiagnostics | null {
   return lastAuthDiagnostics ? { ...lastAuthDiagnostics } : null;
+}
+
+export function getOtpDiagnosticHistory(): OtpDiagnosticEntry[] {
+  return otpDiagnosticHistory.map((entry) => ({
+    ...entry,
+    options: entry.options ? { ...entry.options } : null,
+  }));
+}
+
+export function maskEmailForDiagnostics(email: string): string {
+  const clean = String(email || '').trim().toLowerCase();
+  const atIndex = clean.indexOf('@');
+  if (atIndex <= 0 || atIndex === clean.length - 1) {
+    return '(invalid-email)';
+  }
+  const local = clean.slice(0, atIndex);
+  const domain = clean.slice(atIndex + 1);
+  if (local.length === 1) {
+    return `*@${domain}`;
+  }
+  if (local.length === 2) {
+    return `${local[0]}*@${domain}`;
+  }
+  return `${local.slice(0, 2)}***@${domain}`;
+}
+
+function sanitizeOtpDiagnosticMessage(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  return trimmed
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[REDACTED_EMAIL]')
+    .replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, '[REDACTED_TOKEN]')
+    .replace(/\b(?:sb_secret_|sb_publishable_|sbp_)[A-Za-z0-9_-]+\b/g, '[REDACTED_KEY]')
+    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer [REDACTED]')
+    .replace(/\b\d{6,}\b/g, '[REDACTED_CODE]')
+    .slice(0, 200);
+}
+
+function logSafeOtpDiagnostic(entry: OtpDiagnosticEntry): OtpDiagnosticEntry {
+  const safeEntry: OtpDiagnosticEntry = {
+    ...entry,
+    options: entry.options ? { ...entry.options } : null,
+    responseMessage: sanitizeOtpDiagnosticMessage(entry.responseMessage),
+  };
+  otpDiagnosticHistory.push(safeEntry);
+  if (otpDiagnosticHistory.length > 25) {
+    otpDiagnosticHistory.shift();
+  }
+  if (
+    safeEntry.outcome === 'failed' ||
+    safeEntry.outcome === 'duplicate_blocked' ||
+    safeEntry.outcome === 'email_mismatch'
+  ) {
+    console.warn('[PRA Auth OTP Diagnostic]', safeEntry);
+  } else {
+    console.info('[PRA Auth OTP Diagnostic]', safeEntry);
+  }
+  return safeEntry;
 }
 
 function recordAuthDiagnostics(
@@ -515,7 +607,7 @@ function recordAuthDiagnostics(
     multipleSendRequests: otpSendRequestCount > 1,
     code: details.code || null,
     status: details.status,
-    message: details.message ? details.message.slice(0, 200) : null,
+    message: sanitizeOtpDiagnosticMessage(details.message),
   };
   lastAuthDiagnostics = diagnostics;
   return diagnostics;
@@ -565,14 +657,61 @@ export async function triggerLinkedInSignIn(): Promise<PortalUser | null> {
 }
 
 export async function sendEmailOtp(email: string): Promise<boolean> {
+  const cleanEmail = (email || '').trim().toLowerCase();
+  const maskedEmail = maskEmailForDiagnostics(cleanEmail);
+  const supabaseHost = getSupabaseProjectHost();
+  const safeOptions = {
+    shouldCreateUser: true,
+    hasRedirectOption: false,
+  };
+
   if (isSendingEmailOtp) {
+    logSafeOtpDiagnostic({
+      stage: 'send_otp',
+      outcome: 'duplicate_blocked',
+      supabaseHost,
+      maskedEmail,
+      options: safeOptions,
+      verificationType: null,
+      emailMatchesSendRequest: null,
+      tokenIsString: null,
+      tokenLength: null,
+      preservesLeadingZeros: null,
+      requestTimestamp: new Date().toISOString(),
+      sendRequestCount: otpSendRequestCount,
+      verifyRequestCount: otpVerifyRequestCount,
+      duplicateSendDetected: true,
+      duplicateVerifyDetected: false,
+      errorCode: 'duplicate_send_in_flight',
+      httpStatus: null,
+      responseMessage: 'Blocked concurrent sendEmailOtp call while request is already in flight',
+    });
     return false;
   }
   lastAuthNotice = null;
   lastAuthDiagnostics = null;
-  const cleanEmail = (email || '').trim().toLowerCase();
   if (!cleanEmail || !cleanEmail.includes('@')) {
     lastAuthNotice = 'Please enter a valid email address.';
+    logSafeOtpDiagnostic({
+      stage: 'send_otp',
+      outcome: 'validation_rejected',
+      supabaseHost,
+      maskedEmail,
+      options: safeOptions,
+      verificationType: null,
+      emailMatchesSendRequest: null,
+      tokenIsString: null,
+      tokenLength: null,
+      preservesLeadingZeros: null,
+      requestTimestamp: new Date().toISOString(),
+      sendRequestCount: otpSendRequestCount,
+      verifyRequestCount: otpVerifyRequestCount,
+      duplicateSendDetected: false,
+      duplicateVerifyDetected: false,
+      errorCode: 'invalid_email',
+      httpStatus: null,
+      responseMessage: 'Invalid email address format before signInWithOtp',
+    });
     return false;
   }
 
@@ -582,6 +721,30 @@ export async function sendEmailOtp(email: string): Promise<boolean> {
     otpSendRequestCount = 0;
   }
   otpSendRequestCount += 1;
+  otpVerifyRequestCount = 0;
+  const duplicateSendDetected = otpSendRequestCount > 1;
+  const requestTimestamp = new Date().toISOString();
+
+  logSafeOtpDiagnostic({
+    stage: 'send_otp',
+    outcome: 'requesting',
+    supabaseHost,
+    maskedEmail,
+    options: safeOptions,
+    verificationType: null,
+    emailMatchesSendRequest: null,
+    tokenIsString: null,
+    tokenLength: null,
+    preservesLeadingZeros: null,
+    requestTimestamp,
+    sendRequestCount: otpSendRequestCount,
+    verifyRequestCount: otpVerifyRequestCount,
+    duplicateSendDetected,
+    duplicateVerifyDetected: false,
+    errorCode: null,
+    httpStatus: null,
+    responseMessage: 'Dispatching signInWithOtp request',
+  });
 
   try {
     const client = requireSupabase();
@@ -592,10 +755,49 @@ export async function sendEmailOtp(email: string): Promise<boolean> {
       },
     });
     if (error) throw error;
+    logSafeOtpDiagnostic({
+      stage: 'send_otp',
+      outcome: 'sent',
+      supabaseHost,
+      maskedEmail,
+      options: safeOptions,
+      verificationType: null,
+      emailMatchesSendRequest: true,
+      tokenIsString: null,
+      tokenLength: null,
+      preservesLeadingZeros: null,
+      requestTimestamp: new Date().toISOString(),
+      sendRequestCount: otpSendRequestCount,
+      verifyRequestCount: otpVerifyRequestCount,
+      duplicateSendDetected,
+      duplicateVerifyDetected: false,
+      errorCode: null,
+      httpStatus: 200,
+      responseMessage: 'signInWithOtp accepted by Supabase Auth',
+    });
     return true;
   } catch (err) {
     const diagnostics = recordAuthDiagnostics('send_otp', err);
-    console.warn('Email OTP request failed:', diagnostics);
+    logSafeOtpDiagnostic({
+      stage: 'send_otp',
+      outcome: 'failed',
+      supabaseHost,
+      maskedEmail,
+      options: safeOptions,
+      verificationType: null,
+      emailMatchesSendRequest: null,
+      tokenIsString: null,
+      tokenLength: null,
+      preservesLeadingZeros: null,
+      requestTimestamp: diagnostics.attemptTimestamp,
+      sendRequestCount: otpSendRequestCount,
+      verifyRequestCount: otpVerifyRequestCount,
+      duplicateSendDetected,
+      duplicateVerifyDetected: false,
+      errorCode: diagnostics.code,
+      httpStatus: diagnostics.status,
+      responseMessage: diagnostics.message,
+    });
     const baseMsg = describeSupabaseActionError(err, 'send email OTP and code');
     const codeTag = [diagnostics.code, diagnostics.status ? `HTTP ${diagnostics.status}` : '']
       .filter(Boolean)
@@ -608,23 +810,140 @@ export async function sendEmailOtp(email: string): Promise<boolean> {
 }
 
 export async function verifyEmailOtpCode(email: string, token: string): Promise<PortalUser | null> {
+  const cleanEmail = (email || '').trim().toLowerCase();
+  const maskedEmail = maskEmailForDiagnostics(cleanEmail);
+  const supabaseHost = getSupabaseProjectHost();
+  const cleanToken = String(token ?? '').replace(/\s+/g, '').trim();
+  const tokenIsString = typeof cleanToken === 'string';
+  const preservesLeadingZeros = tokenIsString && cleanToken.startsWith('0');
+  const emailMatchesSendRequest = otpSendTargetEmail ? otpSendTargetEmail === cleanEmail : null;
+
   if (isVerifyingEmailOtp) {
+    logSafeOtpDiagnostic({
+      stage: 'verify_otp',
+      outcome: 'duplicate_blocked',
+      supabaseHost,
+      maskedEmail,
+      options: null,
+      verificationType: 'email',
+      emailMatchesSendRequest,
+      tokenIsString,
+      tokenLength: cleanToken.length,
+      preservesLeadingZeros,
+      requestTimestamp: new Date().toISOString(),
+      sendRequestCount: otpSendRequestCount,
+      verifyRequestCount: otpVerifyRequestCount,
+      duplicateSendDetected: otpSendRequestCount > 1,
+      duplicateVerifyDetected: true,
+      errorCode: 'duplicate_verify_in_flight',
+      httpStatus: null,
+      responseMessage: 'Blocked concurrent verifyEmailOtpCode call while verification is already in flight',
+    });
     return null;
   }
   lastAuthNotice = null;
   lastAuthDiagnostics = null;
-  const cleanEmail = (email || '').trim().toLowerCase();
-  const cleanToken = String(token ?? '').replace(/\s+/g, '').trim();
   if (!cleanEmail || !cleanEmail.includes('@')) {
     lastAuthNotice = 'Please enter the email address you requested the code for.';
+    logSafeOtpDiagnostic({
+      stage: 'verify_otp',
+      outcome: 'validation_rejected',
+      supabaseHost,
+      maskedEmail,
+      options: null,
+      verificationType: 'email',
+      emailMatchesSendRequest,
+      tokenIsString,
+      tokenLength: cleanToken.length,
+      preservesLeadingZeros,
+      requestTimestamp: new Date().toISOString(),
+      sendRequestCount: otpSendRequestCount,
+      verifyRequestCount: otpVerifyRequestCount,
+      duplicateSendDetected: otpSendRequestCount > 1,
+      duplicateVerifyDetected: false,
+      errorCode: 'invalid_email',
+      httpStatus: null,
+      responseMessage: 'Missing or invalid email before verifyOtp',
+    });
     return null;
   }
   if (!/^\d{6}$/.test(cleanToken)) {
     lastAuthNotice = 'Please enter the 6-digit verification code from your email.';
+    logSafeOtpDiagnostic({
+      stage: 'verify_otp',
+      outcome: 'validation_rejected',
+      supabaseHost,
+      maskedEmail,
+      options: null,
+      verificationType: 'email',
+      emailMatchesSendRequest,
+      tokenIsString,
+      tokenLength: cleanToken.length,
+      preservesLeadingZeros,
+      requestTimestamp: new Date().toISOString(),
+      sendRequestCount: otpSendRequestCount,
+      verifyRequestCount: otpVerifyRequestCount,
+      duplicateSendDetected: otpSendRequestCount > 1,
+      duplicateVerifyDetected: false,
+      errorCode: 'invalid_token_format',
+      httpStatus: null,
+      responseMessage: 'OTP input did not match 6 numeric digits',
+    });
+    return null;
+  }
+  if (emailMatchesSendRequest === false) {
+    lastAuthNotice =
+      'The email address does not match the email that requested the code. Please request a new 6-digit OTP for this email.';
+    logSafeOtpDiagnostic({
+      stage: 'verify_otp',
+      outcome: 'email_mismatch',
+      supabaseHost,
+      maskedEmail,
+      options: null,
+      verificationType: 'email',
+      emailMatchesSendRequest: false,
+      tokenIsString,
+      tokenLength: cleanToken.length,
+      preservesLeadingZeros,
+      requestTimestamp: new Date().toISOString(),
+      sendRequestCount: otpSendRequestCount,
+      verifyRequestCount: otpVerifyRequestCount,
+      duplicateSendDetected: otpSendRequestCount > 1,
+      duplicateVerifyDetected: false,
+      errorCode: 'email_mismatch',
+      httpStatus: null,
+      responseMessage: 'Verification email differs from last OTP send target email',
+    });
     return null;
   }
 
   isVerifyingEmailOtp = true;
+  otpVerifyRequestCount += 1;
+  const duplicateVerifyDetected = otpVerifyRequestCount > 1;
+  const duplicateSendDetected = otpSendRequestCount > 1;
+  const requestTimestamp = new Date().toISOString();
+
+  logSafeOtpDiagnostic({
+    stage: 'verify_otp',
+    outcome: 'requesting',
+    supabaseHost,
+    maskedEmail,
+    options: null,
+    verificationType: 'email',
+    emailMatchesSendRequest,
+    tokenIsString,
+    tokenLength: cleanToken.length,
+    preservesLeadingZeros,
+    requestTimestamp,
+    sendRequestCount: otpSendRequestCount,
+    verifyRequestCount: otpVerifyRequestCount,
+    duplicateSendDetected,
+    duplicateVerifyDetected,
+    errorCode: null,
+    httpStatus: null,
+    responseMessage: 'Dispatching verifyOtp request with string 6-digit email token',
+  });
+
   try {
     const client = requireSupabase();
     const { data, error } = await client.auth.verifyOtp({
@@ -633,7 +952,28 @@ export async function verifyEmailOtpCode(email: string, token: string): Promise<
       type: 'email',
     });
     if (error) throw error;
+    logSafeOtpDiagnostic({
+      stage: 'verify_otp',
+      outcome: 'verified',
+      supabaseHost,
+      maskedEmail,
+      options: null,
+      verificationType: 'email',
+      emailMatchesSendRequest,
+      tokenIsString,
+      tokenLength: cleanToken.length,
+      preservesLeadingZeros,
+      requestTimestamp: new Date().toISOString(),
+      sendRequestCount: otpSendRequestCount,
+      verifyRequestCount: otpVerifyRequestCount,
+      duplicateSendDetected,
+      duplicateVerifyDetected,
+      errorCode: null,
+      httpStatus: 200,
+      responseMessage: data?.session ? 'OTP verified and authenticated session created' : 'OTP verified',
+    });
     otpSendRequestCount = 0;
+    otpVerifyRequestCount = 0;
     otpSendTargetEmail = '';
     if (data?.user) {
       applyPortalAuthState(data.user);
@@ -642,7 +982,26 @@ export async function verifyEmailOtpCode(email: string, token: string): Promise<
     return currentUser;
   } catch (err) {
     const diagnostics = recordAuthDiagnostics('verify_otp', err);
-    console.warn('Email OTP verification failed:', diagnostics);
+    logSafeOtpDiagnostic({
+      stage: 'verify_otp',
+      outcome: 'failed',
+      supabaseHost,
+      maskedEmail,
+      options: null,
+      verificationType: 'email',
+      emailMatchesSendRequest,
+      tokenIsString,
+      tokenLength: cleanToken.length,
+      preservesLeadingZeros,
+      requestTimestamp: diagnostics.attemptTimestamp,
+      sendRequestCount: otpSendRequestCount,
+      verifyRequestCount: otpVerifyRequestCount,
+      duplicateSendDetected,
+      duplicateVerifyDetected,
+      errorCode: diagnostics.code,
+      httpStatus: diagnostics.status,
+      responseMessage: diagnostics.message,
+    });
     let message = describeSupabaseActionError(err, 'verify email code');
     if (
       diagnostics.multipleSendRequests &&
@@ -837,6 +1196,16 @@ export function showAuthModal(): void {
     } else if (lastAuthNotice && noticeEl) {
       noticeEl.textContent = lastAuthNotice;
       noticeEl.classList.remove('hidden');
+    }
+  });
+
+  otpCodeInput?.addEventListener('paste', (e) => {
+    const pasted = e.clipboardData?.getData('text');
+    if (typeof pasted !== 'string') return;
+    const normalized = pasted.replace(/\D+/g, '').slice(0, 6);
+    if (normalized) {
+      e.preventDefault();
+      otpCodeInput.value = normalized;
     }
   });
 

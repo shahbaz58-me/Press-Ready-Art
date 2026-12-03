@@ -10,7 +10,16 @@ const DEFAULT_SUPABASE_ANON_KEY =
 
 const clientEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
 const configuredUrl = clientEnv.VITE_SUPABASE_URL?.trim();
-const SUPABASE_URL = configuredUrl || DEFAULT_SUPABASE_URL;
+export const SUPABASE_URL = configuredUrl || DEFAULT_SUPABASE_URL;
+
+export function getSupabaseProjectHost(): string {
+  try {
+    return new URL(SUPABASE_URL).host;
+  } catch {
+    return '';
+  }
+}
+
 const configuredAnonKey = clientEnv.VITE_SUPABASE_ANON_KEY?.trim();
 const isUnsupportedBrowserKey =
   configuredAnonKey?.startsWith('sb_publishable_') ||
@@ -47,3 +56,4 @@ export function requireSupabase() {
   if (!supabase) throw new Error('Supabase is not configured.');
   return supabase;
 }
+
