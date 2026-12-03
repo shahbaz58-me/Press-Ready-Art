@@ -1,5 +1,12 @@
 User-agent: *
 Allow: /
+Disallow: /account
+Disallow: /admin
 Disallow: /admin.html
+Disallow: /brief
+Disallow: /brief.html
+Disallow: /portal
+Disallow: /api/
+Disallow: /privacy.html
 
 Sitemap: https://pressreadyart.com/sitemap.xml

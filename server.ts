@@ -10,6 +10,23 @@ export function createApp() {
   const app = express();
   app.disable('x-powered-by');
 
+  app.use((req: Request, res: Response, next) => {
+    const reqPath = req.path.toLowerCase();
+    if (
+      reqPath === '/admin' ||
+      reqPath.startsWith('/admin.') ||
+      reqPath.startsWith('/admin/') ||
+      reqPath === '/account' ||
+      reqPath.startsWith('/account/') ||
+      reqPath === '/portal' ||
+      reqPath.startsWith('/portal/') ||
+      reqPath.startsWith('/api/')
+    ) {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
+    next();
+  });
+
   app.get('/api/health', (_req: Request, res: Response) => {
     res.status(200).json({ ok: true, backend: 'supabase' });
   });
