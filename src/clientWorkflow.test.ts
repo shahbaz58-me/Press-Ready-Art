@@ -16,12 +16,15 @@ import {
   describeSupabaseActionError,
   extractMessageText,
   extractSupabaseErrorDetails,
+  isAbortedOrTeardownError,
   isClientRecordOwner,
   isDeliveryAccepted,
   isImageAttachment,
   isOrderPaymentVerified,
+  isRealtimeConnectingStatus,
   isReviewStageStatus,
   isRevisionStageStatus,
+  isTransientBriefFetchError,
   isValidExternalHttpsUrl,
   isVerifiedClientIdentity,
   MAX_CLIENT_UPLOAD_BYTES,
@@ -29,6 +32,7 @@ import {
   MIN_REVISION_NOTE_LENGTH,
   normalizeChatMessageRecord,
   normalizeWorkflowStatus,
+  resolveBriefsPanelViewState,
   resolveFinalFilesUrl,
   resolvePaymentBadgeState,
   resolveProofPreviewUrl,
@@ -1702,6 +1706,241 @@ ${portalSrc.slice(sliceStart, sliceEnd)}
   assert.equal(serializedLogs.includes('sb_secret_testtoken123'), false, 'Secret key must NEVER appear in logs');
   assert.match(portalSrc, /otpCodeInput\?\.addEventListener\('paste'/);
 });
+
+test('briefs panel view state hides errors and empty state during initial load and shows empty only after zero-record fetch', () => {
+  // 1. Normal initial load pending (even if Realtime is connecting)
+  assert.deepEqual(
+    resolveBriefsPanelViewState({
+      isInitialLoading: true,
+      hasCompletedInitialFetch: false,
+      visibleCount: 0,
+      fetchErrorMessage: null,
+      realtimeUnavailable: false,
+      isOffline: false,
+    }),
+    {
+      showLoading: true,
+      showEmpty: false,
+      showErrorBanner: false,
+      showConnectionBanner: false,
+    }
+  );
+
+  // 2. Successful fetch returning zero records -> "No briefs submitted yet"
+  assert.deepEqual(
+    resolveBriefsPanelViewState({
+      isInitialLoading: false,
+      hasCompletedInitialFetch: true,
+      visibleCount: 0,
+      fetchErrorMessage: null,
+      realtimeUnavailable: false,
+      isOffline: false,
+    }),
+    {
+      showLoading: false,
+      showEmpty: true,
+      showErrorBanner: false,
+      showConnectionBanner: false,
+    }
+  );
+
+  // 3. Genuine initial DB fetch failure -> surfaces error banner, hides loading and empty state
+  assert.deepEqual(
+    resolveBriefsPanelViewState({
+      isInitialLoading: false,
+      hasCompletedInitialFetch: false,
+      visibleCount: 0,
+      fetchErrorMessage: 'Permission denied',
+      realtimeUnavailable: false,
+      isOffline: false,
+    }),
+    {
+      showLoading: false,
+      showEmpty: false,
+      showErrorBanner: true,
+      showConnectionBanner: false,
+    }
+  );
+
+  // 4. Subsequent Realtime disconnect after briefs loaded -> non-destructive connection banner, keeps loaded briefs intact
+  assert.deepEqual(
+    resolveBriefsPanelViewState({
+      isInitialLoading: false,
+      hasCompletedInitialFetch: true,
+      visibleCount: 3,
+      fetchErrorMessage: null,
+      realtimeUnavailable: true,
+      isOffline: false,
+    }),
+    {
+      showLoading: false,
+      showEmpty: false,
+      showErrorBanner: false,
+      showConnectionBanner: true,
+    }
+  );
+
+  assert.equal(isRealtimeConnectingStatus('CONNECTING'), true);
+  assert.equal(isRealtimeConnectingStatus('SUBSCRIBING'), true);
+  assert.equal(isRealtimeConnectingStatus('CHANNEL_ERROR'), false);
+  assert.equal(isAbortedOrTeardownError({ name: 'AbortError', message: 'The user aborted a request.' }), true);
+  assert.equal(isTransientBriefFetchError({ status: 503, message: 'Service Unavailable' }), true);
+  assert.equal(isTransientBriefFetchError({ status: 403, code: '42501', message: 'permission denied' }), false);
+});
+
+test('subscribeClientBriefs prevents Realtime channel collisions, retries transient initial errors, ignores post-dispose callbacks, and reconciles on reconnect', async () => {
+  const workflowSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/supabaseWorkflow.ts'), 'utf8');
+  const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
+
+  // Verify auth deduplication & navigation cleanup in src/portal.ts
+  assert.match(portalSrc, /const sameIdentity =/);
+  assert.match(portalSrc, /window\.addEventListener\('pagehide'/);
+  assert.match(portalSrc, /window\.addEventListener\('pageshow'/);
+  assert.match(portalSrc, /REALTIME_UNAVAILABLE_GRACE_MS/);
+  assert.match(portalSrc, /INITIAL_BRIEFS_TIMEOUT_MS/);
+
+  const transpiled = ts.transpileModule(workflowSrc, {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+    },
+  }).outputText;
+
+  const createdTopics: string[] = [];
+  const removedTopics: string[] = [];
+  const subscribeHandlers = new Map<string, (status: string, err?: unknown) => void>();
+  let fetchResponder: () => Promise<{ data: unknown[] | null; error: unknown }> = async () => ({
+    data: [{ id: 'brief-1' }],
+    error: null,
+  });
+
+  const mockExports: Record<string, unknown> = {};
+  const mockModule = { exports: mockExports };
+
+  vm.runInNewContext(
+    transpiled,
+    {
+      exports: mockExports,
+      module: mockModule,
+      require: (id: string) => {
+        if (id === './supabase') {
+          return {
+            requireSupabase: () => ({
+              from: () => ({
+                select: () => ({
+                  eq: () => ({
+                    order: () => fetchResponder(),
+                  }),
+                }),
+              }),
+              channel: (topic: string) => {
+                createdTopics.push(topic);
+                const ch = {
+                  topic,
+                  on: () => ch,
+                  subscribe: (cb?: (status: string, err?: unknown) => void) => {
+                    if (cb) subscribeHandlers.set(topic, cb);
+                    return ch;
+                  },
+                };
+                return ch;
+              },
+              removeChannel: async (ch: { topic?: string }) => {
+                if (ch?.topic) removedTopics.push(ch.topic);
+                return 'ok';
+              },
+            }),
+          };
+        }
+        if (id === './clientWorkflow') {
+          return {
+            isAbortedOrTeardownError,
+            isTransientBriefFetchError,
+          };
+        }
+        return {};
+      },
+      setTimeout,
+      clearTimeout,
+      console,
+    },
+    { filename: 'supabaseWorkflow.js' }
+  );
+
+  const { subscribeClientBriefs } = mockModule.exports as {
+    subscribeClientBriefs: (
+      clientId: string,
+      cb: (rows: unknown[]) => void,
+      onError?: (err: unknown) => void,
+      options?: {
+        onStatusChange?: (status: string, err?: unknown) => void;
+        maxInitialRetries?: number;
+        fetchRetryDelayMs?: number;
+      }
+    ) => () => void;
+  };
+
+  // Scenario A: Transient 503 initial fetch retries automatically & transient CHANNEL_ERROR before SUBSCRIBED does NOT call onError
+  let fetchCountA = 0;
+  fetchResponder = async () => {
+    fetchCountA += 1;
+    if (fetchCountA === 1) {
+      return { data: null, error: { status: 503, message: 'Service Unavailable' } };
+    }
+    return { data: [{ id: 'brief-101' }], error: null };
+  };
+
+  const rowsA: unknown[][] = [];
+  const errorsA: unknown[] = [];
+  const statusesA: string[] = [];
+  const unsubA = subscribeClientBriefs(
+    'user-1',
+    (r) => rowsA.push(r),
+    (e) => errorsA.push(e),
+    {
+      onStatusChange: (s) => statusesA.push(s),
+      maxInitialRetries: 1,
+      fetchRetryDelayMs: 60,
+    }
+  );
+
+  // Wait for automatic retry to complete
+  await new Promise((r) => setTimeout(r, 140));
+  assert.equal(fetchCountA, 2);
+  assert.equal(errorsA.length, 0);
+  assert.equal(rowsA.length, 1);
+
+  const topicA = createdTopics[0];
+  const cbA = subscribeHandlers.get(topicA)!;
+  cbA('CHANNEL_ERROR', new Error('handshake blip'));
+  assert.equal(errorsA.length, 0, 'Transient CHANNEL_ERROR must route to onStatusChange, not onError');
+  cbA('SUBSCRIBED');
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(fetchCountA, 3, 'Recovery to SUBSCRIBED after interruption must reconcile rows');
+  assert.deepEqual(statusesA, ['CONNECTING', 'CHANNEL_ERROR', 'SUBSCRIBED']);
+
+  // Scenario B: Unsubscribe cleans up uniquely named channel & ignores late teardown errors
+  unsubA();
+  cbA('CLOSED');
+  cbA('CHANNEL_ERROR', new Error('late error after navigation'));
+  assert.equal(errorsA.length, 0);
+  assert.equal(removedTopics[0], topicA);
+
+  // Scenario C: Rapid re-subscribe creates distinct channel topics (zero channel collision) & preserves deterministic 403 errors
+  fetchResponder = async () => ({ data: null, error: { status: 403, code: '42501', message: 'RLS denied' } });
+  const errorsC: unknown[] = [];
+  const unsubC = subscribeClientBriefs(
+    'user-1',
+    () => {},
+    (e) => errorsC.push(e),
+    { onStatusChange: () => {}, maxInitialRetries: 1, fetchRetryDelayMs: 50 }
+  );
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(errorsC.length, 1, 'Genuine 403 RLS error must surface immediately without hiding');
+  assert.notEqual(createdTopics[1], createdTopics[0], 'Consecutive subscriptions must use unique Realtime channel names');
+  unsubC();
+});
+
 
 
 

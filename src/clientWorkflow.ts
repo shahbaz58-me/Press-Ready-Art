@@ -1120,3 +1120,129 @@ export function buildClientAcceptDeliveryPayload(
   }
   return payload;
 }
+
+export type RealtimeSubscriptionStatus =
+  | 'CONNECTING'
+  | 'SUBSCRIBING'
+  | 'SUBSCRIBED'
+  | 'CHANNEL_ERROR'
+  | 'TIMED_OUT'
+  | 'CLOSED';
+
+export interface BriefsPanelViewInput {
+  isInitialLoading: boolean;
+  hasCompletedInitialFetch: boolean;
+  visibleCount: number;
+  fetchErrorMessage: string | null;
+  realtimeUnavailable: boolean;
+  isOffline: boolean;
+}
+
+export interface BriefsPanelViewState {
+  showLoading: boolean;
+  showEmpty: boolean;
+  showErrorBanner: boolean;
+  showConnectionBanner: boolean;
+}
+
+export function isAbortedOrTeardownError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const rec = error as Record<string, unknown>;
+  const name = typeof rec.name === 'string' ? rec.name.toLowerCase() : '';
+  const msg = typeof rec.message === 'string' ? rec.message.toLowerCase() : '';
+  return (
+    name === 'aborterror' ||
+    msg.includes('user aborted a request') ||
+    msg.includes('signal is aborted') ||
+    msg.includes('operation was aborted')
+  );
+}
+
+export function isTransientBriefFetchError(error: unknown): boolean {
+  if (!error) return false;
+  if (isAbortedOrTeardownError(error)) return false;
+  const details = extractSupabaseErrorDetails(error);
+  const codeLower = (details.code || '').toLowerCase();
+  const msgLower = (details.message || '').toLowerCase();
+
+  // Deterministic auth / RLS / SQL / validation failures must fail fast
+  if (
+    details.status !== null &&
+    (details.status === 400 ||
+      details.status === 401 ||
+      details.status === 403 ||
+      details.status === 404 ||
+      details.status === 422)
+  ) {
+    return false;
+  }
+  if (
+    codeLower.startsWith('pgrst') ||
+    codeLower === '42501' ||
+    codeLower === '42p01' ||
+    codeLower === '22p02' ||
+    codeLower === 'bad_jwt' ||
+    codeLower === 'session_not_found'
+  ) {
+    return false;
+  }
+
+  if (
+    details.status !== null &&
+    (details.status === 408 || details.status === 429 || details.status >= 500)
+  ) {
+    return true;
+  }
+
+  return (
+    msgLower.includes('failed to fetch') ||
+    msgLower.includes('networkerror') ||
+    msgLower.includes('network request failed') ||
+    msgLower.includes('load failed') ||
+    msgLower.includes('timeout') ||
+    msgLower.includes('temporarily unavailable')
+  );
+}
+
+export function isRealtimeConnectingStatus(status: unknown): boolean {
+  if (typeof status !== 'string') return false;
+  const upper = status.toUpperCase();
+  return upper === 'CONNECTING' || upper === 'SUBSCRIBING' || upper === 'JOINING';
+}
+
+export function resolveBriefsPanelViewState(
+  input: BriefsPanelViewInput
+): BriefsPanelViewState {
+  const hasFetchError = Boolean(input.fetchErrorMessage && input.fetchErrorMessage.trim());
+
+  // 1. Initial load still in flight without a hard failure yet:
+  //    Show loading spinner ONLY; never flash empty state, DB error, or transient sync banner.
+  if (!input.hasCompletedInitialFetch && input.isInitialLoading && !hasFetchError) {
+    return {
+      showLoading: true,
+      showEmpty: false,
+      showErrorBanner: false,
+      showConnectionBanner: input.isOffline,
+    };
+  }
+
+  // 2. Hard initial fetch error before any briefs snapshot has succeeded:
+  if (!input.hasCompletedInitialFetch && hasFetchError) {
+    return {
+      showLoading: false,
+      showEmpty: false,
+      showErrorBanner: true,
+      showConnectionBanner: input.isOffline,
+    };
+  }
+
+  // 3. Initial fetch completed cleanly:
+  //    Show "No briefs submitted yet" ONLY when hasCompletedInitialFetch === true && visibleCount === 0.
+  return {
+    showLoading: false,
+    showEmpty: input.hasCompletedInitialFetch && input.visibleCount === 0,
+    showErrorBanner: false,
+    showConnectionBanner: input.isOffline || input.realtimeUnavailable || hasFetchError,
+  };
+}
+

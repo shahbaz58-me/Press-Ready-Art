@@ -62,15 +62,18 @@ import {
   computeRevisionAllowance,
   describeSupabaseActionError,
   extractSupabaseErrorDetails,
+  isAbortedOrTeardownError,
   isClientRecordOwner,
   isDeliveryAccepted,
   isImageAttachment,
   isOrderPaymentVerified,
+  isRealtimeConnectingStatus,
   isReviewStageStatus,
   isRevisionStageStatus,
   isValidExternalHttpsUrl,
   isVerifiedClientIdentity,
   normalizeWorkflowStatus,
+  resolveBriefsPanelViewState,
   resolvePaymentBadgeState,
   resolveProofPreviewUrl,
   resolveQuotedPrice,
@@ -79,6 +82,7 @@ import {
   validateClientUploadFile,
   type ChatAttachmentItem,
   type ChatReadReceipts,
+  type RealtimeSubscriptionStatus,
 } from './clientWorkflow';
 import { evaluateFinalFilesAccess, type VerifiedDeliverableFileDescriptor } from './backendVerification';
 
@@ -88,6 +92,18 @@ import { evaluateFinalFilesAccess, type VerifiedDeliverableFileDescriptor } from
 incomingMessageSound.bindAutoplayUnlock();
 
 type Unsubscribe = () => void;
+let isPageUnloading = false;
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeunload', () => {
+    isPageUnloading = true;
+  });
+  window.addEventListener('pagehide', () => {
+    isPageUnloading = true;
+  });
+  window.addEventListener('pageshow', () => {
+    isPageUnloading = false;
+  });
+}
 
 export interface PortalUser {
   id: string;
@@ -1436,6 +1452,8 @@ function renderHeaderAuthControls(): void {
 }
 
 let headerNotificationsUnsub: Unsubscribe | null = null;
+let headerNotificationsAbortController: AbortController | null = null;
+let activeHeaderNotificationsUid: string | null = null;
 let latestClientMessageNotifications: NotificationRecord[] = [];
 const recentToastDedupeMap = new Map<string, number>();
 
@@ -1808,10 +1826,24 @@ function mapSupabaseNotificationRow(
 }
 
 function renderHeaderNotifications(user: PortalUser | null): void {
+  const targetUid = user?.uid || null;
+  if (
+    targetUid &&
+    activeHeaderNotificationsUid === targetUid &&
+    headerNotificationsUnsub !== null
+  ) {
+    return;
+  }
+
   if (headerNotificationsUnsub) {
     headerNotificationsUnsub();
     headerNotificationsUnsub = null;
   }
+  if (headerNotificationsAbortController) {
+    headerNotificationsAbortController.abort();
+    headerNotificationsAbortController = null;
+  }
+  activeHeaderNotificationsUid = targetUid;
   latestClientMessageNotifications = [];
 
   const slots = document.querySelectorAll<HTMLElement>('[data-portal-notif-slot]');
@@ -1819,6 +1851,9 @@ function renderHeaderNotifications(user: PortalUser | null): void {
     slot.replaceChildren();
   });
   if (!user || !supabase) return;
+
+  headerNotificationsAbortController = new AbortController();
+  const notifSignal = headerNotificationsAbortController.signal;
 
   type BellSlotUI = {
     badge: HTMLElement;
@@ -1888,19 +1923,27 @@ function renderHeaderNotifications(user: PortalUser | null): void {
       toggle.setAttribute('aria-expanded', String(opening));
     });
 
-    document.addEventListener('click', (e) => {
-      if (!wrapper.contains(e.target as Node) && !panel.classList.contains('hidden')) {
-        panel.classList.add('hidden');
-        toggle.setAttribute('aria-expanded', 'false');
-      }
-    });
+    document.addEventListener(
+      'click',
+      (e) => {
+        if (!wrapper.contains(e.target as Node) && !panel.classList.contains('hidden')) {
+          panel.classList.add('hidden');
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+      },
+      { signal: notifSignal }
+    );
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !panel.classList.contains('hidden')) {
-        panel.classList.add('hidden');
-        toggle.setAttribute('aria-expanded', 'false');
-      }
-    });
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'Escape' && !panel.classList.contains('hidden')) {
+          panel.classList.add('hidden');
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+      },
+      { signal: notifSignal }
+    );
 
     wrapper.append(toggle, panel);
     slot.appendChild(wrapper);
@@ -2052,11 +2095,30 @@ function renderHeaderNotifications(user: PortalUser | null): void {
 }
 
 function applyPortalAuthState(nextUser: SupabaseUser | null): void {
-  currentUser = mapSupabaseUser(nextUser);
+  const prevUser = currentUser;
+  const wasReady = authReady;
+  const mappedUser = mapSupabaseUser(nextUser);
+
+  const sameIdentity =
+    wasReady &&
+    (prevUser?.uid ?? null) === (mappedUser?.uid ?? null) &&
+    (prevUser?.email ?? null) === (mappedUser?.email ?? null) &&
+    isVerifiedClientIdentity(prevUser) === isVerifiedClientIdentity(mappedUser);
+  const sameProfile =
+    sameIdentity &&
+    (prevUser?.displayName ?? null) === (mappedUser?.displayName ?? null) &&
+    (prevUser?.photoURL ?? null) === (mappedUser?.photoURL ?? null);
+
+  currentUser = mappedUser;
   authReady = true;
-  renderHeaderAuthControls();
-  renderHeaderNotifications(currentUser);
-  notifyAuthListeners();
+
+  if (!sameProfile) {
+    renderHeaderAuthControls();
+  }
+  if (!sameIdentity) {
+    renderHeaderNotifications(currentUser);
+    notifyAuthListeners();
+  }
 }
 
 if (supabase) {
@@ -3213,6 +3275,18 @@ function initClientPortalDashboard(): void {
   let isAcceptingDelivery = false;
   let isSendingMessage = false;
 
+  const INITIAL_BRIEFS_TIMEOUT_MS = 12_000;
+  const REALTIME_UNAVAILABLE_GRACE_MS = 8_000;
+
+  let activeBriefsUserId: string | null = null;
+  let briefsSubGeneration = 0;
+  let isInitialBriefsLoading = false;
+  let hasCompletedInitialBriefsFetch = false;
+  let currentBriefsFetchError: string | null = null;
+  let isRealtimeUnavailable = false;
+  let briefsRequestTimeoutTimer: number | null = null;
+  let realtimeGraceTimer: number | null = null;
+
   function logSnapshotErrorSafely(
     error: unknown,
     operationType: OperationType,
@@ -3221,21 +3295,126 @@ function initClientPortalDashboard(): void {
     logPortalError(operationType, path, error);
   }
 
-  function updateConnectionBanner(isOffline: boolean, customMessage?: string): void {
+  function clearBriefsLifecycleTimers(): void {
+    if (briefsRequestTimeoutTimer !== null) {
+      window.clearTimeout(briefsRequestTimeoutTimer);
+      briefsRequestTimeoutTimer = null;
+    }
+    if (realtimeGraceTimer !== null) {
+      window.clearTimeout(realtimeGraceTimer);
+      realtimeGraceTimer = null;
+    }
+  }
+
+  function getVisibleBriefsCount(): number {
+    return (statusFilter === 'all' ? briefs : briefs.filter((b) => b.status === statusFilter)).length;
+  }
+
+  function renderBriefsErrorBanner(message: string | null): void {
+    if (!briefsErrorEl) return;
+    if (!message) {
+      briefsErrorEl.replaceChildren();
+      briefsErrorEl.classList.add('hidden');
+      return;
+    }
+    briefsErrorEl.replaceChildren();
+    const wrap = document.createElement('div');
+    wrap.className = 'flex flex-wrap items-center justify-between gap-3';
+    const msgSpan = document.createElement('span');
+    msgSpan.textContent = message;
+    const retryBtn = document.createElement('button');
+    retryBtn.type = 'button';
+    retryBtn.id = 'portalBriefsRetryBtn';
+    retryBtn.className =
+      'px-3 py-1 rounded-full bg-white hover:bg-[#fee2e2] border border-[#ef4444]/60 text-[11px] font-semibold text-[#b91c1c] cursor-pointer transition-colors shrink-0';
+    retryBtn.textContent = 'Retry Sync';
+    retryBtn.addEventListener('click', () => {
+      if (isVerifiedClientIdentity(currentUser)) {
+        subscribeToBriefsList(true);
+      }
+    });
+    wrap.append(msgSpan, retryBtn);
+    briefsErrorEl.appendChild(wrap);
+    briefsErrorEl.classList.remove('hidden');
+  }
+
+  function updateConnectionBanner(showBanner: boolean, customMessage?: string): void {
     if (!connectionBannerEl) return;
-    if (!isOffline && navigator.onLine) {
+    const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    const shouldShow = showBanner || isOffline;
+    if (!shouldShow) {
       connectionBannerEl.classList.add('hidden');
       return;
     }
     if (connectionBannerTextEl) {
       connectionBannerTextEl.textContent =
         customMessage ||
-        'You appear to be offline or experiencing a connection interruption. Real-time updates will resume when reconnected.';
+        (isOffline
+          ? 'You appear to be offline. Real-time updates will resume automatically when reconnected.'
+          : 'Live connection was interrupted. Click Retry Sync to refresh updates.');
     }
     connectionBannerEl.classList.remove('hidden');
   }
 
+  function syncBriefsPanelVisibility(visibleCount: number): void {
+    const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    const view = resolveBriefsPanelViewState({
+      isInitialLoading: isInitialBriefsLoading,
+      hasCompletedInitialFetch: hasCompletedInitialBriefsFetch,
+      visibleCount,
+      fetchErrorMessage: currentBriefsFetchError,
+      realtimeUnavailable: isRealtimeUnavailable,
+      isOffline,
+    });
+
+    if (briefsLoadingEl) briefsLoadingEl.classList.toggle('hidden', !view.showLoading);
+    if (briefsEmptyEl) briefsEmptyEl.classList.toggle('hidden', !view.showEmpty);
+    renderBriefsErrorBanner(view.showErrorBanner ? currentBriefsFetchError : null);
+
+    if (view.showConnectionBanner) {
+      const msg = isOffline
+        ? 'You appear to be offline. Real-time updates will resume automatically when reconnected.'
+        : currentBriefsFetchError
+        ? 'Could not refresh latest updates right now. Click Retry Sync when ready.'
+        : 'Real-time updates are temporarily unavailable. Your loaded briefs remain accessible — click Retry Sync to reconnect.';
+      updateConnectionBanner(true, msg);
+    } else {
+      updateConnectionBanner(false);
+    }
+  }
+
+  function clearStalePortalErrors(): void {
+    currentBriefsFetchError = null;
+    isRealtimeUnavailable = false;
+    renderBriefsErrorBanner(null);
+    updateConnectionBanner(false);
+    if (detailFilesErrorEl) {
+      detailFilesErrorEl.textContent = '';
+      detailFilesErrorEl.classList.add('hidden');
+    }
+    if (detailMessagesErrorEl) {
+      detailMessagesErrorEl.textContent = '';
+      detailMessagesErrorEl.classList.add('hidden');
+    }
+  }
+
+  function resetBriefsPanelStates(): void {
+    clearBriefsLifecycleTimers();
+    briefsSubGeneration += 1;
+    isInitialBriefsLoading = false;
+    hasCompletedInitialBriefsFetch = false;
+    briefs = [];
+    if (briefsLoadingEl) briefsLoadingEl.classList.add('hidden');
+    if (briefsEmptyEl) briefsEmptyEl.classList.add('hidden');
+    if (briefsListEl) briefsListEl.replaceChildren();
+    if (completedBriefsListEl) completedBriefsListEl.replaceChildren();
+    if (completedHistoryEl) completedHistoryEl.classList.add('hidden');
+    clearStalePortalErrors();
+  }
+
   function cleanupSubscriptions(): void {
+    clearBriefsLifecycleTimers();
+    briefsSubGeneration += 1;
     if (briefsUnsub) {
       briefsUnsub();
       briefsUnsub = null;
@@ -3291,22 +3470,39 @@ function initClientPortalDashboard(): void {
   }
 
   window.addEventListener('online', () => {
-    updateConnectionBanner(false);
+    currentBriefsFetchError = null;
+    isRealtimeUnavailable = false;
+    syncBriefsPanelVisibility(getVisibleBriefsCount());
     if (isVerifiedClientIdentity(currentUser)) {
-      subscribeToBriefsList();
+      subscribeToBriefsList(true);
     }
   });
 
   window.addEventListener('offline', () => {
-    updateConnectionBanner(true);
+    syncBriefsPanelVisibility(getVisibleBriefsCount());
+  });
+
+  window.addEventListener('pagehide', () => {
+    cleanupSubscriptions();
+    clearStalePortalErrors();
+  });
+
+  window.addEventListener('pageshow', (event) => {
+    clearStalePortalErrors();
+    if (
+      isVerifiedClientIdentity(currentUser) &&
+      (event.persisted || briefsUnsub === null)
+    ) {
+      subscribeToBriefsList(true);
+    }
   });
 
   retryConnectionBtn?.addEventListener('click', () => {
-    updateConnectionBanner(!navigator.onLine);
+    clearStalePortalErrors();
     if (isVerifiedClientIdentity(currentUser)) {
       subscribedBriefId = null;
       subscribedDeliverablesBriefId = null;
-      subscribeToBriefsList();
+      subscribeToBriefsList(true);
     }
   });
 
@@ -3416,25 +3612,47 @@ function initClientPortalDashboard(): void {
     };
   }
 
-  function subscribeToBriefsList(): void {
+  function subscribeToBriefsList(forceReset = false): void {
     if (briefsUnsub) {
       briefsUnsub();
       briefsUnsub = null;
     }
+    clearBriefsLifecycleTimers();
     if (!isVerifiedClientIdentity(currentUser) || !supabase) return;
     const activeUser = currentUser;
+    activeBriefsUserId = activeUser.uid;
+    const subGen = ++briefsSubGeneration;
     serverConfirmedClientUpdatedAtMs.clear();
 
-    if (briefsLoadingEl) briefsLoadingEl.classList.remove('hidden');
-    if (briefsErrorEl) briefsErrorEl.classList.add('hidden');
-    if (briefsEmptyEl) briefsEmptyEl.classList.add('hidden');
+    currentBriefsFetchError = null;
+    isRealtimeUnavailable = false;
+    if (forceReset || !hasCompletedInitialBriefsFetch) {
+      isInitialBriefsLoading = !hasCompletedInitialBriefsFetch || briefs.length === 0;
+    }
+    syncBriefsPanelVisibility(getVisibleBriefsCount());
+
+    briefsRequestTimeoutTimer = window.setTimeout(() => {
+      briefsRequestTimeoutTimer = null;
+      if (subGen !== briefsSubGeneration || isPageUnloading || hasCompletedInitialBriefsFetch) {
+        return;
+      }
+      isInitialBriefsLoading = false;
+      currentBriefsFetchError =
+        'Unable to load briefs right now (connection timed out). Please check your connection or retry sync.';
+      syncBriefsPanelVisibility(getVisibleBriefsCount());
+    }, INITIAL_BRIEFS_TIMEOUT_MS);
 
     briefsUnsub = subscribeClientBriefs(
       activeUser.uid,
       (rows) => {
-        if (briefsLoadingEl) briefsLoadingEl.classList.add('hidden');
-        if (briefsErrorEl) briefsErrorEl.classList.add('hidden');
-        updateConnectionBanner(false);
+        if (subGen !== briefsSubGeneration || isPageUnloading) return;
+        if (briefsRequestTimeoutTimer !== null) {
+          window.clearTimeout(briefsRequestTimeoutTimer);
+          briefsRequestTimeoutTimer = null;
+        }
+        isInitialBriefsLoading = false;
+        hasCompletedInitialBriefsFetch = true;
+        currentBriefsFetchError = null;
 
         const items: BriefRecord[] = [];
         for (const row of rows) {
@@ -3475,17 +3693,55 @@ function initClientPortalDashboard(): void {
         }
       },
       (error) => {
-        if (briefsLoadingEl) briefsLoadingEl.classList.add('hidden');
-        if (briefsErrorEl) {
-          briefsErrorEl.classList.remove('hidden');
-          briefsErrorEl.textContent =
-            'Unable to load briefs right now. Please check your connection or retry sync.';
+        if (
+          subGen !== briefsSubGeneration ||
+          isPageUnloading ||
+          isAbortedOrTeardownError(error)
+        ) {
+          return;
         }
-        updateConnectionBanner(
-          true,
-          'Unable to sync your briefs right now. Click Retry Sync when ready.'
-        );
+        if (briefsRequestTimeoutTimer !== null) {
+          window.clearTimeout(briefsRequestTimeoutTimer);
+          briefsRequestTimeoutTimer = null;
+        }
+        isInitialBriefsLoading = false;
+        const friendlyError = describeSupabaseActionError(error, 'load briefs');
+        currentBriefsFetchError =
+          friendlyError || 'Unable to load briefs right now. Please check your connection or retry sync.';
+        syncBriefsPanelVisibility(getVisibleBriefsCount());
         logSnapshotErrorSafely(error, OperationType.LIST, 'briefs(client_id)');
+      },
+      {
+        maxInitialRetries: 1,
+        fetchRetryDelayMs: 600,
+        onStatusChange: (status: RealtimeSubscriptionStatus) => {
+          if (subGen !== briefsSubGeneration || isPageUnloading) return;
+          if (isRealtimeConnectingStatus(status)) {
+            // Normal initial handshake or automatic reconnection — never treat as error
+            return;
+          }
+          if (status === 'SUBSCRIBED') {
+            if (realtimeGraceTimer !== null) {
+              window.clearTimeout(realtimeGraceTimer);
+              realtimeGraceTimer = null;
+            }
+            isRealtimeUnavailable = false;
+            syncBriefsPanelVisibility(getVisibleBriefsCount());
+            return;
+          }
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+            if (realtimeGraceTimer === null && !isRealtimeUnavailable) {
+              realtimeGraceTimer = window.setTimeout(() => {
+                realtimeGraceTimer = null;
+                if (subGen !== briefsSubGeneration || isPageUnloading) return;
+                if (hasCompletedInitialBriefsFetch || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+                  isRealtimeUnavailable = true;
+                  syncBriefsPanelVisibility(getVisibleBriefsCount());
+                }
+              }, REALTIME_UNAVAILABLE_GRACE_MS);
+            }
+          }
+        },
       }
     );
   }
@@ -3514,15 +3770,9 @@ function initClientPortalDashboard(): void {
       completedBriefs.forEach((brief) => renderBriefCard(brief, completedBriefsListEl));
     }
 
+    syncBriefsPanelVisibility(visibleBriefs.length);
     if (!visibleBriefs.length) {
-      if (briefsEmptyEl) {
-        briefsEmptyEl.classList.remove('hidden');
-      }
       return;
-    }
-
-    if (briefsEmptyEl) {
-      briefsEmptyEl.classList.add('hidden');
     }
 
     activeBriefs.forEach((brief) => renderBriefCard(brief, briefsListEl));
@@ -6912,7 +7162,9 @@ function initClientPortalDashboard(): void {
 
   onPortalAuthChange((user) => {
     if (!user) {
+      activeBriefsUserId = null;
       cleanupSubscriptions();
+      resetBriefsPanelStates();
       if (authVerificationNotice) authVerificationNotice.classList.add('hidden');
       if (authPromptSection) authPromptSection.classList.remove('hidden');
       if (workspaceSection) workspaceSection.classList.add('hidden');
@@ -6920,7 +7172,9 @@ function initClientPortalDashboard(): void {
     }
 
     if (!isVerifiedClientIdentity(user)) {
+      activeBriefsUserId = null;
       cleanupSubscriptions();
+      resetBriefsPanelStates();
       if (authVerificationNotice) authVerificationNotice.classList.remove('hidden');
       if (authPromptSection) authPromptSection.classList.remove('hidden');
       if (workspaceSection) workspaceSection.classList.add('hidden');
@@ -6931,7 +7185,9 @@ function initClientPortalDashboard(): void {
     if (authPromptSection) authPromptSection.classList.add('hidden');
     if (workspaceSection) workspaceSection.classList.remove('hidden');
 
-    subscribeToBriefsList();
+    if (activeBriefsUserId !== user.uid || briefsUnsub === null) {
+      subscribeToBriefsList(true);
+    }
   });
 }
 

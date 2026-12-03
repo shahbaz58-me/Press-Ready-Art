@@ -1,8 +1,19 @@
 import { requireSupabase } from './supabase';
 import type { Tables, TablesInsert, Json } from './supabase.types';
+import {
+  isAbortedOrTeardownError,
+  isTransientBriefFetchError,
+  type RealtimeSubscriptionStatus,
+} from './clientWorkflow';
 
 export type SupabaseBrief = Tables<'briefs'>;
 export type BriefCreate = TablesInsert<'briefs'>;
+
+let subscriptionInstanceSeq = 0;
+function nextSubscriptionTopic(baseTopic: string): string {
+  subscriptionInstanceSeq += 1;
+  return `${baseTopic}:${subscriptionInstanceSeq}`;
+}
 
 /** Initial workflow data-access layer. IDs are preserved during import to avoid duplicate orders. */
 export async function createBrief(record: BriefCreate) {
@@ -31,15 +42,19 @@ export async function updateBrief(briefId: string, changes: Partial<Tables<'brie
 
 export function subscribeBrief(briefId: string, callback: (brief: SupabaseBrief | null) => void) {
   const client = requireSupabase();
+  let disposed = false;
   const refresh = async () => {
     const { data, error } = await client.from('briefs').select('*').eq('id', briefId).maybeSingle();
-    if (!error) callback(data);
+    if (!disposed && !error) callback(data);
   };
   void refresh();
-  const channel = client.channel('brief:' + briefId)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'briefs', filter: 'id=eq.' + briefId }, () => { void refresh(); })
+  const channel = client.channel(nextSubscriptionTopic('brief:' + briefId))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'briefs', filter: 'id=eq.' + briefId }, () => { if (!disposed) void refresh(); })
     .subscribe();
-  return () => { void client.removeChannel(channel); };
+  return () => {
+    disposed = true;
+    void client.removeChannel(channel);
+  };
 }
 
 export async function addMessage(input: TablesInsert<'messages'>) {
@@ -56,15 +71,19 @@ export async function listMessages(briefId: string) {
 
 export function subscribeMessages(briefId: string, callback: (rows: Tables<'messages'>[]) => void) {
   const client = requireSupabase();
+  let disposed = false;
   const refresh = async () => {
     const { data, error } = await client.from('messages').select('*').eq('brief_id', briefId).order('created_at', { ascending: true });
-    if (!error) callback(data ?? []);
+    if (!disposed && !error) callback(data ?? []);
   };
   void refresh();
-  const channel = client.channel('messages:' + briefId)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: 'brief_id=eq.' + briefId }, () => { void refresh(); })
+  const channel = client.channel(nextSubscriptionTopic('messages:' + briefId))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: 'brief_id=eq.' + briefId }, () => { if (!disposed) void refresh(); })
     .subscribe();
-  return () => { void client.removeChannel(channel); };
+  return () => {
+    disposed = true;
+    void client.removeChannel(channel);
+  };
 }
 
 export async function insertOrderEvent(input: TablesInsert<'order_events'>) {
@@ -166,40 +185,125 @@ export async function checkIsAdmin(): Promise<boolean> {
   return data === true;
 }
 
+export interface SubscribeClientBriefsOptions {
+  onStatusChange?: (status: RealtimeSubscriptionStatus, error?: unknown) => void;
+  maxInitialRetries?: number;
+  fetchRetryDelayMs?: number;
+}
+
 export function subscribeClientBriefs(
   clientId: string,
   callback: (rows: SupabaseBrief[]) => void,
-  onError?: (error: unknown) => void
+  onError?: (error: unknown) => void,
+  options?: SubscribeClientBriefsOptions
 ) {
   const client = requireSupabase();
-  const refresh = async () => {
-    const { data, error } = await client
-      .from('briefs')
-      .select('*')
-      .eq('client_id', clientId)
-      .order('updated_at', { ascending: false });
-    if (error) {
-      onError?.(error);
-      return;
+  let disposed = false;
+  let retryTimer: ReturnType<typeof setTimeout> | null = null;
+  let fetchAttempt = 0;
+  let hasDeliveredSnapshot = false;
+  let hadRealtimeInterruption = false;
+  const maxInitialRetries = Math.max(0, options?.maxInitialRetries ?? 1);
+  const fetchRetryDelayMs = Math.max(50, options?.fetchRetryDelayMs ?? 600);
+
+  const clearRetryTimer = () => {
+    if (retryTimer !== null) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
     }
-    callback(data ?? []);
   };
-  void refresh();
+
+  const refresh = async (isRetry = false) => {
+    if (disposed) return;
+    if (!isRetry) {
+      fetchAttempt = 0;
+      clearRetryTimer();
+    }
+    try {
+      const { data, error } = await client
+        .from('briefs')
+        .select('*')
+        .eq('client_id', clientId)
+        .order('updated_at', { ascending: false });
+      if (disposed) return;
+      if (error) {
+        if (isAbortedOrTeardownError(error)) return;
+        if (
+          !hasDeliveredSnapshot &&
+          isTransientBriefFetchError(error) &&
+          fetchAttempt < maxInitialRetries
+        ) {
+          fetchAttempt += 1;
+          clearRetryTimer();
+          retryTimer = setTimeout(() => {
+            retryTimer = null;
+            void refresh(true);
+          }, fetchRetryDelayMs * fetchAttempt);
+          return;
+        }
+        onError?.(error);
+        return;
+      }
+      hasDeliveredSnapshot = true;
+      fetchAttempt = 0;
+      callback(data ?? []);
+    } catch (thrownErr) {
+      if (disposed || isAbortedOrTeardownError(thrownErr)) return;
+      if (
+        !hasDeliveredSnapshot &&
+        isTransientBriefFetchError(thrownErr) &&
+        fetchAttempt < maxInitialRetries
+      ) {
+        fetchAttempt += 1;
+        clearRetryTimer();
+        retryTimer = setTimeout(() => {
+          retryTimer = null;
+          void refresh(true);
+        }, fetchRetryDelayMs * fetchAttempt);
+        return;
+      }
+      onError?.(thrownErr);
+    }
+  };
+
+  options?.onStatusChange?.('CONNECTING');
+  void refresh(false);
+
   const channel = client
-    .channel(`client_briefs:${clientId}`)
+    .channel(nextSubscriptionTopic(`client_briefs:${clientId}`))
     .on(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'briefs', filter: `client_id=eq.${clientId}` },
       () => {
-        void refresh();
+        if (!disposed) {
+          void refresh(false);
+        }
       }
     )
-    .subscribe((status) => {
-      if (status === 'CHANNEL_ERROR') {
-        onError?.(new Error('Realtime channel error on briefs subscription.'));
+    .subscribe((status, err) => {
+      if (disposed) return;
+      if (status === 'SUBSCRIBED') {
+        const shouldReconcile = hadRealtimeInterruption;
+        hadRealtimeInterruption = false;
+        options?.onStatusChange?.('SUBSCRIBED');
+        if (shouldReconcile) {
+          void refresh(false);
+        }
+        return;
+      }
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+        hadRealtimeInterruption = true;
+        if (options?.onStatusChange) {
+          options.onStatusChange(status, err);
+        } else if (status === 'CHANNEL_ERROR') {
+          onError?.(err ?? new Error('Realtime channel error on briefs subscription.'));
+        }
       }
     });
+
   return () => {
+    disposed = true;
+    clearRetryTimer();
     void client.removeChannel(channel);
   };
 }
@@ -209,11 +313,13 @@ export function subscribeAllBriefsAdmin(
   onError?: (error: unknown) => void
 ) {
   const client = requireSupabase();
+  let disposed = false;
   const refresh = async () => {
     const { data, error } = await client
       .from('briefs')
       .select('*')
       .order('updated_at', { ascending: false });
+    if (disposed) return;
     if (error) {
       onError?.(error);
       return;
@@ -222,16 +328,17 @@ export function subscribeAllBriefsAdmin(
   };
   void refresh();
   const channel = client
-    .channel('admin_briefs:all')
+    .channel(nextSubscriptionTopic('admin_briefs:all'))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'briefs' }, () => {
-      void refresh();
+      if (!disposed) void refresh();
     })
     .subscribe((status) => {
-      if (status === 'CHANNEL_ERROR') {
+      if (!disposed && status === 'CHANNEL_ERROR') {
         onError?.(new Error('Realtime channel error on admin briefs subscription.'));
       }
     });
   return () => {
+    disposed = true;
     void client.removeChannel(channel);
   };
 }
@@ -258,12 +365,14 @@ export function subscribeDeliverables(
   onError?: (error: unknown) => void
 ) {
   const client = requireSupabase();
+  let disposed = false;
   const refresh = async () => {
     const { data, error } = await client
       .from('deliverables')
       .select('*')
       .eq('brief_id', briefId)
       .order('created_at', { ascending: false });
+    if (disposed) return;
     if (error) {
       onError?.(error);
       return;
@@ -272,16 +381,17 @@ export function subscribeDeliverables(
   };
   void refresh();
   const channel = client
-    .channel(`deliverables:${briefId}`)
+    .channel(nextSubscriptionTopic(`deliverables:${briefId}`))
     .on(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'deliverables', filter: `brief_id=eq.${briefId}` },
       () => {
-        void refresh();
+        if (!disposed) void refresh();
       }
     )
     .subscribe();
   return () => {
+    disposed = true;
     void client.removeChannel(channel);
   };
 }
@@ -308,6 +418,7 @@ export function subscribeNotifications(
   onError?: (error: unknown) => void
 ) {
   const client = requireSupabase();
+  let disposed = false;
   const refresh = async () => {
     const { data, error } = await client
       .from('notifications')
@@ -315,6 +426,7 @@ export function subscribeNotifications(
       .eq('recipient_id', recipientId)
       .order('created_at', { ascending: false })
       .limit(50);
+    if (disposed) return;
     if (error) {
       onError?.(error);
       return;
@@ -323,16 +435,17 @@ export function subscribeNotifications(
   };
   void refresh();
   const channel = client
-    .channel(`notifications:${recipientId}`)
+    .channel(nextSubscriptionTopic(`notifications:${recipientId}`))
     .on(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'notifications', filter: `recipient_id=eq.${recipientId}` },
       () => {
-        void refresh();
+        if (!disposed) void refresh();
       }
     )
     .subscribe();
   return () => {
+    disposed = true;
     void client.removeChannel(channel);
   };
 }
