@@ -169,15 +169,22 @@ export async function checkIsAdmin(): Promise<boolean> {
 export function subscribeClientBriefs(
   clientId: string,
   callback: (rows: SupabaseBrief[]) => void,
-  onError?: (error: unknown) => void
+  onError?: (error: unknown) => void,
+  onRealtimeStatus?: (status: string, error?: Error | null) => void
 ) {
   const client = requireSupabase();
+  let isActive = true;
+  let latestRefreshId = 0;
+  let hasSubscribed = false;
+  let interruptedBeforeReconnect = false;
   const refresh = async () => {
+    const refreshId = ++latestRefreshId;
     const { data, error } = await client
       .from('briefs')
       .select('*')
       .eq('client_id', clientId)
       .order('updated_at', { ascending: false });
+    if (!isActive || refreshId !== latestRefreshId) return;
     if (error) {
       onError?.(error);
       return;
@@ -191,15 +198,22 @@ export function subscribeClientBriefs(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'briefs', filter: `client_id=eq.${clientId}` },
       () => {
-        void refresh();
+        if (isActive) void refresh();
       }
     )
-    .subscribe((status) => {
-      if (status === 'CHANNEL_ERROR') {
-        onError?.(new Error('Realtime channel error on briefs subscription.'));
+    .subscribe((status, error) => {
+      if (!isActive) return;
+      if (status === 'SUBSCRIBED') {
+        if (hasSubscribed || interruptedBeforeReconnect) void refresh();
+        hasSubscribed = true;
+        interruptedBeforeReconnect = false;
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+        interruptedBeforeReconnect = true;
       }
+      onRealtimeStatus?.(status, error);
     });
   return () => {
+    isActive = false;
     void client.removeChannel(channel);
   };
 }
