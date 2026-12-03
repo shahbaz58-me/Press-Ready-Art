@@ -4,18 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Press Ready Art | Art-to-Print &amp; Prepress Studio</title>
-  <meta name="description" content="International art-to-print and prepress studio. Manual vector tracing, apparel graphics, packaging dielines, fabric patterns, prepress, and color separations." />
+  <meta name="description" content="Professional art-to-print and prepress studio. Manual vector tracing, apparel graphics, packaging dielines, fabric patterns, prepress, and color separations." />
+  <link rel="canonical" href="https://pressreadyart.com/" />
   <meta name="robots" content="index, follow" />
   <meta property="og:site_name" content="Press Ready Art" />
   <meta property="og:title" content="Press Ready Art | Art-to-Print &amp; Prepress Studio" />
   <meta property="og:description" content="Skilled production artists transforming AI concepts and rough artwork into print-ready vectors, apparel graphics, packaging dielines, fabric patterns, and color separations." />
-  <meta property="og:image" content="/logo-1.png" />
-  <meta property="og:image:alt" content="Press Ready Art logo" />
+  <meta property="og:url" content="https://pressreadyart.com/" />
+  <meta property="og:image" content="https://pressreadyart.com/assets/hero-showcase.png" />
+  <meta property="og:image:alt" content="Press Ready Art - Art-to-Print & Prepress Studio" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://pressreadyart.com/" />
   <meta name="twitter:title" content="Press Ready Art | Art-to-Print &amp; Prepress Studio" />
   <meta name="twitter:description" content="Manual vector tracing, apparel and merch artwork, packaging dielines, fabric patterns, prepress, and color separations." />
-  <meta name="twitter:image" content="/assets/hero-showcase.png" />
+  <meta name="twitter:image" content="https://pressreadyart.com/assets/hero-showcase.png" />
   <meta name="theme-color" content="#ffffff" />
   <link rel="icon" type="image/svg+xml" href="/assets/Art%20Logo.svg" />
   <link rel="apple-touch-icon" href="/assets/Art%20Logo.svg" />
@@ -23,18 +26,34 @@
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": ["Organization", "ProfessionalService"],
-      "name": "Press Ready Art",
-      "description": "International art-to-print studio established in 2022, providing manual vector tracing, apparel and merch artwork, packaging dielines, fabric patterns, prepress, and color separations.",
-      "foundingDate": "2022",
-      "areaServed": "Worldwide",
-      "knowsAbout": [
-        "Manual Vector Tracing",
-        "Apparel and Merch Artwork",
-        "Packaging Dielines and Prepress",
-        "Fabric Pattern Design",
-        "Prepress and Color Separations",
-        "Print-Ready Brand Collateral"
+      "@graph": [
+        {
+          "@type": ["Organization", "ProfessionalService"],
+          "@id": "https://pressreadyart.com/#organization",
+          "name": "Press Ready Art",
+          "url": "https://pressreadyart.com/",
+          "logo": "https://pressreadyart.com/assets/Art%20Logo.svg",
+          "description": "International art-to-print studio established in 2022, providing manual vector tracing, apparel and merch artwork, packaging dielines, fabric patterns, prepress, and color separations.",
+          "foundingDate": "2022",
+          "areaServed": ["US", "GB", "EU", "Worldwide"],
+          "knowsAbout": [
+            "Manual Vector Tracing",
+            "Apparel and Merch Artwork",
+            "Packaging Dielines and Prepress",
+            "Fabric Pattern Design",
+            "Prepress and Color Separations",
+            "DTF Print Preparation"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://pressreadyart.com/#website",
+          "url": "https://pressreadyart.com/",
+          "name": "Press Ready Art",
+          "publisher": {
+            "@id": "https://pressreadyart.com/#organization"
+          }
+        }
       ]
     }
   </script>
@@ -87,7 +106,7 @@
 
         <!-- Zone 1: Brand Lockup -->
         <a href="#home" class="flex items-center gap-2.5 group cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978] rounded-lg whitespace-nowrap shrink-0" aria-label="Press Ready Art Home">
-          <img src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" loading="eager" decoding="async" class="h-[3.3rem] sm:h-[4rem] w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]" />
+          <img src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" loading="eager" decoding="async" width="160" height="60" class="h-[3.3rem] sm:h-[4rem] w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]" />
         </a>
 
         <!-- Zone 2: Navigation Links -->
@@ -170,7 +189,7 @@
         <!-- Hero Visual Showcase -->
         <div class="lg:col-span-6">
           <div class="blur-up-container aspect-[16/10] rounded-3xl overflow-hidden bg-[#f3faf6] border border-[#d4e6dc] shadow-md">
-            <img src="/assets/hero-showcase.png" alt="Artwork built right, made press-ready" loading="eager" decoding="async" class="blur-up-img w-full h-full object-cover" />
+            <img src="/assets/hero-showcase.png" alt="Artwork built right, made press-ready" loading="eager" decoding="async" fetchpriority="high" width="1200" height="750" class="blur-up-img w-full h-full object-cover" />
           </div>
         </div>
 
@@ -310,7 +329,7 @@
         <article class="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-12 items-center group">
           <div class="md:col-span-6">
             <div class="blur-up-container aspect-[16/10] rounded-2xl overflow-hidden bg-[#f3faf6] border border-[#d4e6dc]">
-              <img src="/assets/vector-engineering.png" alt="Vector & Artwork Engineering - Manual Vector Tracing and Cleanups" loading="eager" decoding="async" class="blur-up-img w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
+              <img src="/assets/vector-engineering.png" alt="Vector & Artwork Engineering - Manual Vector Tracing and Cleanups" loading="lazy" decoding="async" width="800" height="500" class="blur-up-img w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
             </div>
           </div>
           <div class="md:col-span-6 space-y-4">
@@ -344,7 +363,7 @@
         <article class="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-12 items-center group">
           <div class="md:col-span-6 md:order-2">
             <div class="blur-up-container aspect-[16/10] rounded-2xl overflow-hidden bg-[#f3faf6] border border-[#d4e6dc]">
-              <img src="/assets/prepress-separations.png" alt="Color Separation & Print Production - CMYK and Spot Color Separations" loading="eager" decoding="async" class="blur-up-img w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
+              <img src="/assets/prepress-separations.png" alt="Color Separation & Print Production - CMYK and Spot Color Separations" loading="lazy" decoding="async" width="800" height="500" class="blur-up-img w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
             </div>
           </div>
           <div class="md:col-span-6 md:order-1 space-y-4">
@@ -378,7 +397,7 @@
         <article class="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-12 items-center group">
           <div class="md:col-span-6">
             <div class="blur-up-container aspect-[16/10] rounded-2xl overflow-hidden bg-[#f3faf6] border border-[#d4e6dc]">
-              <img src="/assets/merchandise-pattern.png" alt="Merchandise & Pattern Design - Seamless Repeat Patterns and Apparel Graphics" loading="eager" decoding="async" class="blur-up-img w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
+              <img src="/assets/merchandise-pattern.png" alt="Merchandise & Pattern Design - Seamless Repeat Patterns and Apparel Graphics" loading="lazy" decoding="async" width="800" height="500" class="blur-up-img w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
             </div>
           </div>
           <div class="md:col-span-6 space-y-4">
@@ -412,7 +431,7 @@
         <article class="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-12 items-center group">
           <div class="md:col-span-6 md:order-2">
             <div class="blur-up-container aspect-[16/10] rounded-2xl overflow-hidden bg-[#f3faf6] border border-[#d4e6dc]">
-              <img src="/assets/packaging-dielines.png" alt="Packaging & Production Engineering - Dielines and Print-Ready Files" loading="eager" decoding="async" class="blur-up-img w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
+              <img src="/assets/packaging-dielines.png" alt="Packaging & Production Engineering - Dielines and Print-Ready Files" loading="lazy" decoding="async" width="800" height="500" class="blur-up-img w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
             </div>
           </div>
           <div class="md:col-span-6 md:order-1 space-y-4">

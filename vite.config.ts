@@ -24,6 +24,9 @@ export default defineConfig(() => {
             if (modulePath.includes('/@supabase/')) {
               return 'supabase';
             }
+            if (modulePath.includes('/react/') || modulePath.includes('/react-dom/')) {
+              return 'vendor-react';
+            }
           },
         },
       },
