@@ -2705,6 +2705,7 @@ function initClientPortalDashboard(): void {
 
   let statusFilter: string = 'all';
   let briefs: BriefRecord[] = [];
+  let briefsRealtimeUnavailable = false;
   let currentDeliverablesList: BriefFileRecord[] = [];
   let currentProofPreviewFiles: BriefFileRecord[] = [];
   let currentReferenceFilesList: BriefFileRecord[] = [];
@@ -2798,6 +2799,7 @@ function initClientPortalDashboard(): void {
       reviewsUnsub();
       reviewsUnsub = null;
     }
+    briefsRealtimeUnavailable = false;
     subscribedBriefId = null;
     subscribedDeliverablesBriefId = null;
     currentDeliverablesList = [];
@@ -2972,7 +2974,7 @@ function initClientPortalDashboard(): void {
       (rows) => {
         if (briefsLoadingEl) briefsLoadingEl.classList.add('hidden');
         if (briefsErrorEl) briefsErrorEl.classList.add('hidden');
-        updateConnectionBanner(false);
+        if (!briefsRealtimeUnavailable) updateConnectionBanner(false);
 
         const items: BriefRecord[] = [];
         for (const row of rows) {
@@ -3027,11 +3029,13 @@ function initClientPortalDashboard(): void {
       },
       (status, realtimeError) => {
         if (status === 'SUBSCRIBED') {
+          briefsRealtimeUnavailable = false;
           updateConnectionBanner(false);
           return;
         }
 
-        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          briefsRealtimeUnavailable = true;
           updateConnectionBanner(
             true,
             'Live updates are temporarily unavailable. Your order list can still load, but automatic updates are paused. Click Retry Sync to reconnect.'

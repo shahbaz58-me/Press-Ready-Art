@@ -173,12 +173,14 @@ export function subscribeClientBriefs(
   onRealtimeStatus?: (status: string, error?: Error | null) => void
 ) {
   const client = requireSupabase();
+  let isActive = true;
   const refresh = async () => {
     const { data, error } = await client
       .from('briefs')
       .select('*')
       .eq('client_id', clientId)
       .order('updated_at', { ascending: false });
+    if (!isActive) return;
     if (error) {
       onError?.(error);
       return;
@@ -192,13 +194,14 @@ export function subscribeClientBriefs(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'briefs', filter: `client_id=eq.${clientId}` },
       () => {
-        void refresh();
+        if (isActive) void refresh();
       }
     )
     .subscribe((status, error) => {
-      onRealtimeStatus?.(status, error);
+      if (isActive) onRealtimeStatus?.(status, error);
     });
   return () => {
+    isActive = false;
     void client.removeChannel(channel);
   };
 }

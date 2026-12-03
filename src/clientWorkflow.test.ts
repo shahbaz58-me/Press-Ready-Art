@@ -93,10 +93,15 @@ test('Firebase files, packages, and imports are completely removed and Supabase 
   assert.match(workflowSrc, /\.rpc\('client_request_revision'/);
   assert.match(workflowSrc, /\.rpc\('client_accept_delivery'/);
   assert.match(workflowSrc, /onRealtimeStatus\?\.\(status, error\)/);
+  assert.match(workflowSrc, /let isActive = true/);
+  assert.match(workflowSrc, /if \(!isActive\) return/);
+  assert.match(workflowSrc, /isActive = false/);
   assert.doesNotMatch(workflowSrc, /onError\?\.\(new Error\('Realtime channel error on briefs subscription\.'/);
   assert.match(portalSrc, /subscribeClientBriefs\(/);
   assert.match(portalSrc, /Live updates are temporarily unavailable/);
   assert.match(portalSrc, /briefs realtime \(/);
+  assert.match(portalSrc, /status === 'CHANNEL_ERROR' \|\| status === 'TIMED_OUT' \|\| status === 'CLOSED'/);
+  assert.match(portalSrc, /if \(!briefsRealtimeUnavailable\) updateConnectionBanner\(false\)/);
   const briefHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'brief.html'), 'utf8');
   assert.match(briefHtml, /No briefs linked to this account/);
   assert.match(briefHtml, /same verified email address and sign-in account/);
