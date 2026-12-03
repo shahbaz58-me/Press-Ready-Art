@@ -16,6 +16,9 @@ export function createApp() {
       reqPath === '/admin' ||
       reqPath.startsWith('/admin.') ||
       reqPath.startsWith('/admin/') ||
+      reqPath === '/brief' ||
+      reqPath.startsWith('/brief.') ||
+      reqPath.startsWith('/brief/') ||
       reqPath === '/account' ||
       reqPath.startsWith('/account/') ||
       reqPath === '/portal' ||

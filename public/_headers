@@ -22,6 +22,12 @@
 /account/*
   X-Robots-Tag: noindex, nofollow
 
+/brief
+  X-Robots-Tag: noindex, nofollow
+
+/brief.html
+  X-Robots-Tag: noindex, nofollow
+
 /portal
   X-Robots-Tag: noindex, nofollow
 
