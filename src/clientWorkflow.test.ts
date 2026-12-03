@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
+import vm from 'node:vm';
 import {
   buildClientAcceptDeliveryPayload,
   buildClientPaymentConfirmationMessage,
@@ -1263,4 +1264,267 @@ test('portal OTP flow prevents duplicate requests, preserves leading-zero string
   assert.doesNotMatch(portalSrc, /signInWithOtp\(\{[\s\S]*?emailRedirectTo/);
   assert.match(portalSrc, /String\(token \?\? ''\)\.replace\(\/\\s\+\/g,\s*''\)\.trim\(\)/);
 });
+
+test('client website interaction styles and scripts cover all client pages without touching admin panel', () => {
+  const cssSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-styles.css'), 'utf8');
+  const animSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-animations.js'), 'utf8');
+  const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
+  const briefHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'brief.html'), 'utf8');
+  const privacyPolicyHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'privacy-policy.html'), 'utf8');
+  const termsHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'terms-of-service.html'), 'utf8');
+  const privacyHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'privacy.html'), 'utf8');
+  const adminHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'admin.html'), 'utf8');
+
+  for (const [name, html] of [
+    ['index.html', indexHtml],
+    ['brief.html', briefHtml],
+    ['privacy-policy.html', privacyPolicyHtml],
+    ['terms-of-service.html', termsHtml],
+    ['privacy.html', privacyHtml],
+  ]) {
+    assert.match(html, /<html[^>]*data-pra-client="true"/, `${name} must opt into scoped client interactions`);
+    assert.match(html, /src="\/agency-animations\.js"/, `${name} must load /agency-animations.js`);
+  }
+
+  assert.doesNotMatch(adminHtml, /data-pra-client="true"/);
+  assert.doesNotMatch(adminHtml, /agency-animations\.js/);
+  assert.doesNotMatch(indexHtml, /<footer[\s\S]*hover:text-white/);
+
+  assert.match(cssSrc, /html\[data-pra-client="true"\]/);
+  assert.match(cssSrc, /:focus-visible/);
+  assert.match(cssSrc, /@media \(hover: hover\) and \(pointer: fine\)/);
+  assert.match(cssSrc, /\.pra-pressed/);
+  assert.match(cssSrc, /\.pra-ripple-layer/);
+  assert.match(cssSrc, /\.pra-ripple-wave/);
+  assert.match(cssSrc, /\.pra-dropzone-active/);
+  assert.match(cssSrc, /touch-action:\s*manipulation/);
+  assert.match(cssSrc, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.pra-ripple-wave[\s\S]*display:\s*none !important/);
+
+  assert.match(animSrc, /function initInteractiveFeedback\(/);
+  assert.match(animSrc, /prefers-reduced-motion: reduce/);
+  assert.match(animSrc, /pointerdown/);
+  assert.match(animSrc, /keydown/);
+});
+
+test('interactive feedback engine applies pressed state & non-clipping ripple, skips disabled/labels, and respects reduced motion', () => {
+  const animSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-animations.js'), 'utf8');
+
+  class MockClassList {
+    private tokens = new Set<string>();
+    constructor(initial = '') {
+      initial.split(/\s+/).filter(Boolean).forEach((t) => this.tokens.add(t));
+    }
+    add(...items: string[]) {
+      items.forEach((i) => this.tokens.add(i));
+    }
+    remove(...items: string[]) {
+      items.forEach((i) => this.tokens.delete(i));
+    }
+    toggle(item: string, force?: boolean) {
+      if (force === undefined) {
+        if (this.tokens.has(item)) this.tokens.delete(item);
+        else this.tokens.add(item);
+      } else if (force) {
+        this.tokens.add(item);
+      } else {
+        this.tokens.delete(item);
+      }
+    }
+    contains(item: string) {
+      return this.tokens.has(item);
+    }
+    toString() {
+      return Array.from(this.tokens).join(' ');
+    }
+  }
+
+  class MockEl {
+    nodeType = 1;
+    tagName: string;
+    id = '';
+    classList: MockClassList;
+    attributes = new Map<string, string>();
+    dataset: Record<string, string> = {};
+    style: Record<string, string> = {};
+    children: MockEl[] = [];
+    parent: MockEl | null = null;
+    private selectorMatches: Set<string>;
+
+    constructor(tagName: string, classes = '', matches: string[] = []) {
+      this.tagName = tagName.toUpperCase();
+      this.classList = new MockClassList(classes);
+      this.selectorMatches = new Set(matches);
+    }
+    get className() {
+      return this.classList.toString();
+    }
+    set className(v: string) {
+      this.classList = new MockClassList(v);
+    }
+    setAttribute(k: string, v: string) {
+      this.attributes.set(k, v);
+      if (k === 'id') this.id = v;
+    }
+    getAttribute(k: string) {
+      return this.attributes.get(k) ?? null;
+    }
+    hasAttribute(k: string) {
+      return this.attributes.has(k);
+    }
+    appendChild(child: MockEl) {
+      child.parent = this;
+      this.children.push(child);
+      return child;
+    }
+    remove() {
+      if (!this.parent) return;
+      this.parent.children = this.parent.children.filter((c) => c !== this);
+      this.parent = null;
+    }
+    getBoundingClientRect() {
+      return { left: 10, top: 10, width: 140, height: 42 };
+    }
+    matches(sel: string) {
+      return sel
+        .split(',')
+        .map((s) => s.trim())
+        .some((part) => {
+          if (this.selectorMatches.has(part)) return true;
+          if (part.startsWith('#') && this.id === part.slice(1)) return true;
+          if (part === 'button' && this.tagName === 'BUTTON') return true;
+          if (part === '[role="option"]' && this.getAttribute('role') === 'option') return true;
+          if (part === 'label[for]' && this.tagName === 'LABEL' && this.hasAttribute('for')) return true;
+          return false;
+        });
+    }
+    closest(sel: string): MockEl | null {
+      const parts = sel.split(',').map((s) => s.trim());
+      for (const p of parts) {
+        if (this.matches(p)) return this;
+      }
+      return null;
+    }
+    querySelector(sel: string): MockEl | null {
+      if (sel === ':scope > .pra-ripple-layer') {
+        return this.children.find((c) => c.classList.contains('pra-ripple-layer')) || null;
+      }
+      return null;
+    }
+    querySelectorAll() {
+      return [];
+    }
+    addEventListener() {}
+    contains(other: MockEl | null) {
+      return other === this;
+    }
+  }
+
+  let reducedMotion = false;
+  const docListeners = new Map<string, Array<(evt: unknown) => void>>();
+  const docEl = new MockEl('html');
+  const bodyEl = new MockEl('body');
+
+  const btn = new MockEl('button', 'px-5 py-2.5 rounded-full btn-emerald-gradient', ['button']);
+  const disabledBtn = new MockEl('button', 'px-5 py-2.5 rounded-full btn-emerald-gradient', ['button']);
+  disabledBtn.setAttribute('disabled', '');
+  const plainLabel = new MockEl('label', 'block text-xs font-semibold', ['label[for]']);
+  plainLabel.setAttribute('for', 'briefTitleInput');
+  const dropzone = new MockEl('label', 'px-4 py-3 rounded-xl cursor-pointer', ['#briefFileDropzone', 'label[for]']);
+  dropzone.id = 'briefFileDropzone';
+  const dropdownOpt = new MockEl('li', 'px-4 py-2.5 text-xs cursor-pointer', ['[role="option"]']);
+  dropdownOpt.setAttribute('role', 'option');
+
+  const mockDocument = {
+    readyState: 'complete',
+    documentElement: docEl,
+    body: bodyEl,
+    activeElement: null as MockEl | null,
+    getElementById: () => null,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    createElement: (tag: string) => new MockEl(tag),
+    addEventListener: (evt: string, fn: (e: unknown) => void) => {
+      const list = docListeners.get(evt) || [];
+      list.push(fn);
+      docListeners.set(evt, list);
+    },
+  };
+
+  const timers: Array<() => void> = [];
+  const mockWindow: Record<string, unknown> = {
+    location: { pathname: '/brief.html', origin: 'https://pressreadyart.com', search: '' },
+    matchMedia: (q: string) => ({
+      matches: q.includes('prefers-reduced-motion: reduce') ? reducedMotion : false,
+    }),
+    getComputedStyle: () => ({ display: 'inline-flex', position: 'static' }),
+    addEventListener: () => {},
+    setTimeout: (fn: () => void) => {
+      timers.push(fn);
+      return timers.length;
+    },
+    clearTimeout: () => {},
+    requestAnimationFrame: () => 1,
+  };
+
+  vm.runInNewContext(animSrc, {
+    document: mockDocument,
+    window: mockWindow,
+    Event: class {},
+    URLSearchParams,
+    console,
+    setTimeout: mockWindow.setTimeout,
+  });
+
+  const emit = (type: string, eventObj: Record<string, unknown>) => {
+    for (const fn of docListeners.get(type) || []) {
+      fn(eventObj);
+    }
+  };
+
+  // 1. Primary button pointerdown sets .pra-pressed and spawns isolated .pra-ripple-layer
+  emit('pointerdown', { button: 0, pointerType: 'mouse', target: btn, clientX: 40, clientY: 25 });
+  assert.equal(btn.classList.contains('pra-pressed'), true);
+  assert.equal(btn.classList.contains('pra-ripple-rel'), true);
+  const rippleLayer = btn.children.find((c) => c.classList.contains('pra-ripple-layer'));
+  assert.ok(rippleLayer, 'Expected isolated .pra-ripple-layer inside clicked button');
+  assert.equal(rippleLayer.children.length, 1, 'Expected ripple wave child');
+
+  // Releasing pointer and flushing timers clears .pra-pressed and removes ripple overlay
+  emit('pointerup', {});
+  while (timers.length) {
+    const fn = timers.shift();
+    if (fn) fn();
+  }
+  assert.equal(btn.classList.contains('pra-pressed'), false);
+  assert.equal(btn.classList.contains('pra-ripple-rel'), false);
+
+  // 2. Disabled buttons and plain form labels are never animated
+  emit('pointerdown', { button: 0, pointerType: 'mouse', target: disabledBtn, clientX: 20, clientY: 20 });
+  assert.equal(disabledBtn.classList.contains('pra-pressed'), false);
+  assert.equal(disabledBtn.children.length, 0);
+
+  emit('pointerdown', { button: 0, pointerType: 'mouse', target: plainLabel, clientX: 20, clientY: 20 });
+  assert.equal(plainLabel.classList.contains('pra-pressed'), false);
+  assert.equal(plainLabel.children.length, 0);
+
+  // 3. Keyboard Enter / Space triggers feedback on focused interactive element (e.g., dropdown option)
+  mockDocument.activeElement = dropdownOpt;
+  emit('keydown', { key: 'Enter' });
+  assert.equal(dropdownOpt.classList.contains('pra-pressed'), true);
+  assert.ok(dropdownOpt.children.some((c) => c.classList.contains('pra-ripple-layer')));
+
+  // 4. Dropzone dragover / drop toggles .pra-dropzone-active cleanly
+  emit('dragover', { target: dropzone });
+  assert.equal(dropzone.classList.contains('pra-dropzone-active'), true);
+  emit('drop', { target: dropzone });
+  assert.equal(dropzone.classList.contains('pra-dropzone-active'), false);
+
+  // 5. Reduced motion suppresses pressed scale & ripples cleanly
+  reducedMotion = true;
+  const freshBtn = new MockEl('button', 'px-5 py-2.5 rounded-full', ['button']);
+  emit('pointerdown', { button: 0, pointerType: 'touch', target: freshBtn, clientX: 30, clientY: 20 });
+  assert.equal(freshBtn.classList.contains('pra-pressed'), false);
+  assert.equal(freshBtn.children.length, 0);
+});
+
 

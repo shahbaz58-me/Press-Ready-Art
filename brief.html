@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="scroll-smooth" data-pra-client="true">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -232,9 +232,9 @@
           <div id="portalBriefsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[240px] overflow-y-auto pr-0.5"></div>
 
           <section id="portalCompletedHistory" class="hidden border-t border-[#e3efe8] pt-4">
-            <button type="button" id="portalCompletedToggle" aria-expanded="false" class="w-full flex items-center justify-between gap-3 text-left font-semibold text-base text-[#0f3325]">
+            <button type="button" id="portalCompletedToggle" aria-expanded="false" class="w-full flex items-center justify-between gap-3 text-left font-semibold text-base text-[#0f3325] cursor-pointer rounded-xl px-2.5 py-2 -mx-2.5 hover:bg-[#f4fbf7] transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]">
               <span>Completed Orders <span id="portalCompletedCount" class="text-sm font-medium text-[#567365]"></span></span>
-              <i id="portalCompletedChevron" class="fa-solid fa-chevron-down text-xs" aria-hidden="true"></i>
+              <i id="portalCompletedChevron" class="fa-solid fa-chevron-down text-xs transition-transform duration-200" aria-hidden="true"></i>
             </button>
             <div id="portalCompletedBriefsList" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[240px] overflow-y-auto pr-0.5 mt-3"></div>
           </section>
@@ -411,7 +411,7 @@
                     <label class="block text-sm font-semibold text-[#0f3325]">Print method / colors<input id="clientEditBriefPrintMethod" maxlength="120" class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b9d7c7] text-sm text-[#0f3325] focus:outline-none focus:border-[#17b978]"></label>
                     <label class="block text-sm font-semibold text-[#0f3325]">Dimensions / reference link<input id="clientEditBriefSpecs" maxlength="500" class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b9d7c7] text-sm text-[#0f3325] focus:outline-none focus:border-[#17b978]"></label>
                     <p id="clientEditBriefError" class="hidden text-sm font-medium text-[#dc2626]" role="alert"></p>
-                    <div class="flex justify-end gap-2"><button type="button" id="clientEditBriefCancelBtn" class="px-4 py-2 rounded-full border border-[#b9d7c7] text-sm font-semibold text-[#0f3325]">Cancel</button><button type="submit" id="clientEditBriefSaveBtn" class="px-4 py-2 rounded-full btn-emerald-gradient text-sm font-semibold">Save changes</button></div>
+                    <div class="flex justify-end gap-2"><button type="button" id="clientEditBriefCancelBtn" class="px-4 py-2 rounded-full bg-white hover:bg-[#f3faf6] border border-[#b9d7c7] text-sm font-semibold text-[#0f3325] cursor-pointer transition-colors">Cancel</button><button type="submit" id="clientEditBriefSaveBtn" class="px-4 py-2 rounded-full btn-emerald-gradient text-sm font-semibold cursor-pointer">Save changes</button></div>
                   </form>
                 </div>
               </div>
@@ -973,7 +973,7 @@
         <div>
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <label class="block text-xs font-semibold text-[#0f3325]" for="modalBriefFiles">Reference files (optional)</label>
-            <button type="button" id="modalBriefFilesClearBtn" class="hidden text-xs text-[#567365] hover:text-[#dc2626]">Clear all</button>
+            <button type="button" id="modalBriefFilesClearBtn" class="hidden text-xs font-medium text-[#567365] hover:text-[#dc2626] cursor-pointer transition-colors">Clear all</button>
           </div>
           <label id="modalBriefDropzone" for="modalBriefFiles" class="w-full px-4 py-3 rounded-xl bg-[#f4fbf7] hover:bg-[#eaf6ef] border border-dashed border-[#8ccaa9] hover:border-[#17b978] text-[#3d5a4c] text-xs flex items-center justify-between gap-2.5 cursor-pointer transition-colors">
             <span class="flex items-center gap-2 min-w-0">

@@ -6,11 +6,18 @@
  * powered by Supabase in /src/portal.ts.
  */
 
-document.addEventListener('DOMContentLoaded', () => {
+function runStudioMotionBootstrap() {
+  if (document.documentElement.dataset.praInitialized === 'true') return;
+  document.documentElement.dataset.praInitialized = 'true';
+  document.documentElement.setAttribute('data-pra-client', 'true');
+
   const preloader = document.getElementById('press-ready-art-preloader');
   if (preloader) preloader.remove();
-  document.body.style.overflow = '';
+  if (document.body) {
+    document.body.style.overflow = '';
+  }
 
+  initInteractiveFeedback();
   initBackgroundCanvas();
   initHeroScrollParallax();
   initHeroMouseParallax();
@@ -22,7 +29,13 @@ document.addEventListener('DOMContentLoaded', () => {
   initBlurUpImages();
   initStartDiscussionActions();
   initServiceDropdown();
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', runStudioMotionBootstrap);
+} else {
+  runStudioMotionBootstrap();
+}
 
 
 /* ==========================================================================
@@ -726,4 +739,238 @@ function initServiceDropdown() {
     renderMenu();
   });
 }
+
+/* ==========================================================================
+   10. CLIENT INTERACTION FEEDBACK ENGINE (PRESSED, FOCUS, RIPPLE, DROPZONES)
+   ========================================================================== */
+function initInteractiveFeedback() {
+  if (window.__PRA_INTERACTION_READY) return;
+  window.__PRA_INTERACTION_READY = true;
+
+  const prefersReducedMotion = () =>
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const CLICKABLE_SELECTOR = [
+    'button',
+    'a[href]',
+    '[role="button"]',
+    '[role="option"]',
+    '[role="radio"]',
+    '[role="menuitem"]',
+    'summary',
+    '#briefFileDropzone',
+    '#modalBriefDropzone',
+    'label[for="detailMessageAttachment"]',
+    '#modalAcceptForm label',
+    '#detailDeliverableFilesList > div > div.cursor-pointer'
+  ].join(', ');
+
+  function isElementDisabled(el) {
+    if (!el || el.nodeType !== 1) return true;
+    if (el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true') return true;
+    if (el.classList.contains('pointer-events-none')) return true;
+    return false;
+  }
+
+  function findClickableTarget(rawTarget) {
+    if (!rawTarget || typeof rawTarget.closest !== 'function') return null;
+    const candidate = rawTarget.closest(CLICKABLE_SELECTOR);
+    if (!candidate || isElementDisabled(candidate)) return null;
+    // Do not intercept plain form labels above text inputs
+    if (
+      candidate.tagName === 'LABEL' &&
+      !candidate.matches('#briefFileDropzone, #modalBriefDropzone, label[for="detailMessageAttachment"], #modalAcceptForm label, .cursor-pointer')
+    ) {
+      return null;
+    }
+    return candidate;
+  }
+
+  function shouldSpawnRipple(el) {
+    if (!el || prefersReducedMotion()) return false;
+    // Skip pure inline text links or tiny inline buttons without padding/pill background
+    const cs = window.getComputedStyle(el);
+    if (cs.display === 'inline') return false;
+    const rect = el.getBoundingClientRect();
+    if (rect.width < 18 || rect.height < 18) return false;
+    // Skip inline text-only links inside paragraphs/footers/headers unless rounded pill/card/button
+    if (
+      el.tagName === 'A' &&
+      !el.className.includes('rounded-') &&
+      !el.classList.contains('btn-emerald-gradient') &&
+      !el.classList.contains('mobile-nav-item') &&
+      !el.closest('#detailReferenceFilesList')
+    ) {
+      return false;
+    }
+    if (
+      el.tagName === 'BUTTON' &&
+      !el.className.includes('rounded-') &&
+      !el.classList.contains('btn-emerald-gradient') &&
+      !el.classList.contains('faq-trigger') &&
+      !el.closest('[data-portal-notif-slot] section') &&
+      el.getAttribute('role') !== 'menuitem'
+    ) {
+      return false;
+    }
+    return true;
+  }
+
+  function spawnRipple(el, clientX, clientY, fromKeyboard) {
+    if (!shouldSpawnRipple(el)) return;
+
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const cs = window.getComputedStyle(el);
+    const neededRelative = cs.position === 'static';
+    if (neededRelative) {
+      el.classList.add('pra-ripple-rel');
+    }
+
+    let layer = el.querySelector(':scope > .pra-ripple-layer');
+    if (!layer) {
+      layer = document.createElement('span');
+      layer.className = 'pra-ripple-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      el.appendChild(layer);
+    }
+
+    const x = fromKeyboard || typeof clientX !== 'number' ? rect.width / 2 : clientX - rect.left;
+    const y = fromKeyboard || typeof clientY !== 'number' ? rect.height / 2 : clientY - rect.top;
+    const maxDistX = Math.max(x, rect.width - x);
+    const maxDistY = Math.max(y, rect.height - y);
+    const radius = Math.hypot(maxDistX, maxDistY);
+    const diameter = Math.max(radius * 2, 24);
+
+    const wave = document.createElement('span');
+    wave.className = 'pra-ripple-wave';
+    wave.style.width = `${diameter}px`;
+    wave.style.height = `${diameter}px`;
+    wave.style.left = `${x}px`;
+    wave.style.top = `${y}px`;
+
+    const isEmeraldGradient = el.classList.contains('btn-emerald-gradient');
+    const isDangerFill = el.id === 'proofRevisionSubmitBtn';
+    if (isEmeraldGradient) {
+      wave.style.background = 'radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 70%)';
+    } else if (isDangerFill) {
+      wave.style.background = 'radial-gradient(circle, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 70%)';
+    } else if (el.className.includes('border-[#fecdd3]') || el.className.includes('text-[#9b2828]')) {
+      wave.style.background = 'radial-gradient(circle, rgba(225, 29, 72, 0.16) 0%, rgba(225, 29, 72, 0) 70%)';
+    } else {
+      wave.style.background = 'radial-gradient(circle, rgba(44, 212, 139, 0.24) 0%, rgba(44, 212, 139, 0) 70%)';
+    }
+
+    layer.appendChild(wave);
+
+    window.setTimeout(() => {
+      wave.remove();
+      if (layer && layer.children.length === 0) {
+        layer.remove();
+        if (neededRelative) {
+          el.classList.remove('pra-ripple-rel');
+        }
+      }
+    }, 540);
+  }
+
+  let activePressedEl = null;
+  let pressedAt = 0;
+  let releaseTimer = null;
+
+  function applyPressed(el) {
+    if (!el) return;
+    if (releaseTimer) {
+      window.clearTimeout(releaseTimer);
+      releaseTimer = null;
+    }
+    if (activePressedEl && activePressedEl !== el) {
+      activePressedEl.classList.remove('pra-pressed');
+    }
+    activePressedEl = el;
+    pressedAt = Date.now();
+    if (!prefersReducedMotion()) {
+      el.classList.add('pra-pressed');
+    }
+  }
+
+  function releasePressed() {
+    if (!activePressedEl) return;
+    const target = activePressedEl;
+    const elapsed = Date.now() - pressedAt;
+    const remaining = Math.max(0, 95 - elapsed);
+    releaseTimer = window.setTimeout(() => {
+      target.classList.remove('pra-pressed');
+      if (activePressedEl === target) {
+        activePressedEl = null;
+      }
+      releaseTimer = null;
+    }, remaining);
+  }
+
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      const target = findClickableTarget(e.target);
+      if (!target) return;
+      applyPressed(target);
+      spawnRipple(target, e.clientX, e.clientY, false);
+    },
+    { passive: true }
+  );
+
+  ['pointerup', 'pointercancel', 'dragstart'].forEach((evt) => {
+    document.addEventListener(evt, releasePressed, { passive: true });
+  });
+  window.addEventListener('blur', releasePressed, { passive: true });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const active = document.activeElement;
+    if (!active || active.matches('input, textarea, select')) return;
+    const target = findClickableTarget(active);
+    if (!target) return;
+    applyPressed(target);
+    spawnRipple(target, null, null, true);
+  });
+
+  document.addEventListener('keyup', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      releasePressed();
+    }
+  });
+
+  // Dropzone drag-over highlight animation
+  const dropzoneSelector = '#briefFileDropzone, #modalBriefDropzone';
+  document.addEventListener('dragenter', (e) => {
+    const dz = e.target && typeof e.target.closest === 'function' ? e.target.closest(dropzoneSelector) : null;
+    if (dz) dz.classList.add('pra-dropzone-active');
+  });
+  document.addEventListener('dragover', (e) => {
+    const dz = e.target && typeof e.target.closest === 'function' ? e.target.closest(dropzoneSelector) : null;
+    if (dz) dz.classList.add('pra-dropzone-active');
+  });
+  ['dragleave', 'drop'].forEach((evt) => {
+    document.addEventListener(evt, (e) => {
+      const dz = e.target && typeof e.target.closest === 'function' ? e.target.closest(dropzoneSelector) : null;
+      if (!dz) return;
+      if (evt === 'dragleave' && e.relatedTarget && dz.contains(e.relatedTarget)) return;
+      dz.classList.remove('pra-dropzone-active');
+    });
+  });
+
+  // Highlight active primary nav page link with aria-current="page" for underline indicator
+  const navLinks = document.querySelectorAll('header nav[aria-label="Primary Navigation"] a');
+  const currentPath = (window.location.pathname || '/').toLowerCase();
+  navLinks.forEach((link) => {
+    const href = (link.getAttribute('href') || '').toLowerCase();
+    if (currentPath.endsWith('brief.html') && href.includes('brief.html')) {
+      link.setAttribute('aria-current', 'page');
+    }
+  });
+}
+
 
