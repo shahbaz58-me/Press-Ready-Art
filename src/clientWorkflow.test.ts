@@ -96,6 +96,8 @@ test('Firebase files, packages, and imports are completely removed and Supabase 
   assert.match(workflowSrc, /let isActive = true/);
   assert.match(workflowSrc, /if \(!isActive\) return/);
   assert.match(workflowSrc, /isActive = false/);
+  assert.match(workflowSrc, /if \(hasSubscribed \|\| interruptedBeforeReconnect\) void refresh\(\)/);
+  assert.match(workflowSrc, /refreshId !== latestRefreshId/);
   assert.doesNotMatch(workflowSrc, /onError\?\.\(new Error\('Realtime channel error on briefs subscription\.'/);
   assert.match(portalSrc, /subscribeClientBriefs\(/);
   assert.match(portalSrc, /Live updates are temporarily unavailable/);

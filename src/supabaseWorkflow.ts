@@ -174,13 +174,17 @@ export function subscribeClientBriefs(
 ) {
   const client = requireSupabase();
   let isActive = true;
+  let latestRefreshId = 0;
+  let hasSubscribed = false;
+  let interruptedBeforeReconnect = false;
   const refresh = async () => {
+    const refreshId = ++latestRefreshId;
     const { data, error } = await client
       .from('briefs')
       .select('*')
       .eq('client_id', clientId)
       .order('updated_at', { ascending: false });
-    if (!isActive) return;
+    if (!isActive || refreshId !== latestRefreshId) return;
     if (error) {
       onError?.(error);
       return;
@@ -198,7 +202,15 @@ export function subscribeClientBriefs(
       }
     )
     .subscribe((status, error) => {
-      if (isActive) onRealtimeStatus?.(status, error);
+      if (!isActive) return;
+      if (status === 'SUBSCRIBED') {
+        if (hasSubscribed || interruptedBeforeReconnect) void refresh();
+        hasSubscribed = true;
+        interruptedBeforeReconnect = false;
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+        interruptedBeforeReconnect = true;
+      }
+      onRealtimeStatus?.(status, error);
     });
   return () => {
     isActive = false;
