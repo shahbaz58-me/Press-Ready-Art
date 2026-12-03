@@ -3024,6 +3024,24 @@ function initClientPortalDashboard(): void {
           'Unable to sync your briefs right now. Click Retry Sync when ready.'
         );
         logSnapshotErrorSafely(error, OperationType.LIST, 'briefs(client_id)');
+      },
+      (status, realtimeError) => {
+        if (status === 'SUBSCRIBED') {
+          updateConnectionBanner(false);
+          return;
+        }
+
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          updateConnectionBanner(
+            true,
+            'Live updates are temporarily unavailable. Your loaded orders remain available. Click Retry Sync to reconnect.'
+          );
+          logSnapshotErrorSafely(
+            realtimeError ?? new Error(`Briefs Realtime subscription ${status.toLowerCase()}.`),
+            OperationType.LIST,
+            `briefs realtime (${status})`
+          );
+        }
       }
     );
   }
