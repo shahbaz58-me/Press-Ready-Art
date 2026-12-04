@@ -1051,20 +1051,23 @@ export function showAuthModal(): void {
 
   modal = document.createElement('div');
   modal.id = 'studioAuthModal';
-  modal.className = 'fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-[#dff0e7]/80 backdrop-blur-sm animate-fadeIn';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'studioAuthModalTitle');
+  modal.className = 'fixed inset-0 z-[999999] flex items-center justify-center p-3 sm:p-4 bg-[#dff0e7]/80 backdrop-blur-sm animate-fadeIn';
   modal.innerHTML = `
-    <div class="relative w-full max-w-md bg-white border border-[#d4e6dc] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5 text-[#0f3325]">
-      <div class="flex items-center justify-between pb-4 border-b border-[#e3efe8]">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-2xl bg-[#eef9f3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b]">
+    <div class="relative w-full max-w-md max-h-[92dvh] overflow-y-auto overscroll-contain bg-white border border-[#d4e6dc] rounded-3xl p-5 sm:p-8 shadow-2xl space-y-5 text-[#0f3325]">
+      <div class="flex items-center justify-between gap-3 pb-4 border-b border-[#e3efe8]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-[#eef9f3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
             <i class="fa-solid fa-lock text-sm"></i>
           </div>
-          <div>
-            <h3 class="font-display text-lg font-bold">Sign in to Press Ready Art</h3>
+          <div class="min-w-0">
+            <h3 id="studioAuthModalTitle" class="font-display text-base sm:text-lg font-bold truncate">Sign in to Press Ready Art</h3>
             <p class="text-xs text-[#3d5a4c]">Passwordless sign-in for orders, briefs &amp; live chat</p>
           </div>
         </div>
-        <button type="button" id="closeStudioAuthModal" class="w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#0f3325] flex items-center justify-center cursor-pointer transition-colors" aria-label="Close">
+        <button type="button" id="closeStudioAuthModal" class="w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#0f3325] flex items-center justify-center cursor-pointer transition-colors" aria-label="Close">
           <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
@@ -1095,12 +1098,12 @@ export function showAuthModal(): void {
               <label for="modalOtpCodeInput" class="sr-only">6-digit verification code</label>
               <input type="text" id="modalOtpCodeInput" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required placeholder="Enter 6-digit OTP" class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#b9d7c7] text-center font-mono tracking-[0.35em] text-sm font-bold text-[#0f3325] placeholder-[#8caaa0] placeholder:tracking-normal placeholder:font-sans placeholder:font-normal focus:outline-none focus:border-[#17b978] transition-colors" />
             </div>
-            <div class="flex items-center gap-2">
-              <button type="submit" id="modalOtpVerifyBtn" class="flex-1 py-2.5 px-4 rounded-xl btn-emerald-gradient text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-[#17b978]">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <button type="submit" id="modalOtpVerifyBtn" class="flex-1 py-2.5 min-h-[42px] px-4 rounded-xl btn-emerald-gradient text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-[#17b978]">
                 <i class="fa-solid fa-shield-check text-[11px]" aria-hidden="true"></i>
                 <span>Verify OTP</span>
               </button>
-              <button type="button" id="modalOtpResetBtn" class="px-3 py-2.5 rounded-xl bg-white hover:bg-[#f3faf6] border border-[#b9d7c7] text-xs font-medium text-[#3d5a4c] cursor-pointer transition-colors">
+              <button type="button" id="modalOtpResetBtn" class="px-3 py-2.5 min-h-[42px] rounded-xl bg-white hover:bg-[#f3faf6] border border-[#b9d7c7] text-xs font-medium text-[#3d5a4c] cursor-pointer transition-colors">
                 Resend OTP
               </button>
             </div>

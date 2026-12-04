@@ -205,11 +205,14 @@ h1, h2 {
 }
 
 #mobileMenu.mobile-menu-open {
-  max-height: 520px;
+  max-height: calc(100dvh - 4.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   opacity: 1;
   transform: translateY(0);
-  padding-top: 1.5rem;
-  padding-bottom: 1.5rem;
+  padding-top: 1.25rem;
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
 }
 
 /* ==================== CLIENT WEBSITE INTERACTION FEEDBACK ==================== */
@@ -339,9 +342,18 @@ html[data-pra-client="true"] #modalBriefDropzone span.shrink-0 {
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s ease, background-color 0.18s ease;
 }
 
-/* Primary & Secondary Header Navigation Animated Emerald Underline */
+/* Primary & Secondary Header Navigation Animated Underline, Color & Bold Hover */
 html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] a {
   position: relative;
+  transition: color 0.18s ease, font-weight 0.15s ease, letter-spacing 0.18s ease;
+}
+
+html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] a:hover,
+html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] a:focus-visible,
+html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] a[aria-current="page"] {
+  color: #1DBF73 !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em;
 }
 
 html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] a::after {
@@ -352,7 +364,7 @@ html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] a::afte
   bottom: 4px;
   height: 2px;
   border-radius: 9999px;
-  background: var(--emerald-gradient);
+  background-color: #1DBF73;
   transform: scaleX(0);
   transform-origin: center;
   opacity: 0;
@@ -379,7 +391,8 @@ html[data-pra-client="true"] #mobileMenu .mobile-nav-item:not(.btn-emerald-gradi
 html[data-pra-client="true"] #mobileMenu .mobile-nav-item:not(.btn-emerald-gradient):active,
 html[data-pra-client="true"] #mobileMenu .mobile-nav-item:not(.btn-emerald-gradient).pra-pressed {
   background-color: #eefaf3;
-  color: #0b7a4b;
+  color: #1DBF73;
+  font-weight: 700;
   transform: translateX(3px);
 }
 
@@ -596,6 +609,79 @@ html[data-pra-client="true"] .pra-ripple-wave {
   html[data-pra-client="true"] .pra-ripple-wave {
     display: none !important;
     animation: none !important;
+  }
+}
+
+/* ==================== UNIVERSAL MOBILE & MULTI-DEVICE OPTIMIZATION ==================== */
+html[data-pra-client="true"] {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html[data-pra-client="true"] body {
+  overflow-x: clip;
+  min-height: 100dvh;
+}
+
+/* Safe-area support for notched phones, Dynamic Island & bottom gesture bars */
+html[data-pra-client="true"] header,
+html[data-pra-client="true"] footer {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+html[data-pra-client="true"] footer {
+  padding-bottom: max(2.5rem, env(safe-area-inset-bottom));
+}
+
+/* Prevent long URLs, emails, or filenames from causing horizontal overflow on narrow phones */
+html[data-pra-client="true"] #detailBriefTitle,
+html[data-pra-client="true"] #detailBriefDescription,
+html[data-pra-client="true"] #detailConversationMessages,
+html[data-pra-client="true"] #detailReferenceFilesList,
+html[data-pra-client="true"] #detailDeliverableFilesList,
+html[data-pra-client="true"] #portalBriefsList {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (max-width: 767px) {
+  /* Prevent iOS Safari & iPadOS auto-zoom when tapping form controls (<16px) */
+  html[data-pra-client="true"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+  html[data-pra-client="true"] textarea,
+  html[data-pra-client="true"] select {
+    font-size: 16px !important;
+  }
+
+  /* Ensure 44x44px minimum touch target for mobile navigation, dropdown options & auth/notif controls */
+  html[data-pra-client="true"] #mobileMenu .mobile-nav-item {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  html[data-pra-client="true"] [data-service-menu] [role="option"] {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  html[data-pra-client="true"] [data-portal-notif-slot] > button,
+  html[data-pra-client="true"] [data-portal-auth-slot] button,
+  html[data-pra-client="true"] .faq-trigger {
+    min-height: 44px;
+  }
+
+  /* Safe-area aware modal overlays & touch scrolling on all phone heights / landscape */
+  html[data-pra-client="true"] [role="dialog"] {
+    padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+  }
+
+  html[data-pra-client="true"] [role="dialog"] > div {
+    max-height: 92dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
   }
 }
 

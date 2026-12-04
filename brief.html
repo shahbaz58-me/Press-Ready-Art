@@ -2,7 +2,7 @@
 <html lang="en" class="scroll-smooth" data-pra-client="true">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Your Order &amp; Client Portal | Press Ready Art</title>
   <meta name="description" content="Access your Press Ready Art client portal to track print production orders, review deliverables, download approved files, and message our studio." />
   <link rel="canonical" href="https://pressreadyart.com/brief.html" />
@@ -66,11 +66,11 @@
   <!-- ==================== HEADER & NAVIGATION ==================== -->
   <header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 backdrop-blur-xl bg-[#f7fbf9]/95 border-b border-[#d4e6dc]">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between gap-6 h-16 lg:h-20">
+      <div class="flex items-center justify-between gap-2 sm:gap-6 h-16 lg:h-20">
 
         <!-- Zone 1: Brand Lockup -->
         <a href="index.html" class="flex items-center gap-2.5 group cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978] rounded-lg whitespace-nowrap shrink-0" aria-label="Press Ready Art Home">
-          <img src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" loading="eager" decoding="async" class="h-[3.3rem] sm:h-[4rem] w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]" />
+          <img src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" loading="eager" decoding="async" class="h-11 sm:h-[3.6rem] lg:h-[4rem] w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]" />
         </a>
 
         <!-- Zone 2: Navigation -->
@@ -126,13 +126,13 @@
     </div>
   </header>
 
-  <main id="clientPortalApp" class="flex-1 pt-24 sm:pt-28 pb-16 relative z-10 bg-[#f7fbf9]">
+  <main id="clientPortalApp" class="flex-1 pt-20 sm:pt-28 pb-12 sm:pb-16 relative z-10 bg-[#f7fbf9]">
 
     <!-- ==================== PAGE HEADER ==================== -->
-    <section class="py-8 sm:py-10 bg-[#f7fbf9] border-b border-[#d4e6dc]">
+    <section class="py-6 sm:py-10 bg-[#f7fbf9] border-b border-[#d4e6dc]">
       <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
         <div>
-          <h1 class="font-display text-3xl sm:text-4xl lg:text-[42px] text-[#0f3325] tracking-tight leading-[1.12] font-bold">
+          <h1 class="font-display text-2xl sm:text-4xl lg:text-[42px] text-[#0f3325] tracking-tight leading-[1.12] font-bold">
             Your Orders &amp; <span class="text-[#004F0C]">Conversations</span>
           </h1>
           <p class="mt-2.5 max-w-2xl text-sm sm:text-base text-[#3d5a4c] leading-relaxed">
@@ -143,9 +143,9 @@
     </section>
 
     <!-- ==================== SIGNED-OUT PROMPT STATE ==================== -->
-    <section id="portalAuthRequiredSection" class="py-16 sm:py-20">
+    <section id="portalAuthRequiredSection" class="py-10 sm:py-20">
       <div class="max-w-lg mx-auto px-4 sm:px-6">
-        <div class="p-8 sm:p-10 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] text-center space-y-5 shadow-sm">
+        <div class="p-5 sm:p-10 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] text-center space-y-5 shadow-sm">
           <div class="w-12 h-12 rounded-2xl bg-[#eef9f3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] mx-auto">
             <i class="fa-solid fa-lock text-lg"></i>
           </div>
@@ -182,8 +182,8 @@
     </section>
 
     <!-- ==================== AUTHENTICATED PORTAL WORKSPACE ==================== -->
-    <section id="portalWorkspaceSection" class="hidden py-8 sm:py-10">
-      <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <section id="portalWorkspaceSection" class="hidden py-6 sm:py-10">
+      <div class="max-w-[1320px] mx-auto px-3.5 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
 
         <!-- Connection / Reconnection Status Banner -->
         <div id="portalConnectionBanner" class="hidden p-4 rounded-2xl bg-[#fffaf0] border border-[#f59e0b] text-xs text-[#78350f] flex flex-wrap items-center justify-between gap-3" role="alert" aria-live="polite">
@@ -197,7 +197,7 @@
         </div>
 
         <!-- Zone 1: Top Order Selector Bar -->
-        <section aria-label="Your Submitted Briefs" class="bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <section aria-label="Your Submitted Briefs" class="bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-[#e3efe8]">
             <div>
               <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#0f3325]">Your Orders</h2>
@@ -241,7 +241,7 @@
         </section>
 
         <!-- Placeholder when no brief is selected -->
-        <div id="portalDetailPlaceholder" class="p-12 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] text-center space-y-2 text-xs text-[#3d5a4c] shadow-sm">
+        <div id="portalDetailPlaceholder" class="p-8 sm:p-12 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] text-center space-y-2 text-xs text-[#3d5a4c] shadow-sm">
           <i class="fa-regular fa-folder-open text-2xl text-[#17b978] mb-1"></i>
           <p class="text-base font-semibold text-[#0f3325]">Select an order above</p>
           <p>Order details, files, and live studio chat will open here.</p>
@@ -256,7 +256,7 @@
             <div class="lg:col-span-6 space-y-6">
 
               <!-- Card A: Brief Details -->
-              <div class="bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-6 sm:p-7 space-y-5 shadow-sm">
+              <div class="bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-4 sm:p-6 lg:p-7 space-y-5 shadow-sm">
                 <div class="space-y-3 pb-4 border-b border-[#e3efe8]">
                   <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                     <span id="detailBriefClientName" class="text-xs font-medium text-[#3d5a4c]"></span>
@@ -417,7 +417,7 @@
               </div>
 
               <!-- Card A2: Proof & Approval Workflow (Active on Ready for Review / Order Delivered / Approved Payment Gate) -->
-              <section id="clientProofApprovalSection" aria-label="Proof and Delivery Review" class="hidden bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-6 sm:p-7 space-y-4 shadow-sm">
+              <section id="clientProofApprovalSection" aria-label="Proof and Delivery Review" class="hidden bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-4 sm:p-6 lg:p-7 space-y-4 shadow-sm">
                 <div class="flex flex-wrap items-start justify-between gap-3 pb-3.5 border-b border-[#e3efe8]">
                   <div>
                     <h3 class="font-display text-base sm:text-lg font-bold text-[#0f3325]">Watermarked Proof &amp; Delivery Review</h3>
@@ -516,13 +516,13 @@
               </section>
 
               <!-- Card B: Reference Files & Studio Deliverables -->
-              <div class="bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-6 sm:p-7 space-y-5 shadow-sm">
+              <div class="bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-4 sm:p-6 lg:p-7 space-y-5 shadow-sm">
                 <h3 class="font-display text-base sm:text-lg font-bold text-[#0f3325] pb-3 border-b border-[#e3efe8]">Order Files &amp; Deliverables</h3>
 
                 <!-- Studio Deliverables (Prominent First) -->
-                <div id="clientStudioDeliverablesPanel" class="hidden p-5 rounded-3xl bg-[#eefaf3] border border-[#b9e6cc] space-y-3.5 shadow-xs">
+                <div id="clientStudioDeliverablesPanel" class="hidden p-4 sm:p-5 rounded-3xl bg-[#eefaf3] border border-[#b9e6cc] space-y-3.5 shadow-xs">
                   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-[#cfe9da]">
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                       <i class="fa-solid fa-box-archive text-[#0b7a4b]" aria-hidden="true"></i>
                       <span class="text-xs font-bold text-[#0f3325]">Studio Deliverables (Final Print Files)</span>
                       <span id="deliverablesStageBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#fefce8] text-[#854d0e] border border-[#fde047]">Ready for Review</span>
@@ -588,7 +588,7 @@
             <!-- Right Column (6 Cols, Sticky on Desktop): Dedicated Live Studio Chat -->
             <div class="lg:col-span-6 lg:sticky lg:top-24">
               <section aria-label="Live Studio Chat" class="bg-[#ffffff] border border-[#a7dfc0] rounded-3xl overflow-hidden shadow-sm flex flex-col">
-                <div class="px-6 py-4 bg-[#eefaf3] border-b border-[#cfe9da] flex items-center justify-between gap-3">
+                <div class="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#eefaf3] border-b border-[#cfe9da] flex items-center justify-between gap-3">
                   <div class="flex items-center gap-3 min-w-0">
                     <span class="w-9 h-9 rounded-xl bg-[#ffffff] border border-[#b9dfc9] text-[#0b7a4b] flex items-center justify-center shrink-0" aria-hidden="true">
                       <i class="fa-regular fa-comments text-sm"></i>
@@ -604,24 +604,26 @@
                 <div id="detailMessagesError" class="hidden mx-4 mt-4 p-3 rounded-xl bg-[#fef2f2] border border-[#ef4444]/60 text-xs text-[#b91c1c]" role="alert"></div>
 
                 <!-- Messages Thread -->
-                <div id="detailConversationMessages" class="p-5 space-y-3 h-[420px] lg:h-[500px] overflow-y-auto bg-[#ffffff] font-sans" aria-live="polite"></div>
+                <div id="detailConversationMessages" class="p-3.5 sm:p-5 space-y-3 h-[340px] sm:h-[420px] lg:h-[500px] overflow-y-auto bg-[#ffffff] font-sans" aria-live="polite"></div>
 
                 <!-- Message Compose Form -->
-                <form id="detailMessageForm" class="p-4 bg-[#f4fbf7] border-t border-[#d4e6dc] space-y-2 font-sans" novalidate>
-                  <div class="flex items-end gap-2">
-                    <div class="flex-1">
+                <form id="detailMessageForm" class="p-3 sm:p-4 bg-[#f4fbf7] border-t border-[#d4e6dc] space-y-2 font-sans" novalidate>
+                  <div class="flex flex-col sm:flex-row sm:items-end gap-2">
+                    <div class="w-full sm:flex-1 min-w-0">
                       <label for="detailMessageInput" class="sr-only">Write a message</label>
                       <textarea id="detailMessageInput" rows="2" placeholder="Message the studio team about artwork, proofs, or specs..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#ffffff] border border-[#b9d7c7] font-sans text-sm sm:text-[15px] font-normal leading-relaxed text-[#0f3325] focus:outline-none focus:border-[#17b978] resize-none"></textarea>
                     </div>
-                    <label for="detailMessageAttachment" class="px-3 py-2.5 rounded-xl bg-[#ffffff] hover:bg-[#e7f6ee] border border-[#b9d7c7] text-xs font-medium text-[#0f3325] cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition-colors" title="Attach file to message">
-                      <i class="fa-solid fa-paperclip text-[#0b7a4b]"></i>
-                      <span id="detailMessageAttachmentLabel" class="max-w-[90px] truncate">Attach</span>
-                    </label>
-                    <input type="file" id="detailMessageAttachment" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.svg,.ai,.eps,.pdf,.psd,.zip" class="sr-only" />
-                    <button type="submit" id="detailMessageSendBtn" class="px-4 py-2.5 rounded-xl btn-emerald-gradient text-xs sm:text-sm font-semibold cursor-pointer shrink-0 inline-flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-[#17b978]">
-                      <span>Send</span>
-                      <i class="fa-solid fa-paper-plane text-[10px]"></i>
-                    </button>
+                    <div class="flex items-center justify-end gap-2 sm:contents">
+                      <label for="detailMessageAttachment" class="px-3.5 py-2.5 min-h-[42px] rounded-xl bg-[#ffffff] hover:bg-[#e7f6ee] border border-[#b9d7c7] text-xs font-medium text-[#0f3325] cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors" title="Attach file to message">
+                        <i class="fa-solid fa-paperclip text-[#0b7a4b]"></i>
+                        <span id="detailMessageAttachmentLabel" class="max-w-[120px] sm:max-w-[90px] truncate">Attach</span>
+                      </label>
+                      <input type="file" id="detailMessageAttachment" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.svg,.ai,.eps,.pdf,.psd,.zip" class="sr-only" />
+                      <button type="submit" id="detailMessageSendBtn" class="px-4 py-2.5 min-h-[42px] rounded-xl btn-emerald-gradient text-xs sm:text-sm font-semibold cursor-pointer shrink-0 inline-flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-[#17b978]">
+                        <span>Send</span>
+                        <i class="fa-solid fa-paper-plane text-[10px]"></i>
+                      </button>
+                    </div>
                   </div>
                   <p id="detailMessageError" class="hidden text-xs font-medium text-[#dc2626]" role="alert"></p>
                 </form>
@@ -631,7 +633,7 @@
           </div>
 
           <!-- Zone 3 (At End of Order): Client Review Section -->
-          <section id="clientReviewSection" aria-label="Client Review" class="hidden bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-6 sm:p-7 shadow-sm space-y-5">
+          <section id="clientReviewSection" aria-label="Client Review" class="hidden bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-4 sm:p-6 lg:p-7 shadow-sm space-y-5">
             <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#e3efe8]">
               <div>
                 <h3 class="font-display text-lg sm:text-xl font-bold text-[#0f3325]">Client Review</h3>
@@ -659,19 +661,19 @@
                 <span class="block text-xs font-semibold text-[#0f3325]">Overall rating *</span>
                 <div class="flex flex-wrap items-center gap-3">
                   <div id="clientReviewStarBtns" class="inline-flex items-center gap-1.5" role="radiogroup" aria-label="Rate from 1 to 5 stars">
-                    <button type="button" data-review-star="1" aria-label="1 star" aria-checked="false" role="radio" class="w-9 h-9 rounded-xl border border-[#d4e6dc] bg-[#f4fbf7] hover:border-[#17b978] text-[#94b2a2] flex items-center justify-center cursor-pointer transition-colors">
+                    <button type="button" data-review-star="1" aria-label="1 star" aria-checked="false" role="radio" class="w-10 h-10 sm:w-9 sm:h-9 rounded-xl border border-[#d4e6dc] bg-[#f4fbf7] hover:border-[#17b978] text-[#94b2a2] flex items-center justify-center cursor-pointer transition-colors">
                       <i class="fa-solid fa-star text-sm"></i>
                     </button>
-                    <button type="button" data-review-star="2" aria-label="2 stars" aria-checked="false" role="radio" class="w-9 h-9 rounded-xl border border-[#d4e6dc] bg-[#f4fbf7] hover:border-[#17b978] text-[#94b2a2] flex items-center justify-center cursor-pointer transition-colors">
+                    <button type="button" data-review-star="2" aria-label="2 stars" aria-checked="false" role="radio" class="w-10 h-10 sm:w-9 sm:h-9 rounded-xl border border-[#d4e6dc] bg-[#f4fbf7] hover:border-[#17b978] text-[#94b2a2] flex items-center justify-center cursor-pointer transition-colors">
                       <i class="fa-solid fa-star text-sm"></i>
                     </button>
-                    <button type="button" data-review-star="3" aria-label="3 stars" aria-checked="false" role="radio" class="w-9 h-9 rounded-xl border border-[#d4e6dc] bg-[#f4fbf7] hover:border-[#17b978] text-[#94b2a2] flex items-center justify-center cursor-pointer transition-colors">
+                    <button type="button" data-review-star="3" aria-label="3 stars" aria-checked="false" role="radio" class="w-10 h-10 sm:w-9 sm:h-9 rounded-xl border border-[#d4e6dc] bg-[#f4fbf7] hover:border-[#17b978] text-[#94b2a2] flex items-center justify-center cursor-pointer transition-colors">
                       <i class="fa-solid fa-star text-sm"></i>
                     </button>
-                    <button type="button" data-review-star="4" aria-label="4 stars" aria-checked="false" role="radio" class="w-9 h-9 rounded-xl border border-[#d4e6dc] bg-[#f4fbf7] hover:border-[#17b978] text-[#94b2a2] flex items-center justify-center cursor-pointer transition-colors">
+                    <button type="button" data-review-star="4" aria-label="4 stars" aria-checked="false" role="radio" class="w-10 h-10 sm:w-9 sm:h-9 rounded-xl border border-[#d4e6dc] bg-[#f4fbf7] hover:border-[#17b978] text-[#94b2a2] flex items-center justify-center cursor-pointer transition-colors">
                       <i class="fa-solid fa-star text-sm"></i>
                     </button>
-                    <button type="button" data-review-star="5" aria-label="5 stars" aria-checked="true" role="radio" class="w-9 h-9 rounded-xl border border-[#17b978] bg-[#eefaf3] text-[#17b978] flex items-center justify-center cursor-pointer transition-colors">
+                    <button type="button" data-review-star="5" aria-label="5 stars" aria-checked="true" role="radio" class="w-10 h-10 sm:w-9 sm:h-9 rounded-xl border border-[#17b978] bg-[#eefaf3] text-[#17b978] flex items-center justify-center cursor-pointer transition-colors">
                       <i class="fa-solid fa-star text-sm"></i>
                     </button>
                   </div>
@@ -735,8 +737,8 @@
   <!-- ==================== MODALS ==================== -->
 
   <!-- Modal 1: Request Revision Modal -->
-  <div id="requestRevisionModal" class="hidden fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-[#dff0e7]/80 backdrop-blur-sm animate-fadeIn" role="dialog" aria-modal="true" aria-labelledby="modalRevisionTitle">
-    <div class="relative w-full max-w-lg bg-white border border-[#d4e6dc] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5 text-[#0f3325]">
+  <div id="requestRevisionModal" class="hidden fixed inset-0 z-[999999] flex items-center justify-center p-3 sm:p-4 bg-[#dff0e7]/80 backdrop-blur-sm animate-fadeIn" role="dialog" aria-modal="true" aria-labelledby="modalRevisionTitle">
+    <div class="relative w-full max-w-lg max-h-[92dvh] overflow-y-auto overscroll-contain bg-white border border-[#d4e6dc] rounded-3xl p-5 sm:p-8 shadow-2xl space-y-5 text-[#0f3325]">
       <div class="flex items-start justify-between gap-3 pb-4 border-b border-[#e3efe8]">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-10 h-10 rounded-2xl bg-[#faf5ff] border border-[#e9d5ff] flex items-center justify-center text-[#7e22ce] shrink-0">
@@ -747,13 +749,13 @@
             <p class="text-xs text-[#567365] truncate" id="modalRevisionBriefName">Order Deliverables</p>
           </div>
         </div>
-        <button type="button" id="closeRevisionModalBtn" class="w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#0f3325] flex items-center justify-center cursor-pointer transition-colors" aria-label="Close modal">
+        <button type="button" id="closeRevisionModalBtn" class="w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#0f3325] flex items-center justify-center cursor-pointer transition-colors" aria-label="Close modal">
           <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
 
       <!-- Current Status & Verification Badge -->
-      <div class="p-3.5 rounded-2xl bg-[#faf5ff] border border-[#e9d5ff] flex items-center justify-between text-xs">
+      <div class="p-3.5 rounded-2xl bg-[#faf5ff] border border-[#e9d5ff] flex flex-wrap items-center justify-between gap-2 text-xs">
         <span class="text-[#7e22ce] font-semibold">Current Order Status:</span>
         <span id="modalRevisionStatusBadge" class="px-2.5 py-1 rounded-full bg-[#fefce8] border border-[#fde047] text-[#854d0e] font-bold text-[11px]">Order Delivered</span>
       </div>
@@ -780,11 +782,11 @@
 
         <div id="modalRevisionError" class="hidden p-3 rounded-xl bg-[#fef2f2] border border-[#ef4444]/60 text-xs font-medium text-[#b91c1c]" role="alert"></div>
 
-        <div class="pt-3 border-t border-[#e3efe8] flex items-center justify-end gap-3">
-          <button type="button" id="cancelRevisionModalBtn" class="px-5 py-2.5 rounded-full bg-white hover:bg-[#f3faf6] border border-[#b9d7c7] text-xs font-semibold text-[#0f3325] cursor-pointer transition-colors">
+        <div class="pt-3 border-t border-[#e3efe8] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3">
+          <button type="button" id="cancelRevisionModalBtn" class="px-5 py-2.5 min-h-[42px] rounded-full bg-white hover:bg-[#f3faf6] border border-[#b9d7c7] text-xs font-semibold text-[#0f3325] cursor-pointer transition-colors">
             Cancel
           </button>
-          <button type="submit" id="submitRevisionModalBtn" class="px-6 py-2.5 rounded-full btn-emerald-gradient text-xs font-semibold cursor-pointer inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-[#17b978]">
+          <button type="submit" id="submitRevisionModalBtn" class="px-6 py-2.5 min-h-[42px] rounded-full btn-emerald-gradient text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-[#17b978]">
             <i class="fa-solid fa-paper-plane text-[10px]"></i>
             <span id="submitRevisionModalBtnText">Submit Revision Request</span>
           </button>
@@ -794,8 +796,8 @@
   </div>
 
   <!-- Modal 2: Accept Delivery Modal -->
-  <div id="acceptDeliveryModal" class="hidden fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-[#dff0e7]/80 backdrop-blur-sm animate-fadeIn" role="dialog" aria-modal="true" aria-labelledby="modalAcceptTitle">
-    <div class="relative w-full max-w-lg bg-white border border-[#d4e6dc] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5 text-[#0f3325]">
+  <div id="acceptDeliveryModal" class="hidden fixed inset-0 z-[999999] flex items-center justify-center p-3 sm:p-4 bg-[#dff0e7]/80 backdrop-blur-sm animate-fadeIn" role="dialog" aria-modal="true" aria-labelledby="modalAcceptTitle">
+    <div class="relative w-full max-w-lg max-h-[92dvh] overflow-y-auto overscroll-contain bg-white border border-[#d4e6dc] rounded-3xl p-5 sm:p-8 shadow-2xl space-y-5 text-[#0f3325]">
       <div class="flex items-start justify-between gap-3 pb-4 border-b border-[#e3efe8]">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-10 h-10 rounded-2xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
@@ -806,7 +808,7 @@
             <p class="text-xs text-[#567365] truncate" id="modalAcceptBriefName">Final Deliverables Confirmation</p>
           </div>
         </div>
-        <button type="button" id="closeAcceptModalBtn" class="w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#0f3325] flex items-center justify-center cursor-pointer transition-colors" aria-label="Close modal">
+        <button type="button" id="closeAcceptModalBtn" class="w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#0f3325] flex items-center justify-center cursor-pointer transition-colors" aria-label="Close modal">
           <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
@@ -843,11 +845,11 @@
 
         <div id="modalAcceptError" class="hidden p-3 rounded-xl bg-[#fef2f2] border border-[#ef4444]/60 text-xs font-medium text-[#b91c1c]" role="alert"></div>
 
-        <div class="pt-3 border-t border-[#e3efe8] flex items-center justify-end gap-3">
-          <button type="button" id="cancelAcceptModalBtn" class="px-5 py-2.5 rounded-full bg-white hover:bg-[#f3faf6] border border-[#b9d7c7] text-xs font-semibold text-[#0f3325] cursor-pointer transition-colors">
+        <div class="pt-3 border-t border-[#e3efe8] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3">
+          <button type="button" id="cancelAcceptModalBtn" class="px-5 py-2.5 min-h-[42px] rounded-full bg-white hover:bg-[#f3faf6] border border-[#b9d7c7] text-xs font-semibold text-[#0f3325] cursor-pointer transition-colors">
             Cancel
           </button>
-          <button type="submit" id="submitAcceptModalBtn" class="px-6 py-2.5 rounded-full btn-emerald-gradient text-xs font-semibold cursor-pointer inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-[#17b978]">
+          <button type="submit" id="submitAcceptModalBtn" class="px-6 py-2.5 min-h-[42px] rounded-full btn-emerald-gradient text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-[#17b978]">
             <i class="fa-solid fa-check text-[11px]"></i>
             <span id="submitAcceptModalBtnText">Confirm &amp; Accept Delivery</span>
           </button>
@@ -857,9 +859,9 @@
   </div>
 
   <!-- Modal 3: File Preview Modal -->
-  <div id="filePreviewModal" class="hidden fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-[#dff0e7]/85 backdrop-blur-md animate-fadeIn" role="dialog" aria-modal="true" aria-labelledby="modalPreviewFileName">
-    <div class="relative w-full max-w-4xl max-h-[90vh] bg-white border border-[#d4e6dc] rounded-3xl overflow-hidden shadow-2xl flex flex-col text-[#0f3325]">
-      <div class="px-6 py-4 bg-[#f7fbf9] border-b border-[#e3efe8] flex items-center justify-between gap-3 shrink-0">
+  <div id="filePreviewModal" class="hidden fixed inset-0 z-[999999] flex items-center justify-center p-3 sm:p-4 bg-[#dff0e7]/85 backdrop-blur-md animate-fadeIn" role="dialog" aria-modal="true" aria-labelledby="modalPreviewFileName">
+    <div class="relative w-full max-w-4xl max-h-[90dvh] bg-white border border-[#d4e6dc] rounded-3xl overflow-hidden shadow-2xl flex flex-col text-[#0f3325]">
+      <div class="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#f7fbf9] border-b border-[#e3efe8] flex items-center justify-between gap-2.5 sm:gap-3 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
           <span class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
             <i class="fa-solid fa-eye text-xs"></i>
@@ -870,24 +872,24 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <a id="modalPreviewDownloadLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-1.5 rounded-full btn-emerald-gradient text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs">
+          <a id="modalPreviewDownloadLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-2 rounded-full btn-emerald-gradient text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs">
             <i class="fa-solid fa-download text-[10px]"></i>
             <span>Download</span>
           </a>
-          <button type="button" id="closePreviewModalBtn" class="w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#0f3325] flex items-center justify-center cursor-pointer transition-colors" aria-label="Close preview">
+          <button type="button" id="closePreviewModalBtn" class="w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#0f3325] flex items-center justify-center cursor-pointer transition-colors" aria-label="Close preview">
             <i class="fa-solid fa-xmark text-sm"></i>
           </button>
         </div>
       </div>
-      <div id="modalPreviewBody" class="p-6 overflow-auto flex-1 flex items-center justify-center bg-[#f4fbf7]/60 min-h-[300px]">
+      <div id="modalPreviewBody" class="p-4 sm:p-6 overflow-auto flex-1 flex items-center justify-center bg-[#f4fbf7]/60 min-h-[220px] sm:min-h-[300px]">
         <!-- Dynamic content injected here -->
       </div>
     </div>
   </div>
 
   <!-- Modal 4: New Brief Submission Modal on brief.html -->
-  <div id="newBriefModal" class="hidden fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-[#dff0e7]/80 backdrop-blur-sm animate-fadeIn" role="dialog" aria-modal="true" aria-labelledby="modalNewBriefTitle">
-    <div class="relative w-full max-w-xl max-h-[92vh] bg-white border border-[#d4e6dc] rounded-3xl p-6 sm:p-8 shadow-2xl overflow-y-auto space-y-5 text-[#0f3325]">
+  <div id="newBriefModal" class="hidden fixed inset-0 z-[999999] flex items-center justify-center p-3 sm:p-4 bg-[#dff0e7]/80 backdrop-blur-sm animate-fadeIn" role="dialog" aria-modal="true" aria-labelledby="modalNewBriefTitle">
+    <div class="relative w-full max-w-xl max-h-[92dvh] bg-white border border-[#d4e6dc] rounded-3xl p-5 sm:p-8 shadow-2xl overflow-y-auto overscroll-contain space-y-5 text-[#0f3325]">
       <div class="flex items-start justify-between gap-3 pb-4 border-b border-[#e3efe8]">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-10 h-10 rounded-2xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
@@ -898,7 +900,7 @@
             <p class="text-xs text-[#567365] truncate">Share specs and artwork files for review</p>
           </div>
         </div>
-        <button type="button" id="closeNewBriefModalBtn" class="w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#0f3325] flex items-center justify-center cursor-pointer transition-colors" aria-label="Close modal">
+        <button type="button" id="closeNewBriefModalBtn" class="w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#0f3325] flex items-center justify-center cursor-pointer transition-colors" aria-label="Close modal">
           <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
@@ -997,11 +999,11 @@
           </div>
         </div>
 
-        <div class="pt-3 border-t border-[#e3efe8] flex items-center justify-end gap-3">
-          <button type="button" id="cancelNewBriefModalBtn" class="px-5 py-2.5 rounded-full bg-white hover:bg-[#f3faf6] border border-[#b9d7c7] text-xs font-semibold text-[#0f3325] cursor-pointer transition-colors">
+        <div class="pt-3 border-t border-[#e3efe8] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3">
+          <button type="button" id="cancelNewBriefModalBtn" class="px-5 py-2.5 min-h-[42px] rounded-full bg-white hover:bg-[#f3faf6] border border-[#b9d7c7] text-xs font-semibold text-[#0f3325] cursor-pointer transition-colors">
             Cancel
           </button>
-          <button type="submit" id="submitNewBriefModalBtn" class="px-6 py-2.5 rounded-full btn-emerald-gradient text-xs font-semibold cursor-pointer inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-[#17b978]">
+          <button type="submit" id="submitNewBriefModalBtn" class="px-6 py-2.5 min-h-[42px] rounded-full btn-emerald-gradient text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-[#17b978]">
             <i id="submitNewBriefModalIcon" class="fa-solid fa-paper-plane text-xs"></i>
             <span id="submitNewBriefModalText">Submit Brief</span>
           </button>
