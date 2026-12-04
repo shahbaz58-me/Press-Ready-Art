@@ -58,7 +58,7 @@ h1, h2 {
   background: none !important;
   -webkit-background-clip: unset !important;
   background-clip: unset !important;
-  color: #1DBF73 !important;
+  color: #004F0C !important;
 }
 
 .btn-emerald-gradient {
@@ -598,5 +598,6 @@ html[data-pra-client="true"] .pra-ripple-wave {
     animation: none !important;
   }
 }
+
 
 

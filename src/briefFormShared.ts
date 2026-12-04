@@ -247,9 +247,9 @@ export function bindSharedBriefOrderFields(params: {
       btn.setAttribute('aria-checked', String(isSelected));
       btn.dataset.complexityValue = level;
       btn.textContent = level;
-      btn.className = `w-full px-2.5 py-2.5 rounded-lg border text-xs sm:text-sm text-center whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978] ${
+      btn.className = `w-full px-2.5 py-2.5 rounded-lg border text-xs sm:text-sm text-center whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#EA8173] ${
         isSelected
-          ? 'bg-[#e6f7ee] border-[#17b978] text-[#095d39] font-semibold'
+          ? 'bg-[#fdf6f5] border-[#EA8173] text-[#EA8173] font-semibold'
           : 'bg-white border-[#cde3d7] text-[#3d5a4c] hover:bg-[#f4fbf7] hover:border-[#8ccaa9] hover:text-[#0f3325] font-medium'
       }`;
 
