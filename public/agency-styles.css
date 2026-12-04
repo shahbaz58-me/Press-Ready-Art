@@ -292,10 +292,11 @@ html[data-pra-client="true"] [aria-disabled="true"] {
     box-shadow: 0 4px 12px -4px rgba(23, 185, 120, 0.28);
   }
 
-  /* Clickable portal order selector cards, reference file links & deliverable file cards */
+  /* Clickable portal order selector cards, reference file rows & deliverable file cards */
   html[data-pra-client="true"] #portalBriefsList > button:hover,
   html[data-pra-client="true"] #portalCompletedBriefsList > button:hover,
   html[data-pra-client="true"] #detailReferenceFilesList > a:hover,
+  html[data-pra-client="true"] #detailReferenceFilesList > div:hover,
   html[data-pra-client="true"] #detailDeliverableFilesList > div:hover {
     transform: translateY(-1.5px);
     box-shadow: 0 10px 22px -12px rgba(11, 122, 75, 0.25);
@@ -637,9 +638,12 @@ html[data-pra-client="true"] footer {
 html[data-pra-client="true"] #detailBriefTitle,
 html[data-pra-client="true"] #detailBriefDescription,
 html[data-pra-client="true"] #detailConversationMessages,
+html[data-pra-client="true"] #detailMessageForm,
 html[data-pra-client="true"] #detailReferenceFilesList,
 html[data-pra-client="true"] #detailDeliverableFilesList,
-html[data-pra-client="true"] #portalBriefsList {
+html[data-pra-client="true"] #clientProofApprovalSection,
+html[data-pra-client="true"] #portalBriefsList,
+html[data-pra-client="true"] #portalCompletedBriefsList {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -651,8 +655,10 @@ html[data-pra-client="true"] #detailMessageInput {
   overscroll-behavior: contain;
 }
 
-html[data-pra-client="true"] #detailMessageForm .btn-emerald-gradient:hover {
-  transform: none;
+html[data-pra-client="true"] #detailMessageForm button:hover,
+html[data-pra-client="true"] #detailMessageForm label[for]:hover {
+  transform: none !important;
+  box-shadow: none !important;
 }
 
 @media (max-width: 767px) {

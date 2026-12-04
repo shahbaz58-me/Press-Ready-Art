@@ -1941,6 +1941,26 @@ test('subscribeClientBriefs prevents Realtime channel collisions, retries transi
   unsubC();
 });
 
+test('client portal places chat above file attachments with unified single title, and admin panel supports viewing and downloading attachments', () => {
+  const briefHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'brief.html'), 'utf8');
+  const adminHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'admin.html'), 'utf8');
+  const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
+  const adminSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/admin.ts'), 'utf8');
 
+  // Unified title & layout order in brief.html: Chat precedes Order Files & Deliverables
+  assert.match(briefHtml, /id="portalPageHeader" class="hidden"/);
+  const chatPos = briefHtml.indexOf('aria-label="Live Studio Chat"');
+  const filesPos = briefHtml.indexOf('Order Files &amp; Deliverables');
+  assert.ok(chatPos > 0 && filesPos > chatPos, 'Live Studio Chat must render above Order Files & Deliverables');
 
+  // Client portal keeps reference files live-synced and prioritizes fresh storagePath signing
+  assert.match(portalSrc, /if \(subscribedBriefId === brief\.id\)\s*\{\s*renderReferenceFilesCollection\(/);
+  assert.match(portalSrc, /if \(storagePath\)\s*\{[\s\S]*?resolveSignedUrlForStoragePath\(/);
 
+  // Admin panel has preview modal, blob download helper, View/Download buttons, and live reference file refresh
+  assert.match(adminHtml, /id="adminFilePreviewModal"/);
+  assert.match(adminSrc, /function openAdminFilePreviewModal\(/);
+  assert.match(adminSrc, /async function triggerAdminBlobDownload\(/);
+  assert.match(adminSrc, /if \(!isBriefSwitch\)\s*\{[\s\S]*?renderFilesList\(clientReferenceFilesList,\s*refFilesCount,\s*refreshedReferenceFiles,\s*false\)/);
+  assert.match(adminSrc, /m\.attachmentStoragePath \|\| m\.attachmentUrl/);
+});

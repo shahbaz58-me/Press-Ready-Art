@@ -4160,6 +4160,18 @@ function initClientPortalDashboard(): void {
       }
     }
 
+    // Refresh client reference files immediately on every brief snapshot update
+    currentReferenceFilesList = [...brief.referenceFiles].sort(
+      (a, b) => toTimestampMillis(b.createdAt) - toTimestampMillis(a.createdAt)
+    );
+    if (subscribedBriefId === brief.id) {
+      renderReferenceFilesCollection(
+        referenceFilesListEl,
+        currentReferenceFilesList,
+        'No reference files uploaded yet.'
+      );
+    }
+
     // Ensure files and messages listeners are always attached for the active brief
     if (subscribedBriefId !== brief.id || (!filesUnsub && !messagesUnsub)) {
       subscribeToBriefFilesAndMessages(brief);
@@ -4321,14 +4333,15 @@ function initClientPortalDashboard(): void {
 
   async function triggerAuthorizedBackendDownload(
     storagePathOrUrl: string,
-    filename: string
+    filename: string,
+    defaultBucket: string = SUPABASE_BUCKETS.deliverables
   ): Promise<void> {
     if (!storagePathOrUrl || !isVerifiedClientIdentity(currentUser)) return;
     if (detailFilesErrorEl) detailFilesErrorEl.classList.add('hidden');
     try {
       const signedUrl = await resolveSignedUrlForStoragePath(
         storagePathOrUrl,
-        SUPABASE_BUCKETS.deliverables,
+        defaultBucket,
         120
       );
       if (!signedUrl || !isValidExternalHttpsUrl(signedUrl)) {
@@ -4925,47 +4938,17 @@ function initClientPortalDashboard(): void {
     }
 
     files.forEach((f) => {
-      const row = document.createElement('a');
-      row.href = isValidExternalHttpsUrl(f.downloadUrl) ? f.downloadUrl : '#';
-      row.target = '_blank';
-      row.rel = 'noopener noreferrer';
+      const briefObj = briefs.find((b) => b.id === f.briefId) || f.briefId || 'Reference';
+      const row = document.createElement('div');
       row.className =
-        'p-2.5 rounded-xl bg-[#f4fbf7] hover:bg-[#eefaf3] border border-[#d4e6dc] hover:border-[#17b978] flex items-center justify-between gap-2.5 text-xs transition-colors';
-
-      if (f.storagePath && !isValidExternalHttpsUrl(f.downloadUrl)) {
-        row.addEventListener('click', (evt) => {
-          evt.preventDefault();
-          void resolveSignedUrlForStoragePath(
-            f.storagePath || '',
-            f.bucket || SUPABASE_BUCKETS.references,
-            300
-          )
-            .then((signedUrl) => {
-              if (signedUrl) {
-                const win = document.createElement('a');
-                win.href = signedUrl;
-                win.target = '_blank';
-                win.rel = 'noopener noreferrer';
-                document.body.appendChild(win);
-                win.click();
-                win.remove();
-              }
-            })
-            .catch((err) => {
-              if (detailFilesErrorEl) {
-                detailFilesErrorEl.textContent = describeSupabaseActionError(err, 'open reference file');
-                detailFilesErrorEl.classList.remove('hidden');
-              }
-            });
-        });
-      }
+        'p-2.5 sm:p-3 rounded-xl bg-[#f4fbf7] hover:bg-[#eefaf3] border border-[#d4e6dc] hover:border-[#17b978] flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 text-xs transition-colors';
 
       const left = document.createElement('div');
-      left.className = 'flex items-center gap-2.5 min-w-0';
-      left.innerHTML = '<i class="fa-solid fa-paperclip text-[#0b7a4b] shrink-0"></i>';
+      left.className = 'flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer';
+      left.innerHTML = '<i class="fa-solid fa-paperclip text-[#0b7a4b] shrink-0" aria-hidden="true"></i>';
 
       const textWrap = document.createElement('div');
-      textWrap.className = 'min-w-0';
+      textWrap.className = 'min-w-0 flex-1';
       const nameP = document.createElement('p');
       nameP.className = 'font-medium text-[#0f3325] truncate';
       nameP.textContent = f.name;
@@ -4975,12 +4958,37 @@ function initClientPortalDashboard(): void {
       textWrap.appendChild(nameP);
       textWrap.appendChild(metaP);
       left.appendChild(textWrap);
+      left.addEventListener('click', () => {
+        openFilePreviewModal(f, briefObj);
+      });
 
-      const dlIcon = document.createElement('i');
-      dlIcon.className = 'fa-solid fa-arrow-up-right-from-square text-[11px] text-[#0b7a4b] shrink-0';
+      const actions = document.createElement('div');
+      actions.className = 'flex items-center gap-1.5 shrink-0';
 
-      row.appendChild(left);
-      row.appendChild(dlIcon);
+      const viewBtn = document.createElement('button');
+      viewBtn.type = 'button';
+      viewBtn.className =
+        'px-2.5 py-1.5 rounded-full bg-white hover:bg-[#eefaf3] border border-[#b9d7c7] hover:border-[#17b978] text-[#0f3325] text-[11px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer';
+      viewBtn.innerHTML = '<i class="fa-solid fa-eye text-[10px] text-[#0b7a4b]" aria-hidden="true"></i><span>View</span>';
+      viewBtn.addEventListener('click', () => {
+        openFilePreviewModal(f, briefObj);
+      });
+
+      const dlBtn = document.createElement('button');
+      dlBtn.type = 'button';
+      dlBtn.className =
+        'px-2.5 py-1.5 rounded-full bg-[#eefaf3] hover:bg-[#dff5e8] border border-[#8ccaa9] text-[#095d39] text-[11px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer';
+      dlBtn.innerHTML = '<i class="fa-solid fa-download text-[10px]" aria-hidden="true"></i><span>Download</span>';
+      dlBtn.addEventListener('click', () => {
+        void triggerAuthorizedBackendDownload(
+          f.storagePath || f.downloadUrl || '',
+          f.name,
+          f.bucket || SUPABASE_BUCKETS.references
+        );
+      });
+
+      actions.append(viewBtn, dlBtn);
+      row.append(left, actions);
       container.appendChild(row);
     });
   }
@@ -5188,7 +5196,7 @@ function initClientPortalDashboard(): void {
       if (!hasDirectUrl && !storagePath) continue;
 
       const attLink = document.createElement('a');
-      attLink.href = hasDirectUrl ? att.url : '#';
+      attLink.href = !storagePath && hasDirectUrl ? att.url : '#';
       attLink.target = '_blank';
       attLink.rel = 'noopener noreferrer';
       attLink.className =
@@ -5197,8 +5205,33 @@ function initClientPortalDashboard(): void {
       const span = attLink.querySelector('span');
       if (span) span.textContent = att.name || 'View attachment';
 
+      let resolvedAttUrl = !storagePath && hasDirectUrl ? att.url : '';
+      attLink.addEventListener('click', (evt) => {
+        if (resolvedAttUrl && isValidExternalHttpsUrl(resolvedAttUrl)) {
+          return;
+        }
+        evt.preventDefault();
+        void resolveSignedUrlForStoragePath(
+          storagePath || att.url,
+          att.bucket || SUPABASE_BUCKETS.references,
+          300
+        )
+          .then((signedUrl) => {
+            if (!signedUrl) return;
+            resolvedAttUrl = signedUrl;
+            attLink.href = signedUrl;
+            void triggerAuthorizedBackendDownload(
+              storagePath || signedUrl,
+              att.name || 'attachment',
+              att.bucket || SUPABASE_BUCKETS.references
+            );
+          })
+          .catch(() => {});
+      });
+
       const appendResolvedAttachment = (resolvedUrl: string) => {
         if (!isValidExternalHttpsUrl(resolvedUrl)) return;
+        resolvedAttUrl = resolvedUrl;
         attLink.href = resolvedUrl;
         if (isImageAttachment(att.name, resolvedUrl) && !attLink.previousElementSibling?.classList.contains('chat-att-img-wrap')) {
           const imgLink = document.createElement('a');
@@ -5224,16 +5257,19 @@ function initClientPortalDashboard(): void {
 
       bubble.appendChild(attLink);
 
-      if (hasDirectUrl) {
-        appendResolvedAttachment(att.url);
-      } else if (storagePath) {
+      // Prefer fresh signed URL from private storagePath over any legacy cached URL
+      if (storagePath) {
         void resolveSignedUrlForStoragePath(
           storagePath,
           att.bucket || SUPABASE_BUCKETS.references,
           300
         )
           .then((signedUrl) => appendResolvedAttachment(signedUrl))
-          .catch(() => {});
+          .catch(() => {
+            if (hasDirectUrl) appendResolvedAttachment(att.url);
+          });
+      } else if (hasDirectUrl) {
+        appendResolvedAttachment(att.url);
       }
     }
 
@@ -5451,6 +5487,11 @@ function initClientPortalDashboard(): void {
         canDownloadFinalFiles(briefObj) &&
         backendVerificationState.get(briefObj.id)?.status === 'unlocked'
     );
+    const isReferenceFile = file.category === 'reference';
+    const canDownloadThisFile = Boolean(
+      (isUnlocked && (file.downloadEndpoint || file.storagePath)) ||
+        (isReferenceFile && (file.storagePath || isValidExternalHttpsUrl(file.downloadUrl)))
+    );
 
     nameEl.textContent = file.name;
     if (metaEl) {
@@ -5458,11 +5499,15 @@ function initClientPortalDashboard(): void {
     }
 
     if (dlLink) {
-      if (isUnlocked && file.downloadEndpoint) {
+      if (canDownloadThisFile) {
         dlLink.href = '#';
         dlLink.onclick = (evt) => {
           evt.preventDefault();
-          void triggerAuthorizedBackendDownload(file.downloadEndpoint || '', file.name);
+          void triggerAuthorizedBackendDownload(
+            file.downloadEndpoint || file.storagePath || file.downloadUrl || '',
+            file.name,
+            file.bucket || (isReferenceFile ? SUPABASE_BUCKETS.references : SUPABASE_BUCKETS.deliverables)
+          );
         };
         dlLink.classList.remove('hidden');
       } else {
@@ -5475,41 +5520,103 @@ function initClientPortalDashboard(): void {
     const isImg =
       (file.contentType && file.contentType.startsWith('image/')) ||
       /\.(png|jpe?g|webp|gif|svg|bmp)$/i.test(file.name);
+    const isPdf =
+      file.contentType === 'application/pdf' || /\.pdf$/i.test(file.name);
 
-    bodyEl.innerHTML = '';
-    if (isImg && file.category !== 'deliverable' && isValidExternalHttpsUrl(file.downloadUrl)) {
-      const stage = document.createElement('div');
-      stage.className = 'relative inline-block max-w-full overflow-hidden rounded-xl select-none';
-      const img = document.createElement('img');
-      img.src = file.downloadUrl;
-      img.alt = file.name;
-      img.referrerPolicy = 'no-referrer';
-      img.draggable = false;
-      img.oncontextmenu = () => false;
-      img.className = 'max-h-[65vh] max-w-full object-contain rounded-xl shadow-md pointer-events-none select-none';
-      stage.appendChild(img);
-      bodyEl.appendChild(stage);
-    } else {
+    const renderFallbackPreviewCard = () => {
+      bodyEl.innerHTML = '';
       const card = document.createElement('div');
       card.className = 'p-8 text-center space-y-3';
       const iconBox = document.createElement('div');
       iconBox.className =
         'w-16 h-16 rounded-2xl bg-[#eefaf3] border border-[#a7dfc0] text-[#0b7a4b] mx-auto flex items-center justify-center';
-      iconBox.innerHTML = '<i class="fa-solid fa-box-archive text-2xl"></i>';
+      iconBox.innerHTML = isReferenceFile
+        ? '<i class="fa-solid fa-paperclip text-2xl"></i>'
+        : '<i class="fa-solid fa-box-archive text-2xl"></i>';
       const heading = document.createElement('h4');
-      heading.className = 'font-display text-base font-bold text-[#0f3325]';
+      heading.className = 'font-display text-base font-bold text-[#0f3325] break-all';
       heading.textContent = file.name;
       const descP = document.createElement('p');
       descP.className = 'text-xs text-[#567365] max-w-sm mx-auto';
-      descP.textContent = isUnlocked
+      descP.textContent = isReferenceFile
+        ? `Reference artwork file (${formatFileSize(file.sizeBytes)}). Click Download above to open the source file.`
+        : isUnlocked
         ? `Production artwork file (${formatFileSize(file.sizeBytes)}). Click the Download button above to inspect this file.`
         : 'Proof preview only. Final print-ready downloads stay locked until admin verifies payment and you accept delivery.';
       card.append(iconBox, heading, descP);
       bodyEl.appendChild(card);
-    }
+    };
+
+    const renderResolvedUrlInModal = (resolvedUrl: string) => {
+      if (!isValidExternalHttpsUrl(resolvedUrl)) {
+        renderFallbackPreviewCard();
+        return;
+      }
+      bodyEl.innerHTML = '';
+      if (isImg) {
+        const stage = document.createElement('div');
+        stage.className = 'relative inline-block max-w-full overflow-hidden rounded-xl select-none';
+        const img = document.createElement('img');
+        img.src = resolvedUrl;
+        img.alt = file.name;
+        img.referrerPolicy = 'no-referrer';
+        if (!isReferenceFile && !isUnlocked) {
+          img.draggable = false;
+          img.oncontextmenu = () => false;
+          img.className =
+            'max-h-[65vh] max-w-full object-contain rounded-xl shadow-md pointer-events-none select-none';
+        } else {
+          img.className = 'max-h-[65vh] max-w-full object-contain rounded-xl shadow-md bg-white';
+        }
+        img.addEventListener('error', renderFallbackPreviewCard);
+        stage.appendChild(img);
+        bodyEl.appendChild(stage);
+      } else if (isPdf && (isReferenceFile || isUnlocked)) {
+        const frame = document.createElement('iframe');
+        frame.src = resolvedUrl;
+        frame.title = file.name;
+        frame.className = 'w-full h-[65vh] rounded-xl border border-[#d4e6dc] bg-white';
+        bodyEl.appendChild(frame);
+      } else {
+        renderFallbackPreviewCard();
+      }
+    };
 
     modal.classList.remove('hidden');
     modal.classList.add('flex');
+
+    const allowUrlPreview =
+      file.category === 'proof_preview' || isReferenceFile || (file.category === 'deliverable' && isUnlocked);
+
+    if (!allowUrlPreview || (!isImg && !isPdf)) {
+      renderFallbackPreviewCard();
+      return;
+    }
+
+    if (file.storagePath && (isReferenceFile || isUnlocked)) {
+      bodyEl.innerHTML =
+        '<div class="p-8 text-center text-xs text-[#3d5a4c]"><i class="fa-solid fa-circle-notch fa-spin text-base text-[#17b978] mr-2"></i>Loading file preview...</div>';
+      void resolveSignedUrlForStoragePath(
+        file.storagePath,
+        file.bucket || (isReferenceFile ? SUPABASE_BUCKETS.references : SUPABASE_BUCKETS.deliverables),
+        300
+      )
+        .then((signedUrl) => renderResolvedUrlInModal(signedUrl))
+        .catch(() => {
+          if (isValidExternalHttpsUrl(file.downloadUrl)) {
+            renderResolvedUrlInModal(file.downloadUrl);
+          } else {
+            renderFallbackPreviewCard();
+          }
+        });
+      return;
+    }
+
+    if (isValidExternalHttpsUrl(file.downloadUrl)) {
+      renderResolvedUrlInModal(file.downloadUrl);
+    } else {
+      renderFallbackPreviewCard();
+    }
   }
 
   function openRequestRevisionModal(brief: BriefRecord): void {
@@ -5831,6 +5938,28 @@ function initClientPortalDashboard(): void {
       if (uploadedRefMeta) {
         try {
           await addClientReferenceFiles(brief.id, [uploadedRefMeta]);
+          const nextRefRecord: BriefFileRecord = {
+            id: String(uploadedRefMeta.id || generateSafeId('file')),
+            briefId: brief.id,
+            clientUid: activeUser.uid,
+            uploadedByUid: activeUser.uid,
+            uploadedByRole: 'client',
+            category: 'reference',
+            name: String(uploadedRefMeta.name || 'Reference File'),
+            sizeBytes: Number(uploadedRefMeta.sizeBytes || 0),
+            contentType: String(uploadedRefMeta.contentType || 'application/octet-stream'),
+            downloadUrl: '',
+            storagePath: String(uploadedRefMeta.storagePath || ''),
+            bucket: String(uploadedRefMeta.bucket || SUPABASE_BUCKETS.references),
+            createdAt: String(uploadedRefMeta.createdAt || new Date().toISOString()),
+          };
+          brief.referenceFiles = [nextRefRecord, ...brief.referenceFiles];
+          currentReferenceFilesList = [nextRefRecord, ...currentReferenceFilesList];
+          renderReferenceFilesCollection(
+            referenceFilesListEl,
+            currentReferenceFilesList,
+            'No reference files uploaded yet.'
+          );
         } catch (metaErr) {
           console.warn('Revision attachment metadata update skipped:', metaErr);
         }
@@ -6013,6 +6142,28 @@ function initClientPortalDashboard(): void {
       if (uploadedRefMeta) {
         try {
           await addClientReferenceFiles(brief.id, [uploadedRefMeta]);
+          const nextRefRecord: BriefFileRecord = {
+            id: String(uploadedRefMeta.id || generateSafeId('file')),
+            briefId: brief.id,
+            clientUid: activeUser.uid,
+            uploadedByUid: activeUser.uid,
+            uploadedByRole: 'client',
+            category: 'reference',
+            name: String(uploadedRefMeta.name || 'Reference File'),
+            sizeBytes: Number(uploadedRefMeta.sizeBytes || 0),
+            contentType: String(uploadedRefMeta.contentType || 'application/octet-stream'),
+            downloadUrl: '',
+            storagePath: String(uploadedRefMeta.storagePath || ''),
+            bucket: String(uploadedRefMeta.bucket || SUPABASE_BUCKETS.references),
+            createdAt: String(uploadedRefMeta.createdAt || new Date().toISOString()),
+          };
+          brief.referenceFiles = [nextRefRecord, ...brief.referenceFiles];
+          currentReferenceFilesList = [nextRefRecord, ...currentReferenceFilesList];
+          renderReferenceFilesCollection(
+            referenceFilesListEl,
+            currentReferenceFilesList,
+            'No reference files uploaded yet.'
+          );
         } catch (metaErr) {
           console.warn('Revision attachment metadata update skipped:', metaErr);
         }
@@ -6979,6 +7130,12 @@ function initClientPortalDashboard(): void {
 
   if (messageInput) {
     messageInput.addEventListener('input', syncMessageInputHeight);
+    messageInput.addEventListener('keydown', (evt) => {
+      if ((evt.ctrlKey || evt.metaKey) && evt.key === 'Enter' && messageForm) {
+        evt.preventDefault();
+        messageForm.requestSubmit();
+      }
+    });
   }
 
   const resetMessageAttachmentUi = (): void => {
@@ -7112,6 +7269,28 @@ function initClientPortalDashboard(): void {
                 referenceFiles: [...existingRefs, nextRefEntry],
               };
               brief.rawBriefData = nextBriefData;
+              const nextRefRecord: BriefFileRecord = {
+                id: nextRefEntry.id,
+                briefId: brief.id,
+                clientUid: currentUser.uid,
+                uploadedByUid: currentUser.uid,
+                uploadedByRole: 'client',
+                category: 'reference',
+                name: nextRefEntry.name,
+                sizeBytes: nextRefEntry.sizeBytes,
+                contentType: nextRefEntry.contentType,
+                downloadUrl: '',
+                storagePath: nextRefEntry.storagePath,
+                bucket: nextRefEntry.bucket,
+                createdAt: nextRefEntry.createdAt,
+              };
+              brief.referenceFiles = [nextRefRecord, ...brief.referenceFiles];
+              currentReferenceFilesList = [nextRefRecord, ...currentReferenceFilesList];
+              renderReferenceFilesCollection(
+                referenceFilesListEl,
+                currentReferenceFilesList,
+                'No reference files uploaded yet.'
+              );
             } catch (metaErr) {
               console.warn('Chat attachment metadata sync skipped:', metaErr);
             }
@@ -7217,7 +7396,7 @@ function initClientPortalDashboard(): void {
       activeBriefsUserId = null;
       cleanupSubscriptions();
       resetBriefsPanelStates();
-      if (pageHeaderEl) pageHeaderEl.classList.remove('hidden');
+      if (pageHeaderEl) pageHeaderEl.classList.add('hidden');
       if (authVerificationNotice) authVerificationNotice.classList.add('hidden');
       if (authPromptSection) authPromptSection.classList.remove('hidden');
       if (workspaceSection) workspaceSection.classList.add('hidden');
@@ -7228,7 +7407,7 @@ function initClientPortalDashboard(): void {
       activeBriefsUserId = null;
       cleanupSubscriptions();
       resetBriefsPanelStates();
-      if (pageHeaderEl) pageHeaderEl.classList.remove('hidden');
+      if (pageHeaderEl) pageHeaderEl.classList.add('hidden');
       if (authVerificationNotice) authVerificationNotice.classList.remove('hidden');
       if (authPromptSection) authPromptSection.classList.remove('hidden');
       if (workspaceSection) workspaceSection.classList.add('hidden');

@@ -128,19 +128,8 @@
 
   <main id="clientPortalApp" class="flex-1 pt-16 lg:pt-20 pb-12 sm:pb-16 relative z-10 bg-[#f7fbf9]">
 
-    <!-- ==================== PAGE HEADER (Shown when signed out) ==================== -->
-    <section id="portalPageHeader" class="py-6 sm:py-10 bg-[#f7fbf9] border-b border-[#d4e6dc]">
-      <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div>
-          <h1 class="font-display text-2xl sm:text-4xl lg:text-[42px] text-[#0f3325] tracking-tight leading-[1.12] font-bold">
-            Your Orders &amp; <span class="text-[#004F0C]">Conversations</span>
-          </h1>
-          <p class="mt-2.5 max-w-2xl text-sm sm:text-base text-[#3d5a4c] leading-relaxed">
-            Select a project brief to review uploaded files, studio deliverables, and real-time messages.
-          </p>
-        </div>
-      </div>
-    </section>
+    <!-- ==================== PAGE HEADER (Kept hidden for single unified title flow) ==================== -->
+    <section id="portalPageHeader" class="hidden" aria-hidden="true"></section>
 
     <!-- ==================== SIGNED-OUT PROMPT STATE ==================== -->
     <section id="portalAuthRequiredSection" class="py-10 sm:py-20">
@@ -150,11 +139,11 @@
             <i class="fa-solid fa-lock text-lg"></i>
           </div>
           <div class="space-y-2">
-            <h2 class="font-display text-2xl sm:text-[26px] font-bold text-[#0f3325]">
-              Sign in to view your briefs
-            </h2>
+            <h1 class="font-display text-2xl sm:text-[26px] font-bold text-[#0f3325] tracking-tight">
+              Your Orders &amp; <span class="text-[#004F0C]">Conversations</span>
+            </h1>
             <p class="text-sm text-[#3d5a4c] leading-relaxed">
-              Your submitted briefs, artwork references, deliverables, and conversations are private to your account.
+              Sign in with your verified account to review briefs, artwork files, deliverables, and studio messages.
             </p>
           </div>
           <div id="portalAuthVerificationNotice" class="hidden p-4 rounded-2xl bg-[#fffaf0] border border-[#ead7a8] text-left text-xs text-[#513b0b] space-y-1.5" role="alert">
@@ -197,13 +186,8 @@
         </div>
 
         <!-- Zone 1: Top Brief Card Bar -->
-        <section id="portalOrdersBar" aria-label="Your Submitted Briefs" class="bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-3.5 sm:p-5 shadow-sm space-y-3.5">
-          <div id="portalOrdersSectionHeader" class="hidden flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-[#e3efe8]">
-            <div>
-              <h2 class="font-display text-xl sm:text-2xl font-bold text-[#0f3325]">Your Orders</h2>
-              <p class="text-sm text-[#3d5a4c] mt-0.5">Choose an order below to view files and message Press Ready Art live.</p>
-            </div>
-          </div>
+        <section id="portalOrdersBar" aria-label="Your Submitted Briefs" class="bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-4 sm:p-5 shadow-sm space-y-3.5">
+          <div id="portalOrdersSectionHeader" class="hidden" aria-hidden="true"></div>
 
           <!-- Loading State -->
           <div id="portalBriefsLoading" class="p-6 text-center space-y-2 text-xs text-[#3d5a4c]">
@@ -215,7 +199,7 @@
           <div id="portalBriefsError" class="hidden p-4 rounded-2xl bg-[#fef2f2] border border-[#ef4444]/60 text-xs text-[#b91c1c]" role="alert"></div>
 
           <!-- Empty State (Single clean title when no brief has been sent) -->
-          <div id="portalBriefsEmpty" class="hidden py-10 px-5 sm:px-8 text-center space-y-3.5">
+          <div id="portalBriefsEmpty" class="hidden py-10 px-4 sm:px-8 text-center space-y-3.5">
             <div class="w-12 h-12 rounded-2xl bg-[#eef9f3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] mx-auto" aria-hidden="true">
               <i class="fa-regular fa-folder-open text-lg"></i>
             </div>
@@ -232,14 +216,14 @@
           </div>
 
           <!-- Brief Card Selector Grid -->
-          <div id="portalBriefsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[240px] overflow-y-auto pr-0.5"></div>
+          <div id="portalBriefsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[248px] overflow-y-auto p-0.5 -m-0.5"></div>
 
           <section id="portalCompletedHistory" class="hidden border-t border-[#e3efe8] pt-3.5">
             <button type="button" id="portalCompletedToggle" aria-expanded="false" class="w-full flex items-center justify-between gap-3 text-left font-semibold text-sm sm:text-base text-[#0f3325] cursor-pointer rounded-xl px-2.5 py-2 -mx-2.5 hover:bg-[#f4fbf7] transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]">
               <span>Completed Orders <span id="portalCompletedCount" class="text-sm font-medium text-[#567365]"></span></span>
               <i id="portalCompletedChevron" class="fa-solid fa-chevron-down text-xs transition-transform duration-200" aria-hidden="true"></i>
             </button>
-            <div id="portalCompletedBriefsList" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[240px] overflow-y-auto pr-0.5 mt-3"></div>
+            <div id="portalCompletedBriefsList" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[248px] overflow-y-auto p-0.5 -m-0.5 mt-3"></div>
           </section>
         </section>
 
@@ -247,19 +231,71 @@
         <div id="portalDetailPlaceholder" class="hidden p-8 sm:p-12 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] text-center space-y-2 text-xs text-[#3d5a4c] shadow-sm">
           <i class="fa-regular fa-folder-open text-2xl text-[#17b978] mb-1"></i>
           <p class="text-base font-semibold text-[#0f3325]">Select an order above</p>
-          <p>Order details, files, and live studio chat will open here.</p>
+          <p>Order details, live studio chat, and files will open here.</p>
         </div>
 
-        <!-- Zone 2: Active Order Workspace (Chat FIRST on mobile/tablet; side-by-side at top on desktop) -->
+        <!-- Zone 2: Active Order Workspace (Chat & Brief Details Aligned Above File Attachments on ALL Viewports) -->
         <div id="portalDetailContainer" class="hidden space-y-5 sm:space-y-6">
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
 
-            <!-- Brief Details & Files Column (order-2 on mobile so Chat is on top; left column on desktop) -->
-            <div class="order-2 lg:order-1 lg:col-span-6 space-y-5 sm:space-y-6">
+            <!-- Live Studio Chat Column (Top under Brief Card on Mobile/Tablet; Aligned Right on Desktop) -->
+            <div class="order-1 lg:order-2 lg:col-span-6 min-w-0 flex">
+              <section aria-label="Live Studio Chat" class="w-full bg-[#ffffff] border border-[#a7dfc0] rounded-3xl overflow-hidden shadow-sm flex flex-col lg:min-h-[540px] lg:max-h-[680px]">
+                <div class="px-3.5 sm:px-5 py-3 sm:py-4 bg-[#eefaf3] border-b border-[#cfe9da] flex items-center justify-between gap-3 shrink-0">
+                  <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <span class="w-9 h-9 rounded-xl bg-[#ffffff] border border-[#b9dfc9] text-[#0b7a4b] flex items-center justify-center shrink-0" aria-hidden="true">
+                      <i class="fa-regular fa-comments text-sm"></i>
+                    </span>
+                    <div class="min-w-0">
+                      <h3 class="font-display text-base sm:text-lg font-bold text-[#0f3325] leading-tight">Studio Chat</h3>
+                      <p class="font-sans text-xs sm:text-[13px] font-normal text-[#3d5a4c] leading-snug line-clamp-1">Direct live conversation for this order</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Messages Error Banner -->
+                <div id="detailMessagesError" class="hidden mx-3 sm:mx-4 mt-3 p-3 rounded-xl bg-[#fef2f2] border border-[#ef4444]/60 text-xs text-[#b91c1c] shrink-0" role="alert"></div>
+
+                <!-- Messages Thread -->
+                <div id="detailConversationMessages" class="flex-1 min-h-0 p-3 sm:p-4 lg:p-5 space-y-3 h-[clamp(260px,45dvh,420px)] lg:h-auto overflow-y-auto overscroll-contain bg-[#ffffff] font-sans" aria-live="polite"></div>
+
+                <!-- Message Compose Form (Uniform 44px row across all viewports & keyboards) -->
+                <form id="detailMessageForm" class="p-2.5 sm:p-4 bg-[#f4fbf7] border-t border-[#d4e6dc] space-y-2 font-sans shrink-0" novalidate>
+                  <div id="detailMessageAttachmentChip" class="hidden items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white border border-[#b9d7c7] text-xs text-[#0f3325]">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <i class="fa-solid fa-paperclip text-[#0b7a4b] shrink-0" aria-hidden="true"></i>
+                      <span id="detailMessageAttachmentChipName" class="truncate font-medium"></span>
+                    </span>
+                    <button type="button" id="detailMessageAttachmentClearBtn" class="w-7 h-7 rounded-lg hover:bg-[#fee2e2] text-[#567365] hover:text-[#dc2626] flex items-center justify-center shrink-0 cursor-pointer transition-colors" aria-label="Remove attached file">
+                      <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <div class="flex items-end gap-1.5 sm:gap-2.5 w-full">
+                    <label for="detailMessageAttachment" class="h-11 w-11 sm:w-auto sm:px-3.5 rounded-xl bg-[#ffffff] hover:bg-[#e7f6ee] border border-[#b9d7c7] text-xs font-medium text-[#0f3325] cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors" title="Attach file to message" aria-label="Attach file to message">
+                      <i class="fa-solid fa-paperclip text-[#0b7a4b] text-sm sm:text-xs" aria-hidden="true"></i>
+                      <span id="detailMessageAttachmentLabel" class="hidden sm:inline max-w-[96px] truncate">Attach</span>
+                    </label>
+                    <input type="file" id="detailMessageAttachment" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.svg,.ai,.eps,.pdf,.psd,.zip" class="sr-only" />
+                    <div class="flex-1 min-w-0">
+                      <label for="detailMessageInput" class="sr-only">Write a message</label>
+                      <textarea id="detailMessageInput" rows="1" enterkeyhint="enter" placeholder="Write a message..." class="block w-full min-h-[44px] max-h-32 px-3 sm:px-3.5 py-[10px] rounded-xl bg-[#ffffff] border border-[#b9d7c7] font-sans text-sm sm:text-[15px] font-normal leading-[1.375] text-[#0f3325] focus:outline-none focus:border-[#17b978] resize-none overflow-y-auto"></textarea>
+                    </div>
+                    <button type="submit" id="detailMessageSendBtn" class="h-11 px-3.5 sm:px-5 rounded-xl btn-emerald-gradient text-xs sm:text-sm font-semibold cursor-pointer shrink-0 inline-flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-[#17b978]">
+                      <span>Send</span>
+                      <i class="fa-solid fa-paper-plane text-[10px]" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <p id="detailMessageError" class="hidden text-xs font-medium text-[#dc2626]" role="alert"></p>
+                </form>
+              </section>
+            </div>
+
+            <!-- Brief Details Column (Below Chat on Mobile/Tablet; Aligned Left on Desktop) -->
+            <div class="order-2 lg:order-1 lg:col-span-6 min-w-0 flex">
 
               <!-- Card A: Brief Details -->
-              <div class="bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-4 sm:p-6 lg:p-7 space-y-5 shadow-sm">
+              <div class="w-full bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-4 sm:p-6 lg:p-7 space-y-5 shadow-sm flex flex-col justify-between">
                 <div class="space-y-3 pb-4 border-b border-[#e3efe8]">
                   <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                     <span id="detailBriefClientName" class="text-xs font-medium text-[#3d5a4c]"></span>
@@ -418,8 +454,13 @@
                   </form>
                 </div>
               </div>
+            </div>
+          </div>
 
-              <!-- Card A2: Proof & Approval Workflow (Active on Ready for Review / Order Delivered / Approved Payment Gate) -->
+          <!-- Row 2 (Always below Live Studio Chat & Brief Details across ALL viewports): Proof Review & File Attachments -->
+          <div class="space-y-5 sm:space-y-6">
+
+            <!-- Card A2: Proof & Approval Workflow (Active on Ready for Review / Order Delivered / Approved Payment Gate) -->
               <section id="clientProofApprovalSection" aria-label="Proof and Delivery Review" class="hidden bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-4 sm:p-6 lg:p-7 space-y-4 shadow-sm">
                 <div class="flex flex-wrap items-start justify-between gap-3 pb-3.5 border-b border-[#e3efe8]">
                   <div>
@@ -585,60 +626,6 @@
                   <div id="detailReferenceFilesList" class="space-y-2"></div>
                 </div>
               </div>
-
-            </div>
-
-            <!-- Live Studio Chat Column (order-1 on mobile/tablet so Chat is on top; sticky right column on desktop) -->
-            <div class="order-1 lg:order-2 lg:col-span-6 lg:sticky lg:top-24 min-w-0">
-              <section aria-label="Live Studio Chat" class="bg-[#ffffff] border border-[#a7dfc0] rounded-3xl overflow-hidden shadow-sm flex flex-col">
-                <div class="px-4 sm:px-5 py-3 sm:py-4 bg-[#eefaf3] border-b border-[#cfe9da] flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <span class="w-9 h-9 rounded-xl bg-[#ffffff] border border-[#b9dfc9] text-[#0b7a4b] flex items-center justify-center shrink-0" aria-hidden="true">
-                      <i class="fa-regular fa-comments text-sm"></i>
-                    </span>
-                    <div class="min-w-0">
-                      <h3 class="font-display text-base sm:text-lg font-bold text-[#0f3325] truncate">Studio Chat</h3>
-                      <p class="font-sans text-xs sm:text-sm font-normal text-[#3d5a4c] truncate">Direct live conversation with Press Ready Art for this order</p>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Messages Error Banner -->
-                <div id="detailMessagesError" class="hidden mx-3 sm:mx-4 mt-3 sm:mt-4 p-3 rounded-xl bg-[#fef2f2] border border-[#ef4444]/60 text-xs text-[#b91c1c]" role="alert"></div>
-
-                <!-- Messages Thread -->
-                <div id="detailConversationMessages" class="p-3 sm:p-4 lg:p-5 space-y-3 h-[clamp(260px,46dvh,480px)] lg:h-[500px] overflow-y-auto overscroll-contain bg-[#ffffff] font-sans" aria-live="polite"></div>
-
-                <!-- Message Compose Form (Uniformly aligned 44px row across all platforms) -->
-                <form id="detailMessageForm" class="p-3 sm:p-4 bg-[#f4fbf7] border-t border-[#d4e6dc] space-y-2 font-sans" novalidate>
-                  <div id="detailMessageAttachmentChip" class="hidden items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white border border-[#b9d7c7] text-xs text-[#0f3325]">
-                    <span class="flex items-center gap-2 min-w-0">
-                      <i class="fa-solid fa-paperclip text-[#0b7a4b] shrink-0" aria-hidden="true"></i>
-                      <span id="detailMessageAttachmentChipName" class="truncate font-medium"></span>
-                    </span>
-                    <button type="button" id="detailMessageAttachmentClearBtn" class="w-7 h-7 rounded-lg hover:bg-[#fee2e2] text-[#567365] hover:text-[#dc2626] flex items-center justify-center shrink-0 cursor-pointer transition-colors" aria-label="Remove attached file">
-                      <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
-                    </button>
-                  </div>
-                  <div class="flex items-end gap-2 w-full">
-                    <label for="detailMessageAttachment" class="h-11 w-11 sm:w-auto sm:px-3.5 rounded-xl bg-[#ffffff] hover:bg-[#e7f6ee] border border-[#b9d7c7] text-xs font-medium text-[#0f3325] cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors" title="Attach file to message" aria-label="Attach file to message">
-                      <i class="fa-solid fa-paperclip text-[#0b7a4b] text-sm sm:text-xs" aria-hidden="true"></i>
-                      <span id="detailMessageAttachmentLabel" class="hidden sm:inline max-w-[96px] truncate">Attach</span>
-                    </label>
-                    <input type="file" id="detailMessageAttachment" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.svg,.ai,.eps,.pdf,.psd,.zip" class="sr-only" />
-                    <div class="flex-1 min-w-0">
-                      <label for="detailMessageInput" class="sr-only">Write a message</label>
-                      <textarea id="detailMessageInput" rows="1" enterkeyhint="enter" placeholder="Write a message..." class="block w-full min-h-[44px] max-h-32 px-3.5 py-[10px] rounded-xl bg-[#ffffff] border border-[#b9d7c7] font-sans text-sm sm:text-[15px] font-normal leading-[1.375] text-[#0f3325] focus:outline-none focus:border-[#17b978] resize-none overflow-y-auto"></textarea>
-                    </div>
-                    <button type="submit" id="detailMessageSendBtn" class="h-11 px-4 sm:px-5 rounded-xl btn-emerald-gradient text-xs sm:text-sm font-semibold cursor-pointer shrink-0 inline-flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-[#17b978]">
-                      <span>Send</span>
-                      <i class="fa-solid fa-paper-plane text-[10px]" aria-hidden="true"></i>
-                    </button>
-                  </div>
-                  <p id="detailMessageError" class="hidden text-xs font-medium text-[#dc2626]" role="alert"></p>
-                </form>
-              </section>
-            </div>
 
           </div>
 

@@ -35,6 +35,7 @@ import {
 import {
   describeSupabaseActionError,
   extractMessageText,
+  isImageAttachment,
   isOrderPaymentVerified,
   isValidExternalHttpsUrl,
   normalizeWorkflowStatus,
@@ -125,6 +126,40 @@ async function resolveAdminSignedUrl(
   const loc = resolveStorageLocation(trimmed, defaultBucket);
   if (!loc.path) return '';
   return createPrivateDownloadUrl(loc.bucket, loc.path, 300);
+}
+
+async function triggerAdminBlobDownload(
+  storagePathOrUrl: string,
+  defaultBucket: string,
+  filename: string
+): Promise<void> {
+  const url = await resolveAdminSignedUrl(storagePathOrUrl, defaultBucket);
+  if (!url) return;
+  try {
+    const res = await fetch(url);
+    if (res.ok) {
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = blobUrl;
+      anchor.download = filename || 'file';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+      return;
+    }
+  } catch {
+    // Fallback to direct signed link if blob fetch is blocked
+  }
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.target = '_blank';
+  anchor.rel = 'noopener noreferrer';
+  anchor.download = filename || 'file';
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
 }
 
 // ============================================================================
@@ -336,6 +371,14 @@ const reviewStarsWrap = document.getElementById('reviewStarsWrap');
 const reviewHeadlineText = document.getElementById('reviewHeadlineText');
 const reviewCommentText = document.getElementById('reviewCommentText');
 const reviewDateText = document.getElementById('reviewDateText');
+
+// File Preview Modal Elements
+const adminFilePreviewModal = document.getElementById('adminFilePreviewModal');
+const adminPreviewModalTitle = document.getElementById('adminPreviewModalTitle');
+const adminPreviewModalMeta = document.getElementById('adminPreviewModalMeta');
+const adminPreviewModalBody = document.getElementById('adminPreviewModalBody');
+const adminPreviewDownloadBtn = document.getElementById('adminPreviewDownloadBtn') as HTMLButtonElement | null;
+const adminPreviewCloseBtn = document.getElementById('adminPreviewCloseBtn') as HTMLButtonElement | null;
 
 // ============================================================================
 // 5. AUTHENTICATION & ACCESS CONTROL
@@ -1324,8 +1367,16 @@ function renderWorkbenchBrief(brief: AdminBrief): void {
     manualPaymentVerifyBanner.classList.toggle('hidden', !showVerifyBanner);
   }
 
-  // Refresh review from brief_data & re-subscribe resources ONLY when switching to a different brief
+  // Refresh review from brief_data & keep Client Reference Files live-synced
   renderBriefReviewFromData(brief);
+  if (!isBriefSwitch) {
+    const refreshedReferenceFiles = parseReferenceFilesFromBriefDataAdmin(
+      brief.id,
+      brief.clientUid,
+      brief.rawBriefData
+    );
+    renderFilesList(clientReferenceFilesList, refFilesCount, refreshedReferenceFiles, false);
+  }
   if (isBriefSwitch) {
     subscribedAdminBriefId = brief.id;
     subscribeBriefFiles(brief);
@@ -1653,6 +1704,138 @@ function subscribeBriefFiles(brief: AdminBrief): void {
   );
 }
 
+function closeAdminFilePreviewModal(): void {
+  if (!adminFilePreviewModal) return;
+  adminFilePreviewModal.classList.add('hidden');
+  adminFilePreviewModal.classList.remove('flex');
+  if (adminPreviewModalBody) adminPreviewModalBody.innerHTML = '';
+}
+
+adminPreviewCloseBtn?.addEventListener('click', closeAdminFilePreviewModal);
+adminFilePreviewModal?.addEventListener('click', (evt) => {
+  if (evt.target === adminFilePreviewModal) {
+    closeAdminFilePreviewModal();
+  }
+});
+window.addEventListener('keydown', (evt) => {
+  if (evt.key === 'Escape' && adminFilePreviewModal && !adminFilePreviewModal.classList.contains('hidden')) {
+    closeAdminFilePreviewModal();
+  }
+});
+
+function openAdminFilePreviewModal(
+  file: {
+    name: string;
+    contentType?: string;
+    sizeBytes?: number;
+    storagePath?: string;
+    downloadUrl?: string;
+    bucket?: string;
+    createdAt?: PortalTimestamp;
+  },
+  defaultBucket: string
+): void {
+  if (!adminFilePreviewModal || !adminPreviewModalTitle || !adminPreviewModalBody) return;
+  const targetRef = file.storagePath || file.downloadUrl || '';
+  const bucket = file.bucket || defaultBucket;
+
+  adminPreviewModalTitle.textContent = file.name || 'File Preview';
+  if (adminPreviewModalMeta) {
+    const parts: string[] = [];
+    if (typeof file.sizeBytes === 'number' && file.sizeBytes > 0) parts.push(formatBytes(file.sizeBytes));
+    if (file.createdAt) parts.push(formatRelativeOrDate(file.createdAt));
+    adminPreviewModalMeta.textContent = parts.join(' - ');
+  }
+
+  if (adminPreviewDownloadBtn) {
+    if (targetRef) {
+      adminPreviewDownloadBtn.classList.remove('hidden');
+      adminPreviewDownloadBtn.onclick = async () => {
+        adminPreviewDownloadBtn.disabled = true;
+        try {
+          await triggerAdminBlobDownload(targetRef, bucket, file.name || 'file');
+        } finally {
+          adminPreviewDownloadBtn.disabled = false;
+        }
+      };
+    } else {
+      adminPreviewDownloadBtn.classList.add('hidden');
+      adminPreviewDownloadBtn.onclick = null;
+    }
+  }
+
+  const isImg =
+    (file.contentType && file.contentType.startsWith('image/')) ||
+    isImageAttachment(file.name, targetRef);
+  const isPdf = file.contentType === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+
+  const renderFallback = (hintText?: string) => {
+    adminPreviewModalBody.innerHTML = '';
+    const card = document.createElement('div');
+    card.className = 'p-8 text-center space-y-3 max-w-md';
+    const iconBox = document.createElement('div');
+    iconBox.className =
+      'w-14 h-14 rounded-2xl bg-[#e6f7ee] border border-[#a7dfc0] text-[#095d39] mx-auto flex items-center justify-center text-xl';
+    iconBox.innerHTML = '<i class="fa-regular fa-file-lines" aria-hidden="true"></i>';
+    const nameEl = document.createElement('p');
+    nameEl.className = 'text-sm font-bold text-[#0f3325] break-all';
+    nameEl.textContent = file.name || 'Attachment';
+    const descEl = document.createElement('p');
+    descEl.className = 'text-xs text-[#567365] leading-relaxed';
+    descEl.textContent =
+      hintText ||
+      'Inline preview is not available for this file format (such as AI, EPS, PSD, or ZIP). Click Download above to open it locally.';
+    card.append(iconBox, nameEl, descEl);
+    adminPreviewModalBody.appendChild(card);
+  };
+
+  adminFilePreviewModal.classList.remove('hidden');
+  adminFilePreviewModal.classList.add('flex');
+
+  if (!targetRef) {
+    renderFallback('No storage path or URL found for this attachment.');
+    return;
+  }
+
+  if (!isImg && !isPdf) {
+    renderFallback();
+    return;
+  }
+
+  adminPreviewModalBody.innerHTML =
+    '<div class="p-8 text-center text-xs text-[#3d5a4c]"><i class="fa-solid fa-circle-notch fa-spin text-base text-[#17b978] mr-2"></i>Loading file preview...</div>';
+
+  void resolveAdminSignedUrl(targetRef, bucket)
+    .then((signedUrl) => {
+      if (!signedUrl || !isValidExternalHttpsUrl(signedUrl)) {
+        renderFallback('Unable to sign a preview URL for this file.');
+        return;
+      }
+      adminPreviewModalBody.innerHTML = '';
+      if (isImg) {
+        const img = document.createElement('img');
+        img.src = signedUrl;
+        img.alt = file.name || 'Attachment preview';
+        img.referrerPolicy = 'no-referrer';
+        img.className = 'max-h-[65vh] max-w-full object-contain rounded-xl shadow-sm bg-white';
+        img.addEventListener('error', () => {
+          renderFallback('Preview image could not be displayed. Use Download above to inspect the file.');
+        });
+        adminPreviewModalBody.appendChild(img);
+      } else if (isPdf) {
+        const frame = document.createElement('iframe');
+        frame.src = signedUrl;
+        frame.title = file.name || 'PDF preview';
+        frame.className = 'w-full h-[65vh] rounded-xl border border-[#d4e6dc] bg-white';
+        adminPreviewModalBody.appendChild(frame);
+      }
+    })
+    .catch((err) => {
+      console.error('Admin file preview failed:', err);
+      renderFallback('Preview failed to load. Use Download above to fetch the file.');
+    });
+}
+
 function renderFilesList(
   container: HTMLElement | null,
   countEl: HTMLElement | null,
@@ -1671,21 +1854,24 @@ function renderFilesList(
     return;
   }
 
+  const defaultBucket = isDeliverable ? SUPABASE_BUCKETS.deliverables : SUPABASE_BUCKETS.references;
+
   files.forEach((f) => {
     const row = document.createElement('div');
     row.className =
       'p-2.5 rounded-lg border border-[#d4e6dc] bg-[#fcfdfc] flex items-center justify-between gap-2';
 
     const infoDiv = document.createElement('div');
-    infoDiv.className = 'flex items-center gap-2 truncate';
+    infoDiv.className = 'flex items-center gap-2 min-w-0 flex-1 cursor-pointer';
+    infoDiv.title = 'Click to view file';
 
     const icon = document.createElement('i');
     icon.className = isDeliverable
-      ? 'fa-solid fa-box-open text-xs text-[#095d39]'
-      : 'fa-regular fa-file text-xs text-[#567365]';
+      ? 'fa-solid fa-box-open text-xs text-[#095d39] shrink-0'
+      : 'fa-regular fa-file text-xs text-[#567365] shrink-0';
 
     const nameSpan = document.createElement('span');
-    nameSpan.className = 'font-semibold text-[#0f3325] truncate max-w-[180px] sm:max-w-[240px]';
+    nameSpan.className = 'font-semibold text-[#0f3325] truncate';
     nameSpan.textContent = f.name;
 
     const sizeSpan = document.createElement('span');
@@ -1693,28 +1879,35 @@ function renderFilesList(
     sizeSpan.textContent = formatBytes(f.sizeBytes);
 
     infoDiv.append(icon, nameSpan, sizeSpan);
+    infoDiv.addEventListener('click', () => {
+      openAdminFilePreviewModal(f, defaultBucket);
+    });
+
+    const actionsWrap = document.createElement('div');
+    actionsWrap.className = 'flex items-center gap-1.5 shrink-0';
+
+    const viewBtn = document.createElement('button');
+    viewBtn.type = 'button';
+    viewBtn.className =
+      'px-2 py-1 rounded bg-white hover:bg-[#f4fbf7] border border-[#cde3d7] text-[#0f3325] text-[11px] font-semibold transition-colors shrink-0 cursor-pointer';
+    viewBtn.innerHTML = '<i class="fa-solid fa-eye mr-1 text-[#17b978]" aria-hidden="true"></i>View';
+    viewBtn.addEventListener('click', () => {
+      openAdminFilePreviewModal(f, defaultBucket);
+    });
 
     const downloadBtn = document.createElement('button');
     downloadBtn.type = 'button';
     downloadBtn.className =
       'px-2 py-1 rounded bg-[#e6f7ee] hover:bg-[#d1fae5] text-[#095d39] text-[11px] font-semibold transition-colors shrink-0 cursor-pointer';
-    downloadBtn.innerHTML = '<i class="fa-solid fa-download mr-1"></i>Download';
+    downloadBtn.innerHTML = '<i class="fa-solid fa-download mr-1" aria-hidden="true"></i>Download';
     downloadBtn.addEventListener('click', async () => {
       try {
         downloadBtn.disabled = true;
-        const url = await resolveAdminSignedUrl(
+        await triggerAdminBlobDownload(
           f.storagePath || f.downloadUrl,
-          f.bucket || (isDeliverable ? SUPABASE_BUCKETS.deliverables : SUPABASE_BUCKETS.references)
+          f.bucket || defaultBucket,
+          f.name || 'file'
         );
-        if (!url) return;
-        const anchor = document.createElement('a');
-        anchor.href = url;
-        anchor.target = '_blank';
-        anchor.rel = 'noopener noreferrer';
-        anchor.download = f.name || 'file';
-        document.body.appendChild(anchor);
-        anchor.click();
-        anchor.remove();
       } catch (err) {
         console.error('Admin file download failed:', err);
       } finally {
@@ -1722,7 +1915,8 @@ function renderFilesList(
       }
     });
 
-    row.append(infoDiv, downloadBtn);
+    actionsWrap.append(viewBtn, downloadBtn);
+    row.append(infoDiv, actionsWrap);
     container.appendChild(row);
   });
 }
@@ -2029,36 +2223,83 @@ function renderMessageHistory(messages: BriefMessageRecord[]): void {
     }
 
     if (m.attachmentUrl || m.attachmentStoragePath) {
-      const attBtn = document.createElement('button');
-      attBtn.type = 'button';
-      attBtn.className = 'mt-2 inline-flex items-center gap-1.5 text-[11px] underline font-semibold cursor-pointer block';
+      const targetStorageOrUrl = m.attachmentStoragePath || m.attachmentUrl || '';
+      const targetBucket = m.attachmentBucket || SUPABASE_BUCKETS.references;
+      const attMeta = {
+        name: m.attachmentName || 'Attachment',
+        storagePath: m.attachmentStoragePath || '',
+        downloadUrl: m.attachmentUrl || '',
+        bucket: targetBucket,
+        createdAt: m.createdAt,
+      };
+
+      const attWrap = document.createElement('div');
+      attWrap.className = 'mt-2 space-y-1.5';
+
+      if (isImageAttachment(m.attachmentName, targetStorageOrUrl)) {
+        const thumbBtn = document.createElement('button');
+        thumbBtn.type = 'button';
+        thumbBtn.className =
+          'block rounded-lg overflow-hidden border border-[#cde3d7] bg-white cursor-pointer hover:opacity-95 transition-opacity';
+        thumbBtn.title = `Preview ${attMeta.name}`;
+        const thumbImg = document.createElement('img');
+        thumbImg.alt = attMeta.name;
+        thumbImg.loading = 'lazy';
+        thumbImg.referrerPolicy = 'no-referrer';
+        thumbImg.className = 'max-h-40 w-auto max-w-full object-contain';
+        thumbBtn.appendChild(thumbImg);
+        thumbBtn.addEventListener('click', () => {
+          openAdminFilePreviewModal(attMeta, targetBucket);
+        });
+
+        void resolveAdminSignedUrl(targetStorageOrUrl, targetBucket)
+          .then((signedUrl) => {
+            if (signedUrl && isValidExternalHttpsUrl(signedUrl)) {
+              thumbImg.src = signedUrl;
+              attWrap.insertBefore(thumbBtn, attWrap.firstChild);
+            }
+          })
+          .catch(() => {});
+      }
+
+      const actionsBar = document.createElement('div');
+      actionsBar.className = 'flex flex-wrap items-center gap-1.5';
+
+      const viewBtn = document.createElement('button');
+      viewBtn.type = 'button';
+      viewBtn.className = isAdmin
+        ? 'px-2.5 py-1 rounded-md bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors'
+        : 'px-2.5 py-1 rounded-md bg-[#f4fbf7] hover:bg-[#e6f7ee] border border-[#b9d7c7] text-[#095d39] text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors';
       const iconEl = document.createElement('i');
-      iconEl.className = 'fa-solid fa-paperclip';
+      iconEl.className = 'fa-solid fa-eye text-[10px]';
       const labelEl = document.createElement('span');
-      labelEl.textContent = m.attachmentName || 'Attachment';
-      attBtn.append(iconEl, labelEl);
-      attBtn.addEventListener('click', async () => {
+      labelEl.className = 'truncate max-w-[160px]';
+      labelEl.textContent = attMeta.name;
+      viewBtn.append(iconEl, labelEl);
+      viewBtn.addEventListener('click', () => {
+        openAdminFilePreviewModal(attMeta, targetBucket);
+      });
+
+      const dlBtn = document.createElement('button');
+      dlBtn.type = 'button';
+      dlBtn.className = isAdmin
+        ? 'px-2 py-1 rounded-md bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors'
+        : 'px-2 py-1 rounded-md bg-[#e6f7ee] hover:bg-[#d1fae5] text-[#095d39] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors';
+      dlBtn.innerHTML = '<i class="fa-solid fa-download text-[10px]" aria-hidden="true"></i><span>Download</span>';
+      dlBtn.addEventListener('click', async () => {
         try {
-          attBtn.disabled = true;
-          const resolved = await resolveAdminSignedUrl(
-            m.attachmentUrl || m.attachmentStoragePath || '',
-            m.attachmentBucket || SUPABASE_BUCKETS.references
-          );
-          if (!resolved) return;
-          const a = document.createElement('a');
-          a.href = resolved;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
+          dlBtn.disabled = true;
+          await triggerAdminBlobDownload(targetStorageOrUrl, targetBucket, attMeta.name);
         } catch (err) {
-          console.warn('Could not open chat attachment:', err);
+          console.warn('Could not download chat attachment:', err);
         } finally {
-          attBtn.disabled = false;
+          dlBtn.disabled = false;
         }
       });
-      bubble.appendChild(attBtn);
+
+      actionsBar.append(viewBtn, dlBtn);
+      attWrap.appendChild(actionsBar);
+      bubble.appendChild(attWrap);
     }
 
     msgWrap.append(metaSpan, bubble);
@@ -2172,6 +2413,12 @@ adminMessageForm?.addEventListener('submit', async (e) => {
         brief_data: nextBriefData as unknown as Json,
       });
       brief.rawBriefData = nextBriefData;
+      const updatedRefs = parseReferenceFilesFromBriefDataAdmin(
+        brief.id,
+        brief.clientUid,
+        nextBriefData
+      );
+      renderFilesList(clientReferenceFilesList, refFilesCount, updatedRefs, false);
     } catch (attachErr) {
       console.error('Admin chat attachment upload error:', attachErr);
       if (!text) {
