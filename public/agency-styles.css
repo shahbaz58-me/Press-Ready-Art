@@ -281,8 +281,7 @@ html[data-pra-client="true"] [aria-disabled="true"] {
 @media (hover: hover) and (pointer: fine) {
   /* Outlined / surface pill & action buttons */
   html[data-pra-client="true"] button:not(:disabled):not(.btn-emerald-gradient):not(.faq-trigger):not([role="option"]):not([role="menuitem"]):not(#portalCompletedToggle):not([data-review-star]):hover,
-  html[data-pra-client="true"] a[class*="rounded-full"]:not(.btn-emerald-gradient):hover,
-  html[data-pra-client="true"] label[for="detailMessageAttachment"]:hover {
+  html[data-pra-client="true"] a[class*="rounded-full"]:not(.btn-emerald-gradient):hover {
     transform: translateY(-1px);
     box-shadow: 0 6px 16px -6px rgba(15, 51, 37, 0.12);
   }
@@ -643,6 +642,17 @@ html[data-pra-client="true"] #detailDeliverableFilesList,
 html[data-pra-client="true"] #portalBriefsList {
   overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+/* Smooth cross-platform scrolling & uniform compose bar geometry in Studio Chat */
+html[data-pra-client="true"] #detailConversationMessages,
+html[data-pra-client="true"] #detailMessageInput {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+html[data-pra-client="true"] #detailMessageForm .btn-emerald-gradient:hover {
+  transform: none;
 }
 
 @media (max-width: 767px) {

@@ -3093,11 +3093,13 @@ function initClientPortalDashboard(): void {
   const portalRoot = document.getElementById('clientPortalApp');
   if (!portalRoot) return;
 
+  const pageHeaderEl = document.getElementById('portalPageHeader');
   const authPromptSection = document.getElementById('portalAuthRequiredSection');
   const authVerificationNotice = document.getElementById('portalAuthVerificationNotice');
   const portalGoogleSignInBtn = document.getElementById('portalGoogleSignInBtn');
   const portalLinkedInSignInBtn = document.getElementById('portalLinkedInSignInBtn');
   const workspaceSection = document.getElementById('portalWorkspaceSection');
+  const ordersSectionHeaderEl = document.getElementById('portalOrdersSectionHeader');
   const statusFilterSelect = document.getElementById(
     'portalStatusFilter'
   ) as HTMLSelectElement | null;
@@ -3221,6 +3223,11 @@ function initClientPortalDashboard(): void {
     'detailMessageAttachment'
   ) as HTMLInputElement | null;
   const messageAttachLabel = document.getElementById('detailMessageAttachmentLabel');
+  const messageAttachChip = document.getElementById('detailMessageAttachmentChip');
+  const messageAttachChipName = document.getElementById('detailMessageAttachmentChipName');
+  const messageAttachClearBtn = document.getElementById(
+    'detailMessageAttachmentClearBtn'
+  ) as HTMLButtonElement | null;
   const messageErrorEl = document.getElementById('detailMessageError');
   const messageSendBtn = document.getElementById('detailMessageSendBtn') as HTMLButtonElement | null;
 
@@ -3370,8 +3377,15 @@ function initClientPortalDashboard(): void {
       isOffline,
     });
 
+    if (ordersSectionHeaderEl) ordersSectionHeaderEl.classList.add('hidden');
     if (briefsLoadingEl) briefsLoadingEl.classList.toggle('hidden', !view.showLoading);
     if (briefsEmptyEl) briefsEmptyEl.classList.toggle('hidden', !view.showEmpty);
+    if (briefsListEl) {
+      briefsListEl.classList.toggle('hidden', view.showLoading || view.showEmpty || visibleCount === 0);
+    }
+    if (visibleCount === 0 && detailEmptyPlaceholder) {
+      detailEmptyPlaceholder.classList.add('hidden');
+    }
     renderBriefsErrorBanner(view.showErrorBanner ? currentBriefsFetchError : null);
 
     if (view.showConnectionBanner) {
@@ -3896,7 +3910,9 @@ function initClientPortalDashboard(): void {
       reviewsUnsub = null;
     }
     currentBriefReview = null;
-    if (detailEmptyPlaceholder) detailEmptyPlaceholder.classList.remove('hidden');
+    if (detailEmptyPlaceholder) {
+      detailEmptyPlaceholder.classList.toggle('hidden', getVisibleBriefsCount() === 0);
+    }
     if (detailContainer) detailContainer.classList.add('hidden');
     if (reviewSection) reviewSection.classList.add('hidden');
   }
@@ -5111,13 +5127,13 @@ function initClientPortalDashboard(): void {
       bubbleStyle = 'bg-[#f4fbf7] border-[#b9d7c7] text-[#0f3325]';
     }
 
-    bubble.className = `max-w-[88%] sm:max-w-[78%] p-3.5 sm:p-4 rounded-2xl border font-sans text-sm sm:text-[15px] font-normal leading-relaxed shadow-2xs ${bubbleStyle}`;
+    bubble.className = `max-w-[90%] sm:max-w-[80%] min-w-0 p-3 sm:p-4 rounded-2xl border font-sans text-sm sm:text-[15px] font-normal leading-relaxed shadow-2xs ${bubbleStyle}`;
 
     const header = document.createElement('div');
-    header.className = 'flex items-center justify-between gap-3 mb-1.5 text-xs';
+    header.className = 'flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 mb-1.5 text-xs';
 
     const authorSpan = document.createElement('span');
-    authorSpan.className = 'font-semibold text-[#0b7a4b]';
+    authorSpan.className = 'font-semibold text-[#0b7a4b] min-w-0 break-words';
     const roleLabel = m.senderRole === 'admin' ? 'Press Ready Art' : m.senderName;
     authorSpan.textContent =
       m.kind === 'revision_request'
@@ -5129,7 +5145,7 @@ function initClientPortalDashboard(): void {
         : roleLabel;
 
     const timeSpan = document.createElement('span');
-    timeSpan.className = 'text-xs font-normal text-[#567365] tabular-nums shrink-0';
+    timeSpan.className = 'text-[11px] font-normal text-[#567365] tabular-nums shrink-0';
     timeSpan.textContent = formatFullTimestamp(m.createdAt);
 
     header.appendChild(authorSpan);
@@ -5176,8 +5192,8 @@ function initClientPortalDashboard(): void {
       attLink.target = '_blank';
       attLink.rel = 'noopener noreferrer';
       attLink.className =
-        'mt-2 px-3 py-1.5 rounded-lg bg-white border border-[#b9d7c7] hover:border-[#17b978] inline-flex items-center gap-2 text-xs text-[#0b7a4b] font-medium transition-colors';
-      attLink.innerHTML = '<i class="fa-solid fa-paperclip"></i><span></span>';
+        'mt-2 px-3 py-2 min-h-[38px] max-w-full min-w-0 rounded-lg bg-white border border-[#b9d7c7] hover:border-[#17b978] inline-flex items-center gap-2 text-xs text-[#0b7a4b] font-medium transition-colors';
+      attLink.innerHTML = '<i class="fa-solid fa-paperclip shrink-0"></i><span class="truncate"></span>';
       const span = attLink.querySelector('span');
       if (span) span.textContent = att.name || 'View attachment';
 
@@ -6954,6 +6970,33 @@ function initClientPortalDashboard(): void {
     });
   }
 
+  const syncMessageInputHeight = (): void => {
+    if (!messageInput) return;
+    messageInput.style.height = 'auto';
+    const nextHeight = Math.min(128, Math.max(44, messageInput.scrollHeight));
+    messageInput.style.height = `${nextHeight}px`;
+  };
+
+  if (messageInput) {
+    messageInput.addEventListener('input', syncMessageInputHeight);
+  }
+
+  const resetMessageAttachmentUi = (): void => {
+    if (messageAttachInput) messageAttachInput.value = '';
+    if (messageAttachLabel) messageAttachLabel.textContent = 'Attach';
+    if (messageAttachChip) {
+      messageAttachChip.classList.add('hidden');
+      messageAttachChip.classList.remove('flex');
+    }
+    if (messageAttachChipName) messageAttachChipName.textContent = '';
+  };
+
+  if (messageAttachClearBtn) {
+    messageAttachClearBtn.addEventListener('click', () => {
+      resetMessageAttachmentUi();
+    });
+  }
+
   // Persistent Conversation Message Submission
   if (messageAttachInput && messageAttachLabel) {
     messageAttachInput.addEventListener('change', () => {
@@ -6965,11 +7008,17 @@ function initClientPortalDashboard(): void {
             messageErrorEl.textContent = check.error;
             messageErrorEl.classList.remove('hidden');
           }
-          messageAttachInput.value = '';
-          messageAttachLabel.textContent = 'Attach';
+          resetMessageAttachmentUi();
           return;
         }
         if (messageErrorEl) messageErrorEl.classList.add('hidden');
+        if (messageAttachChip && messageAttachChipName) {
+          messageAttachChipName.textContent = f.name;
+          messageAttachChip.classList.remove('hidden');
+          messageAttachChip.classList.add('flex');
+        }
+      } else {
+        resetMessageAttachmentUi();
       }
       messageAttachLabel.textContent = f ? f.name.slice(0, 24) : 'Attach';
     });
@@ -7114,8 +7163,8 @@ function initClientPortalDashboard(): void {
 
         // Clear composer immediately after message write succeeds
         messageInput.value = '';
-        if (messageAttachInput) messageAttachInput.value = '';
-        if (messageAttachLabel) messageAttachLabel.textContent = 'Attach';
+        syncMessageInputHeight();
+        resetMessageAttachmentUi();
 
         if (messageErrorEl) {
           if (attachmentWarning) {
@@ -7168,6 +7217,7 @@ function initClientPortalDashboard(): void {
       activeBriefsUserId = null;
       cleanupSubscriptions();
       resetBriefsPanelStates();
+      if (pageHeaderEl) pageHeaderEl.classList.remove('hidden');
       if (authVerificationNotice) authVerificationNotice.classList.add('hidden');
       if (authPromptSection) authPromptSection.classList.remove('hidden');
       if (workspaceSection) workspaceSection.classList.add('hidden');
@@ -7178,12 +7228,14 @@ function initClientPortalDashboard(): void {
       activeBriefsUserId = null;
       cleanupSubscriptions();
       resetBriefsPanelStates();
+      if (pageHeaderEl) pageHeaderEl.classList.remove('hidden');
       if (authVerificationNotice) authVerificationNotice.classList.remove('hidden');
       if (authPromptSection) authPromptSection.classList.remove('hidden');
       if (workspaceSection) workspaceSection.classList.add('hidden');
       return;
     }
 
+    if (pageHeaderEl) pageHeaderEl.classList.add('hidden');
     if (authVerificationNotice) authVerificationNotice.classList.add('hidden');
     if (authPromptSection) authPromptSection.classList.add('hidden');
     if (workspaceSection) workspaceSection.classList.remove('hidden');

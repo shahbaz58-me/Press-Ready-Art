@@ -126,10 +126,10 @@
     </div>
   </header>
 
-  <main id="clientPortalApp" class="flex-1 pt-20 sm:pt-28 pb-12 sm:pb-16 relative z-10 bg-[#f7fbf9]">
+  <main id="clientPortalApp" class="flex-1 pt-16 lg:pt-20 pb-12 sm:pb-16 relative z-10 bg-[#f7fbf9]">
 
-    <!-- ==================== PAGE HEADER ==================== -->
-    <section class="py-6 sm:py-10 bg-[#f7fbf9] border-b border-[#d4e6dc]">
+    <!-- ==================== PAGE HEADER (Shown when signed out) ==================== -->
+    <section id="portalPageHeader" class="py-6 sm:py-10 bg-[#f7fbf9] border-b border-[#d4e6dc]">
       <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
         <div>
           <h1 class="font-display text-2xl sm:text-4xl lg:text-[42px] text-[#0f3325] tracking-tight leading-[1.12] font-bold">
@@ -182,8 +182,8 @@
     </section>
 
     <!-- ==================== AUTHENTICATED PORTAL WORKSPACE ==================== -->
-    <section id="portalWorkspaceSection" class="hidden py-6 sm:py-10">
-      <div class="max-w-[1320px] mx-auto px-3.5 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
+    <section id="portalWorkspaceSection" class="hidden py-4 sm:py-6 lg:py-8">
+      <div class="max-w-[1320px] mx-auto px-3.5 sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
 
         <!-- Connection / Reconnection Status Banner -->
         <div id="portalConnectionBanner" class="hidden p-4 rounded-2xl bg-[#fffaf0] border border-[#f59e0b] text-xs text-[#78350f] flex flex-wrap items-center justify-between gap-3" role="alert" aria-live="polite">
@@ -196,16 +196,14 @@
           </button>
         </div>
 
-        <!-- Zone 1: Top Order Selector Bar -->
-        <section aria-label="Your Submitted Briefs" class="bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-[#e3efe8]">
+        <!-- Zone 1: Top Brief Card Bar -->
+        <section id="portalOrdersBar" aria-label="Your Submitted Briefs" class="bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-3.5 sm:p-5 shadow-sm space-y-3.5">
+          <div id="portalOrdersSectionHeader" class="hidden flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-[#e3efe8]">
             <div>
-              <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#0f3325]">Your Orders</h2>
+              <h2 class="font-display text-xl sm:text-2xl font-bold text-[#0f3325]">Your Orders</h2>
               <p class="text-sm text-[#3d5a4c] mt-0.5">Choose an order below to view files and message Press Ready Art live.</p>
             </div>
           </div>
-
-
 
           <!-- Loading State -->
           <div id="portalBriefsLoading" class="p-6 text-center space-y-2 text-xs text-[#3d5a4c]">
@@ -216,23 +214,28 @@
           <!-- Error State -->
           <div id="portalBriefsError" class="hidden p-4 rounded-2xl bg-[#fef2f2] border border-[#ef4444]/60 text-xs text-[#b91c1c]" role="alert"></div>
 
-          <!-- Empty State -->
-          <div id="portalBriefsEmpty" class="hidden p-8 rounded-2xl bg-[#f3faf6] border border-[#d4e6dc] text-center space-y-3">
-            <p class="text-sm font-semibold text-[#0f3325]">No briefs submitted yet</p>
-            <p class="text-xs text-[#3d5a4c] leading-relaxed max-w-md mx-auto">
-              Submit a project brief with your artwork description and reference files to begin working with our prepress team.
+          <!-- Empty State (Single clean title when no brief has been sent) -->
+          <div id="portalBriefsEmpty" class="hidden py-10 px-5 sm:px-8 text-center space-y-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-[#eef9f3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] mx-auto" aria-hidden="true">
+              <i class="fa-regular fa-folder-open text-lg"></i>
+            </div>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-[#0f3325] tracking-tight">No briefs submitted yet</h1>
+            <p class="text-xs sm:text-sm text-[#3d5a4c] leading-relaxed max-w-md mx-auto">
+              Submit a project brief with your artwork description and reference files to start working and chatting with our prepress team.
             </p>
-            <button type="button" data-open-brief-modal class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full btn-emerald-gradient text-xs font-semibold cursor-pointer">
-              <i class="fa-solid fa-plus text-[10px]"></i>
-              <span>Submit First Brief</span>
-            </button>
+            <div class="pt-1">
+              <button type="button" data-open-brief-modal class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full btn-emerald-gradient text-xs sm:text-sm font-semibold cursor-pointer">
+                <i class="fa-solid fa-plus text-[11px]"></i>
+                <span>Submit First Brief</span>
+              </button>
+            </div>
           </div>
 
-          <!-- Order Selector Grid -->
+          <!-- Brief Card Selector Grid -->
           <div id="portalBriefsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[240px] overflow-y-auto pr-0.5"></div>
 
-          <section id="portalCompletedHistory" class="hidden border-t border-[#e3efe8] pt-4">
-            <button type="button" id="portalCompletedToggle" aria-expanded="false" class="w-full flex items-center justify-between gap-3 text-left font-semibold text-base text-[#0f3325] cursor-pointer rounded-xl px-2.5 py-2 -mx-2.5 hover:bg-[#f4fbf7] transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]">
+          <section id="portalCompletedHistory" class="hidden border-t border-[#e3efe8] pt-3.5">
+            <button type="button" id="portalCompletedToggle" aria-expanded="false" class="w-full flex items-center justify-between gap-3 text-left font-semibold text-sm sm:text-base text-[#0f3325] cursor-pointer rounded-xl px-2.5 py-2 -mx-2.5 hover:bg-[#f4fbf7] transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]">
               <span>Completed Orders <span id="portalCompletedCount" class="text-sm font-medium text-[#567365]"></span></span>
               <i id="portalCompletedChevron" class="fa-solid fa-chevron-down text-xs transition-transform duration-200" aria-hidden="true"></i>
             </button>
@@ -240,20 +243,20 @@
           </section>
         </section>
 
-        <!-- Placeholder when no brief is selected -->
-        <div id="portalDetailPlaceholder" class="p-8 sm:p-12 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] text-center space-y-2 text-xs text-[#3d5a4c] shadow-sm">
+        <!-- Placeholder only when briefs exist but none is selected -->
+        <div id="portalDetailPlaceholder" class="hidden p-8 sm:p-12 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] text-center space-y-2 text-xs text-[#3d5a4c] shadow-sm">
           <i class="fa-regular fa-folder-open text-2xl text-[#17b978] mb-1"></i>
           <p class="text-base font-semibold text-[#0f3325]">Select an order above</p>
           <p>Order details, files, and live studio chat will open here.</p>
         </div>
 
-        <!-- Zone 2: Active Order Workspace (Left: Details + Files | Right: Always-Visible Live Studio Chat) -->
-        <div id="portalDetailContainer" class="hidden space-y-6">
+        <!-- Zone 2: Active Order Workspace (Chat FIRST on mobile/tablet; side-by-side at top on desktop) -->
+        <div id="portalDetailContainer" class="hidden space-y-5 sm:space-y-6">
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
 
-            <!-- Left Column (6 Cols): Order Summary, Specs, Delivery Review & Files -->
-            <div class="lg:col-span-6 space-y-6">
+            <!-- Brief Details & Files Column (order-2 on mobile so Chat is on top; left column on desktop) -->
+            <div class="order-2 lg:order-1 lg:col-span-6 space-y-5 sm:space-y-6">
 
               <!-- Card A: Brief Details -->
               <div class="bg-[#ffffff] border border-[#d4e6dc] rounded-3xl p-4 sm:p-6 lg:p-7 space-y-5 shadow-sm">
@@ -585,10 +588,10 @@
 
             </div>
 
-            <!-- Right Column (6 Cols, Sticky on Desktop): Dedicated Live Studio Chat -->
-            <div class="lg:col-span-6 lg:sticky lg:top-24">
+            <!-- Live Studio Chat Column (order-1 on mobile/tablet so Chat is on top; sticky right column on desktop) -->
+            <div class="order-1 lg:order-2 lg:col-span-6 lg:sticky lg:top-24 min-w-0">
               <section aria-label="Live Studio Chat" class="bg-[#ffffff] border border-[#a7dfc0] rounded-3xl overflow-hidden shadow-sm flex flex-col">
-                <div class="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#eefaf3] border-b border-[#cfe9da] flex items-center justify-between gap-3">
+                <div class="px-4 sm:px-5 py-3 sm:py-4 bg-[#eefaf3] border-b border-[#cfe9da] flex items-center justify-between gap-3">
                   <div class="flex items-center gap-3 min-w-0">
                     <span class="w-9 h-9 rounded-xl bg-[#ffffff] border border-[#b9dfc9] text-[#0b7a4b] flex items-center justify-center shrink-0" aria-hidden="true">
                       <i class="fa-regular fa-comments text-sm"></i>
@@ -601,29 +604,36 @@
                 </div>
 
                 <!-- Messages Error Banner -->
-                <div id="detailMessagesError" class="hidden mx-4 mt-4 p-3 rounded-xl bg-[#fef2f2] border border-[#ef4444]/60 text-xs text-[#b91c1c]" role="alert"></div>
+                <div id="detailMessagesError" class="hidden mx-3 sm:mx-4 mt-3 sm:mt-4 p-3 rounded-xl bg-[#fef2f2] border border-[#ef4444]/60 text-xs text-[#b91c1c]" role="alert"></div>
 
                 <!-- Messages Thread -->
-                <div id="detailConversationMessages" class="p-3.5 sm:p-5 space-y-3 h-[340px] sm:h-[420px] lg:h-[500px] overflow-y-auto bg-[#ffffff] font-sans" aria-live="polite"></div>
+                <div id="detailConversationMessages" class="p-3 sm:p-4 lg:p-5 space-y-3 h-[clamp(260px,46dvh,480px)] lg:h-[500px] overflow-y-auto overscroll-contain bg-[#ffffff] font-sans" aria-live="polite"></div>
 
-                <!-- Message Compose Form -->
+                <!-- Message Compose Form (Uniformly aligned 44px row across all platforms) -->
                 <form id="detailMessageForm" class="p-3 sm:p-4 bg-[#f4fbf7] border-t border-[#d4e6dc] space-y-2 font-sans" novalidate>
-                  <div class="flex flex-col sm:flex-row sm:items-end gap-2">
-                    <div class="w-full sm:flex-1 min-w-0">
+                  <div id="detailMessageAttachmentChip" class="hidden items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white border border-[#b9d7c7] text-xs text-[#0f3325]">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <i class="fa-solid fa-paperclip text-[#0b7a4b] shrink-0" aria-hidden="true"></i>
+                      <span id="detailMessageAttachmentChipName" class="truncate font-medium"></span>
+                    </span>
+                    <button type="button" id="detailMessageAttachmentClearBtn" class="w-7 h-7 rounded-lg hover:bg-[#fee2e2] text-[#567365] hover:text-[#dc2626] flex items-center justify-center shrink-0 cursor-pointer transition-colors" aria-label="Remove attached file">
+                      <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <div class="flex items-end gap-2 w-full">
+                    <label for="detailMessageAttachment" class="h-11 w-11 sm:w-auto sm:px-3.5 rounded-xl bg-[#ffffff] hover:bg-[#e7f6ee] border border-[#b9d7c7] text-xs font-medium text-[#0f3325] cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors" title="Attach file to message" aria-label="Attach file to message">
+                      <i class="fa-solid fa-paperclip text-[#0b7a4b] text-sm sm:text-xs" aria-hidden="true"></i>
+                      <span id="detailMessageAttachmentLabel" class="hidden sm:inline max-w-[96px] truncate">Attach</span>
+                    </label>
+                    <input type="file" id="detailMessageAttachment" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.svg,.ai,.eps,.pdf,.psd,.zip" class="sr-only" />
+                    <div class="flex-1 min-w-0">
                       <label for="detailMessageInput" class="sr-only">Write a message</label>
-                      <textarea id="detailMessageInput" rows="2" placeholder="Message the studio team about artwork, proofs, or specs..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#ffffff] border border-[#b9d7c7] font-sans text-sm sm:text-[15px] font-normal leading-relaxed text-[#0f3325] focus:outline-none focus:border-[#17b978] resize-none"></textarea>
+                      <textarea id="detailMessageInput" rows="1" enterkeyhint="enter" placeholder="Write a message..." class="block w-full min-h-[44px] max-h-32 px-3.5 py-[10px] rounded-xl bg-[#ffffff] border border-[#b9d7c7] font-sans text-sm sm:text-[15px] font-normal leading-[1.375] text-[#0f3325] focus:outline-none focus:border-[#17b978] resize-none overflow-y-auto"></textarea>
                     </div>
-                    <div class="flex items-center justify-end gap-2 sm:contents">
-                      <label for="detailMessageAttachment" class="px-3.5 py-2.5 min-h-[42px] rounded-xl bg-[#ffffff] hover:bg-[#e7f6ee] border border-[#b9d7c7] text-xs font-medium text-[#0f3325] cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors" title="Attach file to message">
-                        <i class="fa-solid fa-paperclip text-[#0b7a4b]"></i>
-                        <span id="detailMessageAttachmentLabel" class="max-w-[120px] sm:max-w-[90px] truncate">Attach</span>
-                      </label>
-                      <input type="file" id="detailMessageAttachment" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.svg,.ai,.eps,.pdf,.psd,.zip" class="sr-only" />
-                      <button type="submit" id="detailMessageSendBtn" class="px-4 py-2.5 min-h-[42px] rounded-xl btn-emerald-gradient text-xs sm:text-sm font-semibold cursor-pointer shrink-0 inline-flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-[#17b978]">
-                        <span>Send</span>
-                        <i class="fa-solid fa-paper-plane text-[10px]"></i>
-                      </button>
-                    </div>
+                    <button type="submit" id="detailMessageSendBtn" class="h-11 px-4 sm:px-5 rounded-xl btn-emerald-gradient text-xs sm:text-sm font-semibold cursor-pointer shrink-0 inline-flex items-center justify-center gap-1.5 focus-visible:outline-2 focus-visible:outline-[#17b978]">
+                      <span>Send</span>
+                      <i class="fa-solid fa-paper-plane text-[10px]" aria-hidden="true"></i>
+                    </button>
                   </div>
                   <p id="detailMessageError" class="hidden text-xs font-medium text-[#dc2626]" role="alert"></p>
                 </form>
