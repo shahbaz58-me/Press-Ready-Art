@@ -3,30 +3,27 @@
 :root {
   --font-primary: 'Plus Jakarta Sans', sans-serif;
   --font-body: 'Plus Jakarta Sans', sans-serif;
-  --forest-base: #063824;
-  --forest-deep: #042719;
-  --forest-abyss: #031e13;
-  --forest-surface: #08432c;
-  --forest-border: #145b3f;
-  --forest-border-hover: #25845d;
-  --text-primary: #f4f7f4;
-  --text-secondary: #cfe0d6;
-  --text-muted: #9bb8a8;
-  --emerald-accent: #2cd48b;
-  --emerald-bright: #5ceba9;
-  --emerald-gradient: linear-gradient(135deg, #17b978 0%, #2cd48b 55%, #5ceba9 100%);
+  --brand-pink: #C97064;
+  --brand-emerald: #1DBF73;
+  --brand-mint: #91FF7B;
+  --brand-forest: #004F0C;
+  --text-primary: #004F0C;
+  --text-secondary: rgba(0, 79, 12, 0.75);
+  --text-muted: rgba(0, 79, 12, 0.6);
+  --emerald-accent: #1DBF73;
+  --emerald-bright: #91FF7B;
 }
 
 html {
   overflow-x: clip;
   scrollbar-width: thin;
-  scrollbar-color: #9dd5b7 #edf7f1;
+  scrollbar-color: #C97064 #FFFFFF;
 }
 
 body {
   font-family: var(--font-body);
-  background-color: #f7fbf9;
-  color: #0f3325;
+  background-color: #FFFFFF;
+  color: #004F0C;
   overflow-x: clip;
 }
 
@@ -56,117 +53,41 @@ h1, h2 {
   font-variant-numeric: tabular-nums;
 }
 
-/* Emerald Accent Gradient Text & Buttons */
+/* Solid Brand Colors (No Gradients) */
 .text-emerald-gradient {
-  background: var(--emerald-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  background-clip: unset !important;
+  color: #1DBF73 !important;
 }
 
 .btn-emerald-gradient {
-  background: var(--emerald-gradient);
-  color: #032215;
-  box-shadow: 0 8px 24px -6px rgba(44, 212, 139, 0.35);
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.18s ease;
+  background-color: #1DBF73 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 
 .btn-emerald-gradient:hover:not(:disabled):not([aria-disabled="true"]) {
-  filter: brightness(1.06);
-  box-shadow: 0 12px 30px -6px rgba(44, 212, 139, 0.5);
+  background-color: #004F0C !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
   transform: translateY(-1px);
 }
 
 .btn-emerald-gradient:active:not(:disabled):not([aria-disabled="true"]) {
-  filter: brightness(0.98);
-  box-shadow: 0 4px 12px -4px rgba(44, 212, 139, 0.35);
+  background-color: #004F0C !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
   transform: scale(0.972) translateY(0);
 }
 
-/* ==================== HERO SMOOTH ARCHITECTURAL BACKGROUND ==================== */
-
-.hero-animated-bg {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.hero-cyber-grid {
-  position: absolute;
-  inset: -20% -10% -20% -10%;
-  width: 120%;
-  height: 140%;
-  background-image:
-    linear-gradient(to right, rgba(244, 247, 244, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(44, 212, 139, 0.05) 1px, transparent 1px);
-  background-size: 64px 64px;
-  transform: perspective(800px) rotateX(45deg);
-  transform-origin: center top;
-  animation: gridDriftSmooth 36s linear infinite;
-  mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, black 30%, transparent 90%);
-  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, black 30%, transparent 90%);
-  opacity: 0.75;
-}
-
-@keyframes gridDriftSmooth {
-  0% { background-position: 0 0; }
-  100% { background-position: 0 640px; }
-}
-
+/* Hero background strictly solid white / neutral with no gradients or orbs */
+.hero-animated-bg,
+.hero-cyber-grid,
 .hero-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(120px);
-  will-change: transform, opacity;
-  pointer-events: none;
-}
-
-.hero-orb-1 {
-  width: 580px;
-  height: 580px;
-  background: radial-gradient(circle, rgba(44, 212, 139, 0.18) 0%, rgba(23, 185, 120, 0.05) 55%, transparent 75%);
-  top: -150px;
-  left: 50%;
-  transform: translateX(-50%);
-  animation: smoothOrbDrift1 16s ease-in-out infinite alternate;
-}
-
-.hero-orb-2 {
-  width: 480px;
-  height: 480px;
-  background: radial-gradient(circle, rgba(16, 138, 86, 0.22) 0%, rgba(16, 138, 86, 0.04) 55%, transparent 75%);
-  top: 30%;
-  left: 0%;
-  animation: smoothOrbDrift2 20s ease-in-out infinite alternate;
-}
-
-.hero-orb-3 {
-  width: 520px;
-  height: 520px;
-  background: radial-gradient(circle, rgba(92, 235, 169, 0.14) 0%, rgba(44, 212, 139, 0.03) 55%, transparent 75%);
-  top: 35%;
-  right: 0%;
-  animation: smoothOrbDrift3 18s ease-in-out infinite alternate;
-}
-
-@keyframes smoothOrbDrift1 {
-  0% { transform: translate(-50%, 0) scale(1); opacity: 0.85; }
-  50% { transform: translate(-46%, 32px) scale(1.06); opacity: 1; }
-  100% { transform: translate(-54%, 20px) scale(0.96); opacity: 0.9; }
-}
-
-@keyframes smoothOrbDrift2 {
-  0% { transform: translate(0, 0) scale(0.95); opacity: 0.75; }
-  50% { transform: translate(38px, -24px) scale(1.08); opacity: 0.95; }
-  100% { transform: translate(20px, 16px) scale(1); opacity: 0.8; }
-}
-
-@keyframes smoothOrbDrift3 {
-  0% { transform: translate(0, 0) scale(1.04); opacity: 0.8; }
-  50% { transform: translate(-34px, 28px) scale(0.94); opacity: 0.95; }
-  100% { transform: translate(-18px, -16px) scale(1.02); opacity: 0.75; }
+  display: none !important;
 }
 
 

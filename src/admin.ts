@@ -1584,8 +1584,8 @@ function showFeedback(msg: string, isError: boolean): void {
     : 'text-xs font-semibold text-[#095d39]';
 }
 
-// Notification Helper
-async function emitClientNotification(params: {
+// Notification Helper (Deprecated: DB triggers handle client notifications automatically)
+async function emitClientNotification(_params: {
   briefId: string;
   briefTitle: string;
   clientUid: string;
@@ -1594,14 +1594,7 @@ async function emitClientNotification(params: {
   title: string;
   body: string;
 }): Promise<void> {
-  if (!currentUser || !params.clientUid || !supabase) return;
-  await addNotification({
-    recipient_id: params.clientUid,
-    brief_id: params.briefId,
-    type: params.type,
-    title: params.title.slice(0, 180),
-    body: params.body.slice(0, 500),
-  });
+  // No-op: DB triggers handle client notification insertion automatically to prevent duplicates.
 }
 
 // ============================================================================
