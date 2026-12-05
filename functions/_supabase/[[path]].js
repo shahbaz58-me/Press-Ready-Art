@@ -1,12 +1,17 @@
-const SUPABASE_AUTH_ORIGIN = 'https://gjafmjbsnkkoofxhybky.supabase.co';
+const SUPABASE_UPSTREAM_ORIGIN = 'https://gjafmjbsnkkoofxhybky.supabase.co';
 const AUTH_PROXY_PREFIX = '/_supabase';
 
 export async function onRequest({ request }) {
   const incomingUrl = new URL(request.url);
   const upstreamPath = incomingUrl.pathname.slice(AUTH_PROXY_PREFIX.length);
 
-  // This route is deliberately limited to this project's Auth API only.
-  if (!upstreamPath.startsWith('/auth/v1/')) {
+  // This route is deliberately limited to this project's Auth API and
+  // the one server-side username/password admin-login function.
+  const isAuthApiRequest = upstreamPath.startsWith('/auth/v1/');
+  const isAdminLoginFunctionRequest =
+    upstreamPath === '/functions/v1/admin-login';
+
+  if (!isAuthApiRequest && !isAdminLoginFunctionRequest) {
     return new Response('Not found', { status: 404 });
   }
 
@@ -21,7 +26,7 @@ export async function onRequest({ request }) {
   try {
     const upstreamUrl = new URL(
       `${upstreamPath}${incomingUrl.search}`,
-      SUPABASE_AUTH_ORIGIN
+      SUPABASE_UPSTREAM_ORIGIN
     );
     const headers = new Headers(request.headers);
     headers.delete('host');
