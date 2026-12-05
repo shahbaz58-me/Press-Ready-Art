@@ -424,7 +424,16 @@ async function checkAdminStatus(user: AdminUser | null): Promise<boolean> {
       return false;
     }
 
-    const { data, error } = await supabase.rpc('admin_get_my_profile');
+    const profileRpc = supabase as unknown as {
+      rpc: (name: 'admin_get_my_profile') => Promise<{
+        data:
+          | { id: string; username: string; role: string }
+          | Array<{ id: string; username: string; role: string }>
+          | null;
+        error: unknown;
+      }>;
+    };
+    const { data, error } = await profileRpc.rpc('admin_get_my_profile');
     const profile = Array.isArray(data) ? data[0] : data;
     if (
       error ||
