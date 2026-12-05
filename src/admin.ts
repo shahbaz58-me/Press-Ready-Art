@@ -750,7 +750,7 @@ async function handleSignOut(): Promise<void> {
   markingAdminReadSet.clear();
   cleanupAdminNotifications();
   if (supabase) {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: 'local' });
   }
 }
 

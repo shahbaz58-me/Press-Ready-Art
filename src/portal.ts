@@ -1020,10 +1020,11 @@ export async function verifyEmailOtpCode(email: string, token: string): Promise<
     });
     let message = describeSupabaseActionError(err, 'verify email code');
     if (
-      diagnostics.multipleSendRequests &&
-      (diagnostics.code === 'otp_expired' || diagnostics.code === 'bad_otp')
+      diagnostics.code === 'otp_expired' ||
+      diagnostics.code === 'bad_otp' ||
+      diagnostics.multipleSendRequests
     ) {
-      message += ` Multiple OTP requests (${diagnostics.sendRequestCount}) were sent—enter only the newest 6-digit code.`;
+      message += ` A new code has been sent. Please use the 6-digit code from the MOST RECENT email, as older codes expire instantly.`;
     }
     const codeTag = [diagnostics.code, diagnostics.status ? `HTTP ${diagnostics.status}` : '']
       .filter(Boolean)
@@ -1089,9 +1090,10 @@ export function showAuthModal(): void {
         </form>
 
         <div id="modalEmailOtpSuccess" class="hidden p-4 rounded-2xl bg-[#eefaf3] border border-[#a7dfc0] text-xs text-[#095d39] space-y-3" role="status">
-          <div class="space-y-1">
+          <div class="space-y-1.5">
             <p class="font-semibold flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-[#17b978]" aria-hidden="true"></i><span>6-digit OTP sent!</span></p>
             <p class="text-[#3d5a4c] leading-relaxed">Enter the 6-digit OTP sent to <strong id="modalOtpEmailTarget" class="text-[#0f3325]"></strong> below:</p>
+            <p class="text-[11px] text-[#0b7a4b] font-medium leading-snug">A new code has been sent. Please use the 6-digit code from the MOST RECENT email, as older codes expire instantly.</p>
           </div>
           <form id="modalOtpVerifyForm" class="space-y-2">
             <div>
@@ -1284,7 +1286,7 @@ document.addEventListener('click', (e) => {
 export async function triggerSignOut(): Promise<void> {
   lastAuthNotice = null;
   if (!supabase) return;
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: 'local' });
 }
 
 let headerAuthAbortController: AbortController | null = null;

@@ -55,16 +55,21 @@
 <body class="bg-[#ffffff] text-[#0f3325] font-sans antialiased selection:bg-[#2cd48b] selection:text-[#032215] overflow-x-clip min-h-screen flex flex-col">
 
   <!-- Header -->
-  <header class="sticky top-0 z-50 backdrop-blur-xl bg-[#ffffff]/95 border-b border-[#d4e6dc]">
-    <div class="max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
-      <a href="/" class="flex items-center gap-2 sm:gap-2.5 group focus-visible:outline-2 focus-visible:outline-[#17b978] rounded-lg whitespace-nowrap min-w-0 shrink" aria-label="Press Ready Art Home">
-        <img src="/logo-brand-mark.png" alt="Press Ready Art logo" loading="lazy" decoding="async" class="h-7 sm:h-9 w-auto object-contain shrink-0" />
-        <span class="font-display font-extrabold italic tracking-tight text-[#0f3325] text-xs sm:text-lg uppercase truncate">PRESS READY ART</span>
+  <header class="sticky top-0 z-50 backdrop-blur-xl bg-[#f7fbf9]/95 border-b border-[#d4e6dc]">
+    <div class="max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-8 h-16 lg:h-20 flex items-center justify-between gap-2 sm:gap-6">
+      <a href="/" class="flex items-center gap-2.5 group focus-visible:outline-2 focus-visible:outline-[#17b978] rounded-lg whitespace-nowrap shrink-0" aria-label="Press Ready Art Home">
+        <img src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" loading="eager" decoding="async" class="h-10 sm:h-12 lg:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]" />
       </a>
+      <nav class="hidden lg:flex items-center gap-7 text-[15px] font-medium text-[#3d5a4c]" aria-label="Primary Navigation">
+        <a href="/" class="hover:text-[#0b7a4b] transition-colors py-2 whitespace-nowrap shrink-0">Home</a>
+        <a href="brief.html" class="hover:text-[#0b7a4b] transition-colors py-2 whitespace-nowrap shrink-0">Your Order</a>
+        <a href="/privacy-policy" class="hover:text-[#0b7a4b] transition-colors py-2 whitespace-nowrap shrink-0">Privacy Policy</a>
+        <a href="/terms-of-service" class="text-[#0f3325] font-semibold transition-colors py-2 whitespace-nowrap shrink-0" aria-current="page">Terms of Service</a>
+      </nav>
       <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         <div data-portal-notif-slot class="relative flex items-center"></div>
         <div data-portal-auth-slot class="hidden sm:flex items-center"></div>
-        <a href="brief.html" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#ffffff] hover:bg-[#f3faf6] border border-[#b6dcc8] hover:border-[#17b978] text-xs font-semibold text-[#0f3325] transition-colors whitespace-nowrap">
+        <a href="brief.html" class="lg:hidden inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full bg-[#ffffff] hover:bg-[#f3faf6] border border-[#b6dcc8] hover:border-[#17b978] text-xs font-semibold text-[#0f3325] transition-colors whitespace-nowrap">
           <span>Your Order</span>
         </a>
         <a href="/" class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full bg-[#ffffff] hover:bg-[#f3faf6] border border-[#b6dcc8] hover:border-[#17b978] text-xs font-semibold text-[#0f3325] transition-colors whitespace-nowrap">
@@ -79,7 +84,7 @@
   <!-- Main Content -->
   <main class="flex-1 py-10 sm:py-20 bg-[#f7fbf9]">
     <div class="max-w-[960px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="mb-10 pb-8 border-b border-[#d4e6dc]">
+      <div class="mb-10 pb-8 border-b border-[#d4e6dc] pra-legal-reveal">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#eefaf3] border border-[#a7dfc0] text-[#095d39] text-xs font-semibold mb-3">
           <i class="fa-solid fa-scale-balanced text-[11px]" aria-hidden="true"></i>
           <span>Service Agreement &amp; Delivery Standards</span>
@@ -96,7 +101,7 @@
       <div class="space-y-6 text-sm sm:text-base text-[#3d5a4c] leading-relaxed">
 
         <!-- 1. Scope of Prepress & Digitizing Services -->
-        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3">
+        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
           <div class="flex items-center gap-3 text-[#0f3325]">
             <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
               <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
@@ -115,7 +120,7 @@
         </section>
 
         <!-- 2. Quote-to-Pay Workflow & Multiple Gateways -->
-        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3">
+        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
           <div class="flex items-center gap-3 text-[#0f3325]">
             <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
               <i class="fa-solid fa-receipt text-sm"></i>
@@ -134,7 +139,7 @@
         </section>
 
         <!-- 3. Proof Preview & Delivery Acceptance -->
-        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3">
+        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
           <div class="flex items-center gap-3 text-[#0f3325]">
             <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
               <i class="fa-solid fa-file-circle-check text-sm"></i>
@@ -152,7 +157,7 @@
         </section>
 
         <!-- 4. Revision Policy & Limits -->
-        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3">
+        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
           <div class="flex items-center gap-3 text-[#0f3325]">
             <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
               <i class="fa-solid fa-arrows-rotate text-sm"></i>
@@ -170,7 +175,7 @@
         </section>
 
         <!-- 5. Digital File Delivery & Deliverable Ownership -->
-        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3">
+        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
           <div class="flex items-center gap-3 text-[#0f3325]">
             <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
               <i class="fa-solid fa-box-archive text-sm"></i>
@@ -188,7 +193,7 @@
         </section>
 
         <!-- 6. Client Warranties on Submitted Files -->
-        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3">
+        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
           <div class="flex items-center gap-3 text-[#0f3325]">
             <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
               <i class="fa-solid fa-copyright text-sm"></i>
@@ -201,7 +206,7 @@
         </section>
 
         <!-- 7. Production Proofing & Limitation of Liability -->
-        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3">
+        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
           <div class="flex items-center gap-3 text-[#0f3325]">
             <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
               <i class="fa-solid fa-triangle-exclamation text-sm"></i>
@@ -214,7 +219,7 @@
         </section>
 
         <!-- 8. Contact & Legal Inquiries -->
-        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3">
+        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
           <div class="flex items-center gap-3 text-[#0f3325]">
             <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
               <i class="fa-solid fa-envelope text-sm"></i>
@@ -251,6 +256,7 @@
         <a href="brief.html" class="hover:text-[#5ceba9] transition-colors">Your Order</a>
         <a href="/privacy-policy" class="hover:text-[#5ceba9] transition-colors font-semibold">Privacy Policy</a>
         <a href="/terms-of-service" class="hover:text-[#5ceba9] transition-colors font-semibold">Terms of Service</a>
+        <button type="button" data-open-legal-modal="terms" class="hover:text-[#5ceba9] transition-colors cursor-pointer">Legal Summary</button>
       </div>
     </div>
   </footer>

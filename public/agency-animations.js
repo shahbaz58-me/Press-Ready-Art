@@ -29,6 +29,8 @@ function runStudioMotionBootstrap() {
   initBlurUpImages();
   initStartDiscussionActions();
   initServiceDropdown();
+  initLegalRevealObserver();
+  initGlobalLegalHider();
 }
 
 if (document.readyState === 'loading') {
@@ -969,8 +971,326 @@ function initInteractiveFeedback() {
     const href = (link.getAttribute('href') || '').toLowerCase();
     if (currentPath.endsWith('brief.html') && href.includes('brief.html')) {
       link.setAttribute('aria-current', 'page');
+    } else if (currentPath.includes('privacy') && href.includes('privacy')) {
+      link.setAttribute('aria-current', 'page');
+    } else if (currentPath.includes('terms-of-service') && href.includes('terms-of-service')) {
+      link.setAttribute('aria-current', 'page');
     }
   });
 }
+
+/* ==========================================================================
+   11. INTERSECTION OBSERVER LEGAL REVEAL (ENTRY / EXIT ANIMATIONS)
+   ========================================================================== */
+function initLegalRevealObserver() {
+  const targets = document.querySelectorAll('.pra-legal-reveal');
+  if (!targets || !targets.length) return;
+
+  const prefersReduced =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (prefersReduced || typeof IntersectionObserver !== 'function') {
+    targets.forEach((el) => {
+      el.classList.add('is-visible');
+      el.classList.remove('is-exited');
+    });
+    return;
+  }
+
+  document.documentElement.setAttribute('data-pra-observer', 'ready');
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (let i = 0; i < entries.length; i++) {
+        const entry = entries[i];
+        const el = entry.target;
+        if (entry.isIntersecting) {
+          el.classList.add('is-visible');
+          el.classList.remove('is-exited');
+        } else if (entry.boundingClientRect.top < 0) {
+          el.classList.remove('is-visible');
+          el.classList.add('is-exited');
+        } else {
+          el.classList.remove('is-visible', 'is-exited');
+        }
+      }
+    },
+    {
+      threshold: [0, 0.08],
+      rootMargin: '0px 0px -28px 0px',
+    }
+  );
+
+  targets.forEach((el) => observer.observe(el));
+}
+
+/* ==========================================================================
+   12. GLOBAL OPTIMIZED PRIVACY POLICY & TERMS OF SERVICE HIDER
+   ========================================================================== */
+function initGlobalLegalHider() {
+  if (!document.body || typeof document.createElement !== 'function') return;
+  if (document.getElementById('praGlobalLegalHider')) return;
+
+  const DISMISS_STORAGE_KEY = 'pra_legal_hider_dismissed';
+  const currentPath = ((window.location && window.location.pathname) || '/').toLowerCase();
+  const isPrivacyPage = currentPath.includes('privacy');
+  const isTermsPage = currentPath.includes('terms-of-service');
+
+  const readDismissed = () => {
+    try {
+      return window.sessionStorage && window.sessionStorage.getItem(DISMISS_STORAGE_KEY) === 'true';
+    } catch (_e) {
+      return false;
+    }
+  };
+
+  const writeDismissed = (val) => {
+    try {
+      if (window.sessionStorage) {
+        if (val) window.sessionStorage.setItem(DISMISS_STORAGE_KEY, 'true');
+        else window.sessionStorage.removeItem(DISMISS_STORAGE_KEY);
+      }
+    } catch (_e) {
+      // Ignore storage restrictions
+    }
+  };
+
+  const hider = document.createElement('aside');
+  hider.id = 'praGlobalLegalHider';
+  hider.setAttribute('aria-label', 'Privacy Policy and Terms of Service quick bar');
+  hider.className = 'is-hider-hidden';
+
+  const shell = document.createElement('div');
+  shell.className = 'pra-hider-shell';
+
+  const shieldIcon = document.createElement('i');
+  shieldIcon.className = 'fa-solid fa-shield-halved text-[#5ceba9] text-xs shrink-0';
+  shieldIcon.setAttribute('aria-hidden', 'true');
+
+  const privacyLink = document.createElement('a');
+  privacyLink.href = '/privacy-policy';
+  privacyLink.className = 'pra-hider-link';
+  privacyLink.textContent = 'Privacy Policy';
+  if (isPrivacyPage) privacyLink.setAttribute('aria-current', 'page');
+
+  const dotSep = document.createElement('span');
+  dotSep.className = 'text-[#719280] select-none';
+  dotSep.setAttribute('aria-hidden', 'true');
+  dotSep.textContent = '·';
+
+  const termsLink = document.createElement('a');
+  termsLink.href = '/terms-of-service';
+  termsLink.className = 'pra-hider-link';
+  termsLink.textContent = 'Terms of Service';
+  if (isTermsPage) termsLink.setAttribute('aria-current', 'page');
+
+  const quickBtn = document.createElement('button');
+  quickBtn.type = 'button';
+  quickBtn.className = 'pra-hider-btn pra-hider-quick';
+  quickBtn.setAttribute('data-open-legal-modal', isTermsPage ? 'terms' : 'privacy');
+  quickBtn.setAttribute('aria-label', 'Quick view Privacy Policy and Terms of Service');
+  quickBtn.textContent = 'Summary';
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'pra-hider-btn pra-hider-close';
+  closeBtn.setAttribute('aria-label', 'Hide legal bar');
+  closeBtn.title = 'Hide';
+  closeBtn.innerHTML = '<i class="fa-solid fa-xmark text-[10px]" aria-hidden="true"></i>';
+
+  shell.appendChild(shieldIcon);
+  shell.appendChild(privacyLink);
+  shell.appendChild(dotSep);
+  shell.appendChild(termsLink);
+  shell.appendChild(quickBtn);
+  shell.appendChild(closeBtn);
+  hider.appendChild(shell);
+  document.body.appendChild(hider);
+
+  let isFooterVisible = false;
+  let isDismissed = readDismissed();
+
+  function syncHiderVisibility() {
+    const shouldHide = isDismissed || isFooterVisible;
+    hider.classList.toggle('is-hider-hidden', shouldHide);
+    hider.classList.toggle('is-hider-visible', !shouldHide);
+    hider.setAttribute('aria-hidden', shouldHide ? 'true' : 'false');
+  }
+
+  closeBtn.addEventListener('click', () => {
+    isDismissed = true;
+    writeDismissed(true);
+    syncHiderVisibility();
+  });
+
+  const footer = document.querySelector('footer');
+  if (footer && typeof IntersectionObserver === 'function') {
+    const footerObserver = new IntersectionObserver(
+      (entries) => {
+        for (let i = 0; i < entries.length; i++) {
+          isFooterVisible = Boolean(entries[i].isIntersecting);
+        }
+        syncHiderVisibility();
+      },
+      { threshold: 0.04 }
+    );
+    footerObserver.observe(footer);
+  }
+
+  syncHiderVisibility();
+
+  // Lightweight Quick-View Modal for Privacy Policy & Terms of Service on any page
+  let legalModal = null;
+
+  function ensureLegalModal() {
+    if (legalModal) return legalModal;
+
+    legalModal = document.createElement('div');
+    legalModal.id = 'praLegalQuickModal';
+    legalModal.setAttribute('role', 'dialog');
+    legalModal.setAttribute('aria-modal', 'true');
+    legalModal.setAttribute('aria-labelledby', 'praLegalModalTitle');
+    legalModal.className =
+      'fixed inset-0 z-[999999] flex items-center justify-center p-3 sm:p-4 bg-[#dff0e7]/80 backdrop-blur-sm';
+
+    legalModal.innerHTML = `
+      <div class="pra-legal-modal-card relative w-full max-w-2xl max-h-[88dvh] overflow-hidden bg-white border border-[#d4e6dc] rounded-3xl shadow-2xl flex flex-col text-[#0f3325]">
+        <div class="px-5 sm:px-7 py-4 bg-[#f7fbf9] border-b border-[#d4e6dc] flex items-center justify-between gap-3 shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] text-[#0b7a4b] flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-shield-halved text-sm" aria-hidden="true"></i>
+            </span>
+            <div class="min-w-0">
+              <h3 id="praLegalModalTitle" class="font-display text-base sm:text-lg font-bold text-[#0f3325] truncate">Studio Legal &amp; Data Protection</h3>
+              <p class="text-[11px] text-[#567365] truncate">Press Ready Art · Privacy Policy &amp; Terms of Service</p>
+            </div>
+          </div>
+          <button type="button" id="praCloseLegalModalBtn" class="w-9 h-9 rounded-xl bg-white hover:bg-[#eefaf3] border border-[#d4e6dc] text-[#0f3325] flex items-center justify-center cursor-pointer transition-colors shrink-0" aria-label="Close legal summary">
+            <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="px-5 sm:px-7 pt-3.5 pb-2 border-b border-[#e3efe8] flex items-center gap-2 shrink-0 bg-white" role="tablist">
+          <button type="button" role="tab" data-legal-tab="privacy" aria-selected="true" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#1DBF73] text-white">
+            Privacy Policy
+          </button>
+          <button type="button" role="tab" data-legal-tab="terms" aria-selected="false" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#f3faf6] text-[#3d5a4c] border border-[#d4e6dc]">
+            Terms of Service
+          </button>
+        </div>
+
+        <div class="p-5 sm:p-7 overflow-y-auto overscroll-contain space-y-4 text-xs sm:text-sm text-[#3d5a4c] leading-relaxed">
+          <div data-legal-panel="privacy" class="space-y-3">
+            <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] space-y-1.5">
+              <p class="font-bold text-[#0f3325]">1. Strict Account &amp; Storage Isolation</p>
+              <p>Project briefs, artwork references, and messages are stored in Supabase PostgreSQL with Row Level Security (<code>client_id = auth.uid()</code>) and private storage buckets accessible only via short-lived signed URLs.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] space-y-1.5">
+              <p class="font-bold text-[#0f3325]">2. Artwork Confidentiality</p>
+              <p>Your source graphics, vector files, and dielines are never sold, published, or used to train public AI models. Files are handled solely to fulfill your order.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] space-y-1.5">
+              <p class="font-bold text-[#0f3325]">3. Secure Payment &amp; Deletion Control</p>
+              <p>No card or banking numbers are stored locally. You can delete recent briefs within the portal or request permanent data removal via <a href="mailto:txrespect6@gmail.com" class="text-[#0b7a4b] font-semibold hover:underline">txrespect6@gmail.com</a>.</p>
+            </div>
+          </div>
+
+          <div data-legal-panel="terms" class="hidden space-y-3">
+            <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] space-y-1.5">
+              <p class="font-bold text-[#0f3325]">1. Quote-to-Pay Production Workflow</p>
+              <p>Every brief is reviewed manually ($25/hr studio rate) with confirmed fixed pricing and standard 24-hour turnaround before production starts.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] space-y-1.5">
+              <p class="font-bold text-[#0f3325]">2. Proof Preview &amp; Revisions</p>
+              <p>Watermarked proofs are shared for inspection. Approving delivery unlocks final print-ready masters (.AI, .SVG, .EPS, .PDF, .DST/.PES), and included revision rounds cover scope refinements.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] space-y-1.5">
+              <p class="font-bold text-[#0f3325]">3. 100% Commercial Ownership</p>
+              <p>Upon verified payment and delivery acceptance, you retain full commercial ownership of your completed deliverables with zero ongoing royalties.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-5 sm:px-7 py-3.5 bg-[#f7fbf9] border-t border-[#d4e6dc] flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div class="flex items-center gap-3 text-xs">
+            <a href="/privacy-policy" class="text-[#0b7a4b] font-semibold hover:underline">Full Privacy Policy</a>
+            <span class="text-[#cde3d7]">&middot;</span>
+            <a href="/terms-of-service" class="text-[#0b7a4b] font-semibold hover:underline">Full Terms of Service</a>
+          </div>
+          <button type="button" id="praDismissLegalModalBtn" class="px-4 py-2 rounded-full btn-emerald-gradient text-xs font-semibold cursor-pointer">
+            Done
+          </button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(legalModal);
+
+    const closeModal = () => {
+      legalModal.classList.remove('is-open');
+    };
+
+    const setActiveTab = (tabName) => {
+      const targetTab = tabName === 'terms' ? 'terms' : 'privacy';
+      const tabs = legalModal.querySelectorAll('[data-legal-tab]');
+      const panels = legalModal.querySelectorAll('[data-legal-panel]');
+
+      tabs.forEach((btn) => {
+        const active = btn.getAttribute('data-legal-tab') === targetTab;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.className = active
+          ? 'px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#1DBF73] text-white'
+          : 'px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#f3faf6] text-[#3d5a4c] border border-[#d4e6dc]';
+      });
+
+      panels.forEach((panel) => {
+        const active = panel.getAttribute('data-legal-panel') === targetTab;
+        panel.classList.toggle('hidden', !active);
+      });
+    };
+
+    legalModal._setActiveTab = setActiveTab;
+
+    legalModal.querySelectorAll('[data-legal-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setActiveTab(btn.getAttribute('data-legal-tab') || 'privacy');
+      });
+    });
+
+    const closeX = legalModal.querySelector('#praCloseLegalModalBtn');
+    const doneBtn = legalModal.querySelector('#praDismissLegalModalBtn');
+    if (closeX) closeX.addEventListener('click', closeModal);
+    if (doneBtn) doneBtn.addEventListener('click', closeModal);
+
+    legalModal.addEventListener('click', (e) => {
+      if (e.target === legalModal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && legalModal.classList.contains('is-open')) {
+        closeModal();
+      }
+    });
+
+    return legalModal;
+  }
+
+  document.addEventListener('click', (e) => {
+    const trigger =
+      e.target && typeof e.target.closest === 'function'
+        ? e.target.closest('[data-open-legal-modal]')
+        : null;
+    if (!trigger) return;
+    e.preventDefault();
+    const modal = ensureLegalModal();
+    const tab = trigger.getAttribute('data-open-legal-modal') || 'privacy';
+    if (typeof modal._setActiveTab === 'function') {
+      modal._setActiveTab(tab);
+    }
+    modal.classList.add('is-open');
+  });
+}
+
 
 

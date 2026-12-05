@@ -35,8 +35,13 @@ const SUPABASE_ANON_KEY =
       : '';
 
 if (!SUPABASE_ANON_KEY) {
-  throw new Error(
-    'Supabase is not configured for this project. Set VITE_SUPABASE_ANON_KEY to this project’s legacy anon JWT key; sb_publishable_ and sb_secret_ keys are not supported by this Auth configuration.'
+  const errorMsg =
+    'Supabase is not configured for this project. Set VITE_SUPABASE_ANON_KEY to this project’s legacy anon JWT key; sb_publishable_ and sb_secret_ keys are not supported by this Auth configuration.';
+  console.error(errorMsg);
+  throw new Error(errorMsg);
+} else if (isUnsupportedBrowserKey) {
+  console.warn(
+    'Supabase VITE_SUPABASE_ANON_KEY uses an unsupported sb_publishable_ or sb_secret_ format. Falling back to the project’s active legacy anon JWT key for Auth gateway compatibility.'
   );
 }
 

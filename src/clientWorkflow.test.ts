@@ -1964,3 +1964,234 @@ test('client portal places chat above file attachments with unified single title
   assert.match(adminSrc, /if \(!isBriefSwitch\)\s*\{[\s\S]*?renderFilesList\(clientReferenceFilesList,\s*refFilesCount,\s*refreshedReferenceFiles,\s*false\)/);
   assert.match(adminSrc, /m\.attachmentStoragePath \|\| m\.attachmentUrl/);
 });
+
+test('global Privacy Policy & Terms of Service hider uses IntersectionObserver across all pages consistently', () => {
+  const cssSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-styles.css'), 'utf8');
+  const animSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-animations.js'), 'utf8');
+  const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
+  const briefHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'brief.html'), 'utf8');
+  const privacyPolicyHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'privacy-policy.html'), 'utf8');
+  const termsHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'terms-of-service.html'), 'utf8');
+  const privacyHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'privacy.html'), 'utf8');
+  const adminHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'admin.html'), 'utf8');
+
+  // 1. Consistent legal links across ALL 6 pages, plus unified logo & pra-legal-reveal on legal pages
+  for (const [name, html] of [
+    ['index.html', indexHtml],
+    ['brief.html', briefHtml],
+    ['privacy-policy.html', privacyPolicyHtml],
+    ['terms-of-service.html', termsHtml],
+    ['privacy.html', privacyHtml],
+    ['admin.html', adminHtml],
+  ]) {
+    assert.match(html, /href="\/privacy-policy"/, `${name} must link to /privacy-policy`);
+    assert.match(html, /href="\/terms-of-service"/, `${name} must link to /terms-of-service`);
+  }
+
+  for (const [name, html] of [
+    ['privacy-policy.html', privacyPolicyHtml],
+    ['terms-of-service.html', termsHtml],
+    ['privacy.html', privacyHtml],
+  ]) {
+    assert.doesNotMatch(html, /logo-brand-mark\.png/, `${name} must not reference missing logo-brand-mark.png`);
+    assert.match(html, /\/assets\/Art%20Logo\.svg/, `${name} must use standard Art Logo.svg`);
+    assert.match(html, /pra-legal-reveal/, `${name} must opt sections into IntersectionObserver legal reveal`);
+  }
+
+  // 2. CSS rules for GPU-composited observer reveal, global hider, modal, and reduced-motion support
+  assert.match(cssSrc, /html\[data-pra-observer="ready"\] \.pra-legal-reveal/);
+  assert.match(cssSrc, /#praGlobalLegalHider/);
+  assert.match(cssSrc, /#praGlobalLegalHider\.is-hider-visible/);
+  assert.match(cssSrc, /#praGlobalLegalHider\.is-hider-hidden/);
+  assert.match(cssSrc, /#praLegalQuickModal/);
+
+  // 3. Simulate IntersectionObserver behavior for initLegalRevealObserver & initGlobalLegalHider
+  class MiniClassList {
+    private set = new Set<string>();
+    constructor(init = '') {
+      init.split(/\s+/).filter(Boolean).forEach((t) => this.set.add(t));
+    }
+    add(...items: string[]) {
+      items.forEach((i) => this.set.add(i));
+    }
+    remove(...items: string[]) {
+      items.forEach((i) => this.set.delete(i));
+    }
+    toggle(item: string, force?: boolean) {
+      if (force === undefined) {
+        if (this.set.has(item)) this.set.delete(item);
+        else this.set.add(item);
+      } else if (force) {
+        this.set.add(item);
+      } else {
+        this.set.delete(item);
+      }
+    }
+    contains(item: string) {
+      return this.set.has(item);
+    }
+    toString() {
+      return Array.from(this.set).join(' ');
+    }
+  }
+
+  class MiniEl {
+    nodeType = 1;
+    tagName: string;
+    id = '';
+    classList = new MiniClassList();
+    attrs = new Map<string, string>();
+    dataset: Record<string, string> = {};
+    style: Record<string, string> = {};
+    children: MiniEl[] = [];
+    listeners = new Map<string, Array<(e?: unknown) => void>>();
+    href = '';
+    textContent = '';
+    innerHTML = '';
+    title = '';
+    type = '';
+
+    constructor(tag: string) {
+      this.tagName = tag.toUpperCase();
+    }
+    get className() {
+      return this.classList.toString();
+    }
+    set className(v: string) {
+      this.classList = new MiniClassList(v);
+    }
+    setAttribute(k: string, v: string) {
+      this.attrs.set(k, v);
+      if (k === 'id') this.id = v;
+    }
+    getAttribute(k: string) {
+      return this.attrs.get(k) ?? null;
+    }
+    hasAttribute(k: string) {
+      return this.attrs.has(k);
+    }
+    appendChild(child: MiniEl) {
+      this.children.push(child);
+      return child;
+    }
+    addEventListener(evt: string, fn: (e?: unknown) => void) {
+      const list = this.listeners.get(evt) || [];
+      list.push(fn);
+      this.listeners.set(evt, list);
+    }
+    click() {
+      for (const fn of this.listeners.get('click') || []) fn({ preventDefault() {} });
+    }
+    querySelectorAll() {
+      return [];
+    }
+    querySelector() {
+      return null;
+    }
+    closest() {
+      return null;
+    }
+  }
+
+  const observerInstances: Array<{
+    callback: (entries: Array<{ target: MiniEl; isIntersecting: boolean; boundingClientRect: { top: number } }>) => void;
+    observed: MiniEl[];
+  }> = [];
+
+  class MockIntersectionObserver {
+    callback: (entries: Array<{ target: MiniEl; isIntersecting: boolean; boundingClientRect: { top: number } }>) => void;
+    observed: MiniEl[] = [];
+    constructor(cb: (entries: Array<{ target: MiniEl; isIntersecting: boolean; boundingClientRect: { top: number } }>) => void) {
+      this.callback = cb;
+      observerInstances.push(this);
+    }
+    observe(target: MiniEl) {
+      this.observed.push(target);
+    }
+    unobserve() {}
+  }
+
+  const legalSection = new MiniEl('section');
+  const footerEl = new MiniEl('footer');
+  const bodyEl = new MiniEl('body');
+  const docEl = new MiniEl('html');
+  const storageMap = new Map<string, string>();
+  const createdEls: MiniEl[] = [];
+
+  const mockDoc = {
+    readyState: 'complete',
+    documentElement: docEl,
+    body: bodyEl,
+    activeElement: null,
+    getElementById: (id: string) => createdEls.find((e) => e.id === id) || null,
+    querySelector: (sel: string) => (sel === 'footer' ? footerEl : null),
+    querySelectorAll: (sel: string) => (sel === '.pra-legal-reveal' ? [legalSection] : []),
+    createElement: (tag: string) => {
+      const el = new MiniEl(tag);
+      createdEls.push(el);
+      return el;
+    },
+    addEventListener: () => {},
+  };
+
+  const mockWin = {
+    location: { pathname: '/privacy-policy', origin: 'https://pressreadyart.com', search: '' },
+    matchMedia: () => ({ matches: false }),
+    getComputedStyle: () => ({ display: 'inline-flex', position: 'static' }),
+    addEventListener: () => {},
+    setTimeout: () => 1,
+    clearTimeout: () => {},
+    requestAnimationFrame: () => 1,
+    sessionStorage: {
+      getItem: (k: string) => storageMap.get(k) ?? null,
+      setItem: (k: string, v: string) => storageMap.set(k, v),
+      removeItem: (k: string) => storageMap.delete(k),
+    },
+    IntersectionObserver: MockIntersectionObserver,
+  };
+
+  vm.runInNewContext(animSrc, {
+    document: mockDoc,
+    window: mockWin,
+    IntersectionObserver: MockIntersectionObserver,
+    Event: class {},
+    URLSearchParams,
+    console,
+    setTimeout: mockWin.setTimeout,
+  });
+
+  // Verify IntersectionObserver registered for both .pra-legal-reveal and footer hider
+  assert.equal(docEl.getAttribute('data-pra-observer'), 'ready');
+  assert.equal(observerInstances.length, 2);
+
+  // Legal section entry & top-exit animation classes
+  const revealObs = observerInstances[0];
+  revealObs.callback([{ target: legalSection, isIntersecting: true, boundingClientRect: { top: 100 } }]);
+  assert.equal(legalSection.classList.contains('is-visible'), true);
+  assert.equal(legalSection.classList.contains('is-exited'), false);
+
+  revealObs.callback([{ target: legalSection, isIntersecting: false, boundingClientRect: { top: -50 } }]);
+  assert.equal(legalSection.classList.contains('is-visible'), false);
+  assert.equal(legalSection.classList.contains('is-exited'), true);
+
+  // Global legal hider visibility toggles automatically when footer enters/exits viewport
+  const hiderEl = createdEls.find((e) => e.id === 'praGlobalLegalHider');
+  assert.ok(hiderEl, 'Expected #praGlobalLegalHider to be mounted on body');
+  assert.equal(hiderEl.classList.contains('is-hider-visible'), true);
+
+  const footerObs = observerInstances[1];
+  footerObs.callback([{ target: footerEl, isIntersecting: true, boundingClientRect: { top: 500 } }]);
+  assert.equal(hiderEl.classList.contains('is-hider-hidden'), true);
+  assert.equal(hiderEl.classList.contains('is-hider-visible'), false);
+
+  footerObs.callback([{ target: footerEl, isIntersecting: false, boundingClientRect: { top: 900 } }]);
+  assert.equal(hiderEl.classList.contains('is-hider-visible'), true);
+
+  // Manual hide button persists dismissal in sessionStorage
+  const shellEl = hiderEl.children[0];
+  const closeBtn = shellEl.children[shellEl.children.length - 1];
+  closeBtn.click();
+  assert.equal(storageMap.get('pra_legal_hider_dismissed'), 'true');
+  assert.equal(hiderEl.classList.contains('is-hider-hidden'), true);
+});
+

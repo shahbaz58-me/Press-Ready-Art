@@ -714,5 +714,183 @@ html[data-pra-client="true"] #detailMessageForm label[for]:hover {
   }
 }
 
+/* ==================== GLOBAL PRIVACY & TERMS HIDER + OBSERVER ANIMATIONS ==================== */
+
+/* Smooth GPU-composited entry/exit animations driven by IntersectionObserver */
+html[data-pra-observer="ready"] .pra-legal-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  will-change: opacity, transform;
+  transition:
+    opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-pra-observer="ready"] .pra-legal-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
+  opacity: 0;
+  transform: translate3d(0, -10px, 0);
+}
+
+/* Persistent floating Privacy Policy & Terms of Service Hider bar */
+#praGlobalLegalHider {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 60;
+  max-width: calc(100vw - 2rem);
+  opacity: 0;
+  transform: translate3d(0, 16px, 0) scale(0.98);
+  pointer-events: none;
+  will-change: opacity, transform;
+  transition:
+    opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#praGlobalLegalHider.is-hider-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  pointer-events: auto;
+}
+
+#praGlobalLegalHider.is-hider-hidden {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0) scale(0.98);
+  pointer-events: none;
+}
+
+#praGlobalLegalHider .pra-hider-shell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.65rem 0.45rem 0.85rem;
+  border-radius: 9999px;
+  background-color: rgba(28, 50, 40, 0.96);
+  border: 1px solid #2d4a3d;
+  color: #f5f3ec;
+  box-shadow: 0 12px 28px -10px rgba(3, 34, 21, 0.42);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+#praGlobalLegalHider .pra-hider-link {
+  color: #f5f3ec;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 0.25rem 0.45rem;
+  border-radius: 9999px;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+
+#praGlobalLegalHider .pra-hider-link:hover,
+#praGlobalLegalHider .pra-hider-link[aria-current="page"] {
+  color: #5ceba9;
+  background-color: rgba(92, 235, 169, 0.12);
+}
+
+#praGlobalLegalHider .pra-hider-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+#praGlobalLegalHider .pra-hider-quick {
+  background-color: rgba(29, 191, 115, 0.18);
+  border: 1px solid rgba(92, 235, 169, 0.35);
+  color: #91FF7B;
+}
+
+#praGlobalLegalHider .pra-hider-quick:hover {
+  background-color: #1DBF73;
+  border-color: #1DBF73;
+  color: #FFFFFF;
+}
+
+#praGlobalLegalHider .pra-hider-close {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #cfe4d8;
+}
+
+#praGlobalLegalHider .pra-hider-close:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+}
+
+#praLegalQuickModal {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#praLegalQuickModal.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#praLegalQuickModal .pra-legal-modal-card {
+  transform: translate3d(0, 12px, 0) scale(0.98);
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#praLegalQuickModal.is-open .pra-legal-modal-card {
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (max-width: 639px) {
+  #praGlobalLegalHider {
+    left: 50%;
+    right: auto;
+    transform: translate3d(-50%, 16px, 0) scale(0.98);
+  }
+  #praGlobalLegalHider.is-hider-visible {
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+  #praGlobalLegalHider.is-hider-hidden {
+    transform: translate3d(-50%, 16px, 0) scale(0.98);
+  }
+  #praGlobalLegalHider .pra-hider-shell {
+    gap: 0.35rem;
+    padding: 0.4rem 0.55rem 0.4rem 0.7rem;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-pra-observer="ready"] .pra-legal-reveal,
+  html[data-pra-observer="ready"] .pra-legal-reveal.is-visible,
+  html[data-pra-observer="ready"] .pra-legal-reveal.is-exited,
+  #praGlobalLegalHider,
+  #praLegalQuickModal,
+  #praLegalQuickModal .pra-legal-modal-card {
+    opacity: 1;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+  #praGlobalLegalHider.is-hider-hidden,
+  #praLegalQuickModal:not(.is-open) {
+    opacity: 0 !important;
+  }
+}
+
+
 
 
