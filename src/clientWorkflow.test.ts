@@ -2195,3 +2195,38 @@ test('global Privacy Policy & Terms of Service hider uses IntersectionObserver a
   assert.equal(hiderEl.classList.contains('is-hider-hidden'), true);
 });
 
+test('homepage SEO metadata, hero conversion copy, four service headings, and hero-showcase-1.png asset resolution are intact', () => {
+  const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
+  const briefHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'brief.html'), 'utf8');
+
+  // Metadata title, description, canonical, OG, Twitter, and hero-showcase-1.png
+  assert.match(indexHtml, /<title>Print-Ready Artwork &amp; Prepress Services \| Press Ready Art<\/title>/);
+  assert.match(
+    indexHtml,
+    /<meta name="description" content="Get manual vector tracing, Pantone and CMYK color separations, apparel print artwork, packaging dielines, and print-ready files prepared to your printer’s specs\." \/>/
+  );
+  assert.match(indexHtml, /<link rel="canonical" href="https:\/\/pressreadyart\.com\/" \/>/);
+  assert.match(indexHtml, /<meta property="og:title" content="Print-Ready Artwork &amp; Prepress Services \| Press Ready Art" \/>/);
+  assert.match(indexHtml, /<meta property="og:image" content="https:\/\/pressreadyart\.com\/assets\/hero-showcase-1\.png" \/>/);
+  assert.match(indexHtml, /<meta name="twitter:title" content="Print-Ready Artwork &amp; Prepress Services \| Press Ready Art" \/>/);
+  assert.match(indexHtml, /<meta name="twitter:image" content="https:\/\/pressreadyart\.com\/assets\/hero-showcase-1\.png" \/>/);
+  assert.doesNotMatch(indexHtml + briefHtml, /hero-showcase\.png/);
+  assert.doesNotMatch(indexHtml, /ais-pre-/);
+  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/hero-showcase-1.png')), true);
+
+  // Hero copy & CTAs
+  assert.match(indexHtml, /MANUAL VECTOR TRACING &amp; PRINT PREPRESS/);
+  assert.match(indexHtml, /<h1[^>]*>\s*Get Print-Ready Artwork That Meets Your Printer’s Specs\s*<\/h1>/);
+  assert.match(indexHtml, /Submit Your Project Brief/);
+  assert.match(indexHtml, /Explore Our Services/);
+
+  // Rewritten Services section & absence of internal strategy / unverified claims
+  assert.match(indexHtml, /Professional Artwork Preparation for Every Print Job/);
+  assert.match(indexHtml, /01 — Manual Vector Tracing &amp; Artwork Cleanup/);
+  assert.match(indexHtml, /02 — Color Separation &amp; Print Prepress/);
+  assert.match(indexHtml, /03 — Apparel Graphics &amp; Seamless Pattern Design/);
+  assert.match(indexHtml, /04 — Packaging Dielines &amp; Print-Ready Artwork/);
+  assert.doesNotMatch(indexHtml, /Positioning Art Press Studio/);
+  assert.doesNotMatch(indexHtml, /embroidery digitizing/i);
+});
+
