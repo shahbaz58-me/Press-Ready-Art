@@ -51,18 +51,22 @@ const DEFAULT_SUPABASE_ORIGIN = new URL(DEFAULT_SUPABASE_URL).origin;
  * Route browser Auth API calls through this site's Cloudflare Pages Function.
  * This avoids cross-origin browser fetch/CORS and ISP/QUIC failures while
  * keeping the Supabase project URL and OAuth authorize redirect unchanged.
- * Only this fixed production project's /auth/v1/* endpoints are proxied.
+ * Only this fixed production project's Auth API and admin-login function are proxied.
  */
-const supabaseAuthFetch: typeof fetch = async (input, init) => {
+const supabaseBrowserFetch: typeof fetch = async (input, init) => {
   const request = new Request(input, init);
   if (typeof window === 'undefined' || SUPABASE_URL !== DEFAULT_SUPABASE_URL) {
     return fetch(request);
   }
 
   const requestUrl = new URL(request.url);
+  const isAuthApiRequest = requestUrl.pathname.startsWith('/auth/v1/');
+  const isAdminLoginFunctionRequest =
+    requestUrl.pathname === '/functions/v1/admin-login';
+
   if (
     requestUrl.origin !== DEFAULT_SUPABASE_ORIGIN ||
-    !requestUrl.pathname.startsWith('/auth/v1/')
+    (!isAuthApiRequest && !isAdminLoginFunctionRequest)
   ) {
     return fetch(request);
   }
@@ -89,7 +93,7 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, 
         : 'pra-client-auth-v2',
   },
   global: {
-    fetch: supabaseAuthFetch,
+    fetch: supabaseBrowserFetch,
   },
 });
 
