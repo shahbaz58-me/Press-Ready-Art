@@ -509,27 +509,39 @@ async function solveAdminProofOfWork(challenge: AdminProofOfWorkChallenge): Prom
     throw new Error('The admin security challenge is invalid or expired. Please try again.');
   }
 
+  // Run a small batch of independent Web Crypto operations concurrently.
+  // The previous one-hash-at-a-time loop could spend too much of the
+  // 120-second challenge window waiting on thousands of serial promises,
+  // especially on slower mobile devices.
   const encoder = new TextEncoder();
   const requiredPrefix = '0'.repeat(challenge.difficulty);
-  let nonce = 0;
+  const batchSize = 128;
+  let firstNonce = 0;
 
   while (Date.now() < expiresAt) {
-    const candidate = nonce.toString(36);
-    const digest = await crypto.subtle.digest(
-      'SHA-256',
-      encoder.encode(`${challenge.challengeId}:${candidate}`)
+    const batch = await Promise.all(
+      Array.from({ length: batchSize }, async (_, offset) => {
+        const candidate = (firstNonce + offset).toString(36);
+        const digest = await crypto.subtle.digest(
+          'SHA-256',
+          encoder.encode(`${challenge.challengeId}:${candidate}`)
+        );
+        return {
+          candidate,
+          valid: toHex(digest).startsWith(requiredPrefix),
+        };
+      })
     );
-    if (toHex(digest).startsWith(requiredPrefix)) {
-      return candidate;
-    }
-    nonce += 1;
 
-    if (nonce % 128 === 0) {
-      await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
-    }
+    // Promise.all preserves input order, so the lowest valid nonce wins.
+    const solution = batch.find((result) => result.valid);
+    if (solution) return solution.candidate;
+
+    firstNonce += batchSize;
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
   }
 
-  throw new Error('Admin security verification timed out. Please try again.');
+  throw new Error('Admin security verification timed out. Please refresh and try again.');
 }
 
 async function getAdminFunctionErrorMessage(error: unknown): Promise<string> {
