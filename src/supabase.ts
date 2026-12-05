@@ -48,10 +48,10 @@ if (!SUPABASE_ANON_KEY) {
 const DEFAULT_SUPABASE_ORIGIN = new URL(DEFAULT_SUPABASE_URL).origin;
 
 /**
- * Route browser Auth API calls through this site's Cloudflare Pages Function.
- * This avoids cross-origin browser fetch/CORS and ISP/QUIC failures while
- * keeping the Supabase project URL and OAuth authorize redirect unchanged.
- * Only this fixed production project's Auth API and admin-login function are proxied.
+ * Route browser Auth, PostgREST, Storage, and the Admin login function through
+ * this site's Cloudflare Pages Function. This keeps normal browser API traffic
+ * on the site's own origin when a network cannot resolve the Supabase hostname.
+ * OAuth's top-level provider redirect still uses the configured Auth domain.
  */
 const supabaseBrowserFetch: typeof fetch = async (input, init) => {
   const request = new Request(input, init);
