@@ -246,6 +246,7 @@ export interface BriefReviewRecord {
 // 3. APPLICATION STATE
 // ============================================================================
 let currentUser: AdminUser | null = null;
+let currentAdminUsername = '';
 let isAuthorizedAdmin = false;
 let allBriefs: AdminBrief[] = [];
 let selectedBriefId: string | null = null;
@@ -271,9 +272,12 @@ const adminAuthControls = document.getElementById('adminAuthControls');
 const viewUnauthenticated = document.getElementById('viewUnauthenticated');
 const viewUnauthorized = document.getElementById('viewUnauthorized');
 const viewDashboard = document.getElementById('viewDashboard');
-const adminLoginBtn = document.getElementById('adminLoginBtn');
-const switchAccountBtn = document.getElementById('switchAccountBtn');
-const unauthEmailSpan = document.getElementById('unauthEmailSpan');
+const adminLoginForm = document.getElementById('adminLoginForm') as HTMLFormElement | null;
+const adminUsernameInput = document.getElementById('adminUsernameInput') as HTMLInputElement | null;
+const adminPasswordInput = document.getElementById('adminPasswordInput') as HTMLInputElement | null;
+const adminLoginBtn = document.getElementById('adminLoginBtn') as HTMLButtonElement | null;
+const adminLoginBtnLabel = document.getElementById('adminLoginBtnLabel');
+const adminLoginError = document.getElementById('adminLoginError');
 
 // KPI elements
 const kpiTotal = document.getElementById('kpiTotal');
@@ -383,11 +387,69 @@ const adminPreviewCloseBtn = document.getElementById('adminPreviewCloseBtn') as 
 // ============================================================================
 // 5. AUTHENTICATION & ACCESS CONTROL
 // ============================================================================
+interface AdminProofOfWorkChallenge {
+  challengeId: string;
+  expiresAt: string;
+  difficulty: number;
+  signature: string;
+}
+
+interface AdminLoginChallengeResponse {
+  mode: 'pow' | 'turnstile';
+  challenge?: AdminProofOfWorkChallenge;
+}
+
+interface AdminLoginResponse {
+  session?: {
+    access_token: string;
+    refresh_token: string;
+  };
+  admin?: {
+    id: string;
+    username: string;
+    role: string;
+  };
+  error?: string;
+}
+
 async function checkAdminStatus(user: AdminUser | null): Promise<boolean> {
-  if (!user || !supabase) return false;
+  if (!user || !supabase) {
+    currentAdminUsername = '';
+    return false;
+  }
   try {
-    return await checkIsAdmin();
+    const allowed = await checkIsAdmin();
+    if (!allowed) {
+      currentAdminUsername = '';
+      return false;
+    }
+
+    const profileRpc = supabase as unknown as {
+      rpc: (name: 'admin_get_my_profile') => Promise<{
+        data:
+          | { id: string; username: string; role: string }
+          | Array<{ id: string; username: string; role: string }>
+          | null;
+        error: unknown;
+      }>;
+    };
+    const { data, error } = await profileRpc.rpc('admin_get_my_profile');
+    const profile = Array.isArray(data) ? data[0] : data;
+    if (
+      error ||
+      !profile ||
+      profile.id !== user.id ||
+      typeof profile.username !== 'string' ||
+      !profile.username.trim()
+    ) {
+      currentAdminUsername = '';
+      return false;
+    }
+
+    currentAdminUsername = profile.username;
+    return true;
   } catch {
+    currentAdminUsername = '';
     return false;
   }
 }
@@ -397,13 +459,10 @@ function renderAuthHeader(user: AdminUser | null, _isAdmin: boolean): void {
   adminAuthControls.innerHTML = '';
 
   if (!user) {
-    const loginBtn = document.createElement('button');
-    loginBtn.type = 'button';
-    loginBtn.className =
-      'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#095d39] hover:bg-[#07472b] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer';
-    loginBtn.innerHTML = '<i class="fa-brands fa-google text-xs"></i><span>Admin Sign In</span>';
-    loginBtn.addEventListener('click', () => void handleGoogleSignIn());
-    adminAuthControls.appendChild(loginBtn);
+    const label = document.createElement('span');
+    label.className = 'text-xs font-medium text-[#719280]';
+    label.textContent = 'Admin sign-in required';
+    adminAuthControls.appendChild(label);
     return;
   }
 
@@ -413,11 +472,11 @@ function renderAuthHeader(user: AdminUser | null, _isAdmin: boolean): void {
   const avatar = document.createElement('span');
   avatar.className =
     'w-7 h-7 rounded-full bg-[#e6f7ee] border border-[#a7dfc0] text-[#095d39] text-xs font-bold flex items-center justify-center shrink-0';
-  avatar.textContent = (user.email?.charAt(0) || 'A').toUpperCase();
+  avatar.textContent = (currentAdminUsername.charAt(0) || 'A').toUpperCase();
 
-  const emailText = document.createElement('span');
-  emailText.className = 'text-xs font-semibold text-[#0f3325] hidden sm:inline max-w-[160px] truncate';
-  emailText.textContent = user.email || 'Admin';
+  const usernameText = document.createElement('span');
+  usernameText.className = 'text-xs font-semibold text-[#0f3325] hidden sm:inline max-w-[160px] truncate';
+  usernameText.textContent = currentAdminUsername || 'Admin';
 
   const signOutBtn = document.createElement('button');
   signOutBtn.type = 'button';
@@ -426,26 +485,163 @@ function renderAuthHeader(user: AdminUser | null, _isAdmin: boolean): void {
   signOutBtn.innerHTML = '<i class="fa-solid fa-arrow-right-from-bracket text-xs"></i><span class="hidden sm:inline">Sign Out</span>';
   signOutBtn.addEventListener('click', () => void handleSignOut());
 
-  wrapper.append(avatar, emailText, signOutBtn);
+  wrapper.append(avatar, usernameText, signOutBtn);
   adminAuthControls.appendChild(wrapper);
 }
 
-async function handleGoogleSignIn(): Promise<void> {
-  if (!supabase) {
-    console.error('Supabase client is not configured (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY).');
+function toHex(buffer: ArrayBuffer): string {
+  return Array.from(new Uint8Array(buffer))
+    .map((value) => value.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function solveAdminProofOfWork(challenge: AdminProofOfWorkChallenge): Promise<string> {
+  const expiresAt = Date.parse(challenge.expiresAt);
+  if (
+    !challenge.challengeId ||
+    !challenge.signature ||
+    !Number.isFinite(expiresAt) ||
+    expiresAt <= Date.now() ||
+    !Number.isInteger(challenge.difficulty) ||
+    challenge.difficulty < 4 ||
+    challenge.difficulty > 6
+  ) {
+    throw new Error('The admin security challenge is invalid or expired. Please try again.');
+  }
+
+  const encoder = new TextEncoder();
+  const requiredPrefix = '0'.repeat(challenge.difficulty);
+  let nonce = 0;
+
+  while (Date.now() < expiresAt) {
+    const candidate = nonce.toString(36);
+    const digest = await crypto.subtle.digest(
+      'SHA-256',
+      encoder.encode(`${challenge.challengeId}:${candidate}`)
+    );
+    if (toHex(digest).startsWith(requiredPrefix)) {
+      return candidate;
+    }
+    nonce += 1;
+
+    if (nonce % 128 === 0) {
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+    }
+  }
+
+  throw new Error('Admin security verification timed out. Please try again.');
+}
+
+async function getAdminFunctionErrorMessage(error: unknown): Promise<string> {
+  if (error && typeof error === 'object' && 'context' in error) {
+    const context = (error as { context?: unknown }).context;
+    if (context instanceof Response) {
+      try {
+        const payload = (await context.clone().json()) as { error?: unknown };
+        if (typeof payload.error === 'string' && payload.error.trim()) {
+          return payload.error;
+        }
+      } catch {
+        // Fall back to the SDK error message below.
+      }
+    }
+  }
+
+  if (error instanceof Error && error.message) return error.message;
+  return 'Admin sign-in failed. Please check your username and password.';
+}
+
+async function handleAdminUsernamePasswordSignIn(): Promise<void> {
+  if (!supabase || !adminUsernameInput || !adminPasswordInput || !adminLoginBtn) {
     return;
   }
+
+  const username = adminUsernameInput.value.trim();
+  const password = adminPasswordInput.value;
+  if (!username || !password) {
+    if (adminLoginError) {
+      adminLoginError.textContent = 'Enter both your admin username and password.';
+      adminLoginError.classList.remove('hidden');
+    }
+    return;
+  }
+
+  adminLoginBtn.disabled = true;
+  if (adminLoginBtnLabel) adminLoginBtnLabel.textContent = 'Preparing secure sign-in…';
+  if (adminLoginError) {
+    adminLoginError.textContent = '';
+    adminLoginError.classList.add('hidden');
+  }
+
   try {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: window.location.href,
-        queryParams: { prompt: 'select_account' },
-      },
+    const { data: challengeResponse, error: challengeError } =
+      await supabase.functions.invoke<AdminLoginChallengeResponse>('admin-login', {
+        body: { action: 'challenge' },
+      });
+
+    if (challengeError) {
+      throw new Error(await getAdminFunctionErrorMessage(challengeError));
+    }
+
+    if (challengeResponse?.mode !== 'pow' || !challengeResponse.challenge) {
+      throw new Error(
+        'The admin security check is unavailable. Please contact the site administrator.'
+      );
+    }
+
+    if (adminLoginBtnLabel) adminLoginBtnLabel.textContent = 'Verifying credentials…';
+    const powNonce = await solveAdminProofOfWork(challengeResponse.challenge);
+
+    const { data: loginResponse, error: loginError } =
+      await supabase.functions.invoke<AdminLoginResponse>('admin-login', {
+        body: {
+          username,
+          password,
+          powChallenge: challengeResponse.challenge,
+          powNonce,
+        },
+      });
+
+    if (loginError) {
+      throw new Error(await getAdminFunctionErrorMessage(loginError));
+    }
+
+    if (
+      !loginResponse?.session?.access_token ||
+      !loginResponse.session.refresh_token ||
+      !loginResponse.admin?.id ||
+      !loginResponse.admin.username
+    ) {
+      throw new Error('The authentication service returned an incomplete admin session.');
+    }
+
+    if (adminLoginBtnLabel) adminLoginBtnLabel.textContent = 'Opening Admin Panel…';
+    const { data: sessionData, error: sessionError } = await supabase.auth.setSession({
+      access_token: loginResponse.session.access_token,
+      refresh_token: loginResponse.session.refresh_token,
     });
-    if (error) throw error;
+
+    if (sessionError) {
+      throw sessionError;
+    }
+
+    if (!sessionData.user || sessionData.user.id !== loginResponse.admin.id) {
+      await supabase.auth.signOut({ scope: 'local' });
+      throw new Error('Admin account verification failed. Please sign in again.');
+    }
+
+    adminUsernameInput.value = loginResponse.admin.username;
+    adminPasswordInput.value = '';
   } catch (error) {
-    console.error('Admin Google sign-in failed:', error);
+    const message = await getAdminFunctionErrorMessage(error);
+    if (adminLoginError) {
+      adminLoginError.textContent = message;
+      adminLoginError.classList.remove('hidden');
+    }
+    adminPasswordInput.value = '';
+  } finally {
+    adminLoginBtn.disabled = false;
+    if (adminLoginBtnLabel) adminLoginBtnLabel.textContent = 'Sign In to Admin Panel';
   }
 }
 
@@ -779,9 +975,6 @@ async function applyAdminAuthState(rawUser: SupabaseUser | null): Promise<void> 
     viewUnauthenticated?.classList.add('hidden');
     viewUnauthorized?.classList.remove('hidden');
     viewDashboard?.classList.add('hidden');
-    if (unauthEmailSpan) {
-      unauthEmailSpan.textContent = user.email || 'Unknown';
-    }
     if (briefsUnsub) {
       briefsUnsub();
       briefsUnsub = null;
@@ -812,8 +1005,10 @@ if (supabase) {
   void applyAdminAuthState(null);
 }
 
-adminLoginBtn?.addEventListener('click', () => void handleGoogleSignIn());
-switchAccountBtn?.addEventListener('click', () => void handleGoogleSignIn());
+adminLoginForm?.addEventListener('submit', (event) => {
+  event.preventDefault();
+  void handleAdminUsernamePasswordSignIn();
+});
 
 // ============================================================================
 // 6. SUPABASE REAL-TIME BRIEF SYNCHRONIZATION

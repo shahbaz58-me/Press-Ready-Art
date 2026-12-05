@@ -82,7 +82,11 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, 
     detectSessionInUrl: true,
     flowType: 'pkce',
     // Keep the verifier and session stable across the external OAuth round-trip.
-    storageKey: 'pra-client-auth-v2',
+    // Keep administrator credentials/session isolated from the client portal session.
+    storageKey:
+      typeof window !== 'undefined' && /\/admin(?:\.html)?\/?$/i.test(window.location.pathname)
+        ? 'pra-admin-auth-v1'
+        : 'pra-client-auth-v2',
   },
   global: {
     fetch: supabaseAuthFetch,

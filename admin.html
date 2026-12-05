@@ -91,19 +91,50 @@
 
     <!-- Auth Guard View 1: Not Signed In -->
     <div id="viewUnauthenticated" class="hidden flex-1 flex items-center justify-center py-12">
-      <div class="max-w-md w-full bg-white rounded-2xl border border-[#d4e6dc] shadow-sm p-8 text-center">
+      <div class="max-w-md w-full bg-white rounded-2xl border border-[#d4e6dc] shadow-sm p-6 sm:p-8 text-center">
         <div class="w-14 h-14 rounded-2xl bg-[#e6f7ee] text-[#17b978] flex items-center justify-center mx-auto mb-5 text-2xl">
           <i class="fa-solid fa-lock" aria-hidden="true"></i>
         </div>
         <h1 class="text-xl font-bold text-[#0f3325] mb-2">Studio Admin Access</h1>
         <p class="text-xs sm:text-sm text-[#567365] mb-6 leading-relaxed">
-          Sign in with the authorized studio administrator Google account to review submitted client briefs, manage production orders, verify payments, and upload print-ready files.
+          Sign in with your studio admin username and password to manage client briefs, production orders, payments, and deliveries.
         </p>
-        <button id="adminLoginBtn" type="button" class="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl bg-[#095d39] hover:bg-[#07472b] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer">
-          <i class="fa-brands fa-google text-sm" aria-hidden="true"></i>
-          <span>Sign In with Admin Account</span>
-        </button>
-        <p class="text-[11px] text-[#719280] mt-4">Authorized email: <code class="font-mono text-[#095d39]">txrespect6@gmail.com</code></p>
+        <form id="adminLoginForm" class="space-y-4 text-left" autocomplete="on">
+          <div>
+            <label for="adminUsernameInput" class="block text-xs font-semibold text-[#315c49] mb-1.5">Admin username</label>
+            <input
+              id="adminUsernameInput"
+              name="username"
+              type="text"
+              inputmode="text"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              maxlength="64"
+              required
+              placeholder="pressadmin"
+              class="w-full px-4 py-3 rounded-xl bg-[#f7fbf9] border border-[#cde3d7] focus:border-[#17b978] focus:outline-none focus:ring-2 focus:ring-[#17b978]/15 text-sm text-[#0f3325]"
+            />
+          </div>
+          <div>
+            <label for="adminPasswordInput" class="block text-xs font-semibold text-[#315c49] mb-1.5">Password</label>
+            <input
+              id="adminPasswordInput"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              placeholder="Enter admin password"
+              class="w-full px-4 py-3 rounded-xl bg-[#f7fbf9] border border-[#cde3d7] focus:border-[#17b978] focus:outline-none focus:ring-2 focus:ring-[#17b978]/15 text-sm text-[#0f3325]"
+            />
+          </div>
+          <p id="adminLoginError" class="hidden rounded-xl border border-[#fecaca] bg-[#fff5f5] px-3 py-2.5 text-xs leading-relaxed text-[#991b1b]" role="alert" aria-live="polite"></p>
+          <button id="adminLoginBtn" type="submit" class="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl bg-[#095d39] hover:bg-[#07472b] disabled:opacity-60 disabled:cursor-wait text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer">
+            <i class="fa-solid fa-shield-halved text-sm" aria-hidden="true"></i>
+            <span id="adminLoginBtnLabel">Sign In to Admin Panel</span>
+          </button>
+        </form>
+        <p class="text-[11px] text-[#719280] mt-4">Authorized studio administrator access only.</p>
       </div>
     </div>
 
@@ -114,21 +145,12 @@
           <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
         </div>
         <h1 class="text-xl font-bold text-[#991b1b] mb-2">Access Restricted</h1>
-        <p class="text-xs sm:text-sm text-[#567365] mb-4 leading-relaxed">
-          You are signed in as <strong id="unauthEmailSpan" class="text-[#0f3325]">account</strong>, which is not registered as a studio administrator.
+        <p class="text-xs sm:text-sm text-[#567365] mb-6 leading-relaxed">
+          This account does not have active Studio Admin access. Sign in with the assigned admin username and password.
         </p>
-        <div class="p-3 bg-[#fef2f2] border border-[#fca5a5] rounded-xl text-xs text-[#991b1b] mb-6">
-          This dashboard requires the verified admin email: <code class="font-mono font-semibold">txrespect6@gmail.com</code>
-        </div>
-        <div class="flex flex-col sm:flex-row items-center gap-3">
-          <button id="switchAccountBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#095d39] hover:bg-[#07472b] text-white text-xs font-semibold transition-colors cursor-pointer">
-            <i class="fa-solid fa-arrows-rotate text-xs" aria-hidden="true"></i>
-            <span>Switch Account</span>
-          </button>
-          <a href="brief.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#f4fbf7] border border-[#d4e6dc] text-xs font-semibold text-[#0f3325] transition-colors">
-            <span>Client Order List</span>
-          </a>
-        </div>
+        <a href="brief.html" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#f4fbf7] border border-[#d4e6dc] text-xs font-semibold text-[#0f3325] transition-colors">
+          <span>Client Order List</span>
+        </a>
       </div>
     </div>
 
