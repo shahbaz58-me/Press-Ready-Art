@@ -61,12 +61,17 @@ const supabaseBrowserFetch: typeof fetch = async (input, init) => {
 
   const requestUrl = new URL(request.url);
   const isAuthApiRequest = requestUrl.pathname.startsWith('/auth/v1/');
+  const isDatabaseApiRequest = requestUrl.pathname.startsWith('/rest/v1/');
+  const isStorageApiRequest = requestUrl.pathname.startsWith('/storage/v1/');
   const isAdminLoginFunctionRequest =
     requestUrl.pathname === '/functions/v1/admin-login';
 
   if (
     requestUrl.origin !== DEFAULT_SUPABASE_ORIGIN ||
-    (!isAuthApiRequest && !isAdminLoginFunctionRequest)
+    (!isAuthApiRequest &&
+      !isDatabaseApiRequest &&
+      !isStorageApiRequest &&
+      !isAdminLoginFunctionRequest)
   ) {
     return fetch(request);
   }
