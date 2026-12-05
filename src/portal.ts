@@ -659,6 +659,9 @@ export async function triggerLinkedInSignIn(): Promise<PortalUser | null> {
     const { error } = await client.auth.signInWithOAuth({
       provider: 'linkedin_oidc',
       options: {
+        // Request LinkedIn's current OpenID Connect permissions explicitly.
+        // This avoids relying on provider defaults that may not match the app's OIDC product.
+        scopes: 'openid profile email',
         redirectTo: `${window.location.origin}/brief.html`,
       },
     });
