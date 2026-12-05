@@ -8,10 +8,17 @@ export async function onRequest({ request }) {
   // This route is deliberately limited to this project's Auth API and
   // the one server-side username/password admin-login function.
   const isAuthApiRequest = upstreamPath.startsWith('/auth/v1/');
+  const isDatabaseApiRequest = upstreamPath.startsWith('/rest/v1/');
+  const isStorageApiRequest = upstreamPath.startsWith('/storage/v1/');
   const isAdminLoginFunctionRequest =
     upstreamPath === '/functions/v1/admin-login';
 
-  if (!isAuthApiRequest && !isAdminLoginFunctionRequest) {
+  if (
+    !isAuthApiRequest &&
+    !isDatabaseApiRequest &&
+    !isStorageApiRequest &&
+    !isAdminLoginFunctionRequest
+  ) {
     return new Response('Not found', { status: 404 });
   }
 
