@@ -45,15 +45,47 @@ if (!SUPABASE_ANON_KEY) {
   );
 }
 
+const DEFAULT_SUPABASE_ORIGIN = new URL(DEFAULT_SUPABASE_URL).origin;
+
+/**
+ * Route browser Auth API calls through this site's Cloudflare Pages Function.
+ * This avoids cross-origin browser fetch/CORS and ISP/QUIC failures while
+ * keeping the Supabase project URL and OAuth authorize redirect unchanged.
+ * Only this fixed production project's /auth/v1/* endpoints are proxied.
+ */
+const supabaseAuthFetch: typeof fetch = async (input, init) => {
+  const request = new Request(input, init);
+  if (typeof window === 'undefined' || SUPABASE_URL !== DEFAULT_SUPABASE_URL) {
+    return fetch(request);
+  }
+
+  const requestUrl = new URL(request.url);
+  if (
+    requestUrl.origin !== DEFAULT_SUPABASE_ORIGIN ||
+    !requestUrl.pathname.startsWith('/auth/v1/')
+  ) {
+    return fetch(request);
+  }
+
+  const proxyUrl = new URL(
+    `/_supabase${requestUrl.pathname}${requestUrl.search}`,
+    window.location.origin
+  );
+  const proxyRequest = new Request(proxyUrl, request.clone() as unknown as RequestInit);
+  return fetch(proxyRequest);
+};
+
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: true,
     flowType: 'pkce',
-    // Keep Client Panel auth storage separate from the Admin Panel session.
-    // The versioned key also prevents reuse of an invalid legacy browser session.
+    // Keep the verifier and session stable across the external OAuth round-trip.
     storageKey: 'pra-client-auth-v2',
+  },
+  global: {
+    fetch: supabaseAuthFetch,
   },
 });
 
