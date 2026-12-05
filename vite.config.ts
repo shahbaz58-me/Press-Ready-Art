@@ -12,6 +12,7 @@ export default defineConfig(() => {
         input: {
           main: path.resolve(__dirname, 'index.html'),
           brief: path.resolve(__dirname, 'brief.html'),
+          admin: path.resolve(__dirname, 'admin.html'),
           privacy: path.resolve(__dirname, 'privacy.html'),
           privacyPolicy: path.resolve(__dirname, 'privacy-policy.html'),
           termsOfService: path.resolve(__dirname, 'terms-of-service.html'),
