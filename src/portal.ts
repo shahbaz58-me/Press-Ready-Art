@@ -547,6 +547,113 @@ export interface OtpDiagnosticEntry {
   responseMessage: string | null;
 }
 
+const CLIENT_OAUTH_FLOW_LOCK_KEY = 'pra-client-oauth-flow-lock-v1';
+const CLIENT_OAUTH_FLOW_OWNER_KEY = 'pra-client-oauth-flow-owner-v1';
+const CLIENT_OAUTH_FLOW_LOCK_TTL_MS = 5 * 60 * 1000;
+
+type ClientOAuthFlowLock = { owner?: unknown; expiresAt?: unknown };
+let currentOAuthFlowOwner: string | null = null;
+let isStartingOAuthSignIn = false;
+
+function clearClientOAuthFlowLockAfterCallback(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const callbackUrl = new URL(window.location.href);
+    const hashParams = new URLSearchParams(callbackUrl.hash.replace(/^#/, ''));
+    const isOAuthCallback =
+      callbackUrl.searchParams.has('code') ||
+      callbackUrl.searchParams.has('error') ||
+      callbackUrl.searchParams.has('error_code') ||
+      hashParams.has('code') ||
+      hashParams.has('error') ||
+      hashParams.has('error_code');
+    if (!isOAuthCallback) return;
+
+    const owner = window.sessionStorage.getItem(CLIENT_OAUTH_FLOW_OWNER_KEY);
+    if (owner) {
+      const rawLock = window.localStorage.getItem(CLIENT_OAUTH_FLOW_LOCK_KEY);
+      if (rawLock) {
+        const lock = JSON.parse(rawLock) as ClientOAuthFlowLock;
+        if (lock.owner === owner) {
+          window.localStorage.removeItem(CLIENT_OAUTH_FLOW_LOCK_KEY);
+        }
+      }
+      window.sessionStorage.removeItem(CLIENT_OAUTH_FLOW_OWNER_KEY);
+    }
+  } catch {
+    // Storage may be unavailable in privacy-restricted browser contexts.
+  }
+}
+
+function beginClientOAuthFlow(): boolean {
+  if (isStartingOAuthSignIn) return false;
+  const owner = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+
+  if (typeof window !== 'undefined') {
+    try {
+      const rawLock = window.localStorage.getItem(CLIENT_OAUTH_FLOW_LOCK_KEY);
+      if (rawLock) {
+        let existing: ClientOAuthFlowLock | null = null;
+        try {
+          existing = JSON.parse(rawLock) as ClientOAuthFlowLock;
+        } catch {
+          existing = null;
+        }
+        const expiresAt = Number(existing?.expiresAt);
+        if (Number.isFinite(expiresAt) && expiresAt > Date.now()) {
+          return false;
+        }
+        window.localStorage.removeItem(CLIENT_OAUTH_FLOW_LOCK_KEY);
+      }
+
+      window.localStorage.setItem(
+        CLIENT_OAUTH_FLOW_LOCK_KEY,
+        JSON.stringify({ owner, expiresAt: Date.now() + CLIENT_OAUTH_FLOW_LOCK_TTL_MS })
+      );
+      const storedLock = JSON.parse(
+        window.localStorage.getItem(CLIENT_OAUTH_FLOW_LOCK_KEY) || '{}'
+      ) as ClientOAuthFlowLock;
+      if (storedLock.owner !== owner) return false;
+
+      try {
+        window.sessionStorage.setItem(CLIENT_OAUTH_FLOW_OWNER_KEY, owner);
+      } catch {
+        // Keep the cross-tab lock when localStorage works, even if sessionStorage is blocked.
+      }
+    } catch {
+      // Fall back to the in-page guard when browser storage is unavailable.
+    }
+  }
+
+  currentOAuthFlowOwner = owner;
+  isStartingOAuthSignIn = true;
+  return true;
+}
+
+function releaseClientOAuthFlow(): void {
+  const owner = currentOAuthFlowOwner;
+  if (typeof window !== 'undefined' && owner) {
+    try {
+      const rawLock = window.localStorage.getItem(CLIENT_OAUTH_FLOW_LOCK_KEY);
+      if (rawLock) {
+        const lock = JSON.parse(rawLock) as ClientOAuthFlowLock;
+        if (lock.owner === owner) {
+          window.localStorage.removeItem(CLIENT_OAUTH_FLOW_LOCK_KEY);
+        }
+      }
+      if (window.sessionStorage.getItem(CLIENT_OAUTH_FLOW_OWNER_KEY) === owner) {
+        window.sessionStorage.removeItem(CLIENT_OAUTH_FLOW_OWNER_KEY);
+      }
+    } catch {
+      // Storage cleanup is best-effort; the lock expires automatically.
+    }
+  }
+  currentOAuthFlowOwner = null;
+  isStartingOAuthSignIn = false;
+}
+
+clearClientOAuthFlowLockAfterCallback();
+
 let lastAuthNotice: string | null = null;
 let pendingOAuthCallbackError: string | null =
   typeof window !== 'undefined'
@@ -576,7 +683,6 @@ if (pendingOAuthCallbackError) {
   lastAuthNotice = pendingOAuthCallbackError;
 }
 let portalOAuthNoticeRenderer: (() => void) | null = null;
-let isStartingOAuthSignIn = false;
 let lastAuthDiagnostics: AuthActionDiagnostics | null = null;
 let otpSendRequestCount = 0;
 let otpVerifyRequestCount = 0;
@@ -671,8 +777,13 @@ function recordAuthDiagnostics(
 }
 
 export async function triggerGoogleSignIn(): Promise<PortalUser | null> {
-  if (isStartingOAuthSignIn) return currentUser;
-  isStartingOAuthSignIn = true;
+  if (!beginClientOAuthFlow()) {
+    lastAuthNotice = 'A Google sign-in is already in progress in this browser. Finish that attempt or return to this tab before starting another.';
+    pendingOAuthCallbackError = lastAuthNotice;
+    portalOAuthNoticeRenderer?.();
+    return null;
+  }
+  let navigationStarted = false;
   lastAuthNotice = null;
   pendingOAuthCallbackError = null;
   lastAuthDiagnostics = null;
@@ -698,6 +809,7 @@ export async function triggerGoogleSignIn(): Promise<PortalUser | null> {
       window.location.hostname
     );
     window.location.assign(authorizationUrl);
+    navigationStarted = true;
     return currentUser;
   } catch (err) {
     const diagnostics = recordAuthDiagnostics('oauth', err);
@@ -707,13 +819,20 @@ export async function triggerGoogleSignIn(): Promise<PortalUser | null> {
     portalOAuthNoticeRenderer?.();
     return null;
   } finally {
-    isStartingOAuthSignIn = false;
+    // Keep the lock while the browser is at Google so another tab/click cannot
+    // overwrite this PKCE verifier. The callback releases it on the return trip.
+    if (!navigationStarted) releaseClientOAuthFlow();
   }
 }
 
 export async function triggerLinkedInSignIn(): Promise<PortalUser | null> {
-  if (isStartingOAuthSignIn) return currentUser;
-  isStartingOAuthSignIn = true;
+  if (!beginClientOAuthFlow()) {
+    lastAuthNotice = 'A social sign-in is already in progress in this browser. Finish that attempt before starting another.';
+    pendingOAuthCallbackError = lastAuthNotice;
+    portalOAuthNoticeRenderer?.();
+    return null;
+  }
+  let navigationStarted = false;
   lastAuthNotice = null;
   pendingOAuthCallbackError = null;
   lastAuthDiagnostics = null;
@@ -738,6 +857,7 @@ export async function triggerLinkedInSignIn(): Promise<PortalUser | null> {
       window.location.hostname
     );
     window.location.assign(authorizationUrl);
+    navigationStarted = true;
     return currentUser;
   } catch (err) {
     const diagnostics = recordAuthDiagnostics('oauth', err);
@@ -747,7 +867,9 @@ export async function triggerLinkedInSignIn(): Promise<PortalUser | null> {
     portalOAuthNoticeRenderer?.();
     return null;
   } finally {
-    isStartingOAuthSignIn = false;
+    // All OAuth providers share one PKCE verifier in this client instance.
+    // Keep the lock while navigating and release it only on callback or failure.
+    if (!navigationStarted) releaseClientOAuthFlow();
   }
 }
 
