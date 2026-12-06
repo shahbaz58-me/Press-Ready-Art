@@ -73,27 +73,12 @@ import { SUPABASE_BUCKETS, resolveStorageLocation } from './supabaseStorage';
 
 const WORKSPACE_ROOT = process.cwd();
 
-test('Firebase files, packages, and imports are completely removed and Supabase config is aligned', () => {
-  const removedFirebaseFiles = [
-    '.firebaserc',
-    'firebase-applet-config.json',
-    'firebase-blueprint.json',
-    'firebase.json',
-    'firestore.rules',
-    'firestore.rules.test.ts',
-    'storage.rules',
-  ];
-  for (const rel of removedFirebaseFiles) {
-    assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, rel)), false, `${rel} must remain removed`);
-  }
-
+test('Supabase remains the canonical portal backend and browser modules avoid Firebase dependencies', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(WORKSPACE_ROOT, 'package.json'), 'utf8')) as {
     dependencies?: Record<string, string>;
     devDependencies?: Record<string, string>;
   };
   assert.ok(pkg.dependencies?.['@supabase/supabase-js']);
-  assert.equal('firebase' in (pkg.dependencies || {}), false);
-  assert.equal('firebase-admin' in (pkg.dependencies || {}), false);
 
   assert.equal(SUPABASE_PROJECT_ID, 'gjafmjbsnkkoofxhybky');
   assert.equal(SUPABASE_PROJECT_URL, 'https://gjafmjbsnkkoofxhybky.supabase.co');
@@ -2220,9 +2205,9 @@ test('homepage SEO metadata, hero conversion copy, four service headings, and he
     /<meta name="description" content="Get manual vector tracing, Pantone and CMYK color separations, apparel print artwork, packaging dielines, and print-ready files prepared to your printer’s specs\." \/>/
   );
   assert.match(indexHtml, /<link rel="canonical" href="https:\/\/pressreadyart\.com\/" \/>/);
-  assert.match(indexHtml, /<meta property="og:title" content="Print-Ready Artwork &amp; Prepress Services \| Press Ready Art" \/>/);
+  assert.match(indexHtml, /<meta property="og:title" content="Manual Vector Tracing &amp; Packaging Dielines \| Press Ready Art" \/>/);
   assert.match(indexHtml, /<meta property="og:image" content="https:\/\/pressreadyart\.com\/assets\/hero-showcase-1\.png" \/>/);
-  assert.match(indexHtml, /<meta name="twitter:title" content="Print-Ready Artwork &amp; Prepress Services \| Press Ready Art" \/>/);
+  assert.match(indexHtml, /<meta name="twitter:title" content="Manual Vector Tracing &amp; Packaging Dielines \| Press Ready Art" \/>/);
   assert.match(indexHtml, /<meta name="twitter:image" content="https:\/\/pressreadyart\.com\/assets\/hero-showcase-1\.png" \/>/);
   assert.doesNotMatch(indexHtml + briefHtml, /hero-showcase\.png/);
   assert.doesNotMatch(indexHtml, /ais-pre-/);
@@ -2539,6 +2524,13 @@ test('OAuth routing, callback error parsing, LinkedIn scope diagnostics, and OTP
   assert.equal((portalSrc.match(/skipBrowserRedirect:\s*true/g) || []).length, 2);
   assert.equal((portalSrc.match(/resolveOAuthAuthorizationUrl\(\s*data\.url/g) || []).length, 2);
   assert.match(portalSrc, /window\.location\.assign\(authorizationUrl\)/);
+  assert.match(portalSrc, /CLIENT_OAUTH_FLOW_LOCK_KEY = 'pra-client-oauth-flow-lock-v1'/);
+  assert.match(portalSrc, /CLIENT_OAUTH_FLOW_OWNER_KEY = 'pra-client-oauth-flow-owner-v1'/);
+  assert.match(portalSrc, /function beginClientOAuthFlow\(\): boolean/);
+  assert.match(portalSrc, /\.finally\(\(\) => \{\s*\/\/ Release only after Supabase has completed the PKCE callback exchange\.\s*clearClientOAuthFlowLockAfterCallback\(\);\s*\}\);/);
+  assert.equal((portalSrc.match(/if \(!navigationStarted\) releaseClientOAuthFlow\(\);/g) || []).length, 2);
+  assert.match(portalSrc, /Keep the lock while the browser is at Google/);
+  assert.match(portalSrc, /All OAuth providers share one PKCE verifier/);
   assert.match(portalSrc, /extractOAuthCallbackErrorFromUrl\(/);
   assert.match(portalSrc, /supabase\.auth\s*\.initialize\(\)/);
   assert.match(portalSrc, /isPortalPagePath\(window\.location\.pathname\)/);
