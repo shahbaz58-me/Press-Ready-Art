@@ -2456,7 +2456,7 @@ test('Cloudflare Pages _supabase proxy function forwards PKCE token requests, st
 
 test('Cloudflare OAuth authorize proxy preserves upstream provider redirects for browser navigation', async () => {
   const fnPath = path.join(WORKSPACE_ROOT, 'functions/_supabase/[[path]].js');
-  const fnSrc = fs.readFileSync(fnPath, 'utf8').replace(/^export\\s+/gm, '');
+  const fnSrc = fs.readFileSync(fnPath, 'utf8').replace(/^export\s+/gm, '');
   const providerLocation = 'https://accounts.google.com/o/oauth2/v2/auth?client_id=test-client';
 
   const sandbox: Record<string, unknown> = {
