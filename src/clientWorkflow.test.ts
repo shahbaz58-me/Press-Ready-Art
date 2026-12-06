@@ -50,6 +50,7 @@ import {
   validateClientUploadFile,
 } from './clientWorkflow';
 import {
+  resolveOAuthAuthorizationUrl,
   resolveProxiedSupabaseUrl,
   resolveSupabaseClientStorageKey,
   shouldUseSameOriginSupabaseProxy,
@@ -2282,6 +2283,26 @@ test('supabaseBrowserFetch safely proxies PKCE POST requests on Cloudflare Pages
     null
   );
 
+  // OAuth navigation uses the same-origin Cloudflare proxy in production.
+  const googleAuthUrl =
+    'https://gjafmjbsnkkoofxhybky.supabase.co/auth/v1/authorize?provider=google&redirect_to=https%3A%2F%2Fpressreadyart.com%2Fbrief.html';
+  assert.equal(
+    resolveOAuthAuthorizationUrl(
+      googleAuthUrl,
+      'https://pressreadyart.com',
+      'pressreadyart.com'
+    ),
+    'https://pressreadyart.com/_supabase/auth/v1/authorize?provider=google&redirect_to=https%3A%2F%2Fpressreadyart.com%2Fbrief.html'
+  );
+  assert.equal(
+    resolveOAuthAuthorizationUrl(
+      googleAuthUrl,
+      'http://localhost:3000',
+      'localhost'
+    ),
+    googleAuthUrl
+  );
+
   const originalWindow = (globalThis as Record<string, unknown>).window;
   const originalFetch = globalThis.fetch;
   const capturedCalls: Array<{ input: unknown; init?: RequestInit }> = [];
@@ -2433,6 +2454,40 @@ test('Cloudflare Pages _supabase proxy function forwards PKCE token requests, st
   assert.equal(forwardedRequests[1].body, null);
 });
 
+test('Cloudflare OAuth authorize proxy preserves upstream provider redirects for browser navigation', async () => {
+  const fnPath = path.join(WORKSPACE_ROOT, 'functions/_supabase/[[path]].js');
+  const fnSrc = fs.readFileSync(fnPath, 'utf8').replace(/^export\s+/gm, '');
+  const providerLocation = 'https://accounts.google.com/o/oauth2/v2/auth?client_id=test-client';
+
+  const sandbox: Record<string, unknown> = {
+    URL,
+    Headers,
+    Request,
+    Response,
+    Set,
+    fetch: async (req: Request) => {
+      assert.equal(
+        req.url,
+        'https://gjafmjbsnkkoofxhybky.supabase.co/auth/v1/authorize?provider=google'
+      );
+      return new Response(null, {
+        status: 302,
+        headers: { Location: providerLocation },
+      });
+    },
+  };
+  vm.runInNewContext(fnSrc, sandbox);
+  const onRequest = sandbox.onRequest as (ctx: { request: Request }) => Promise<Response>;
+  const response = await onRequest({
+    request: new Request(
+      'https://pressreadyart.com/_supabase/auth/v1/authorize?provider=google'
+    ),
+  });
+
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get('Location'), providerLocation);
+});
+
 test('OAuth routing, callback error parsing, LinkedIn scope diagnostics, and OTP protection invariants hold', () => {
   assert.equal(isPortalPagePath('/brief'), true);
   assert.equal(isPortalPagePath('/brief/'), true);
@@ -2481,6 +2536,9 @@ test('OAuth routing, callback error parsing, LinkedIn scope diagnostics, and OTP
   assert.match(portalSrc, /provider:\s*'google'/);
   assert.match(portalSrc, /prompt:\s*'select_account'/);
   assert.match(portalSrc, /provider:\s*'linkedin_oidc'/);
+  assert.equal((portalSrc.match(/skipBrowserRedirect:\s*true/g) || []).length, 2);
+  assert.equal((portalSrc.match(/resolveOAuthAuthorizationUrl\(\s*data\.url/g) || []).length, 2);
+  assert.match(portalSrc, /window\.location\.assign\(authorizationUrl\)/);
   assert.match(portalSrc, /extractOAuthCallbackErrorFromUrl\(/);
   assert.match(portalSrc, /supabase\.auth\s*\.initialize\(\)/);
   assert.match(portalSrc, /isPortalPagePath\(window\.location\.pathname\)/);

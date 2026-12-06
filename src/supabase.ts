@@ -47,6 +47,23 @@ if (!SUPABASE_ANON_KEY) {
 
 const DEFAULT_SUPABASE_ORIGIN = new URL(DEFAULT_SUPABASE_URL).origin;
 
+/**
+ * Build the browser navigation URL for a Supabase OAuth authorization request.
+ * On the production Cloudflare Pages site this uses the existing same-origin
+ * proxy, so the browser does not need to establish an HTTP/3 connection to the
+ * Supabase project host. On local/dev hosts it keeps the SDK's original URL.
+ */
+export function resolveOAuthAuthorizationUrl(
+  rawUrl: string,
+  currentOrigin: string,
+  currentHostname: string
+): string {
+  return (
+    resolveProxiedSupabaseUrl(rawUrl, currentOrigin, currentHostname) ??
+    rawUrl
+  );
+}
+
 export function shouldUseSameOriginSupabaseProxy(hostname: string): boolean {
   const normalizedHost = String(hostname || '').trim().toLowerCase();
   return (

@@ -1,5 +1,5 @@
 import type { User as SupabaseUser } from '@supabase/supabase-js';
-import { supabase, requireSupabase, getSupabaseProjectHost } from './supabase';
+import { supabase, requireSupabase, getSupabaseProjectHost, resolveOAuthAuthorizationUrl } from './supabase';
 import type { Json, Tables } from './supabase.types';
 import {
   SUPABASE_BUCKETS,
@@ -683,12 +683,21 @@ export async function triggerGoogleSignIn(): Promise<PortalUser | null> {
       options: {
         redirectTo: getOAuthRedirectUrl(window.location.origin),
         queryParams: { prompt: 'select_account' },
+        // Create and persist the PKCE verifier, but let this app navigate via
+        // its same-origin Cloudflare proxy instead of the Supabase host.
+        skipBrowserRedirect: true,
       },
     });
     if (error) throw error;
     if (!data?.url) {
       throw new Error('Google sign-in URL could not be created.');
     }
+    const authorizationUrl = resolveOAuthAuthorizationUrl(
+      data.url,
+      window.location.origin,
+      window.location.hostname
+    );
+    window.location.assign(authorizationUrl);
     return currentUser;
   } catch (err) {
     const diagnostics = recordAuthDiagnostics('oauth', err);
@@ -714,12 +723,21 @@ export async function triggerLinkedInSignIn(): Promise<PortalUser | null> {
       provider: 'linkedin_oidc',
       options: {
         redirectTo: getOAuthRedirectUrl(window.location.origin),
+        // Create and persist the PKCE verifier, but let this app navigate via
+        // its same-origin Cloudflare proxy instead of the Supabase host.
+        skipBrowserRedirect: true,
       },
     });
     if (error) throw error;
     if (!data?.url) {
       throw new Error('LinkedIn sign-in URL could not be created.');
     }
+    const authorizationUrl = resolveOAuthAuthorizationUrl(
+      data.url,
+      window.location.origin,
+      window.location.hostname
+    );
+    window.location.assign(authorizationUrl);
     return currentUser;
   } catch (err) {
     const diagnostics = recordAuthDiagnostics('oauth', err);
