@@ -98,7 +98,7 @@ incomingMessageSound.bindAutoplayUnlock();
 type Unsubscribe = () => void;
 let isPageUnloading = false;
 let hasPageBeenHidden = false;
-let oauthNavigationWatchdog: ReturnType<typeof setTimeout> | null = null;
+let oauthNavigationWatchdog: number | null = null;
 if (typeof window !== 'undefined') {
   window.addEventListener('beforeunload', () => {
     isPageUnloading = true;
