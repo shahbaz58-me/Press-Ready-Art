@@ -652,8 +652,6 @@ function releaseClientOAuthFlow(): void {
   isStartingOAuthSignIn = false;
 }
 
-clearClientOAuthFlowLockAfterCallback();
-
 let lastAuthNotice: string | null = null;
 let pendingOAuthCallbackError: string | null =
   typeof window !== 'undefined'
@@ -2400,6 +2398,10 @@ if (supabase) {
     })
     .catch((err) => {
       console.warn('Supabase auth initialization check failed:', err);
+    })
+    .finally(() => {
+      // Release only after Supabase has completed the PKCE callback exchange.
+      clearClientOAuthFlowLockAfterCallback();
     });
 } else {
   authReady = true;
