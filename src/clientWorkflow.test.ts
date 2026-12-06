@@ -2539,6 +2539,13 @@ test('OAuth routing, callback error parsing, LinkedIn scope diagnostics, and OTP
   assert.equal((portalSrc.match(/skipBrowserRedirect:\s*true/g) || []).length, 2);
   assert.equal((portalSrc.match(/resolveOAuthAuthorizationUrl\(\s*data\.url/g) || []).length, 2);
   assert.match(portalSrc, /window\.location\.assign\(authorizationUrl\)/);
+  assert.match(portalSrc, /CLIENT_OAUTH_FLOW_LOCK_KEY = 'pra-client-oauth-flow-lock-v1'/);
+  assert.match(portalSrc, /CLIENT_OAUTH_FLOW_OWNER_KEY = 'pra-client-oauth-flow-owner-v1'/);
+  assert.match(portalSrc, /function beginClientOAuthFlow\(\): boolean/);
+  assert.match(portalSrc, /clearClientOAuthFlowLockAfterCallback\(\);/);
+  assert.equal((portalSrc.match(/if \(!navigationStarted\) releaseClientOAuthFlow\(\);/g) || []).length, 2);
+  assert.match(portalSrc, /Keep the lock while the browser is at Google/);
+  assert.match(portalSrc, /All OAuth providers share one PKCE verifier/);
   assert.match(portalSrc, /extractOAuthCallbackErrorFromUrl\(/);
   assert.match(portalSrc, /supabase\.auth\s*\.initialize\(\)/);
   assert.match(portalSrc, /isPortalPagePath\(window\.location\.pathname\)/);
