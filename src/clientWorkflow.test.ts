@@ -2528,6 +2528,10 @@ test('OAuth routing, callback error parsing, LinkedIn scope diagnostics, and OTP
   assert.match(portalSrc, /CLIENT_OAUTH_FLOW_OWNER_KEY = 'pra-client-oauth-flow-owner-v1'/);
   assert.match(portalSrc, /function beginClientOAuthFlow\(\): boolean/);
   assert.match(portalSrc, /\.finally\(\(\) => \{\s*\/\/ Release only after Supabase has completed the PKCE callback exchange\.\s*clearClientOAuthFlowLockAfterCallback\(\);\s*\}\);/);
+  assert.match(portalSrc, /function recoverAbandonedClientOAuthFlowOnPageReturn\(\): void/);
+  assert.match(portalSrc, /if \(hasPageBeenHidden\)[\s\S]*?recoverAbandonedClientOAuthFlowOnPageReturn\(\)/);
+  assert.match(portalSrc, /Also recover after a full reload on the original tab/);
+  assert.match(portalSrc, /if \(isOAuthCallback\) return;[\s\S]*?const owner = window\.sessionStorage\.getItem\(CLIENT_OAUTH_FLOW_OWNER_KEY\)/);
   assert.equal((portalSrc.match(/if \(!navigationStarted\) releaseClientOAuthFlow\(\);/g) || []).length, 2);
   assert.match(portalSrc, /Keep the lock while the browser is at Google/);
   assert.match(portalSrc, /All OAuth providers share one PKCE verifier/);
