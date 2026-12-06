@@ -566,18 +566,31 @@ type ClientOAuthFlowLock = { owner?: unknown; expiresAt?: unknown };
 let currentOAuthFlowOwner: string | null = null;
 let isStartingOAuthSignIn = false;
 
-function clearClientOAuthFlowLockAfterCallback(): void {
-  if (typeof window === 'undefined') return;
+function hasOAuthCallbackParams(rawUrl: string): boolean {
   try {
-    const callbackUrl = new URL(window.location.href);
+    const callbackUrl = new URL(rawUrl);
     const hashParams = new URLSearchParams(callbackUrl.hash.replace(/^#/, ''));
-    const isOAuthCallback =
+    return (
       callbackUrl.searchParams.has('code') ||
       callbackUrl.searchParams.has('error') ||
       callbackUrl.searchParams.has('error_code') ||
       hashParams.has('code') ||
       hashParams.has('error') ||
-      hashParams.has('error_code');
+      hashParams.has('error_code')
+    );
+  } catch {
+    return false;
+  }
+}
+
+const WAS_INITIAL_OAUTH_CALLBACK =
+  typeof window !== 'undefined' ? hasOAuthCallbackParams(window.location.href) : false;
+
+function clearClientOAuthFlowLockAfterCallback(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const isOAuthCallback =
+      WAS_INITIAL_OAUTH_CALLBACK || hasOAuthCallbackParams(window.location.href);
     if (!isOAuthCallback) return;
 
     const owner = window.sessionStorage.getItem(CLIENT_OAUTH_FLOW_OWNER_KEY);
