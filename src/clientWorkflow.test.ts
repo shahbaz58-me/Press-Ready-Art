@@ -15,12 +15,16 @@ import {
   computeRevisionAllowance,
   describeSupabaseActionError,
   extractMessageText,
+  extractOAuthCallbackErrorFromUrl,
   extractSupabaseErrorDetails,
+  formatOAuthCallbackErrorMessage,
+  getOAuthRedirectUrl,
   isAbortedOrTeardownError,
   isClientRecordOwner,
   isDeliveryAccepted,
   isImageAttachment,
   isOrderPaymentVerified,
+  isPortalPagePath,
   isRealtimeConnectingStatus,
   isReviewStageStatus,
   isRevisionStageStatus,
@@ -45,6 +49,12 @@ import {
   SUPABASE_PROJECT_URL,
   validateClientUploadFile,
 } from './clientWorkflow';
+import {
+  resolveProxiedSupabaseUrl,
+  resolveSupabaseClientStorageKey,
+  shouldUseSameOriginSupabaseProxy,
+  supabaseBrowserFetch,
+} from './supabase';
 import {
   evaluateFinalFilesAccess,
   isSafePublicHttpsDownloadUrl,
@@ -1586,6 +1596,9 @@ ${portalSrc.slice(sliceStart, sliceEnd)}
       getSupabaseProjectHost: () => 'gjafmjbsnkkoofxhybky.supabase.co',
       extractSupabaseErrorDetails,
       describeSupabaseActionError,
+      extractOAuthCallbackErrorFromUrl,
+      formatOAuthCallbackErrorMessage,
+      getOAuthRedirectUrl,
       syncOuterUser: (user: { id: string; email: string | null } | null) => {
         outerUser = user;
       },
@@ -2229,4 +2242,253 @@ test('homepage SEO metadata, hero conversion copy, four service headings, and he
   assert.doesNotMatch(indexHtml, /Positioning Art Press Studio/);
   assert.doesNotMatch(indexHtml, /embroidery digitizing/i);
 });
+
+test('supabaseBrowserFetch safely proxies PKCE POST requests on Cloudflare Pages without Request/duplex stream errors and bypasses proxy on localhost/preview', async () => {
+  assert.equal(shouldUseSameOriginSupabaseProxy('pressreadyart.com'), true);
+  assert.equal(shouldUseSameOriginSupabaseProxy('www.pressreadyart.com'), true);
+  assert.equal(shouldUseSameOriginSupabaseProxy('abc123.press-ready-art.pages.dev'), true);
+  assert.equal(shouldUseSameOriginSupabaseProxy('localhost'), false);
+  assert.equal(shouldUseSameOriginSupabaseProxy('127.0.0.1'), false);
+  assert.equal(shouldUseSameOriginSupabaseProxy('ais-pre-xyz.us-central1.run.app'), false);
+
+  assert.equal(resolveSupabaseClientStorageKey('/brief'), 'pra-client-auth-v2');
+  assert.equal(resolveSupabaseClientStorageKey('/brief.html'), 'pra-client-auth-v2');
+  assert.equal(resolveSupabaseClientStorageKey('/index.html'), 'pra-client-auth-v2');
+  assert.equal(resolveSupabaseClientStorageKey('/admin.html'), 'pra-admin-auth-v1');
+  assert.equal(resolveSupabaseClientStorageKey('/admin'), 'pra-admin-auth-v1');
+
+  assert.equal(
+    resolveProxiedSupabaseUrl(
+      'https://gjafmjbsnkkoofxhybky.supabase.co/auth/v1/token?grant_type=pkce',
+      'https://pressreadyart.com',
+      'pressreadyart.com'
+    ),
+    'https://pressreadyart.com/_supabase/auth/v1/token?grant_type=pkce'
+  );
+  assert.equal(
+    resolveProxiedSupabaseUrl(
+      'https://gjafmjbsnkkoofxhybky.supabase.co/auth/v1/token?grant_type=pkce',
+      'http://localhost:3000',
+      'localhost'
+    ),
+    null
+  );
+  assert.equal(
+    resolveProxiedSupabaseUrl(
+      'https://accounts.google.com/o/oauth2/v2/auth',
+      'https://pressreadyart.com',
+      'pressreadyart.com'
+    ),
+    null
+  );
+
+  const originalWindow = (globalThis as Record<string, unknown>).window;
+  const originalFetch = globalThis.fetch;
+  const capturedCalls: Array<{ input: unknown; init?: RequestInit }> = [];
+
+  try {
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      capturedCalls.push({ input, init });
+      return new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }) as typeof fetch;
+
+    // 1. Production origin proxies string URL POST PKCE token request directly with string body intact
+    (globalThis as Record<string, unknown>).window = {
+      location: {
+        origin: 'https://pressreadyart.com',
+        hostname: 'pressreadyart.com',
+      },
+    };
+    const pkceBody = JSON.stringify({ auth_code: 'code-123', code_verifier: 'verifier-abc' });
+    await supabaseBrowserFetch(
+      'https://gjafmjbsnkkoofxhybky.supabase.co/auth/v1/token?grant_type=pkce',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: 'anon-key' },
+        body: pkceBody,
+      }
+    );
+
+    assert.equal(capturedCalls.length, 1);
+    assert.equal(
+      capturedCalls[0].input,
+      'https://pressreadyart.com/_supabase/auth/v1/token?grant_type=pkce'
+    );
+    assert.equal(capturedCalls[0].init?.method, 'POST');
+    assert.equal(capturedCalls[0].init?.body, pkceBody);
+
+    // 2. Request instance input converts POST body via arrayBuffer without throwing duplex TypeError
+    const reqInput = new Request(
+      'https://gjafmjbsnkkoofxhybky.supabase.co/auth/v1/token?grant_type=pkce',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: pkceBody,
+      }
+    );
+    await supabaseBrowserFetch(reqInput);
+    assert.equal(capturedCalls.length, 2);
+    assert.equal(
+      capturedCalls[1].input,
+      'https://pressreadyart.com/_supabase/auth/v1/token?grant_type=pkce'
+    );
+    assert.ok(capturedCalls[1].init?.body instanceof ArrayBuffer);
+    assert.equal(
+      new TextDecoder().decode(capturedCalls[1].init?.body as ArrayBuffer),
+      pkceBody
+    );
+
+    // 3. Non-Cloudflare preview/local host sends directly to Supabase without /_supabase rewrite
+    (globalThis as Record<string, unknown>).window = {
+      location: {
+        origin: 'http://localhost:3000',
+        hostname: 'localhost',
+      },
+    };
+    await supabaseBrowserFetch(
+      'https://gjafmjbsnkkoofxhybky.supabase.co/auth/v1/token?grant_type=pkce',
+      { method: 'POST', body: pkceBody }
+    );
+    assert.equal(capturedCalls.length, 3);
+    assert.equal(
+      capturedCalls[2].input,
+      'https://gjafmjbsnkkoofxhybky.supabase.co/auth/v1/token?grant_type=pkce'
+    );
+  } finally {
+    (globalThis as Record<string, unknown>).window = originalWindow;
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('Cloudflare Pages _supabase proxy function forwards PKCE token requests, strips cookies/origin headers, and rejects unauthorized routes', async () => {
+  const fnPath = path.join(WORKSPACE_ROOT, 'functions/_supabase/[[path]].js');
+  const fnSrc = fs.readFileSync(fnPath, 'utf8').replace(/^export\s+/gm, '');
+
+  const forwardedRequests: Request[] = [];
+  const mockFetch = async (req: Request) => {
+    forwardedRequests.push(req);
+    return new Response(JSON.stringify({ access_token: 'tok' }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  };
+
+  const sandbox: Record<string, unknown> = {
+    URL,
+    Headers,
+    Request,
+    Response,
+    Set,
+    fetch: mockFetch,
+  };
+  vm.runInNewContext(fnSrc, sandbox);
+  const onRequest = sandbox.onRequest as (ctx: { request: Request }) => Promise<Response>;
+
+  // Valid PKCE POST forward
+  const pkceReq = new Request(
+    'https://pressreadyart.com/_supabase/auth/v1/token?grant_type=pkce',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: 'test-anon',
+        cookie: 'secret_session=abc',
+        origin: 'https://pressreadyart.com',
+        referer: 'https://pressreadyart.com/brief',
+      },
+      body: JSON.stringify({ auth_code: 'abc', code_verifier: 'def' }),
+    }
+  );
+  const pkceRes = await onRequest({ request: pkceReq });
+  assert.equal(pkceRes.status, 200);
+  assert.equal(pkceRes.headers.get('Cache-Control'), 'no-store');
+  assert.equal(forwardedRequests.length, 1);
+  assert.equal(
+    forwardedRequests[0].url,
+    'https://gjafmjbsnkkoofxhybky.supabase.co/auth/v1/token?grant_type=pkce'
+  );
+  assert.equal(forwardedRequests[0].headers.get('cookie'), null);
+  assert.equal(forwardedRequests[0].headers.get('origin'), null);
+  assert.equal(forwardedRequests[0].headers.get('referer'), null);
+  assert.equal(forwardedRequests[0].headers.get('apikey'), 'test-anon');
+
+  // Disallowed path returns 404
+  const badPathRes = await onRequest({
+    request: new Request('https://pressreadyart.com/_supabase/admin/secrets'),
+  });
+  assert.equal(badPathRes.status, 404);
+  assert.equal(forwardedRequests.length, 1);
+
+  // OPTIONS request forwards without body
+  const optRes = await onRequest({
+    request: new Request('https://pressreadyart.com/_supabase/auth/v1/user', {
+      method: 'OPTIONS',
+    }),
+  });
+  assert.equal(optRes.status, 200);
+  assert.equal(forwardedRequests.length, 2);
+  assert.equal(forwardedRequests[1].body, null);
+});
+
+test('OAuth routing, callback error parsing, LinkedIn scope diagnostics, and OTP protection invariants hold', () => {
+  assert.equal(isPortalPagePath('/brief'), true);
+  assert.equal(isPortalPagePath('/brief/'), true);
+  assert.equal(isPortalPagePath('/brief.html'), true);
+  assert.equal(isPortalPagePath('/index.html'), false);
+  assert.equal(isPortalPagePath('/'), false);
+
+  assert.equal(
+    getOAuthRedirectUrl('https://pressreadyart.com/'),
+    'https://pressreadyart.com/brief.html'
+  );
+
+  // Query-string LinkedIn invalid_scope_error
+  const linkedInErr = extractOAuthCallbackErrorFromUrl(
+    'https://pressreadyart.com/brief?error=server_error&error_code=unexpected_failure&error_description=invalid_scope_error%3A+The+requested+permission+scope+is+not+valid'
+  );
+  assert.ok(linkedInErr);
+  const linkedInMsg = formatOAuthCallbackErrorMessage(linkedInErr);
+  assert.match(linkedInMsg, /LinkedIn OpenID sign-in is not yet enabled/i);
+
+  // Hash-fragment OAuth cancellation
+  const cancelErr = extractOAuthCallbackErrorFromUrl(
+    'https://pressreadyart.com/brief.html#error=access_denied&error_description=User+denied+access'
+  );
+  assert.ok(cancelErr);
+  assert.match(formatOAuthCallbackErrorMessage(cancelErr), /cancelled before completion/i);
+
+  // Clean URL yields null
+  assert.equal(
+    extractOAuthCallbackErrorFromUrl('https://pressreadyart.com/brief?code=valid-pkce-code'),
+    null
+  );
+
+  // flow_state_not_found distinguishes OAuth vs OTP messages cleanly
+  assert.match(
+    describeSupabaseActionError({ code: 'flow_state_not_found' }, 'sign in with Google'),
+    /social sign-in session expired/i
+  );
+  assert.match(
+    describeSupabaseActionError({ code: 'flow_state_not_found' }, 'verify email code'),
+    /verification session expired/i
+  );
+
+  // Portal source retains Google & LinkedIn OIDC providers, callback initialize surfacing, and untouched OTP logic
+  const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
+  assert.match(portalSrc, /provider:\s*'google'/);
+  assert.match(portalSrc, /prompt:\s*'select_account'/);
+  assert.match(portalSrc, /provider:\s*'linkedin_oidc'/);
+  assert.match(portalSrc, /extractOAuthCallbackErrorFromUrl\(/);
+  assert.match(portalSrc, /supabase\.auth\s*\.initialize\(\)/);
+  assert.match(portalSrc, /isPortalPagePath\(window\.location\.pathname\)/);
+  assert.match(portalSrc, /combinedGivenFamily/);
+
+  // Strict OTP untouched check
+  assert.match(portalSrc, /signInWithOtp\(\{\s*email:\s*cleanEmail,\s*options:\s*\{\s*shouldCreateUser:\s*true,\s*\}/);
+  assert.match(portalSrc, /verifyOtp\(\{\s*email:\s*cleanEmail,\s*token:\s*cleanToken,\s*type:\s*'email',/);
+});
+
 

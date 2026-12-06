@@ -35,16 +35,21 @@ export async function onRequest({ request }) {
       `${upstreamPath}${incomingUrl.search}`,
       SUPABASE_UPSTREAM_ORIGIN
     );
+    if (upstreamUrl.origin !== SUPABASE_UPSTREAM_ORIGIN) {
+      return new Response('Forbidden', { status: 403 });
+    }
     const headers = new Headers(request.headers);
     headers.delete('host');
     headers.delete('content-length');
+    headers.delete('cookie');
     // The Function performs a server-to-server request; browser CORS headers
     // are not needed on the upstream hop.
     headers.delete('origin');
     headers.delete('referer');
 
-    const methodHasBody = !['GET', 'HEAD'].includes(request.method);
-    const body = methodHasBody ? await request.arrayBuffer() : undefined;
+    const methodHasBody = !['GET', 'HEAD', 'OPTIONS'].includes(request.method);
+    const rawBody = methodHasBody ? await request.arrayBuffer() : undefined;
+    const body = rawBody && rawBody.byteLength > 0 ? rawBody : undefined;
     const upstreamRequest = new Request(upstreamUrl.toString(), {
       method: request.method,
       headers,

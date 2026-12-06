@@ -47,41 +47,119 @@ if (!SUPABASE_ANON_KEY) {
 
 const DEFAULT_SUPABASE_ORIGIN = new URL(DEFAULT_SUPABASE_URL).origin;
 
+export function shouldUseSameOriginSupabaseProxy(hostname: string): boolean {
+  const normalizedHost = String(hostname || '').trim().toLowerCase();
+  return (
+    normalizedHost === 'pressreadyart.com' ||
+    normalizedHost.endsWith('.pressreadyart.com') ||
+    normalizedHost.endsWith('.pages.dev')
+  );
+}
+
+export function resolveSupabaseClientStorageKey(pathname: string): string {
+  return /\/admin(?:\.html)?\/?$/i.test(String(pathname || ''))
+    ? 'pra-admin-auth-v1'
+    : 'pra-client-auth-v2';
+}
+
+export function resolveProxiedSupabaseUrl(
+  rawUrl: string,
+  currentOrigin: string,
+  currentHostname: string
+): string | null {
+  if (!shouldUseSameOriginSupabaseProxy(currentHostname)) {
+    return null;
+  }
+
+  try {
+    const requestUrl = new URL(rawUrl, currentOrigin);
+    const isAuthApiRequest = requestUrl.pathname.startsWith('/auth/v1/');
+    const isDatabaseApiRequest = requestUrl.pathname.startsWith('/rest/v1/');
+    const isStorageApiRequest = requestUrl.pathname.startsWith('/storage/v1/');
+    const isAdminLoginFunctionRequest =
+      requestUrl.pathname === '/functions/v1/admin-login';
+
+    if (
+      requestUrl.origin !== DEFAULT_SUPABASE_ORIGIN ||
+      (!isAuthApiRequest &&
+        !isDatabaseApiRequest &&
+        !isStorageApiRequest &&
+        !isAdminLoginFunctionRequest)
+    ) {
+      return null;
+    }
+
+    return new URL(
+      `/_supabase${requestUrl.pathname}${requestUrl.search}`,
+      currentOrigin
+    ).toString();
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Route browser Auth, PostgREST, Storage, and the Admin login function through
- * this site's Cloudflare Pages Function. This keeps normal browser API traffic
- * on the site's own origin when a network cannot resolve the Supabase hostname.
- * OAuth's top-level provider redirect still uses the configured Auth domain.
+ * this site's Cloudflare Pages Function when hosted on Cloudflare Pages.
+ * Avoids wrapping `(input, init)` in a `Request` before calling `fetch`, which
+ * turns `init.body` into a `ReadableStream` and triggers `duplex` errors in Chromium.
  */
-const supabaseBrowserFetch: typeof fetch = async (input, init) => {
-  const request = new Request(input, init);
+export const supabaseBrowserFetch: typeof fetch = async (input, init) => {
   if (typeof window === 'undefined' || SUPABASE_URL !== DEFAULT_SUPABASE_URL) {
-    return fetch(request);
+    return fetch(input, init);
   }
 
-  const requestUrl = new URL(request.url);
-  const isAuthApiRequest = requestUrl.pathname.startsWith('/auth/v1/');
-  const isDatabaseApiRequest = requestUrl.pathname.startsWith('/rest/v1/');
-  const isStorageApiRequest = requestUrl.pathname.startsWith('/storage/v1/');
-  const isAdminLoginFunctionRequest =
-    requestUrl.pathname === '/functions/v1/admin-login';
+  const rawUrl =
+    typeof input === 'string'
+      ? input
+      : input instanceof URL
+        ? input.toString()
+        : input.url;
 
-  if (
-    requestUrl.origin !== DEFAULT_SUPABASE_ORIGIN ||
-    (!isAuthApiRequest &&
-      !isDatabaseApiRequest &&
-      !isStorageApiRequest &&
-      !isAdminLoginFunctionRequest)
-  ) {
-    return fetch(request);
-  }
-
-  const proxyUrl = new URL(
-    `/_supabase${requestUrl.pathname}${requestUrl.search}`,
-    window.location.origin
+  const proxyUrl = resolveProxiedSupabaseUrl(
+    rawUrl,
+    window.location.origin,
+    window.location.hostname
   );
-  const proxyRequest = new Request(proxyUrl, request.clone() as unknown as RequestInit);
-  return fetch(proxyRequest);
+
+  if (!proxyUrl) {
+    return fetch(input, init);
+  }
+
+  if (typeof input === 'string' || input instanceof URL) {
+    return fetch(proxyUrl, init);
+  }
+
+  const method = (init?.method || input.method || 'GET').toUpperCase();
+  const headers = new Headers(input.headers);
+  if (init?.headers) {
+    new Headers(init.headers).forEach((value, key) => {
+      headers.set(key, value);
+    });
+  }
+
+  let body = init?.body;
+  if (body === undefined && !['GET', 'HEAD'].includes(method) && input.body !== null) {
+    const clonedBuffer = await input.clone().arrayBuffer();
+    if (clonedBuffer.byteLength > 0) {
+      body = clonedBuffer;
+    }
+  }
+
+  return fetch(proxyUrl, {
+    method,
+    headers,
+    body,
+    cache: init?.cache ?? input.cache,
+    credentials: init?.credentials ?? input.credentials,
+    integrity: init?.integrity ?? input.integrity,
+    keepalive: init?.keepalive ?? input.keepalive,
+    mode: init?.mode ?? input.mode,
+    redirect: init?.redirect ?? input.redirect,
+    referrer: init?.referrer ?? input.referrer,
+    referrerPolicy: init?.referrerPolicy ?? input.referrerPolicy,
+    signal: init?.signal ?? input.signal,
+  });
 };
 
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -93,8 +171,8 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, 
     // Keep the verifier and session stable across the external OAuth round-trip.
     // Keep administrator credentials/session isolated from the client portal session.
     storageKey:
-      typeof window !== 'undefined' && /\/admin(?:\.html)?\/?$/i.test(window.location.pathname)
-        ? 'pra-admin-auth-v1'
+      typeof window !== 'undefined'
+        ? resolveSupabaseClientStorageKey(window.location.pathname)
         : 'pra-client-auth-v2',
   },
   global: {

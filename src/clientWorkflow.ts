@@ -421,6 +421,10 @@ export function describeSupabaseActionError(
   }
 
   if (code === 'flow_state_not_found' || code === 'flow_state_expired' || code === 'bad_code_verifier') {
+    const lowerAction = actionLabel.toLowerCase();
+    if (lowerAction.includes('google') || lowerAction.includes('linkedin') || lowerAction.includes('oauth')) {
+      return 'Your social sign-in session expired before completion. Please try signing in again in the same browser tab.';
+    }
     return 'This verification session expired before completion. Request a new 6-digit OTP code and verify in the same browser tab.';
   }
 
@@ -1245,4 +1249,89 @@ export function resolveBriefsPanelViewState(
     showConnectionBanner: input.isOffline || input.realtimeUnavailable || hasFetchError,
   };
 }
+
+export function isPortalPagePath(pathname: string): boolean {
+  return /(^|\/)brief(?:\.html)?\/?$/i.test(String(pathname || '').trim());
+}
+
+export function getOAuthRedirectUrl(origin: string): string {
+  const cleanOrigin = String(origin || '').trim().replace(/\/+$/, '');
+  return `${cleanOrigin}/brief.html`;
+}
+
+export interface OAuthCallbackErrorDetails {
+  error: string;
+  errorCode: string;
+  errorDescription: string;
+}
+
+export function extractOAuthCallbackErrorFromUrl(href: string): OAuthCallbackErrorDetails | null {
+  try {
+    const parsed = new URL(href);
+    const hashParams = new URLSearchParams(parsed.hash ? parsed.hash.replace(/^#/, '') : '');
+    const getParam = (key: string): string =>
+      (parsed.searchParams.get(key) || hashParams.get(key) || '').trim();
+
+    const error = getParam('error');
+    const errorCode = getParam('error_code');
+    const errorDescription = getParam('error_description');
+    if (!error && !errorCode && !errorDescription) {
+      return null;
+    }
+    return {
+      error,
+      errorCode,
+      errorDescription,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function formatOAuthCallbackErrorMessage(
+  details: Partial<OAuthCallbackErrorDetails>,
+  actionLabel = 'complete social sign-in'
+): string {
+  const errorLower = String(details.error || '').trim().toLowerCase();
+  const codeLower = String(details.errorCode || '').trim().toLowerCase();
+  const descRaw = String(details.errorDescription || '').trim();
+  const descLower = descRaw.toLowerCase();
+
+  if (
+    errorLower === 'invalid_scope_error' ||
+    errorLower === 'openid_insufficient_scope_error' ||
+    codeLower === 'invalid_scope_error' ||
+    descLower.includes('invalid_scope_error') ||
+    descLower.includes('openid_insufficient_scope_error') ||
+    descLower.includes('requested permission scope is not valid') ||
+    descLower.includes('insufficient_scope')
+  ) {
+    return 'LinkedIn OpenID sign-in is not yet enabled in the LinkedIn app configuration (invalid OpenID scope). Please sign in with Google or Email & Code in the meantime.';
+  }
+
+  if (errorLower === 'access_denied' || codeLower === 'access_denied') {
+    return 'Social sign-in was cancelled before completion. Please try again or sign in with Email & Code.';
+  }
+
+  if (
+    codeLower === 'flow_state_not_found' ||
+    codeLower === 'flow_state_expired' ||
+    codeLower === 'bad_code_verifier' ||
+    descLower.includes('flow_state_not_found') ||
+    descLower.includes('code verifier')
+  ) {
+    return 'Your social sign-in session expired or could not be verified across tabs. Please try signing in again in the same browser tab.';
+  }
+
+  if (descLower.includes('redirect_uri') || descLower.includes('redirect url')) {
+    return 'Social sign-in redirect URL did not match the authorized callback configuration. Please try again or use Email & Code.';
+  }
+
+  if (descRaw && descRaw.length <= 220) {
+    return `Social sign-in could not complete: ${descRaw}`;
+  }
+
+  return `Could not ${actionLabel}. Please try again or sign in with Email & Code.`;
+}
+
 

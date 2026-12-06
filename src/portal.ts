@@ -61,12 +61,16 @@ import {
   canDownloadFinalFiles,
   computeRevisionAllowance,
   describeSupabaseActionError,
+  extractOAuthCallbackErrorFromUrl,
   extractSupabaseErrorDetails,
+  formatOAuthCallbackErrorMessage,
+  getOAuthRedirectUrl,
   isAbortedOrTeardownError,
   isClientRecordOwner,
   isDeliveryAccepted,
   isImageAttachment,
   isOrderPaymentVerified,
+  isPortalPagePath,
   isRealtimeConnectingStatus,
   isReviewStageStatus,
   isRevisionStageStatus,
@@ -119,14 +123,22 @@ export interface PortalUser {
 function mapSupabaseUser(user: SupabaseUser | null | undefined): PortalUser | null {
   if (!user) return null;
   const meta = (user.user_metadata || {}) as Record<string, unknown>;
+  const givenName = typeof meta.given_name === 'string' ? meta.given_name.trim() : '';
+  const familyName = typeof meta.family_name === 'string' ? meta.family_name.trim() : '';
+  const combinedGivenFamily = [givenName, familyName].filter(Boolean).join(' ').trim();
   const displayName =
     (typeof meta.full_name === 'string' && meta.full_name.trim()) ||
     (typeof meta.name === 'string' && meta.name.trim()) ||
+    combinedGivenFamily ||
     (typeof meta.user_name === 'string' && meta.user_name.trim()) ||
     null;
   const photoURL =
     (typeof meta.avatar_url === 'string' && meta.avatar_url.trim()) ||
     (typeof meta.picture === 'string' && meta.picture.trim()) ||
+    null;
+  const resolvedEmail =
+    (typeof user.email === 'string' && user.email.trim()) ||
+    (typeof meta.email === 'string' && meta.email.trim()) ||
     null;
   const emailConfirmedAt =
     user.email_confirmed_at ||
@@ -137,7 +149,7 @@ function mapSupabaseUser(user: SupabaseUser | null | undefined): PortalUser | nu
   return {
     id: user.id,
     uid: user.id,
-    email: user.email ?? null,
+    email: resolvedEmail,
     displayName,
     photoURL,
     emailVerified,
@@ -536,6 +548,35 @@ export interface OtpDiagnosticEntry {
 }
 
 let lastAuthNotice: string | null = null;
+let pendingOAuthCallbackError: string | null =
+  typeof window !== 'undefined'
+    ? (() => {
+        const oauthErr = extractOAuthCallbackErrorFromUrl(window.location.href);
+        if (!oauthErr) return null;
+        const msg = formatOAuthCallbackErrorMessage(oauthErr);
+        try {
+          const cleanedUrl = new URL(window.location.href);
+          ['error', 'error_code', 'error_description'].forEach((param) => {
+            cleanedUrl.searchParams.delete(param);
+          });
+          if (cleanedUrl.hash && /(?:^|[&#])(error|error_code|error_description)=/i.test(cleanedUrl.hash)) {
+            const hashParams = new URLSearchParams(cleanedUrl.hash.replace(/^#/, ''));
+            ['error', 'error_code', 'error_description'].forEach((param) => hashParams.delete(param));
+            const nextHash = hashParams.toString();
+            cleanedUrl.hash = nextHash ? `#${nextHash}` : '';
+          }
+          window.history.replaceState(window.history.state, '', cleanedUrl.toString());
+        } catch {
+          // Ignore URL cleanup errors
+        }
+        return msg;
+      })()
+    : null;
+if (pendingOAuthCallbackError) {
+  lastAuthNotice = pendingOAuthCallbackError;
+}
+let portalOAuthNoticeRenderer: (() => void) | null = null;
+let isStartingOAuthSignIn = false;
 let lastAuthDiagnostics: AuthActionDiagnostics | null = null;
 let otpSendRequestCount = 0;
 let otpVerifyRequestCount = 0;
@@ -630,45 +671,65 @@ function recordAuthDiagnostics(
 }
 
 export async function triggerGoogleSignIn(): Promise<PortalUser | null> {
+  if (isStartingOAuthSignIn) return currentUser;
+  isStartingOAuthSignIn = true;
   lastAuthNotice = null;
+  pendingOAuthCallbackError = null;
   lastAuthDiagnostics = null;
   try {
     const client = requireSupabase();
-    const { error } = await client.auth.signInWithOAuth({
+    const { data, error } = await client.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/brief.html`,
+        redirectTo: getOAuthRedirectUrl(window.location.origin),
         queryParams: { prompt: 'select_account' },
       },
     });
     if (error) throw error;
+    if (!data?.url) {
+      throw new Error('Google sign-in URL could not be created.');
+    }
     return currentUser;
   } catch (err) {
     const diagnostics = recordAuthDiagnostics('oauth', err);
     console.warn('Google Sign-In could not complete:', diagnostics);
     lastAuthNotice = describeSupabaseActionError(err, 'sign in with Google');
+    pendingOAuthCallbackError = lastAuthNotice;
+    portalOAuthNoticeRenderer?.();
     return null;
+  } finally {
+    isStartingOAuthSignIn = false;
   }
 }
 
 export async function triggerLinkedInSignIn(): Promise<PortalUser | null> {
+  if (isStartingOAuthSignIn) return currentUser;
+  isStartingOAuthSignIn = true;
   lastAuthNotice = null;
+  pendingOAuthCallbackError = null;
   lastAuthDiagnostics = null;
   try {
     const client = requireSupabase();
-    const { error } = await client.auth.signInWithOAuth({
+    const { data, error } = await client.auth.signInWithOAuth({
       provider: 'linkedin_oidc',
       options: {
-        redirectTo: `${window.location.origin}/brief.html`,
+        redirectTo: getOAuthRedirectUrl(window.location.origin),
       },
     });
     if (error) throw error;
+    if (!data?.url) {
+      throw new Error('LinkedIn sign-in URL could not be created.');
+    }
     return currentUser;
   } catch (err) {
     const diagnostics = recordAuthDiagnostics('oauth', err);
     console.warn('LinkedIn Sign-In could not complete:', diagnostics);
     lastAuthNotice = describeSupabaseActionError(err, 'sign in with LinkedIn');
+    pendingOAuthCallbackError = lastAuthNotice;
+    portalOAuthNoticeRenderer?.();
     return null;
+  } finally {
+    isStartingOAuthSignIn = false;
   }
 }
 
@@ -1285,8 +1346,13 @@ document.addEventListener('click', (e) => {
 
 export async function triggerSignOut(): Promise<void> {
   lastAuthNotice = null;
+  pendingOAuthCallbackError = null;
   if (!supabase) return;
-  await supabase.auth.signOut({ scope: 'local' });
+  try {
+    await supabase.auth.signOut({ scope: 'local' });
+  } finally {
+    applyPortalAuthState(null);
+  }
 }
 
 let headerAuthAbortController: AbortController | null = null;
@@ -1463,7 +1529,7 @@ let latestClientMessageNotifications: NotificationRecord[] = [];
 const recentToastDedupeMap = new Map<string, number>();
 
 function navigateToBriefOrder(briefId: string, focusChat = false): void {
-  const onPortalPage = /(^|\/)brief\.html$/i.test(window.location.pathname);
+  const onPortalPage = isPortalPagePath(window.location.pathname);
   if (onPortalPage && briefId) {
     window.dispatchEvent(
       new CustomEvent('portal:select-brief', { detail: { briefId, focusChat } })
@@ -2130,16 +2196,22 @@ if (supabase) {
   // Use the single auth-state stream as the source of truth. INITIAL_SESSION
   // replaces the separate getSession() call, which could race and overwrite a
   // newer SIGNED_IN event with a stale local session.
-  supabase.auth.onAuthStateChange((event, session) => {
+  supabase.auth.onAuthStateChange((_event, session) => {
+    if (session?.user) {
+      pendingOAuthCallbackError = null;
+    }
     applyPortalAuthState(session?.user ?? null);
 
     // Validate a restored local session once, outside the auth callback stack.
     // A rejected/stale token is cleared locally; transient non-auth failures do
     // not destroy a user's session.
-    if (event === 'INITIAL_SESSION' && session?.user) {
+    if (_event === 'INITIAL_SESSION' && session?.user) {
       const expectedUserId = session.user.id;
       void Promise.resolve().then(async () => {
         const { data, error } = await supabase.auth.getUser();
+        if ((currentUser?.uid ?? null) !== expectedUserId) {
+          return;
+        }
         if (error) {
           const status =
             typeof error === 'object' && error !== null && 'status' in error
@@ -2163,6 +2235,32 @@ if (supabase) {
       });
     }
   });
+
+  // Surface PKCE exchange or OAuth redirect initialization errors instead of
+  // silently emitting INITIAL_SESSION(null).
+  void supabase.auth
+    .initialize()
+    .then((result) => {
+      const initError = result?.error;
+      if (initError && !currentUser) {
+        const details = extractSupabaseErrorDetails(initError);
+        const formatted = formatOAuthCallbackErrorMessage({
+          error: details.code || undefined,
+          errorCode: details.code || undefined,
+          errorDescription: details.message || undefined,
+        });
+        if (!pendingOAuthCallbackError) {
+          pendingOAuthCallbackError = formatted;
+        }
+        if (!lastAuthNotice) {
+          lastAuthNotice = pendingOAuthCallbackError;
+        }
+        portalOAuthNoticeRenderer?.();
+      }
+    })
+    .catch((err) => {
+      console.warn('Supabase auth initialization check failed:', err);
+    });
 } else {
   authReady = true;
 }
@@ -2492,15 +2590,32 @@ function initBriefSubmissionForm(): void {
         showAuthModal();
       });
 
+      const bannerNotice = document.createElement('p');
+      bannerNotice.className =
+        'hidden w-full text-xs text-[#991b1b] bg-[#fef2f2] border border-[#fecaca] rounded-xl px-3 py-2';
+      bannerNotice.setAttribute('role', 'alert');
+
+      const showBannerNotice = (msg: string | null) => {
+        if (msg) {
+          bannerNotice.textContent = msg;
+          bannerNotice.classList.remove('hidden');
+        } else {
+          bannerNotice.textContent = '';
+          bannerNotice.classList.add('hidden');
+        }
+      };
+
       const googleBtn = document.createElement('button');
       googleBtn.type = 'button';
       googleBtn.className =
         'px-4 py-2.5 rounded-full bg-white hover:bg-[#f4fbf7] border border-[#b9d7c7] hover:border-[#17b978] text-[#0f3325] text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]';
       googleBtn.innerHTML = '<i class="fa-brands fa-google text-[#0b7a4b]"></i><span>Google</span>';
       googleBtn.addEventListener('click', async () => {
+        showBannerNotice(null);
         googleBtn.disabled = true;
         await triggerGoogleSignIn();
         googleBtn.disabled = false;
+        if (lastAuthNotice) showBannerNotice(lastAuthNotice);
       });
 
       const linkedInBtn = document.createElement('button');
@@ -2509,9 +2624,11 @@ function initBriefSubmissionForm(): void {
         'px-4 py-2.5 rounded-full bg-white hover:bg-[#f4fbf7] border border-[#b9d7c7] hover:border-[#17b978] text-[#0f3325] text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]';
       linkedInBtn.innerHTML = '<i class="fa-brands fa-linkedin text-[#0a66c2]"></i><span>LinkedIn</span>';
       linkedInBtn.addEventListener('click', async () => {
+        showBannerNotice(null);
         linkedInBtn.disabled = true;
         await triggerLinkedInSignIn();
         linkedInBtn.disabled = false;
+        if (lastAuthNotice) showBannerNotice(lastAuthNotice);
       });
 
       btnGroup.appendChild(emailBtn);
@@ -2520,6 +2637,10 @@ function initBriefSubmissionForm(): void {
 
       authGateBanner.appendChild(infoDiv);
       authGateBanner.appendChild(btnGroup);
+      authGateBanner.appendChild(bannerNotice);
+      if (pendingOAuthCallbackError) {
+        showBannerNotice(pendingOAuthCallbackError);
+      }
     } else if (!isVerifiedClientIdentity(user)) {
       authGateBanner.className =
         'mb-5 p-4 rounded-2xl bg-[#fffaf0] border border-[#ead7a8] text-xs text-[#513b0b] space-y-1';
@@ -3098,8 +3219,10 @@ function initClientPortalDashboard(): void {
   const pageHeaderEl = document.getElementById('portalPageHeader');
   const authPromptSection = document.getElementById('portalAuthRequiredSection');
   const authVerificationNotice = document.getElementById('portalAuthVerificationNotice');
-  const portalGoogleSignInBtn = document.getElementById('portalGoogleSignInBtn');
-  const portalLinkedInSignInBtn = document.getElementById('portalLinkedInSignInBtn');
+  const authVerificationText = document.getElementById('portalAuthVerificationText');
+  const authVerificationHeadingSpan = authVerificationNotice?.querySelector('p span') as HTMLElement | null;
+  const portalGoogleSignInBtn = document.getElementById('portalGoogleSignInBtn') as HTMLButtonElement | null;
+  const portalLinkedInSignInBtn = document.getElementById('portalLinkedInSignInBtn') as HTMLButtonElement | null;
   const workspaceSection = document.getElementById('portalWorkspaceSection');
   const ordersSectionHeaderEl = document.getElementById('portalOrdersSectionHeader');
   const statusFilterSelect = document.getElementById(
@@ -3470,14 +3593,48 @@ function initClientPortalDashboard(): void {
     pendingVerificationRequests.clear();
   }
 
+  function renderPortalAuthNotice(): void {
+    if (!authVerificationNotice) return;
+    if (!currentUser && pendingOAuthCallbackError) {
+      if (authVerificationHeadingSpan) {
+        authVerificationHeadingSpan.textContent = 'Social sign-in notice';
+      }
+      if (authVerificationText) {
+        authVerificationText.textContent = pendingOAuthCallbackError;
+      }
+      authVerificationNotice.classList.remove('hidden');
+      return;
+    }
+    if (currentUser && !isVerifiedClientIdentity(currentUser)) {
+      if (authVerificationHeadingSpan) {
+        authVerificationHeadingSpan.textContent = 'Verified email required';
+      }
+      if (authVerificationText) {
+        authVerificationText.textContent =
+          'Please sign in with a verified email account matching your order to access your briefs.';
+      }
+      authVerificationNotice.classList.remove('hidden');
+      return;
+    }
+    authVerificationNotice.classList.add('hidden');
+  }
+  portalOAuthNoticeRenderer = renderPortalAuthNotice;
+  renderPortalAuthNotice();
+
   if (portalGoogleSignInBtn) {
     portalGoogleSignInBtn.addEventListener('click', async () => {
+      portalGoogleSignInBtn.disabled = true;
       await triggerGoogleSignIn();
+      portalGoogleSignInBtn.disabled = false;
+      renderPortalAuthNotice();
     });
   }
   if (portalLinkedInSignInBtn) {
     portalLinkedInSignInBtn.addEventListener('click', async () => {
+      portalLinkedInSignInBtn.disabled = true;
       await triggerLinkedInSignIn();
+      portalLinkedInSignInBtn.disabled = false;
+      renderPortalAuthNotice();
     });
   }
 
@@ -7399,7 +7556,7 @@ function initClientPortalDashboard(): void {
       cleanupSubscriptions();
       resetBriefsPanelStates();
       if (pageHeaderEl) pageHeaderEl.classList.add('hidden');
-      if (authVerificationNotice) authVerificationNotice.classList.add('hidden');
+      renderPortalAuthNotice();
       if (authPromptSection) authPromptSection.classList.remove('hidden');
       if (workspaceSection) workspaceSection.classList.add('hidden');
       return;
@@ -7410,14 +7567,15 @@ function initClientPortalDashboard(): void {
       cleanupSubscriptions();
       resetBriefsPanelStates();
       if (pageHeaderEl) pageHeaderEl.classList.add('hidden');
-      if (authVerificationNotice) authVerificationNotice.classList.remove('hidden');
+      renderPortalAuthNotice();
       if (authPromptSection) authPromptSection.classList.remove('hidden');
       if (workspaceSection) workspaceSection.classList.add('hidden');
       return;
     }
 
+    pendingOAuthCallbackError = null;
     if (pageHeaderEl) pageHeaderEl.classList.add('hidden');
-    if (authVerificationNotice) authVerificationNotice.classList.add('hidden');
+    renderPortalAuthNotice();
     if (authPromptSection) authPromptSection.classList.add('hidden');
     if (workspaceSection) workspaceSection.classList.remove('hidden');
 
