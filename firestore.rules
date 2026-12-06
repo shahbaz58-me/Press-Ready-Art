@@ -1,0 +1,348 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Global Security Primitives
+    // =========================================================================
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isEmailVerified() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'txrespect6@gmail.com'
+      );
+    }
+
+    function isOwner(userId) {
+      return isEmailVerified() && request.auth.uid == userId;
+    }
+
+    // =========================================================================
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // =========================================================================
+    function isValidUserPublicProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBriefStatus(status) {
+      return status in [
+        'Brief Submitted',
+        'Brief Reviewed',
+        'Quote Ready',
+        'Payment Pending',
+        'Order In Progress',
+        'Ready for Review',
+        'Order Delivered',
+        'Revision',
+        'Order Completed'
+      ];
+    }
+
+    function isValidPaymentStatus(paymentStatus) {
+      return paymentStatus in ['unpaid', 'pending', 'verified'];
+    }
+
+    function isValidBriefTags(data) {
+      return !('tags' in data) || (
+        data.tags is list
+        && data.tags.size() <= 10
+        && (data.tags.size() == 0 || (data.tags[0] is string && data.tags[0].size() >= 1 && data.tags[0].size() <= 40))
+      );
+    }
+
+    function isValidBrief(data, briefId) {
+      return data.keys().hasAll([
+          'id',
+          'clientUid',
+          'title',
+          'description',
+          'serviceCategory',
+          'status',
+          'paymentStatus',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'clientUid',
+          'title',
+          'description',
+          'serviceCategory',
+          'status',
+          'paymentStatus',
+          'tags',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == briefId
+        && isValidId(data.clientUid)
+        && data.title is string
+        && data.title.size() >= 3
+        && data.title.size() <= 160
+        && data.description is string
+        && data.description.size() >= 1
+        && data.description.size() <= 4000
+        && data.serviceCategory is string
+        && data.serviceCategory.size() >= 1
+        && data.serviceCategory.size() <= 120
+        && isValidBriefStatus(data.status)
+        && isValidPaymentStatus(data.paymentStatus)
+        && isValidBriefTags(data)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBriefMessage(data, briefId) {
+      return data.keys().hasAll(['briefId', 'senderUid', 'senderRole', 'body', 'createdAt'])
+        && data.keys().hasOnly(['briefId', 'senderUid', 'senderRole', 'body', 'createdAt'])
+        && isValidId(data.briefId)
+        && data.briefId == briefId
+        && isValidId(data.senderUid)
+        && data.senderRole in ['client', 'admin']
+        && data.body is string
+        && data.body.size() >= 1
+        && data.body.size() <= 2000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['recipientUid', 'briefId', 'title', 'read', 'createdAt'])
+        && data.keys().hasOnly(['recipientUid', 'briefId', 'title', 'read', 'createdAt'])
+        && isValidId(data.recipientUid)
+        && isValidId(data.briefId)
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 160
+        && data.read is bool
+        && data.createdAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection Match Blocks
+    // =========================================================================
+    match /test/connection {
+      allow get: if true;
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin() || (isEmailVerified() && existing().uid == request.auth.uid);
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserPublicProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserPublicProfile(incoming(), userId)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if false;
+
+      match /private/info {
+        allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+        allow list: if false;
+
+        allow create: if isValidId(userId)
+          && isOwner(userId)
+          && isValidUserPrivateInfo(incoming(), userId)
+          && incoming().email == request.auth.token.email
+          && incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId)
+          && isOwner(userId)
+          && isValidUserPrivateInfo(incoming(), userId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt'])
+          && incoming().uid == existing().uid
+          && incoming().email == request.auth.token.email
+          && incoming().updatedAt == request.time;
+
+        allow delete: if false;
+      }
+    }
+
+    match /briefs/{briefId} {
+      allow get: if isValidId(briefId) && (
+        isAdmin() ||
+        (isEmailVerified() && existing().clientUid == request.auth.uid)
+      );
+
+      allow list: if isAdmin() || (
+        isEmailVerified() && existing().clientUid == request.auth.uid
+      );
+
+      allow create: if isValidId(briefId)
+        && isEmailVerified()
+        && isValidBrief(incoming(), briefId)
+        && incoming().clientUid == request.auth.uid
+        && incoming().status == 'Brief Submitted'
+        && incoming().paymentStatus == 'unpaid'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(briefId)
+        && isEmailVerified()
+        && isValidBrief(incoming(), briefId)
+        && incoming().id == existing().id
+        && incoming().clientUid == existing().clientUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title',
+              'description',
+              'serviceCategory',
+              'status',
+              'paymentStatus',
+              'tags',
+              'updatedAt'
+            ])
+          ) ||
+          (
+            existing().clientUid == request.auth.uid
+            && existing().status != 'Order Completed'
+            && (
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'serviceCategory', 'tags', 'updatedAt'])
+                && existing().status == 'Brief Submitted'
+                && incoming().status == existing().status
+                && incoming().paymentStatus == existing().paymentStatus
+              ) ||
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+                && existing().status in ['Ready for Review', 'Order Delivered']
+                && incoming().status in ['Revision', 'Order Completed']
+                && incoming().paymentStatus == existing().paymentStatus
+              )
+            )
+          )
+        );
+
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow get: if isValidId(briefId) && isValidId(messageId) && (
+          isAdmin() ||
+          (
+            isEmailVerified()
+            && exists(/databases/$(database)/documents/briefs/$(briefId))
+            && get(/databases/$(database)/documents/briefs/$(briefId)).data.clientUid == request.auth.uid
+          )
+        );
+
+        allow list: if isValidId(briefId) && (
+          isAdmin() ||
+          (
+            isEmailVerified()
+            && exists(/databases/$(database)/documents/briefs/$(briefId))
+            && get(/databases/$(database)/documents/briefs/$(briefId)).data.clientUid == request.auth.uid
+          )
+        );
+
+        allow create: if isValidId(briefId)
+          && isValidId(messageId)
+          && isEmailVerified()
+          && isValidBriefMessage(incoming(), briefId)
+          && incoming().senderUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/briefs/$(briefId))
+          && (
+            (isAdmin() && incoming().senderRole == 'admin') ||
+            (
+              incoming().senderRole == 'client'
+              && get(/databases/$(database)/documents/briefs/$(briefId)).data.clientUid == request.auth.uid
+            )
+          );
+
+        allow update, delete: if false;
+      }
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && (
+        isAdmin() ||
+        (isEmailVerified() && existing().recipientUid == request.auth.uid)
+      );
+
+      allow list: if isAdmin() || (
+        isEmailVerified() && existing().recipientUid == request.auth.uid
+      );
+
+      allow create: if isValidId(notificationId)
+        && isAdmin()
+        && isValidNotification(incoming())
+        && exists(/databases/$(database)/documents/briefs/$(incoming().briefId))
+        && incoming().read == false
+        && incoming().createdAt == request.time;
+
+      allow update: if isValidId(notificationId)
+        && isEmailVerified()
+        && isValidNotification(incoming())
+        && (isAdmin() || existing().recipientUid == request.auth.uid)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['read'])
+        && incoming().recipientUid == existing().recipientUid
+        && incoming().briefId == existing().briefId
+        && incoming().title == existing().title
+        && incoming().createdAt == existing().createdAt;
+
+      allow delete: if false;
+    }
+  }
+}
