@@ -98,6 +98,7 @@ incomingMessageSound.bindAutoplayUnlock();
 type Unsubscribe = () => void;
 let isPageUnloading = false;
 let hasPageBeenHidden = false;
+let oauthNavigationWatchdog: ReturnType<typeof setTimeout> | null = null;
 if (typeof window !== 'undefined') {
   window.addEventListener('beforeunload', () => {
     isPageUnloading = true;
@@ -105,6 +106,10 @@ if (typeof window !== 'undefined') {
   window.addEventListener('pagehide', () => {
     isPageUnloading = true;
     hasPageBeenHidden = true;
+    if (oauthNavigationWatchdog !== null) {
+      window.clearTimeout(oauthNavigationWatchdog);
+      oauthNavigationWatchdog = null;
+    }
   });
   window.addEventListener('pageshow', () => {
     isPageUnloading = false;
@@ -659,6 +664,26 @@ function releaseClientOAuthFlow(): void {
 }
 
 /**
+ * If location.assign does not actually leave this document, release the lock
+ * so the user can retry. A real pagehide cancels this watchdog and preserves
+ * the PKCE lock until the OAuth callback completes.
+ */
+function startClientOAuthNavigationWatchdog(): void {
+  if (typeof window === 'undefined') return;
+  if (oauthNavigationWatchdog !== null) {
+    window.clearTimeout(oauthNavigationWatchdog);
+  }
+  oauthNavigationWatchdog = window.setTimeout(() => {
+    oauthNavigationWatchdog = null;
+    if (isPageUnloading) return;
+    releaseClientOAuthFlow();
+    lastAuthNotice = 'Social sign-in did not open. Please try again.';
+    pendingOAuthCallbackError = lastAuthNotice;
+    portalOAuthNoticeRenderer?.();
+  }, 15_000);
+}
+
+/**
  * Recover a lock owned by this tab when the browser returns to the app without
  * an OAuth callback (for example, after the authorization navigation fails or
  * the user presses Back). A real callback keeps the lock until Supabase finishes
@@ -855,6 +880,7 @@ export async function triggerGoogleSignIn(): Promise<PortalUser | null> {
     );
     window.location.assign(authorizationUrl);
     navigationStarted = true;
+    startClientOAuthNavigationWatchdog();
     return currentUser;
   } catch (err) {
     const diagnostics = recordAuthDiagnostics('oauth', err);
@@ -903,6 +929,7 @@ export async function triggerLinkedInSignIn(): Promise<PortalUser | null> {
     );
     window.location.assign(authorizationUrl);
     navigationStarted = true;
+    startClientOAuthNavigationWatchdog();
     return currentUser;
   } catch (err) {
     const diagnostics = recordAuthDiagnostics('oauth', err);
