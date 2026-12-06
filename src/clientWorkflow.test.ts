@@ -2532,6 +2532,10 @@ test('OAuth routing, callback error parsing, LinkedIn scope diagnostics, and OTP
   assert.match(portalSrc, /if \(hasPageBeenHidden\)[\s\S]*?recoverAbandonedClientOAuthFlowOnPageReturn\(\)/);
   assert.match(portalSrc, /Also recover after a full reload on the original tab/);
   assert.match(portalSrc, /if \(isOAuthCallback\) return;[\s\S]*?const owner = window\.sessionStorage\.getItem\(CLIENT_OAUTH_FLOW_OWNER_KEY\)/);
+  assert.match(portalSrc, /function startClientOAuthNavigationWatchdog\(\): void/);
+  assert.equal((portalSrc.match(/startClientOAuthNavigationWatchdog\(\);/g) || []).length, 2);
+  assert.match(portalSrc, /window\.setTimeout\([\s\S]*?15_000/);
+  assert.match(portalSrc, /window\.addEventListener\('pagehide'[\s\S]*?window\.clearTimeout\(oauthNavigationWatchdog\)/);
   assert.equal((portalSrc.match(/if \(!navigationStarted\) releaseClientOAuthFlow\(\);/g) || []).length, 2);
   assert.match(portalSrc, /Keep the lock while the browser is at Google/);
   assert.match(portalSrc, /All OAuth providers share one PKCE verifier/);
