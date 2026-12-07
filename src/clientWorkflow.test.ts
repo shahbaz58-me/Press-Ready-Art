@@ -2216,10 +2216,11 @@ test('homepage SEO metadata, hero conversion copy, four service headings, and he
   assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/hero-showcase-1.png')), true);
 
   // Hero copy & CTAs
-  assert.match(indexHtml, /MANUAL VECTOR TRACING &amp; PRINT PREPRESS/);
-  assert.match(indexHtml, /<h1[^>]*>\s*Get Print-Ready Artwork That Meets Your Printer’s Specs\s*<\/h1>/);
+  assert.match(indexHtml, /OUTSOURCED PREPRESS &amp; VECTOR ART DEPARTMENT/);
+  assert.match(indexHtml, /<h1[^>]*>\s*Your Outsourced Prepress &amp; Vector Art Department\.\s*<\/h1>/);
   assert.match(indexHtml, /Submit Your Project Brief/);
   assert.match(indexHtml, /Explore Our Services/);
+  assert.match(indexHtml, /Quotes within 4 business hours\./);
 
   // Rewritten Services section & absence of internal strategy / unverified claims
   assert.match(indexHtml, /Professional Artwork Preparation for Every Print Job/);
