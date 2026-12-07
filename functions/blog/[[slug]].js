@@ -222,7 +222,7 @@ function pageShell(meta, body, jsonLd) {
     '</div></header>',
     body,
     '<footer class="site-footer"><div class="container footer-inner"><span>© ' + new Date().getUTCFullYear() + ' Press Ready Art. Print-ready work, prepared with precision.</span>',
-    '<div class="footer-links"><a href="/blog">Blog</a><a href="/#services">Services</a><a href="/brief.html">Submit a brief</a><a href="/privacy-policy.html">Privacy</a></div></div></footer>',
+    '<div class="footer-links"><a href="/blog">Blog</a><a href="/#services">Services</a><a href="/brief.html">Submit a brief</a><a href="/privacy-policy">Privacy</a></div></div></footer>',
     '</body></html>'
   ].join('');
 }
