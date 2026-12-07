@@ -59,9 +59,11 @@ test('blog index returns server-rendered published article cards and collection 
     assert.match(html, /href="\/blog\/preparing-artwork-for-production"/);
     assert.match(html, /"@type":"CollectionPage"/);
     assert.match(html, /"@type":"BreadcrumbList"/);
-    const schemaMatch = html.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
-    assert.ok(schemaMatch, 'Collection page JSON-LD should be present');
-    const schema = JSON.parse(schemaMatch[1]);
+    const schemaStartTag = '<script type="application/ld+json">';
+    const schemaStart = html.indexOf(schemaStartTag);
+    const schemaEnd = html.indexOf('</script>', schemaStart);
+    assert.ok(schemaStart >= 0 && schemaEnd > schemaStart, 'Collection page JSON-LD should be present');
+    const schema = JSON.parse(html.slice(schemaStart + schemaStartTag.length, schemaEnd));
     assert.ok(schema['@graph'].some((node) => node['@type'] === 'ItemList'));
     assert.match(html, /rel="canonical" href="https:\/\/pressreadyart.com\/blog"/);
   });
