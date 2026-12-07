@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/clientWorkflow.test.ts && node --test tests/blog-functions.test.mjs"
+    "test": "tsx --test src/clientWorkflow.test.ts src/blogCms.test.ts && node --test tests/blog-functions.test.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^5.0.3",

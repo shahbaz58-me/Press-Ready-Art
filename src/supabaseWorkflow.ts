@@ -1,5 +1,5 @@
 import { requireSupabase } from './supabase';
-import type { Tables, TablesInsert, Json } from './supabase.types';
+import type { Tables, TablesInsert, TablesUpdate, Json } from './supabase.types';
 import {
   isAbortedOrTeardownError,
   isTransientBriefFetchError,
@@ -8,6 +8,9 @@ import {
 
 export type SupabaseBrief = Tables<'briefs'>;
 export type BriefCreate = TablesInsert<'briefs'>;
+export type SupabaseBlogPost = Tables<'blog_posts'>;
+export type BlogPostCreate = TablesInsert<'blog_posts'>;
+export type BlogPostUpdate = TablesUpdate<'blog_posts'>;
 
 let subscriptionInstanceSeq = 0;
 function nextSubscriptionTopic(baseTopic: string): string {
@@ -501,4 +504,72 @@ export async function updatePaymentProof(
     .single();
   if (error) throw error;
   return data;
+}
+
+export async function listAdminBlogPosts(): Promise<SupabaseBlogPost[]> {
+  const { data, error } = await requireSupabase()
+    .from('blog_posts')
+    .select('*')
+    .order('updated_at', { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function getBlogPostById(postId: string): Promise<SupabaseBlogPost | null> {
+  const { data, error } = await requireSupabase()
+    .from('blog_posts')
+    .select('*')
+    .eq('id', postId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function isBlogSlugAvailable(
+  slug: string,
+  excludePostId?: string
+): Promise<boolean> {
+  let query = requireSupabase()
+    .from('blog_posts')
+    .select('id')
+    .eq('slug', slug)
+    .limit(1);
+  if (excludePostId) {
+    query = query.neq('id', excludePostId);
+  }
+  const { data, error } = await query;
+  if (error) throw error;
+  return !data || data.length === 0;
+}
+
+export async function createBlogPost(input: BlogPostCreate): Promise<SupabaseBlogPost> {
+  const { data, error } = await requireSupabase()
+    .from('blog_posts')
+    .insert(input)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function updateBlogPost(
+  postId: string,
+  changes: BlogPostUpdate
+): Promise<SupabaseBlogPost> {
+  const { data, error } = await requireSupabase()
+    .from('blog_posts')
+    .update(changes)
+    .eq('id', postId)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteBlogPost(postId: string): Promise<void> {
+  const { error } = await requireSupabase()
+    .from('blog_posts')
+    .delete()
+    .eq('id', postId);
+  if (error) throw error;
 }

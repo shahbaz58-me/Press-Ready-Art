@@ -54,11 +54,13 @@ import {
   type PortalTimestamp,
 } from './notificationService';
 import { incomingMessageSound } from './notificationSound';
+import { initAdminBlogCms } from './adminBlogController';
 
 // ============================================================================
 // 1. SUPABASE ADMIN INITIALIZATION & HELPERS
 // ============================================================================
 incomingMessageSound.bindAutoplayUnlock();
+const blogCmsController = initAdminBlogCms();
 
 type Unsubscribe = () => void;
 
@@ -957,6 +959,7 @@ async function handleSignOut(): Promise<void> {
   serverConfirmedAdminUpdatedAtMs.clear();
   markingAdminReadSet.clear();
   cleanupAdminNotifications();
+  blogCmsController.setAuthorizedUser(null);
   if (supabase) {
     await supabase.auth.signOut({ scope: 'local' });
   }
@@ -973,6 +976,7 @@ async function applyAdminAuthState(rawUser: SupabaseUser | null): Promise<void> 
     viewUnauthenticated?.classList.remove('hidden');
     viewUnauthorized?.classList.add('hidden');
     viewDashboard?.classList.add('hidden');
+    blogCmsController.setAuthorizedUser(null);
     if (briefsUnsub) {
       briefsUnsub();
       briefsUnsub = null;
@@ -987,6 +991,7 @@ async function applyAdminAuthState(rawUser: SupabaseUser | null): Promise<void> 
     viewUnauthenticated?.classList.add('hidden');
     viewUnauthorized?.classList.remove('hidden');
     viewDashboard?.classList.add('hidden');
+    blogCmsController.setAuthorizedUser(null);
     if (briefsUnsub) {
       briefsUnsub();
       briefsUnsub = null;
@@ -1003,6 +1008,7 @@ async function applyAdminAuthState(rawUser: SupabaseUser | null): Promise<void> 
     viewDashboard?.classList.remove('hidden');
     initAdminDataSync();
     initAdminNotifications(user);
+    blogCmsController.setAuthorizedUser({ uid: user.uid, email: user.email });
   }
 }
 
