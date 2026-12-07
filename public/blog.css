@@ -57,3 +57,20 @@ h1{font-size:clamp(36px,5vw,58px);line-height:1.08;letter-spacing:-.045em;margin
 .resource-topic h3{font-size:15px;line-height:1.35;margin:0 0 8px;color:var(--ink)}
 .resource-topic p{font-size:13px;color:var(--muted);margin:0}
 @media(max-width:720px){.resource-intro{padding-bottom:52px}.resource-topics{grid-template-columns:1fr;gap:12px}.resource-topic{padding:18px}}
+
+/* Semantic blog SEO elements and full-fidelity article content */
+.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.breadcrumbs{display:flex;align-items:center;gap:10px;padding-top:22px;color:var(--muted);font-size:12px;font-weight:700}
+.breadcrumbs a{color:var(--green);text-decoration:none}
+.breadcrumbs a:hover{text-decoration:underline}
+.article-content h5,.article-content h6{color:var(--ink);line-height:1.25;letter-spacing:-.02em;margin:28px 0 12px}
+.article-content h5{font-size:16px}
+.article-content h6{font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+.article-content mark{background:#fff0b8;color:var(--ink);padding:0 3px;border-radius:3px}
+.article-content u{text-decoration-thickness:1px;text-underline-offset:3px}
+.article-content table{display:block;width:100%;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:24px 0;background:#fff;font-size:14px}
+.article-content th,.article-content td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;min-width:110px}
+.article-content th{background:#eef8f1;color:var(--ink);font-weight:800}
+.article-content tr:nth-child(even) td{background:#fbfefc}
+.article-content ul ul,.article-content ol ol,.article-content ul ol,.article-content ol ul{margin-top:8px;margin-bottom:8px}
+@media(max-width:720px){.breadcrumbs{padding-top:16px}.article-content table{font-size:13px}}

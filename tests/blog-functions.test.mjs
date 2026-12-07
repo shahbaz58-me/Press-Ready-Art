@@ -50,12 +50,21 @@ test('blog index returns server-rendered published article cards and collection 
     });
     const html = await response.text();
     assert.equal(response.status, 200);
-    assert.match(html, /<title>Prepress &amp; Print Production Blog/);
+    assert.match(html, /<title>Print-Ready Artwork &amp; Prepress Guides \| Press Ready Art<\/title>/);
+    assert.match(html, /<h1>Print-Ready Artwork &amp; Prepress Guides<\/h1>/);
+    assert.match(html, /name=\"robots\" content=\"index,follow,max-image-preview:large\"/);
     assert.match(html, /Preparing Artwork for Production/);
     assert.match(html, /resource-intro/);
     assert.match(html, /href="\/blog\.css"/);
     assert.match(html, /href="\/blog\/preparing-artwork-for-production"/);
     assert.match(html, /"@type":"CollectionPage"/);
+    assert.match(html, /"@type":"BreadcrumbList"/);
+    const schemaStartTag = '<script type="application/ld+json">';
+    const schemaStart = html.indexOf(schemaStartTag);
+    const schemaEnd = html.indexOf('</script>', schemaStart);
+    assert.ok(schemaStart >= 0 && schemaEnd > schemaStart, 'Collection page JSON-LD should be present');
+    const schema = JSON.parse(html.slice(schemaStart + schemaStartTag.length, schemaEnd));
+    assert.ok(schema['@graph'].some((node) => node['@type'] === 'ItemList'));
     assert.match(html, /rel="canonical" href="https:\/\/pressreadyart.com\/blog"/);
   });
 });
@@ -120,4 +129,70 @@ test('blog routes reject unsupported methods', async () => {
     env: {}
   });
   assert.equal(response.status, 405);
+});
+
+
+
+test('blog index redirects the slash variant to one canonical URL', async () => {
+  const response = await blogRequest({
+    request: new Request('https://pressreadyart.com/blog/'),
+    params: {},
+    env: {}
+  });
+  assert.equal(response.status, 301);
+  assert.equal(response.headers.get('location'), 'https://pressreadyart.com/blog');
+});
+
+test('article renderer keeps internal links, H5/H6, nested lists, tables, underline and highlight semantic', async () => {
+  const structuredPost = {
+    ...publishedPost,
+    content_markdown: [
+      '##### Heading level five',
+      '###### Heading level six',
+      'Use [our services](/#services), [email](mailto:production@pressreadyart.com), and [external guide](https://example.com/prepress).',
+      'Underlined <u>production note</u> and ==important artwork check==.',
+      '- Parent item',
+      '  - Nested item',
+      '  - Nested [dieline guide](/blog/dieline-guide)',
+      '- Second parent item',
+      '| Check | Resource |\n| --- | --- |\n| Bleed | [Packaging services](/#services) |'
+    ].join('\n\n').replace(
+      '- Parent item\n\n  - Nested item\n\n  - Nested [dieline guide](/blog/dieline-guide)\n\n- Second parent item',
+      '- Parent item\n  - Nested item\n  - Nested [dieline guide](/blog/dieline-guide)\n- Second parent item'
+    )
+  };
+
+  await withMockedSupabase([structuredPost], async () => {
+    const response = await blogRequest({
+      request: new Request('https://pressreadyart.com/blog/preparing-artwork-for-production'),
+      params: { slug: 'preparing-artwork-for-production' },
+      env: {}
+    });
+    const html = await response.text();
+    assert.equal(response.status, 200);
+    assert.match(html, /<h5>Heading level five<\/h5>/);
+    assert.match(html, /<h6>Heading level six<\/h6>/);
+    assert.match(html, /<a href=\"\/#services\">our services<\/a>/);
+    assert.match(html, /<a href=\"mailto:production@pressreadyart\.com\">email<\/a>/);
+    assert.match(html, /<a href=\"https:\/\/example\.com\/prepress\" target=\"_blank\" rel=\"noopener noreferrer\">external guide<\/a>/);
+    assert.match(html, /<u>production note<\/u>/);
+    assert.match(html, /<mark>important artwork check<\/mark>/);
+    assert.match(html, /<ul><li>Parent item<ul><li>Nested item<\/li><li>Nested <a href=\"\/blog\/dieline-guide\">dieline guide<\/a><\/li><\/ul><\/li><li>Second parent item<\/li><\/ul>/);
+    assert.match(html, /<table><thead><tr><th>Check<\/th><th>Resource<\/th><\/tr><\/thead><tbody><tr><td>Bleed<\/td><td><a href=\"\/#services\">Packaging services<\/a><\/td><\/tr><\/tbody><\/table>/);
+    assert.doesNotMatch(html, /href=\"javascript:/);
+  });
+});
+
+test('404 blog errors are noindex and do not declare the blog index as canonical', async () => {
+  await withMockedSupabase([], async () => {
+    const response = await blogRequest({
+      request: new Request('https://pressreadyart.com/blog/does-not-exist'),
+      params: { slug: 'does-not-exist' },
+      env: {}
+    });
+    const html = await response.text();
+    assert.equal(response.status, 404);
+    assert.match(html, /name=\"robots\" content=\"noindex,follow\"/);
+    assert.doesNotMatch(html, /rel=\"canonical\"/);
+  });
 });
