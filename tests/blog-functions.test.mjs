@@ -58,6 +58,11 @@ test('blog index returns server-rendered published article cards and collection 
     assert.match(html, /href="\/blog\.css"/);
     assert.match(html, /href="\/blog\/preparing-artwork-for-production"/);
     assert.match(html, /"@type":"CollectionPage"/);
+    assert.match(html, /"@type":"BreadcrumbList"/);
+    const schemaMatch = html.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
+    assert.ok(schemaMatch, 'Collection page JSON-LD should be present');
+    const schema = JSON.parse(schemaMatch[1]);
+    assert.ok(schema['@graph'].some((node) => node['@type'] === 'ItemList'));
     assert.match(html, /rel="canonical" href="https:\/\/pressreadyart.com\/blog"/);
   });
 });
@@ -148,9 +153,7 @@ test('article renderer keeps internal links, H5/H6, nested lists, tables, underl
       '  - Nested item',
       '  - Nested [dieline guide](/blog/dieline-guide)',
       '- Second parent item',
-      '| Check | Resource |',
-      '| --- | --- |',
-      '| Bleed | [Packaging services](/#services) |'
+      '| Check | Resource |\n| --- | --- |\n| Bleed | [Packaging services](/#services) |'
     ].join('\n\n').replace(
       '- Parent item\n\n  - Nested item\n\n  - Nested [dieline guide](/blog/dieline-guide)\n\n- Second parent item',
       '- Parent item\n  - Nested item\n  - Nested [dieline guide](/blog/dieline-guide)\n- Second parent item'
