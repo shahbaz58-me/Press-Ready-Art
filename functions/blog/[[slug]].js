@@ -191,60 +191,7 @@ async function fetchPublishedPosts(env, slug) {
   return Array.isArray(posts) ? posts : [];
 }
 
-const STYLES = [
-  ':root{color-scheme:light;--ink:#032215;--green:#0b7a4b;--bright:#2cd48b;--line:#d4e6dc;--muted:#5b7468;--paper:#f7fbf9}',
-  '*{box-sizing:border-box}',
-  'html{scroll-behavior:smooth}',
-  'body{margin:0;background:var(--paper);color:var(--ink);font-family:"Plus Jakarta Sans",Arial,sans-serif;line-height:1.65}',
-  'a{color:inherit}',
-  '.container{width:min(1120px,calc(100% - 40px));margin:0 auto}',
-  '.site-header{position:sticky;top:0;z-index:10;background:rgba(247,251,249,.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}',
-  '.nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}',
-  '.brand img{display:block;width:auto;height:52px;max-width:180px}',
-  '.nav-links{display:flex;align-items:center;gap:26px;font-size:14px;font-weight:600;color:#3d5a4c}',
-  '.nav-links a{text-decoration:none}.nav-links a:hover{color:var(--green)}',
-  '.nav-cta{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:var(--ink);color:white;padding:11px 18px;text-decoration:none;font-size:13px;font-weight:700}',
-  '.hero{padding:76px 0 46px;max-width:780px}',
-  '.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:var(--green)}',
-  'h1{font-size:clamp(36px,5vw,58px);line-height:1.08;letter-spacing:-.045em;margin:16px 0 18px}',
-  '.hero p{color:var(--muted);font-size:17px;max-width:680px;margin:0}',
-  '.article-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding:8px 0 90px}',
-  '.card{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:white;display:flex;flex-direction:column;min-height:100%}',
-  '.card-image{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#e6f0ea}',
-  '.card-placeholder{aspect-ratio:16/9;background:linear-gradient(135deg,#e8f7ee,#d7eee2)}',
-  '.card-content{padding:22px;display:flex;flex-direction:column;flex:1}',
-  '.meta{font-size:11px;color:var(--green);font-weight:800;text-transform:uppercase;letter-spacing:.09em}',
-  '.card h2{font-size:19px;line-height:1.35;letter-spacing:-.025em;margin:12px 0 10px}',
-  '.card h2 a{text-decoration:none}.card h2 a:hover{color:var(--green)}',
-  '.card p{font-size:13px;color:var(--muted);margin:0 0 18px}',
-  '.read-more{margin-top:auto;font-size:12px;font-weight:800;color:var(--green);text-decoration:none}',
-  '.empty-state{padding:42px;border:1px dashed var(--line);border-radius:20px;color:var(--muted);background:white}',
-  '.article-top{padding:58px 0 28px;max-width:850px}',
-  '.back-link{display:inline-block;text-decoration:none;font-size:12px;font-weight:800;color:var(--green);margin-bottom:26px}',
-  '.article-top h1{font-size:clamp(34px,5vw,54px)}',
-  '.article-excerpt{font-size:18px;color:var(--muted);max-width:760px}',
-  '.article-byline{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:24px}',
-  '.cover-image{display:block;width:100%;max-height:560px;object-fit:cover;border-radius:24px;margin:12px 0 44px;background:#e6f0ea}',
-  '.article-layout{display:grid;grid-template-columns:minmax(0,760px) 260px;gap:54px;align-items:start;padding-bottom:80px}',
-  '.article-content{font-size:16px;color:#234536;overflow-wrap:anywhere}',
-  '.article-content h1,.article-content h2,.article-content h3,.article-content h4{color:var(--ink);line-height:1.2;letter-spacing:-.03em;margin:38px 0 14px}',
-  '.article-content h1{font-size:32px}.article-content h2{font-size:28px}.article-content h3{font-size:22px}.article-content h4{font-size:18px}',
-  '.article-content p{margin:0 0 20px}.article-content ul,.article-content ol{padding-left:24px;margin:0 0 22px}',
-  '.article-content li{padding-left:4px;margin:7px 0}.article-content a{color:var(--green);text-decoration:underline;text-underline-offset:3px}',
-  '.article-content blockquote{border-left:3px solid var(--bright);padding:10px 18px;margin:26px 0;background:#effaf3;border-radius:0 12px 12px 0}',
-  '.article-content code{background:#edf4ef;border:1px solid var(--line);border-radius:5px;padding:2px 5px;font-size:.9em}',
-  '.article-content pre{background:#102c20;color:#e8fff1;padding:18px;border-radius:14px;overflow:auto;margin:24px 0}',
-  '.article-content pre code{background:transparent;border:0;padding:0;color:inherit}',
-  '.article-content hr{border:0;border-top:1px solid var(--line);margin:32px 0}',
-  '.sidebar-card{position:sticky;top:105px;background:#eaf8ef;border:1px solid var(--line);border-radius:18px;padding:22px}',
-  '.sidebar-card h2{font-size:18px;line-height:1.3;margin:0 0 10px}.sidebar-card p{font-size:13px;color:var(--muted)}',
-  '.sidebar-card a{display:inline-flex;background:var(--ink);color:white;text-decoration:none;border-radius:999px;padding:10px 14px;font-size:12px;font-weight:800}',
-  '.site-footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:12px}',
-  '.footer-inner{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}.footer-links{display:flex;gap:18px;flex-wrap:wrap}.footer-links a{text-decoration:none}',
-  '.not-found{padding:90px 0 110px;max-width:700px}.not-found p{color:var(--muted)}',
-  '@media(max-width:850px){.article-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.article-layout{grid-template-columns:1fr;gap:26px}.sidebar-card{position:static}}',
-  '@media(max-width:620px){.container{width:min(100% - 28px,1120px)}.nav{min-height:66px}.brand img{height:42px}.nav-links{gap:12px;font-size:12px}.nav-links .nav-secondary{display:none}.nav-cta{padding:9px 12px;font-size:11px}.hero{padding:54px 0 30px}.article-grid{grid-template-columns:1fr;gap:14px;padding-bottom:60px}.card-content{padding:18px}.article-top{padding:40px 0 22px}.article-excerpt{font-size:16px}.cover-image{border-radius:16px;margin-bottom:28px}}'
-].join('\n');
+
 
 function pageShell(meta, body, jsonLd) {
   const title = escapeHtml(meta.title || 'Press Ready Art Blog');
@@ -268,7 +215,7 @@ function pageShell(meta, body, jsonLd) {
     '<meta name="theme-color" content="#f7fbf9"><link rel="icon" href="/assets/fav-01.png">',
     '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
     '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">',
-    ld, '<style>' + STYLES + '</style></head><body>',
+    ld, '<link rel="stylesheet" href="/blog.css">', '</head><body>',
     '<header class="site-header"><div class="container nav">',
     '<a class="brand" href="/" aria-label="Press Ready Art home"><img src="/assets/Art%20Logo.svg" alt="Press Ready Art"></a>',
     '<nav class="nav-links" aria-label="Main navigation"><a href="/">Home</a><a href="/blog" aria-current="page">Blog</a><a class="nav-secondary" href="/#services">Services</a><a class="nav-cta" href="/brief.html">Submit a brief</a></nav>',
@@ -295,9 +242,18 @@ function renderBlogIndex(posts) {
       '</div></article>';
   }).join('');
 
+  const resourceIntro = '<section class="resource-intro" aria-label="Topics covered in the Press Ready Art resource library">' +
+    '<h2>Practical production guidance, from artwork to press.</h2>' +
+    '<p>Print files can look correct on screen and still fail during production. This resource library explains the checks that help prevent avoidable artwork, colour and finishing problems before a job reaches the printer. The guidance is written for apparel brands, print-on-demand sellers, screen printers, packaging teams and design studios that need dependable production files.</p>' +
+    '<div class="resource-topics">' +
+    '<article class="resource-topic"><h3>Vector artwork and file preparation</h3><p>Learn how to rebuild low-resolution artwork, prepare clean paths, set final dimensions and choose suitable AI, EPS, SVG or print-ready PDF formats.</p></article>' +
+    '<article class="resource-topic"><h3>Colour separation and print methods</h3><p>Understand RGB-to-CMYK conversion, Pantone spot colours, screen-print separations, DTF artwork limits and the checks that keep printed colours predictable.</p></article>' +
+    '<article class="resource-topic"><h3>Packaging, dielines and finishing</h3><p>Explore bleed, trim, folds, safe areas, cut lines and production specifications so labels, boxes, stickers and other printed pieces are prepared to the supplier’s requirements.</p></article>' +
+    '</div></section>';
   const body = '<main class="container"><section class="hero"><div class="eyebrow">Press Ready Art · Resource Library</div>' +
     '<h1>Practical insights for print-ready work.</h1>' +
     '<p>Clear guidance on artwork preparation, vector cleanup, color separation, packaging dielines and commercial prepress—written for people who need files that are ready for production.</p></section>' +
+    resourceIntro +
     (posts.length
       ? '<section class="article-grid" aria-label="Published articles">' + cards + '</section>'
       : '<section class="empty-state"><strong>New articles are on the way.</strong><br>Our resource library is being prepared. Please check back soon.</section>') +
