@@ -38,6 +38,36 @@ function formatDate(value) {
   }).format(date);
 }
 
+function isSafeBlogLinkUrl(rawUrl) {
+  const value = String(rawUrl || '').trim();
+  if (!value || /[\u0000-\u001f\u007f]/.test(value)) return false;
+
+  if (value.startsWith('/')) {
+    if (value.startsWith('//') || value.includes('\\\\') || /%5c/i.test(value)) return false;
+    try {
+      return new URL(value, SITE_ORIGIN).origin === SITE_ORIGIN;
+    } catch {
+      return false;
+    }
+  }
+
+  const lower = value.toLowerCase();
+  if (lower.startsWith('mailto:')) {
+    const recipient = value.slice(7).split('?')[0].trim();
+    return Boolean(recipient) && !/\s/.test(recipient);
+  }
+  if (lower.startsWith('tel:')) {
+    return /^[+0-9().\-\s]{3,}$/.test(value.slice(4).trim());
+  }
+
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
 function renderInlineMarkdown(value) {
   let text = escapeHtml(value);
   const codeTokens = [];
@@ -46,9 +76,16 @@ function renderInlineMarkdown(value) {
     const index = codeTokens.push('<code>' + code + '</code>') - 1;
     return '@@CODE_' + index + '@@';
   });
-  text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, function (_match, label, url) {
-    return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+
+  text = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_match, label, url) {
+    if (!isSafeBlogLinkUrl(url)) return label;
+    const isExternal = /^https?:\/\//i.test(url);
+    const attrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+    return '<a href="' + url + '"' + attrs + '>' + label + '</a>';
   });
+
+  text = text.replace(/&lt;u&gt;([\s\S]+?)&lt;\\/u&gt;/g, '<u>$1</u>');
+  text = text.replace(/==([^=\n]+)==/g, '<mark>$1</mark>');
   text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   text = text.replace(/__(.+?)__/g, '<strong>$1</strong>');
   text = text.replace(/\*(.+?)\*/g, '<em>$1</em>');
@@ -60,13 +97,47 @@ function renderInlineMarkdown(value) {
   return text;
 }
 
+function splitMarkdownTableRow(line) {
+  let value = String(line || '').trim();
+  if (value.startsWith('|')) value = value.slice(1);
+  if (value.endsWith('|')) value = value.slice(0, -1);
+
+  const cells = [];
+  let cell = '';
+  let escaped = false;
+  for (let i = 0; i < value.length; i++) {
+    const char = value[i];
+    if (char === '|' && !escaped) {
+      cells.push(cell.trim());
+      cell = '';
+      continue;
+    }
+    if (char === '\\\\' && !escaped) {
+      escaped = true;
+      cell += char;
+      continue;
+    }
+    escaped = false;
+    cell += char;
+  }
+  cells.push(cell.trim());
+  return cells;
+}
+
+function isMarkdownTableSeparator(line) {
+  const cells = splitMarkdownTableRow(line);
+  return cells.length >= 2 && cells.every(function (cell) {
+    return /^:?-{3,}:?$/.test(cell);
+  });
+}
+
 function renderMarkdown(markdown) {
   const lines = String(markdown || '').replace(/\r\n?/g, '\n').split('\n');
   const output = [];
   let paragraph = [];
-  let listType = '';
   let codeLines = [];
   let inCode = false;
+  const listStack = [];
 
   function flushParagraph() {
     if (!paragraph.length) return;
@@ -74,21 +145,84 @@ function renderMarkdown(markdown) {
     paragraph = [];
   }
 
+  function closeListLevel() {
+    const current = listStack.pop();
+    if (current) output.push('</li></' + current.type + '>');
+  }
+
   function flushList() {
-    if (!listType) return;
-    output.push('</' + listType + '>');
-    listType = '';
+    while (listStack.length) closeListLevel();
   }
 
-  function startList(type) {
-    if (listType === type) return;
+  function startList(indent, type) {
     flushParagraph();
-    flushList();
-    listType = type;
     output.push('<' + type + '>');
+    listStack.push({ indent: indent, type: type });
   }
 
-  for (const line of lines) {
+  function addListItem(indent, type, content) {
+    flushParagraph();
+
+    if (!listStack.length) {
+      startList(indent, type);
+    } else {
+      let current = listStack[listStack.length - 1];
+
+      while (listStack.length && indent < current.indent) {
+        closeListLevel();
+        current = listStack[listStack.length - 1];
+      }
+
+      if (!listStack.length) {
+        startList(indent, type);
+      } else {
+        current = listStack[listStack.length - 1];
+        if (indent > current.indent) {
+          output.push('<' + type + '>');
+          listStack.push({ indent: indent, type: type });
+        } else if (indent === current.indent && current.type !== type) {
+          closeListLevel();
+          current = listStack[listStack.length - 1];
+          if (current && indent > current.indent) {
+            output.push('<' + type + '>');
+            listStack.push({ indent: indent, type: type });
+          } else {
+            startList(indent, type);
+          }
+        } else {
+          output.push('</li>');
+        }
+      }
+    }
+
+    output.push('<li>' + renderInlineMarkdown(content));
+  }
+
+  function renderTable(startIndex) {
+    const headers = splitMarkdownTableRow(lines[startIndex]);
+    const parts = [
+      '<table><thead><tr>' + headers.map(function (cell) {
+        return '<th>' + renderInlineMarkdown(cell) + '</th>';
+      }).join('') + '</tr></thead><tbody>'
+    ];
+    let index = startIndex + 2;
+
+    while (index < lines.length && lines[index].trim() && lines[index].includes('|')) {
+      const cells = splitMarkdownTableRow(lines[index]);
+      while (cells.length < headers.length) cells.push('');
+      parts.push('<tr>' + headers.map(function (_header, cellIndex) {
+        return '<td>' + renderInlineMarkdown(cells[cellIndex] || '') + '</td>';
+      }).join('') + '</tr>');
+      index++;
+    }
+
+    parts.push('</tbody></table>');
+    return { html: parts.join(''), nextIndex: index };
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+
     if (/^\s*\x60{3}/.test(line)) {
       flushParagraph();
       flushList();
@@ -113,7 +247,16 @@ function renderMarkdown(markdown) {
       continue;
     }
 
-    const heading = line.match(/^(#{1,4})\s+(.+)$/);
+    if (i + 1 < lines.length && line.includes('|') && isMarkdownTableSeparator(lines[i + 1])) {
+      flushParagraph();
+      flushList();
+      const table = renderTable(i);
+      output.push(table.html);
+      i = table.nextIndex - 1;
+      continue;
+    }
+
+    const heading = line.match(/^(#{1,6})\s+(.+)$/);
     if (heading) {
       flushParagraph();
       flushList();
@@ -129,17 +272,15 @@ function renderMarkdown(markdown) {
       continue;
     }
 
-    const unordered = line.match(/^\s*[-*+]\s+(.+)$/);
+    const unordered = line.match(/^(\s*)[-*+]\s+(.+)$/);
     if (unordered) {
-      startList('ul');
-      output.push('<li>' + renderInlineMarkdown(unordered[1]) + '</li>');
+      addListItem(unordered[1].length, 'ul', unordered[2]);
       continue;
     }
 
-    const ordered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+    const ordered = line.match(/^(\s*)\d+[.)]\s+(.+)$/);
     if (ordered) {
-      startList('ol');
-      output.push('<li>' + renderInlineMarkdown(ordered[1]) + '</li>');
+      addListItem(ordered[1].length, 'ol', ordered[2]);
       continue;
     }
 
@@ -147,7 +288,7 @@ function renderMarkdown(markdown) {
     if (quote) {
       flushParagraph();
       flushList();
-      output.push('<blockquote>' + renderInlineMarkdown(quote[1]) + '</blockquote>');
+      output.push('<blockquote><p>' + renderInlineMarkdown(quote[1]) + '</p></blockquote>');
       continue;
     }
 
@@ -199,19 +340,21 @@ function pageShell(meta, body, jsonLd) {
   const canonical = SITE_ORIGIN + (meta.path || '/blog');
   const image = safeImageUrl(meta.image) || (SITE_ORIGIN + '/assets/hero-showcase-1.png');
   const type = meta.type || 'website';
+  const robots = meta.robots || 'index,follow,max-image-preview:large';
+  const canonicalTag = meta.noCanonical ? '' : '<link rel="canonical" href="' + escapeHtml(canonical) + '">';
   const ld = jsonLd ? '<script type="application/ld+json">' + safeJson(jsonLd) + '</script>' : '';
   return [
     '<!doctype html><html lang="en"><head><meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<title>' + title + '</title>',
     '<meta name="description" content="' + description + '">',
-    '<meta name="robots" content="index,follow">',
-    '<link rel="canonical" href="' + escapeHtml(canonical) + '">',
-    '<meta property="og:site_name" content="Press Ready Art"><meta property="og:type" content="' + type + '">',
+    '<meta name="robots" content="' + escapeHtml(robots) + '">',
+    canonicalTag,
+    '<meta property="og:site_name" content="Press Ready Art"><meta property="og:type" content="' + type + '"><meta property="og:locale" content="en_US">',
     '<meta property="og:title" content="' + title + '"><meta property="og:description" content="' + description + '">',
-    '<meta property="og:url" content="' + escapeHtml(canonical) + '"><meta property="og:image" content="' + escapeHtml(image) + '">',
-    '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + title + '">',
-    '<meta name="twitter:description" content="' + description + '"><meta name="twitter:image" content="' + escapeHtml(image) + '">',
+    '<meta property="og:url" content="' + escapeHtml(canonical) + '"><meta property="og:image" content="' + escapeHtml(image) + '"><meta property="og:image:alt" content="Press Ready Art print-ready artwork and prepress resources">',
+    '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="' + escapeHtml(canonical) + '"><meta name="twitter:title" content="' + title + '">',
+    '<meta name="twitter:description" content="' + description + '"><meta name="twitter:image" content="' + escapeHtml(image) + '"><meta name="twitter:image:alt" content="Press Ready Art print-ready artwork and prepress resources">',
     '<meta name="theme-color" content="#f7fbf9"><link rel="icon" type="image/png" href="/assets/public/assets/fav-01.png">',
     '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
     '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">',
@@ -232,58 +375,95 @@ function renderBlogIndex(posts) {
     const url = '/blog/' + encodeURIComponent(post.slug);
     const image = safeImageUrl(post.featured_image_url);
     const media = image
-      ? '<img class="card-image" src="' + escapeHtml(image) + '" alt="' + escapeHtml(post.title) + '" loading="lazy">'
+      ? '<img class="card-image" src="' + escapeHtml(image) + '" alt="' + escapeHtml(post.title) + '" loading="lazy" decoding="async">'
       : '<div class="card-placeholder" aria-hidden="true"></div>';
+    const dateMarkup = post.published_at
+      ? ' · <time datetime="' + escapeHtml(new Date(post.published_at).toISOString()) + '">' + escapeHtml(formatDate(post.published_at)) + '</time>'
+      : '';
     return '<article class="card">' + media + '<div class="card-content">' +
-      '<div class="meta">' + escapeHtml(post.category || 'Prepress') + (post.published_at ? ' · ' + escapeHtml(formatDate(post.published_at)) : '') + '</div>' +
+      '<div class="meta">' + escapeHtml(post.category || 'Prepress') + dateMarkup + '</div>' +
       '<h2><a href="' + escapeHtml(url) + '">' + escapeHtml(post.title) + '</a></h2>' +
       '<p>' + escapeHtml(post.excerpt || post.seo_description || '') + '</p>' +
       '<a class="read-more" href="' + escapeHtml(url) + '">Read article →</a>' +
       '</div></article>';
   }).join('');
 
-  const resourceIntro = '<section class="resource-intro" aria-label="Topics covered in the Press Ready Art resource library">' +
-    '<h2>Practical production guidance, from artwork to press.</h2>' +
-    '<p>Print files can look correct on screen and still fail during production. This resource library explains the checks that help prevent avoidable artwork, colour and finishing problems before a job reaches the printer. The guidance is written for apparel brands, print-on-demand sellers, screen printers, packaging teams and design studios that need dependable production files.</p>' +
+  const resourceIntro = '<section class="resource-intro" aria-label="Print production topics covered by Press Ready Art">' +
+    '<h2>Explore print production topics</h2>' +
+    '<p>Use these practical resources to prepare artwork for real production requirements. Each guide focuses on common prepress checks that help reduce file rejections, avoid preventable print defects, and deliver artwork in the formats suppliers need.</p>' +
     '<div class="resource-topics">' +
-    '<article class="resource-topic"><h3>Vector artwork and file preparation</h3><p>Learn how to rebuild low-resolution artwork, prepare clean paths, set final dimensions and choose suitable AI, EPS, SVG or print-ready PDF formats.</p></article>' +
-    '<article class="resource-topic"><h3>Colour separation and print methods</h3><p>Understand RGB-to-CMYK conversion, Pantone spot colours, screen-print separations, DTF artwork limits and the checks that keep printed colours predictable.</p></article>' +
-    '<article class="resource-topic"><h3>Packaging, dielines and finishing</h3><p>Explore bleed, trim, folds, safe areas, cut lines and production specifications so labels, boxes, stickers and other printed pieces are prepared to the supplier’s requirements.</p></article>' +
+    '<article class="resource-topic"><h3>Vector tracing and artwork preparation</h3><p>Learn how to rebuild low-resolution logos and AI artwork, create clean vector paths, set final print dimensions, and prepare editable AI, EPS, SVG, and print-ready PDF files.</p></article>' +
+    '<article class="resource-topic"><h3>CMYK, Pantone, and color separation</h3><p>Understand RGB-to-CMYK conversion, Pantone spot colors, screen-print separations, DTF artwork requirements, and practical color checks for commercial printing.</p></article>' +
+    '<article class="resource-topic"><h3>Packaging dielines, bleed, and finishing</h3><p>Explore cut and fold lines, bleed, trim, safe areas, and finishing specifications so labels, cartons, boxes, and stickers match the printer’s approved production template.</p></article>' +
     '</div></section>';
-  const body = '<main class="container"><section class="hero"><div class="eyebrow">Press Ready Art · Resource Library</div>' +
-    '<h1>Practical insights for print-ready work.</h1>' +
-    '<p>Clear guidance on artwork preparation, vector cleanup, color separation, packaging dielines and commercial prepress—written for people who need files that are ready for production.</p></section>' +
+
+  const body = '<main id="main-content" class="container">' +
+    '<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Blog</span></nav>' +
+    '<section class="hero"><div class="eyebrow">Press Ready Art · Resource Library</div>' +
+    '<h1>Print-Ready Artwork &amp; Prepress Guides</h1>' +
+    '<p>Practical guides to print-ready artwork, manual vector tracing, CMYK and Pantone color separation, DTF printing, and packaging dielines—written for apparel brands, print shops, and packaging teams.</p></section>' +
     resourceIntro +
     (posts.length
-      ? '<section class="article-grid" aria-label="Published articles">' + cards + '</section>'
-      : '<section class="empty-state"><strong>New articles are on the way.</strong><br>Our resource library is being prepared. Please check back soon.</section>') +
+      ? '<section class="article-grid" aria-label="Published print production articles"><h2 class="visually-hidden">Latest print production articles</h2>' + cards + '</section>'
+      : '<section class="empty-state"><strong>New articles are on the way.</strong><br>Our print production resource library is being prepared. Please check back soon.</section>') +
     '</main>';
 
+  const blogUrl = SITE_ORIGIN + '/blog';
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    name: 'Press Ready Art Blog',
-    url: SITE_ORIGIN + '/blog',
-    description: 'Practical print production and prepress insights.',
-    mainEntity: {
-      '@type': 'ItemList',
-      itemListElement: posts.map(function (post, index) {
-        return {
-          '@type': 'ListItem',
-          position: index + 1,
-          url: SITE_ORIGIN + '/blog/' + post.slug,
-          name: post.title
-        };
-      })
-    }
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': SITE_ORIGIN + '/#website',
+        'url': SITE_ORIGIN + '/',
+        'name': 'Press Ready Art'
+      },
+      {
+        '@type': 'CollectionPage',
+        '@id': blogUrl + '#webpage',
+        'url': blogUrl,
+        'name': 'Print-Ready Artwork & Prepress Guides | Press Ready Art',
+        'description': 'Practical guides to print-ready artwork, manual vector tracing, CMYK and Pantone color separation, DTF printing, and packaging dielines.',
+        'isPartOf': { '@id': SITE_ORIGIN + '/#website' },
+        'mainEntity': { '@id': blogUrl + '#article-list' }
+      },
+      {
+        '@type': 'ItemList',
+        '@id': blogUrl + '#article-list',
+        'name': 'Published print production articles',
+        'numberOfItems': posts.length,
+        'itemListOrder': 'https://schema.org/ItemListOrderDescending',
+        'itemListElement': posts.map(function (post, index) {
+          const articleUrl = blogUrl + '/' + encodeURIComponent(post.slug);
+          return {
+            '@type': 'ListItem',
+            'position': index + 1,
+            'item': {
+              '@type': 'BlogPosting',
+              '@id': articleUrl + '#article',
+              'url': articleUrl,
+              'headline': post.title,
+              'description': post.seo_description || post.excerpt || ''
+            }
+          };
+        })
+      },
+      {
+        '@type': 'BreadcrumbList',
+        'itemListElement': [
+          { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE_ORIGIN + '/' },
+          { '@type': 'ListItem', 'position': 2, 'name': 'Blog', 'item': blogUrl }
+        ]
+      }
+    ]
   };
+
   return pageShell({
-    title: 'Prepress & Print Production Blog | Press Ready Art',
-    description: 'Practical guides on print-ready artwork, vector tracing, color separation, DTF printing and packaging dielines.',
+    title: 'Print-Ready Artwork & Prepress Guides | Press Ready Art',
+    description: 'Explore practical guides on print-ready artwork, manual vector tracing, CMYK and Pantone color separation, DTF printing, and packaging dielines.',
     path: '/blog'
   }, body, jsonLd);
 }
-
 function renderArticle(post) {
   const slug = encodeURIComponent(post.slug);
   const path = '/blog/' + slug;
@@ -311,23 +491,38 @@ function renderArticle(post) {
     '<p>Get specialist help with vector reconstruction, color separations, packaging dielines and print production setup.</p><a href="/brief.html">Tell us about your project</a></aside></div>' +
     '</main>';
 
+  const articleUrl = SITE_ORIGIN + path;
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    headline: post.title,
-    description: description,
-    image: image ? [image] : [SITE_ORIGIN + '/assets/hero-showcase-1.png'],
-    datePublished: post.published_at,
-    dateModified: post.updated_at || post.published_at,
-    mainEntityOfPage: { '@type': 'WebPage', '@id': SITE_ORIGIN + path },
-    author: { '@type': 'Organization', name: 'Press Ready Art', url: SITE_ORIGIN },
-    publisher: {
-      '@type': 'Organization',
-      name: 'Press Ready Art',
-      logo: { '@type': 'ImageObject', url: SITE_ORIGIN + '/assets/Art%20Logo.svg' }
-    },
-    articleSection: post.category || 'Prepress',
-    keywords: tags.join(', ')
+    '@graph': [
+      {
+        '@type': 'BlogPosting',
+        '@id': articleUrl + '#article',
+        'url': articleUrl,
+        'headline': post.title,
+        'description': description,
+        'image': image ? [image] : [SITE_ORIGIN + '/assets/hero-showcase-1.png'],
+        'datePublished': post.published_at,
+        'dateModified': post.updated_at || post.published_at,
+        'mainEntityOfPage': { '@type': 'WebPage', '@id': articleUrl },
+        'author': { '@type': 'Organization', 'name': 'Press Ready Art', 'url': SITE_ORIGIN },
+        'publisher': {
+          '@type': 'Organization',
+          'name': 'Press Ready Art',
+          'logo': { '@type': 'ImageObject', 'url': SITE_ORIGIN + '/assets/Art%20Logo.svg' }
+        },
+        'articleSection': post.category || 'Prepress',
+        'keywords': tags.join(', ')
+      },
+      {
+        '@type': 'BreadcrumbList',
+        'itemListElement': [
+          { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE_ORIGIN + '/' },
+          { '@type': 'ListItem', 'position': 2, 'name': 'Blog', 'item': SITE_ORIGIN + '/blog' },
+          { '@type': 'ListItem', 'position': 3, 'name': post.title, 'item': articleUrl }
+        ]
+      }
+    ]
   };
 
   return pageShell({
@@ -343,7 +538,13 @@ function errorPage(title, message) {
   const body = '<main class="container"><section class="not-found"><div class="eyebrow">Press Ready Art · Blog</div>' +
     '<h1>' + escapeHtml(title) + '</h1><p>' + escapeHtml(message) + '</p>' +
     '<a class="nav-cta" href="/blog">Back to the blog</a></section></main>';
-  return pageShell({ title: title + ' | Press Ready Art', description: message, path: '/blog' }, body, null);
+  return pageShell({
+    title: title + ' | Press Ready Art',
+    description: message,
+    path: '/blog',
+    robots: 'noindex,follow',
+    noCanonical: true
+  }, body, null);
 }
 
 function htmlResponse(html, status, method) {
@@ -365,11 +566,13 @@ export async function onRequest(context) {
     return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
   }
 
-  const pathname = new URL(request.url).pathname;
+  const requestUrl = new URL(request.url);
+  const pathname = requestUrl.pathname;
   const rawSlug = context.params && context.params.slug;
   const slug = Array.isArray(rawSlug) ? rawSlug.join('/') : (rawSlug || '');
-  if (pathname.endsWith('/') && pathname !== '/blog/') {
-    return Response.redirect(SITE_ORIGIN + pathname.slice(0, -1), 301);
+  if (pathname.length > 1 && pathname.endsWith('/')) {
+    const canonicalUrl = SITE_ORIGIN + pathname.replace(/\/+$/, '') + requestUrl.search;
+    return Response.redirect(canonicalUrl, 301);
   }
   if (slug && (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.includes('/'))) {
     return htmlResponse(errorPage('Article not found', 'The requested article is not available.'), 404, request.method);
