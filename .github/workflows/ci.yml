@@ -1,0 +1,38 @@
+name: Public Website CI
+
+on:
+  push:
+    branches:
+      - Client-Panel
+  pull_request:
+    branches:
+      - Client-Panel
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Check Cloudflare Pages Function syntax
+        run: |
+          node --check 'functions/blog/[[slug]].js'
+          node --check functions/blog/index.js
+          node --check functions/sitemap.xml.js
+      - name: TypeScript check
+        run: npm run lint
+      - name: Unit and Blog Function tests
+        run: npm test
+      - name: Production build
+        run: npm run build
