@@ -80,6 +80,40 @@ jobs:
             rm -f "$body" "$headers" "$errors"
           }
 
+
+          check_redirected_final() {
+            local url="$1"
+            local expected="$2"
+            local max_hops="$3"
+            local body headers errors meta rc status redirects effective
+            body="$(mktemp)"
+            headers="$(mktemp)"
+            errors="$(mktemp)"
+
+            set +e
+            meta="$(curl --silent --show-error --location --max-redirs 8 \
+              --connect-timeout 15 --max-time 45 \
+              --dump-header "$headers" --output "$body" \
+              --write-out '%{http_code}|%{num_redirects}|%{url_effective}' \
+              "$url" 2>"$errors")"
+            rc=$?
+            set -e
+
+            IFS='|' read -r status redirects effective <<< "$meta"
+            echo "Host alias: $url -> $expected (max redirects: $max_hops)"
+            echo "curl_exit=$rc final_status=${status:-unknown} redirects=${redirects:-unknown} final_url=${effective:-unknown}"
+
+            if [[ $rc -ne 0 || "${status:-}" != "200" || -z "${redirects:-}" || "$redirects" -lt 1 || "$redirects" -gt "$max_hops" || "${effective:-}" != "$expected" ]]; then
+              echo "::error::Unexpected HTTP/HTTPS or hostname redirect behavior for $url"
+              cat "$errors" || true
+              grep -iE '^(HTTP/|location:)' "$headers" || true
+              failures=$((failures + 1))
+            else
+              echo "PASS: host alias resolves to canonical HTTPS URL"
+            fi
+            rm -f "$body" "$headers" "$errors"
+          }
+
           check_one_hop_alias() {
             local url="$1"
             local expected="$2"
@@ -120,7 +154,12 @@ jobs:
 
           check_one_hop_alias "https://pressreadyart.com/privacy-policy.html" "https://pressreadyart.com/privacy-policy"
           check_one_hop_alias "https://pressreadyart.com/terms-of-service.html" "https://pressreadyart.com/terms-of-service"
+
           check_one_hop_alias "https://pressreadyart.com/privacy" "https://pressreadyart.com/privacy-policy"
+
+          check_one_hop_alias "https://www.pressreadyart.com/" "https://pressreadyart.com/"
+          check_one_hop_alias "http://pressreadyart.com/" "https://pressreadyart.com/"
+          check_redirected_final "http://www.pressreadyart.com/" "https://pressreadyart.com/" 2
 
           if [[ $failures -gt 0 ]]; then
             echo "::error::$failures production HTTP verification check(s) failed."
