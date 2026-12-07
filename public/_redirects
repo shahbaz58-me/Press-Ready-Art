@@ -1,7 +1,6 @@
-# Keep the existing .html legal pages as the canonical destinations.
-# Legacy clean URLs redirect once to the canonical .html URL.
-# The blog routes are handled by Cloudflare Pages Functions and must not be redirected.
-/privacy /privacy-policy.html 301
-/privacy-policy /privacy-policy.html 301
-/terms-of-service /terms-of-service.html 301
-/privacy.html /privacy-policy.html 301
+# Cloudflare Pages serves .html documents at extensionless URLs.
+# Keep the extensionless legal routes canonical and prevent reverse redirects.
+/privacy /privacy-policy 301
+/privacy.html /privacy-policy 301
+/privacy-policy.html /privacy-policy 301
+/terms-of-service.html /terms-of-service 301
