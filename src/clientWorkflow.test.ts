@@ -2205,9 +2205,11 @@ test('homepage SEO metadata, hero conversion copy, four service headings, and he
     /<meta name="description" content="Get manual vector tracing, Pantone and CMYK color separations, apparel print artwork, packaging dielines, and print-ready files prepared to your printer’s specs\." \/>/
   );
   assert.match(indexHtml, /<link rel="canonical" href="https:\/\/pressreadyart\.com\/" \/>/);
-  assert.match(indexHtml, /<meta property="og:title" content="Manual Vector Tracing &amp; Packaging Dielines \| Press Ready Art" \/>/);
+  assert.match(indexHtml, /<meta property="og:title" content="Print-Ready Artwork &amp; Prepress Services \| Press Ready Art" \/>/);
+  assert.equal((indexHtml.match(/<meta\s+[^>]*name="description"/g) || []).length, 1);
+  assert.doesNotMatch(indexHtml, /data-service=/);
   assert.match(indexHtml, /<meta property="og:image" content="https:\/\/pressreadyart\.com\/assets\/hero-showcase-1\.png" \/>/);
-  assert.match(indexHtml, /<meta name="twitter:title" content="Manual Vector Tracing &amp; Packaging Dielines \| Press Ready Art" \/>/);
+  assert.match(indexHtml, /<meta name="twitter:title" content="Print-Ready Artwork &amp; Prepress Services \| Press Ready Art" \/>/);
   assert.match(indexHtml, /<meta name="twitter:image" content="https:\/\/pressreadyart\.com\/assets\/hero-showcase-1\.png" \/>/);
   assert.doesNotMatch(indexHtml + briefHtml, /hero-showcase\.png/);
   assert.doesNotMatch(indexHtml, /ais-pre-/);
