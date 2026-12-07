@@ -49,14 +49,6 @@ function FirebasePortalView() {
     return subscribeToAuthState(setAuthState);
   }, []);
 
-  useEffect(() => {
-    if (!authError) return;
-    const timer = setTimeout(() => {
-      setAuthError(null);
-    }, 5000);
-    return () => clearTimeout(timer);
-  }, [authError]);
-
   const uid = authState.user?.uid;
   useEffect(() => {
     if (!authState.authReady || !uid) {
