@@ -4,6 +4,7 @@
  */
 import { Component, type ReactNode, useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
+import { AlertCircle, X } from 'lucide-react';
 import {
   signInWithGoogle,
   signOutFirebase,
@@ -48,6 +49,14 @@ function FirebasePortalView() {
     return subscribeToAuthState(setAuthState);
   }, []);
 
+  useEffect(() => {
+    if (!authError) return;
+    const timer = setTimeout(() => {
+      setAuthError(null);
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [authError]);
+
   const uid = authState.user?.uid;
   useEffect(() => {
     if (!authState.authReady || !uid) {
@@ -73,9 +82,23 @@ function FirebasePortalView() {
   return (
     <div className="max-w-2xl mx-auto p-6 space-y-4">
       {authError ? (
-        <p role="alert" className="text-sm text-red-600">
-          {authError}
-        </p>
+        <div role="alert" className="flex items-start justify-between gap-3 p-4 bg-red-50 border-l-4 border-red-500 border border-red-200 rounded-xl shadow-xs">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+            <div>
+              <h4 className="text-sm font-semibold text-red-900">Authentication Error</h4>
+              <p className="text-xs text-red-700 mt-0.5 leading-relaxed">{authError}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAuthError(null)}
+            className="text-red-400 hover:text-red-600 transition-colors p-1 rounded-lg hover:bg-red-100/50 cursor-pointer"
+            aria-label="Dismiss error"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
       ) : null}
       {authState.user ? (
         <div className="space-y-4">
