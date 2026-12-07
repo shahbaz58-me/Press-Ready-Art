@@ -24,7 +24,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
       - name: Check Cloudflare Pages Function syntax
         run: |
           node --check 'functions/blog/[[slug]].js'
