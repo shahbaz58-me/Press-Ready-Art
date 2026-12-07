@@ -2224,10 +2224,15 @@ test('homepage SEO metadata, hero conversion copy, four service headings, and he
 
   // Rewritten Services section & absence of internal strategy / unverified claims
   assert.match(indexHtml, /Professional Artwork Preparation for Every Print Job/);
-  assert.match(indexHtml, /01 — Manual Vector Tracing &amp; Artwork Cleanup/);
-  assert.match(indexHtml, /02 — Color Separation &amp; Print Prepress/);
-  assert.match(indexHtml, /03 — Apparel Graphics &amp; Seamless Pattern Design/);
-  assert.match(indexHtml, /04 — Packaging Dielines &amp; Print-Ready Artwork/);
+
+
+
+
+  assert.match(indexHtml, /Manual Vector Tracing &amp; Artwork Cleanup/);
+  assert.match(indexHtml, /Color Separation &amp; Print Prepress/);
+  assert.match(indexHtml, /Apparel Graphics &amp; Seamless Pattern Design/);
+  assert.match(indexHtml, /Packaging Dielines &amp; Print-Ready Artwork/);
+  assert.doesNotMatch(indexHtml, /(?:0[1-4])\s*[—–-]\s*(?:Manual Vector|Color Separation|Apparel Graphics|Packaging Dielines)/);
   assert.doesNotMatch(indexHtml, /Positioning Art Press Studio/);
   assert.doesNotMatch(indexHtml, /embroidery digitizing/i);
 });
