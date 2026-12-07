@@ -5,8 +5,6 @@ Disallow: /admin
 Disallow: /admin.html
 Disallow: /portal
 Disallow: /api/
-Disallow: /privacy.html
-
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /account
@@ -14,8 +12,6 @@ Disallow: /admin
 Disallow: /admin.html
 Disallow: /portal
 Disallow: /api/
-Disallow: /privacy.html
-
 User-agent: *
 Allow: /
 Disallow: /account
@@ -23,6 +19,4 @@ Disallow: /admin
 Disallow: /admin.html
 Disallow: /portal
 Disallow: /api/
-Disallow: /privacy.html
-
 Sitemap: https://pressreadyart.com/sitemap.xml

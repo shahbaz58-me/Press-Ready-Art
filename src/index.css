@@ -1,1 +1,13 @@
 @import "tailwindcss";
+
+@theme {
+  --font-primary: "Plus Jakarta Sans", sans-serif;
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-jakarta: "Plus Jakarta Sans", sans-serif;
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+
+  --color-emeraldBrand: #2cd48b;
+  --color-emeraldBrand-bright: #5ceba9;
+  --color-emeraldBrand-deep: #17b978;
+  --color-emeraldBrand-ink: #032215;
+}
