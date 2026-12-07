@@ -21,9 +21,9 @@ export function getSupabaseProjectHost(): string {
 }
 
 const configuredAnonKey = clientEnv.VITE_SUPABASE_ANON_KEY?.trim();
+const isSecretBrowserKey = configuredAnonKey?.startsWith('sb_secret_');
 const isUnsupportedBrowserKey =
-  configuredAnonKey?.startsWith('sb_publishable_') ||
-  configuredAnonKey?.startsWith('sb_secret_');
+  configuredAnonKey?.startsWith('sb_publishable_') || isSecretBrowserKey;
 
 // Preserve project-specific legacy anon-key overrides (for example, staging),
 // but never send a publishable/secret-format key through this Auth gateway.
@@ -39,9 +39,9 @@ if (!SUPABASE_ANON_KEY) {
     'Supabase is not configured for this project. Set VITE_SUPABASE_ANON_KEY to this project’s legacy anon JWT key; sb_publishable_ and sb_secret_ keys are not supported by this Auth configuration.';
   console.error(errorMsg);
   throw new Error(errorMsg);
-} else if (isUnsupportedBrowserKey) {
+} else if (isSecretBrowserKey) {
   console.warn(
-    'Supabase VITE_SUPABASE_ANON_KEY uses an unsupported sb_publishable_ or sb_secret_ format. Falling back to the project’s active legacy anon JWT key for Auth gateway compatibility.'
+    'Supabase VITE_SUPABASE_ANON_KEY uses an unsupported sb_secret_ format. Falling back to the project’s active legacy anon JWT key for Auth gateway compatibility.'
   );
 }
 
