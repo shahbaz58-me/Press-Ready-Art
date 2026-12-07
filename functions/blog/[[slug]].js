@@ -38,12 +38,19 @@ function formatDate(value) {
   }).format(date);
 }
 
+function formatTimeElement(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return '<time datetime="' + escapeHtml(date.toISOString()) + '">' + escapeHtml(formatDate(value)) + '</time>';
+}
+
 function isSafeBlogLinkUrl(rawUrl) {
   const value = String(rawUrl || '').trim();
   if (!value || /[\u0000-\u001f\u007f]/.test(value)) return false;
 
   if (value.startsWith('/')) {
-    if (value.startsWith('//') || value.includes('\\\\') || /%5c/i.test(value)) return false;
+    if (value.startsWith('//') || value.includes('\\') || /%5c/i.test(value)) return false;
     try {
       return new URL(value, SITE_ORIGIN).origin === SITE_ORIGIN;
     } catch {
@@ -84,7 +91,7 @@ function renderInlineMarkdown(value) {
     return '<a href="' + url + '"' + attrs + '>' + label + '</a>';
   });
 
-  text = text.replace(/&lt;u&gt;([\s\S]+?)&lt;\\/u&gt;/g, '<u>$1</u>');
+  text = text.replace(/&lt;u&gt;([\s\S]+?)&lt;\/u&gt;/g, '<u>$1</u>');
   text = text.replace(/==([^=\n]+)==/g, '<mark>$1</mark>');
   text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   text = text.replace(/__(.+?)__/g, '<strong>$1</strong>');
@@ -104,26 +111,23 @@ function splitMarkdownTableRow(line) {
 
   const cells = [];
   let cell = '';
-  let escaped = false;
   for (let i = 0; i < value.length; i++) {
     const char = value[i];
-    if (char === '|' && !escaped) {
+    if (char === '\\' && value[i + 1] === '|') {
+      cell += '|';
+      i++;
+      continue;
+    }
+    if (char === '|') {
       cells.push(cell.trim());
       cell = '';
       continue;
     }
-    if (char === '\\\\' && !escaped) {
-      escaped = true;
-      cell += char;
-      continue;
-    }
-    escaped = false;
     cell += char;
   }
   cells.push(cell.trim());
   return cells;
 }
-
 function isMarkdownTableSeparator(line) {
   const cells = splitMarkdownTableRow(line);
   return cells.length >= 2 && cells.every(function (cell) {
@@ -377,9 +381,8 @@ function renderBlogIndex(posts) {
     const media = image
       ? '<img class="card-image" src="' + escapeHtml(image) + '" alt="' + escapeHtml(post.title) + '" loading="lazy" decoding="async">'
       : '<div class="card-placeholder" aria-hidden="true"></div>';
-    const dateMarkup = post.published_at
-      ? ' · <time datetime="' + escapeHtml(new Date(post.published_at).toISOString()) + '">' + escapeHtml(formatDate(post.published_at)) + '</time>'
-      : '';
+    const timeMarkup = formatTimeElement(post.published_at);
+    const dateMarkup = timeMarkup ? ' · ' + timeMarkup : '';
     return '<article class="card">' + media + '<div class="card-content">' +
       '<div class="meta">' + escapeHtml(post.category || 'Prepress') + dateMarkup + '</div>' +
       '<h2><a href="' + escapeHtml(url) + '">' + escapeHtml(post.title) + '</a></h2>' +
