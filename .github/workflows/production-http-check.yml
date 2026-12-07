@@ -1,0 +1,129 @@
+name: Production HTTP Verification
+
+on:
+  push:
+    branches:
+      - Client-Panel
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  production-http:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Wait for production deployment to settle
+        run: sleep 30
+
+      - name: Verify canonical production pages return direct HTTP 200
+        shell: bash
+        run: |
+          set -euo pipefail
+          failures=0
+
+          check_direct_200() {
+            local url="$1"
+            local body headers errors meta rc status redirects effective
+            body="$(mktemp)"
+            headers="$(mktemp)"
+            errors="$(mktemp)"
+
+            set +e
+            meta="$(curl --silent --show-error --location --max-redirs 8 \
+              --connect-timeout 15 --max-time 45 \
+              --dump-header "$headers" --output "$body" \
+              --write-out '%{http_code}|%{num_redirects}|%{url_effective}' \
+              "$url" 2>"$errors")"
+            rc=$?
+            set -e
+
+            IFS='|' read -r status redirects effective <<< "$meta"
+            echo "URL: $url"
+            echo "curl_exit=$rc final_status=${status:-unknown} redirects=${redirects:-unknown} final_url=${effective:-unknown}"
+
+            if [[ $rc -ne 0 || "${status:-}" != "200" || "${redirects:-}" != "0" || "${effective:-}" != "$url" ]]; then
+              echo "::error::Expected a direct HTTP 200 with zero redirects: $url"
+              cat "$errors" || true
+              grep -iE '^(HTTP/|location:)' "$headers" || true
+              failures=$((failures + 1))
+            else
+              echo "PASS: direct HTTP 200"
+            fi
+
+            if [[ "$url" == "https://pressreadyart.com/sitemap.xml" && -s "$body" ]]; then
+              python - "$body" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = ET.parse(sys.argv[1]).getroot()
+          ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+          urls = [node.text for node in root.findall("s:url/s:loc", ns)]
+          required = {
+              "https://pressreadyart.com/privacy-policy",
+              "https://pressreadyart.com/terms-of-service",
+          }
+          missing = required.difference(urls)
+          stale = [url for url in urls if url.endswith(("/privacy-policy.html", "/terms-of-service.html"))]
+          if missing or stale:
+              print("Sitemap validation failed. Missing:", sorted(missing), "Stale:", stale)
+              raise SystemExit(1)
+          print(f"Sitemap XML valid; {len(urls)} URLs; legal canonical URLs present.")
+          PY
+              if [[ $? -ne 0 ]]; then
+                echo "::error::Production sitemap content failed validation."
+                failures=$((failures + 1))
+              fi
+            fi
+
+            rm -f "$body" "$headers" "$errors"
+          }
+
+          check_one_hop_alias() {
+            local url="$1"
+            local expected="$2"
+            local body headers errors meta rc status redirects effective
+            body="$(mktemp)"
+            headers="$(mktemp)"
+            errors="$(mktemp)"
+
+            set +e
+            meta="$(curl --silent --show-error --location --max-redirs 8 \
+              --connect-timeout 15 --max-time 45 \
+              --dump-header "$headers" --output "$body" \
+              --write-out '%{http_code}|%{num_redirects}|%{url_effective}' \
+              "$url" 2>"$errors")"
+            rc=$?
+            set -e
+
+            IFS='|' read -r status redirects effective <<< "$meta"
+            echo "Alias: $url -> $expected"
+            echo "curl_exit=$rc final_status=${status:-unknown} redirects=${redirects:-unknown} final_url=${effective:-unknown}"
+
+            if [[ $rc -ne 0 || "${status:-}" != "200" || "${redirects:-}" != "1" || "${effective:-}" != "$expected" ]]; then
+              echo "::error::Expected exactly one redirect to $expected from $url"
+              cat "$errors" || true
+              grep -iE '^(HTTP/|location:)' "$headers" || true
+              failures=$((failures + 1))
+            else
+              echo "PASS: single-hop alias redirect"
+            fi
+            rm -f "$body" "$headers" "$errors"
+          }
+
+          check_direct_200 "https://pressreadyart.com/"
+          check_direct_200 "https://pressreadyart.com/blog"
+          check_direct_200 "https://pressreadyart.com/sitemap.xml"
+          check_direct_200 "https://pressreadyart.com/privacy-policy"
+          check_direct_200 "https://pressreadyart.com/terms-of-service"
+
+          check_one_hop_alias "https://pressreadyart.com/privacy-policy.html" "https://pressreadyart.com/privacy-policy"
+          check_one_hop_alias "https://pressreadyart.com/terms-of-service.html" "https://pressreadyart.com/terms-of-service"
+          check_one_hop_alias "https://pressreadyart.com/privacy" "https://pressreadyart.com/privacy-policy"
+
+          if [[ $failures -gt 0 ]]; then
+            echo "::error::$failures production HTTP verification check(s) failed."
+            exit 1
+          fi
+          echo "All production HTTP verification checks passed."
