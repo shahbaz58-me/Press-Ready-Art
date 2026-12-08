@@ -1346,16 +1346,15 @@ export function showAuthModal(): void {
   modal.setAttribute('aria-labelledby', 'studioAuthModalTitle');
   modal.className = 'fixed inset-0 z-[999999] flex items-center justify-center p-3 sm:p-4 bg-[#dff0e7]/80 backdrop-blur-sm animate-fadeIn';
   modal.innerHTML = `
-    <div class="relative w-full max-w-md max-h-[92dvh] overflow-y-auto overscroll-contain bg-white border border-[#d4e6dc] rounded-3xl p-5 sm:p-8 shadow-2xl space-y-5 text-[#0f3325]">
+    <div class="relative w-full max-w-[36.5rem] max-h-[92dvh] overflow-y-auto overscroll-contain bg-white border border-[#d4e6dc] rounded-3xl p-4 sm:p-6 lg:p-8 shadow-2xl space-y-4 sm:space-y-5 text-[#0f3325]">
       <div class="flex items-center justify-between gap-3 pb-4 border-b border-[#e3efe8]">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-10 h-10 rounded-2xl bg-[#eef9f3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
             <i class="fa-solid fa-lock text-sm"></i>
           </div>
           <div class="min-w-0">
-            <h3 id="studioAuthModalTitle" class="font-display text-base sm:text-lg font-bold text-[#14532D] truncate">Sign in to Press Ready Art</h3>
-            <p class="text-xs text-[#3d5a4c]">Passwordless sign-in for orders, briefs &amp; live chat</p>
-            <p class="mt-1 text-[10px] font-semibold tracking-wide text-[#0b7a4b]">Private &amp; Secure Sign-In</p>
+            <h3 id="studioAuthModalTitle" class="font-display text-lg sm:text-xl font-extrabold leading-tight text-[#14532D]">Sign in to Press Ready Art</h3>
+            <p class="mt-0.5 text-xs sm:text-sm leading-snug text-[#3d5a4c]">Passwordless sign-in for orders, briefs &amp; live chat</p>
           </div>
         </div>
         <button type="button" id="closeStudioAuthModal" class="w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#0f3325] flex items-center justify-center cursor-pointer transition-colors" aria-label="Close">
@@ -1367,7 +1366,13 @@ export function showAuthModal(): void {
       <div class="space-y-3">
         <form id="modalEmailOtpForm" class="space-y-2.5">
           <div>
-            <label for="modalEmailOtpEmail" class="block text-xs font-semibold text-[#0f3325] mb-1.5">Email address</label>
+            <div class="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <label for="modalEmailOtpEmail" class="text-xs sm:text-sm font-bold text-[#0f3325]">Email address</label>
+              <span class="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-bold text-[#0b7a4b] whitespace-nowrap">
+                <i class="fa-solid fa-shield-halved text-[10px] sm:text-[11px]" aria-hidden="true"></i>
+                <span>Private &amp; Secure Sign-In</span>
+              </span>
+            </div>
             <div class="relative">
               <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-[#567365] text-xs pointer-events-none" aria-hidden="true"></i>
               <input type="email" id="modalEmailOtpEmail" required autocomplete="email" placeholder="name@company.com" class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white border border-[#b9d7c7] text-[#0f3325] text-xs sm:text-sm placeholder-[#8caaa0] focus:outline-none focus:border-[#17b978] transition-colors" />
