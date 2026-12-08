@@ -998,3 +998,98 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
 @media (prefers-reduced-motion: reduce) {
   .pra-before-after, .pra-before-after * { scroll-behavior: auto !important; }
 }
+
+/* ==================== NDA PROTECTED ANIMATED GLOW BADGE ==================== */
+.pra-nda-badge {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  animation: praNdaAmbientGlow 3.2s ease-in-out infinite;
+  will-change: box-shadow, border-color;
+}
+.pra-nda-badge::before {
+  content: "";
+  position: absolute;
+  inset: -40% -60%;
+  z-index: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 34%,
+    rgba(255, 244, 176, 0.16) 44%,
+    rgba(255, 255, 255, 0.42) 50%,
+    rgba(247, 215, 120, 0.18) 56%,
+    transparent 66%
+  );
+  transform: translateX(-115%) skewX(-18deg);
+  animation: praNdaShimmerSweep 3.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+.pra-nda-badge i,
+.pra-nda-badge span {
+  position: relative;
+  z-index: 1;
+}
+.pra-nda-badge i {
+  animation: praNdaShieldPulse 3.2s ease-in-out infinite;
+}
+.pra-nda-badge span {
+  text-shadow: 0 0 10px rgba(255, 244, 176, 0.24);
+}
+@keyframes praNdaAmbientGlow {
+  0%, 100% {
+    border-color: #d4b15c;
+    box-shadow:
+      0 6px 18px -6px rgba(7, 26, 50, 0.45),
+      0 0 12px rgba(212, 177, 92, 0.28),
+      0 0 24px rgba(247, 215, 120, 0.14);
+  }
+  50% {
+    border-color: #fff0a6;
+    box-shadow:
+      0 8px 22px -6px rgba(7, 26, 50, 0.55),
+      0 0 18px rgba(247, 215, 120, 0.62),
+      0 0 36px rgba(212, 177, 92, 0.34),
+      inset 0 0 12px rgba(255, 244, 176, 0.16);
+  }
+}
+@keyframes praNdaShimmerSweep {
+  0% {
+    transform: translateX(-115%) skewX(-18deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  52% {
+    transform: translateX(115%) skewX(-18deg);
+    opacity: 1;
+  }
+  60%, 100% {
+    transform: translateX(115%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+@keyframes praNdaShieldPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 3px rgba(247, 215, 120, 0.35));
+  }
+  50% {
+    filter: drop-shadow(0 0 9px rgba(255, 244, 176, 0.85));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pra-nda-badge,
+  .pra-nda-badge::before,
+  .pra-nda-badge i {
+    animation: none !important;
+  }
+  .pra-nda-badge {
+    box-shadow:
+      0 6px 18px -6px rgba(7, 26, 50, 0.45),
+      0 0 14px rgba(212, 177, 92, 0.32);
+  }
+  .pra-nda-badge::before {
+    display: none;
+  }
+}
+

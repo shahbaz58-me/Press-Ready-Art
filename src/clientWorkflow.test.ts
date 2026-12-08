@@ -2599,11 +2599,11 @@ test('homepage sections order, anchor validity, unique IDs, and Deliverables car
   assert.match(indexHtml, /font-sans font-normal text-\[15px\] text-\[#4B5563\]/);
   assert.match(indexHtml, /text-\[#111111\][\s\S]*?text-\[#15803D\]/);
 
-  // 2c. Replaced vector-engineering.png asset resolution and black-and-white capability tag pills
+  // 2c. Replaced vector-engineering.png asset resolution and gray capability tag pills with light gray border
   assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/vector-engineering.png')), true);
   assert.match(indexHtml, /\/assets\/vector-engineering\.png/);
-  const bwTagMatches = indexHtml.match(/px-3 py-1 rounded-full bg-\[#ffffff\] border border-\[#111111\] text-xs font-medium text-\[#111111\]/g) || [];
-  assert.equal(bwTagMatches.length, 24, 'All 24 service capability tags use crisp black and white styling');
+  const grayTagMatches = indexHtml.match(/px-3 py-1 rounded-full bg-\[#ffffff\] border border-\[#D1D5DB\] text-xs font-medium text-\[#4B5563\]/g) || [];
+  assert.equal(grayTagMatches.length, 24, 'All 24 service capability tags use gray text (#4B5563) and light gray border (#D1D5DB)');
 
   // 3. Unique IDs check (zero duplicate IDs)
   const idRegex = /\sid="([^"]+)"/g;
@@ -2682,6 +2682,10 @@ test('hero Before & After comparison slider uses Before 1.png / After 1.png, 30%
   assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/After 1.png')), true);
   assert.match(indexHtml, /src="\/assets\/Before%201\.png"[\s\S]*?width="795"[\s\S]*?height="488"/);
   assert.match(indexHtml, /src="\/assets\/After%201\.png"[\s\S]*?width="795"[\s\S]*?height="488"/);
+  assert.match(
+    indexHtml,
+    /pra-before-after__image--after"[\s\S]*?\/assets\/Before%201\.png[\s\S]*?pra-before-after__before[\s\S]*?pra-before-after__image--before"[\s\S]*?\/assets\/After%201\.png/
+  );
 
   // 2. Zero BEFORE/AFTER label overlays or image filters
   assert.doesNotMatch(indexHtml, /pra-before-after__label|>BEFORE<|>AFTER</);
@@ -2779,7 +2783,7 @@ test('hero Before & After comparison slider uses Before 1.png / After 1.png, 30%
   const afterAuto = parseFloat(props.get('--pra-compare-position') || '50');
   assert.ok(afterAuto > 50, 'Automatic comparison animation must advance smoothly without hovering interference');
 
-  // Verify full 99% sweep (reaches 99% right edge and 1% left edge)
+  // Verify 90% sweep (reaches 90% right edge and 10% left edge)
   let t = 2040;
   let maxSeen = afterAuto;
   let minSeen = afterAuto;
@@ -2790,8 +2794,14 @@ test('hero Before & After comparison slider uses Before 1.png / After 1.png, 30%
     if (val > maxSeen) maxSeen = val;
     if (val < minSeen) minSeen = val;
   }
-  assert.equal(maxSeen, 99, 'Slider auto-sweep must reach 99%');
-  assert.equal(minSeen, 1, 'Slider auto-sweep must reach 1%');
+  assert.equal(maxSeen, 90, 'Slider auto-sweep must reach 90%');
+  assert.equal(minSeen, 10, 'Slider auto-sweep must reach 10%');
+
+  // Verify NDA PROTECTED animated glow badge markup and CSS keyframes
+  assert.match(indexHtml, /pra-nda-badge[^>]*>[\s\S]*?NDA PROTECTED/);
+  assert.match(cssSrc, /\.pra-nda-badge\s*\{[\s\S]*?animation:\s*praNdaAmbientGlow/);
+  assert.match(cssSrc, /@keyframes praNdaShimmerSweep/);
+  assert.match(cssSrc, /@keyframes praNdaShieldPulse/);
 
   // Intentional click & drag on the center handle updates position
   for (const fn of handleListeners.get('pointerdown') || []) {

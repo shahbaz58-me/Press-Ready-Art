@@ -1535,7 +1535,7 @@ function initBeforeAfterSlider() {
       event.preventDefault();
       keyboardFocused = true;
       position = clamp(next);
-      direction = position >= 99 ? -1 : 1;
+      direction = position >= 90 ? -1 : 1;
       render();
       lastInteraction = performance.now();
     });
@@ -1548,8 +1548,8 @@ function initBeforeAfterSlider() {
 
       if (!pauseAuto() && time - lastInteraction > 900) {
         position += direction * delta * 0.022;
-        if (position >= 99) { position = 99; direction = -1; }
-        if (position <= 1) { position = 1; direction = 1; }
+        if (position >= 90) { position = 90; direction = -1; }
+        if (position <= 10) { position = 10; direction = 1; }
         render();
       }
       frameId = window.requestAnimationFrame(animate);
