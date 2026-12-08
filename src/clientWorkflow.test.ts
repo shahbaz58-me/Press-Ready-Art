@@ -2779,6 +2779,20 @@ test('hero Before & After comparison slider uses Before 1.png / After 1.png, 30%
   const afterAuto = parseFloat(props.get('--pra-compare-position') || '50');
   assert.ok(afterAuto > 50, 'Automatic comparison animation must advance smoothly without hovering interference');
 
+  // Verify full 99% sweep (reaches 99% right edge and 1% left edge)
+  let t = 2040;
+  let maxSeen = afterAuto;
+  let minSeen = afterAuto;
+  for (let i = 0; i < 400; i++) {
+    t += 40;
+    rafCb!(t);
+    const val = parseFloat(props.get('--pra-compare-position') || '50');
+    if (val > maxSeen) maxSeen = val;
+    if (val < minSeen) minSeen = val;
+  }
+  assert.equal(maxSeen, 99, 'Slider auto-sweep must reach 99%');
+  assert.equal(minSeen, 1, 'Slider auto-sweep must reach 1%');
+
   // Intentional click & drag on the center handle updates position
   for (const fn of handleListeners.get('pointerdown') || []) {
     fn({ pointerType: 'mouse', button: 0, clientX: 250, pointerId: 1, preventDefault() {} });
