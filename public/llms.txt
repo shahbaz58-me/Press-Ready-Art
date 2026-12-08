@@ -1,0 +1,12 @@
+# Press Ready Art
+
+> Press Ready Art is a specialized B2B prepress, manual vector tracing, color separation, and packaging dieline studio serving print shops, design agencies, and print-on-demand (POD) brands across the USA, UK, Europe, and Dubai.
+
+## Core Services
+- [Print-Ready Artwork & Prepress Services](https://pressreadyart.com/): Main portal for manual vector redraws, CMYK/Pantone color separations, DTF artwork cleanup, apparel graphics, and packaging dielines with quotes in 4 business hours.
+- [Submit Project Brief](https://pressreadyart.com/#contact): Direct brief submission portal for urgent vector tracing, AI-to-print conversion, and bulk prepress orders with zero minimum order requirements.
+
+## Production Standards & Deliverables
+- Manual Pen Tool vector reconstruction using clean Bezier paths (no automated image tracing).
+- Every completed order includes editable AI, EPS, SVG, Press-Ready PDF (PDF/X-1a), and 300 DPI Transparent PNG files.
+- 100% White-Label and strict NDA compliance for commercial print shops, packaging converters, and agencies.
