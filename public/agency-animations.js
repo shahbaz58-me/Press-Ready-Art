@@ -453,20 +453,23 @@ function initFaqAccordion() {
     });
   });
 
-  // Keep FAQ SearchAction JSON-LD target aligned with active origin and expand matching ?q= query
-  const faqSchemaScript = document.getElementById('faqJsonLd');
-  if (faqSchemaScript && typeof window !== 'undefined' && window.location.origin) {
-    try {
-      const schemaData = JSON.parse(faqSchemaScript.textContent || '{}');
-      const baseUrl = window.location.origin + window.location.pathname;
-      schemaData.url = `${baseUrl}#faq`;
-      if (schemaData.potentialAction && schemaData.potentialAction.target) {
-        schemaData.potentialAction.target.urlTemplate = `${baseUrl}?q={search_term_string}#faq`;
-      }
-      faqSchemaScript.textContent = JSON.stringify(schemaData, null, 2);
-    } catch (_e) {
-      // Ignore JSON-LD parse errors
-    }
+  // Dynamically generate and synchronize FAQPage Schema.org JSON-LD from rendered FAQ DOM
+  syncFaqSchemaFromDOM();
+
+  // Keep structured data synchronized whenever FAQ DOM content is dynamically updated
+  if (typeof MutationObserver === 'function' && accordion) {
+    let debounceTimer = null;
+    const faqObserver = new MutationObserver(() => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        syncFaqSchemaFromDOM();
+      }, 100);
+    });
+    faqObserver.observe(accordion, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
   }
 
   try {
@@ -483,6 +486,148 @@ function initFaqAccordion() {
   } catch (_e) {
     // Ignore URL search parsing errors
   }
+}
+
+/**
+ * Dynamically generates and synchronizes FAQPage Schema.org JSON-LD from visible FAQ DOM elements.
+ * Adheres strictly to Google Search Guidelines and Schema.org FAQPage specifications.
+ */
+function syncFaqSchemaFromDOM() {
+  if (typeof document === 'undefined') return null;
+
+  const accordion = document.querySelector('[data-faq-accordion]');
+  if (!accordion) return null;
+
+  const rawItems = Array.from(accordion.querySelectorAll('.faq-item'));
+  const seenQuestions = new Set();
+  const mainEntities = [];
+
+  for (let i = 0; i < rawItems.length; i++) {
+    const item = rawItems[i];
+
+    // Exclude hidden or non-visible FAQ items
+    if (
+      item.hasAttribute('hidden') ||
+      item.classList.contains('hidden') ||
+      item.style.display === 'none' ||
+      item.style.visibility === 'hidden'
+    ) {
+      continue;
+    }
+
+    // Extract Question text from trigger button
+    const trigger = item.querySelector('.faq-trigger');
+    if (!trigger) continue;
+
+    // Clone trigger to extract clean text without icon content
+    const triggerClone = trigger.cloneNode(true);
+    const iconEl = triggerClone.querySelector('.faq-icon, i, svg');
+    if (iconEl) iconEl.remove();
+
+    const rawQuestion = triggerClone.textContent || '';
+    const question = rawQuestion.replace(/\s+/g, ' ').trim();
+    if (!question || question.length < 3) continue;
+
+    // Deduplication check
+    const normalizedKey = question.toLowerCase();
+    if (seenQuestions.has(normalizedKey)) continue;
+
+    // Extract complete Answer text from accordion panel
+    const panel = item.querySelector('.faq-panel');
+    if (!panel) continue;
+
+    const paragraphs = Array.from(panel.querySelectorAll('p'));
+    let answer = '';
+    if (paragraphs.length > 0) {
+      answer = paragraphs
+        .map((p) => (p.textContent || '').replace(/\s+/g, ' ').trim())
+        .filter(Boolean)
+        .join('\n\n');
+    } else {
+      answer = (panel.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+
+    // Skip incomplete or empty entries
+    if (!answer || answer.length < 5) continue;
+
+    seenQuestions.add(normalizedKey);
+    mainEntities.push({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: answer,
+      },
+    });
+  }
+
+  // Ensure every question has one corresponding accepted answer
+  if (!mainEntities.length) return null;
+
+  // Locate or create the single FAQPage JSON-LD script, preventing duplicates
+  let faqScript = document.getElementById('faqJsonLd');
+
+  if (!faqScript) {
+    const allJsonLd = document.querySelectorAll('script[type="application/ld+json"]');
+    for (let j = 0; j < allJsonLd.length; j++) {
+      const s = allJsonLd[j];
+      if ((s.textContent || '').includes('"FAQPage"')) {
+        faqScript = s;
+        faqScript.id = 'faqJsonLd';
+        break;
+      }
+    }
+  }
+
+  // Remove any duplicate FAQPage scripts if multiple were present
+  const candidateScripts = document.querySelectorAll('script[type="application/ld+json"]');
+  candidateScripts.forEach((s) => {
+    if (s !== faqScript && (s.textContent || '').includes('"FAQPage"')) {
+      s.remove();
+    }
+  });
+
+  if (!faqScript) {
+    faqScript = document.createElement('script');
+    faqScript.id = 'faqJsonLd';
+    faqScript.type = 'application/ld+json';
+    const faqSection = document.getElementById('faq') || document.body || document.head;
+    faqSection.appendChild(faqScript);
+  } else {
+    faqScript.type = 'application/ld+json';
+  }
+
+  const origin = (typeof window !== 'undefined' && window.location && window.location.origin)
+    ? window.location.origin
+    : 'https://pressreadyart.com';
+  const pathname = (typeof window !== 'undefined' && window.location && window.location.pathname)
+    ? window.location.pathname
+    : '/';
+  const cleanPath = (origin + pathname).replace(/\/+$/, '');
+  const canonicalFaqUrl = `${cleanPath}#faq`;
+
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': canonicalFaqUrl,
+    name: 'Frequently Asked Questions',
+    url: canonicalFaqUrl,
+    mainEntity: mainEntities,
+  };
+
+  // Safe JSON serialization escaping < to \u003c to prevent premature script tag breakout
+  const safeJsonText = JSON.stringify(faqSchema, null, 2).replace(/</g, '\\u003c');
+  faqScript.textContent = safeJsonText;
+
+  return {
+    detected: rawItems.length,
+    included: mainEntities.length,
+    schema: faqSchema,
+  };
+}
+
+if (typeof window !== 'undefined') {
+  window.syncFaqSchemaFromDOM = syncFaqSchemaFromDOM;
 }
 
 /* ==========================================================================

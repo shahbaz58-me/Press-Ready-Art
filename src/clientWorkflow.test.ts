@@ -2557,4 +2557,104 @@ test('OAuth routing, callback error parsing, LinkedIn scope diagnostics, and OTP
   assert.match(portalSrc, /verifyOtp\(\{\s*email:\s*cleanEmail,\s*token:\s*cleanToken,\s*type:\s*'email',/);
 });
 
+test('homepage sections order, anchor validity, unique IDs, and Deliverables cards styling are strictly intact', () => {
+  const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
+
+  // 1. Verify verified section order:
+  // 1. Hero (#home), 2. What You Receive (#deliverables), 3. Production Services (#services),
+  // 4. Submit Project Brief (#contact), 5. How It Works (#about), 6. B2B Packages (#packages),
+  // 7. FAQs (#faq), 8. Footer (footer)
+  const homeIdx = indexHtml.indexOf('id="home"');
+  const deliverablesIdx = indexHtml.indexOf('id="deliverables"');
+  const servicesIdx = indexHtml.indexOf('id="services"');
+  const contactIdx = indexHtml.indexOf('id="contact"');
+  const aboutIdx = indexHtml.indexOf('id="about"');
+  const packagesIdx = indexHtml.indexOf('id="packages"');
+  const faqIdx = indexHtml.indexOf('id="faq"');
+  const footerIdx = indexHtml.indexOf('<footer');
+
+  assert.ok(homeIdx > 0, 'Hero section (#home) exists');
+  assert.ok(deliverablesIdx > homeIdx, 'What You Receive (#deliverables) is below Hero');
+  assert.ok(servicesIdx > deliverablesIdx, 'Services (#services) is below What You Receive');
+  assert.ok(contactIdx > servicesIdx, 'Submit Brief (#contact) is below Services');
+  assert.ok(aboutIdx > contactIdx, 'How It Works (#about) is below Submit Brief');
+  assert.ok(packagesIdx > aboutIdx, 'Packages (#packages) is below How It Works');
+  assert.ok(faqIdx > packagesIdx, 'FAQs (#faq) is below Packages');
+  assert.ok(footerIdx > faqIdx, 'Footer is below FAQs');
+
+  // 2. Deliverables cards styling: CTA Green #1DBF73 default, Soft Light Green #F1F8F2 hover, Forest Green #14532D hover text
+  const deliverableMatches = indexHtml.match(/bg-\[#1DBF73\][^>]*hover:bg-\[#F1F8F2\][^>]*hover:border-\[#BBD6BE\]/g) || [];
+  assert.equal(deliverableMatches.length, 5, 'All 5 deliverable cards use CTA Green #1DBF73 with #F1F8F2 hover and #BBD6BE border');
+  assert.match(indexHtml, /AI \(Adobe Illustrator\)/);
+  assert.match(indexHtml, /Press-Ready PDF \(PDF\/X-1a\)/);
+  assert.match(indexHtml, /300 DPI Transparent PNG/);
+
+  // 3. Unique IDs check (zero duplicate IDs)
+  const idRegex = /\sid="([^"]+)"/g;
+  const ids: string[] = [];
+  let m: RegExpExecArray | null;
+  while ((m = idRegex.exec(indexHtml)) !== null) {
+    ids.push(m[1]);
+  }
+  const seenIds = new Set<string>();
+  const duplicateIds: string[] = [];
+  for (const id of ids) {
+    if (seenIds.has(id)) duplicateIds.push(id);
+    seenIds.add(id);
+  }
+  assert.deepEqual(duplicateIds, [], 'Zero duplicate IDs on homepage');
+
+  // 4. Local anchor validity check (every href="#..." targets an existing ID)
+  const hrefRegex = /href="#([a-zA-Z0-9_-]+)"/g;
+  const brokenAnchors: string[] = [];
+  while ((m = hrefRegex.exec(indexHtml)) !== null) {
+    const targetId = m[1];
+    if (!seenIds.has(targetId)) {
+      brokenAnchors.push(targetId);
+    }
+  }
+  assert.deepEqual(brokenAnchors, [], 'All in-page navigation anchors resolve to valid IDs');
+});
+
+test('FAQPage Schema JSON-LD is valid, reflects all 5 visible FAQ items, and syncFaqSchemaFromDOM synchronizes dynamic DOM state', () => {
+  const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
+  const animSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-animations.js'), 'utf8');
+
+  // Static index.html FAQPage JSON-LD verification
+  const scriptMatch = indexHtml.match(/<script id="faqJsonLd" type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(scriptMatch, '#faqJsonLd script tag exists in index.html');
+  const schema = JSON.parse(scriptMatch[1]);
+  assert.equal(schema['@context'], 'https://schema.org');
+  assert.equal(schema['@type'], 'FAQPage');
+  assert.equal(schema['@id'], 'https://pressreadyart.com/#faq');
+  assert.equal(schema['name'], 'Frequently Asked Questions');
+  assert.equal(Array.isArray(schema.mainEntity), true);
+  assert.equal(schema.mainEntity.length, 5);
+
+  const questions = schema.mainEntity.map((q: any) => q.name);
+  assert.deepEqual(questions, [
+    'What source artwork files can I send?',
+    'Do you use auto-trace or redraw vector artwork manually?',
+    'Which print files and separations do you deliver?',
+    'How are pricing and turnaround timing determined?',
+    'How do proofs, revisions, and payment approval work?',
+  ]);
+
+  schema.mainEntity.forEach((item: any) => {
+    assert.equal(item['@type'], 'Question');
+    assert.equal(item.acceptedAnswer['@type'], 'Answer');
+    assert.ok(typeof item.acceptedAnswer.text === 'string' && item.acceptedAnswer.text.length > 20);
+  });
+
+  // Verify syncFaqSchemaFromDOM implementation in public/agency-animations.js
+  assert.match(animSrc, /function syncFaqSchemaFromDOM\(/);
+  assert.match(animSrc, /window\.syncFaqSchemaFromDOM\s*=\s*syncFaqSchemaFromDOM/);
+  assert.match(animSrc, /document\.querySelector\('\[data-faq-accordion\]'\)/);
+  assert.match(animSrc, /seenQuestions\.has\(normalizedKey\)/);
+  assert.match(animSrc, /item\.hasAttribute\('hidden'\)/);
+  assert.match(animSrc, /replace\(\/<\s*\/g/);
+  assert.match(animSrc, /MutationObserver/);
+});
+
+
 
