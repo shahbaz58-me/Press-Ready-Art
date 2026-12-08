@@ -1065,7 +1065,7 @@ function initGlobalLegalHider() {
   shell.className = 'pra-hider-shell';
 
   const shieldIcon = document.createElement('i');
-  shieldIcon.className = 'fa-solid fa-shield-halved text-[#5ceba9] text-xs shrink-0';
+  shieldIcon.className = 'fa-solid fa-shield-halved text-[#679773] text-xs shrink-0';
   shieldIcon.setAttribute('aria-hidden', 'true');
 
   const privacyLink = document.createElement('a');
