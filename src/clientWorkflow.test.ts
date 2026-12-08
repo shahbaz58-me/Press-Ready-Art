@@ -2599,6 +2599,12 @@ test('homepage sections order, anchor validity, unique IDs, and Deliverables car
   assert.match(indexHtml, /font-sans font-normal text-\[15px\] text-\[#4B5563\]/);
   assert.match(indexHtml, /text-\[#111111\][\s\S]*?text-\[#15803D\]/);
 
+  // 2c. Replaced vector-engineering.png asset resolution and black-and-white capability tag pills
+  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/vector-engineering.png')), true);
+  assert.match(indexHtml, /\/assets\/vector-engineering\.png/);
+  const bwTagMatches = indexHtml.match(/px-3 py-1 rounded-full bg-\[#ffffff\] border border-\[#111111\] text-xs font-medium text-\[#111111\]/g) || [];
+  assert.equal(bwTagMatches.length, 24, 'All 24 service capability tags use crisp black and white styling');
+
   // 3. Unique IDs check (zero duplicate IDs)
   const idRegex = /\sid="([^"]+)"/g;
   const ids: string[] = [];

@@ -62,33 +62,33 @@
   <main class="flex-1 py-10 sm:py-20 bg-[#f7fbf9]">
     <div class="max-w-[960px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="mb-10 pb-8 border-b border-[#d4e6dc] pra-legal-reveal">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#eefaf3] border border-[#a7dfc0] text-[#095d39] text-xs font-semibold mb-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ffffff] border border-[#111111] text-[#111111] text-xs font-semibold mb-3">
           <i class="fa-solid fa-shield-halved text-[11px]" aria-hidden="true"></i>
           <span>Client Data &amp; Security Policy</span>
         </div>
-        <h1 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#14532D] tracking-tight leading-[1.15]">
-          Privacy Policy
+        <h1 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight leading-[1.15]">
+          <span class="text-[#111111]">Privacy</span> <span class="text-[#15803D]">Policy</span>
         </h1>
-        <p class="mt-3 text-base text-[#3d5a4c] leading-relaxed">
+        <p class="mt-3 font-sans font-normal text-[15px] text-[#4B5563] leading-relaxed">
           At Press Ready Art (<strong>pressreadyart.com</strong>), an international prepress and art-to-print studio operating since 2022, we respect your privacy and protect your proprietary artwork. This policy details how we collect, store, and process your project briefs, graphic assets, and payment records.
         </p>
         <p class="mt-2 text-xs text-[#567365]">Last updated: December 2026</p>
       </div>
 
-      <div class="space-y-6 text-sm sm:text-base text-[#3d5a4c] leading-relaxed">
+      <div class="space-y-6 font-sans font-normal text-[15px] text-[#4B5563] leading-relaxed">
 
         <!-- 1. Information We Collect -->
         <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
-          <div class="flex items-center gap-3 text-[#14532D]">
+          <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
               <i class="fa-solid fa-user-shield text-sm"></i>
             </div>
-            <h2 class="font-display text-lg sm:text-xl font-bold">1. Information We Collect</h2>
+            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">1. Information</span> <span class="text-[#15803D]">We Collect</span></h2>
           </div>
           <p>
             When you interact with our studio portal or submit a project brief, we collect only the information necessary to evaluate, quote, and deliver your print-ready files:
           </p>
-          <ul class="list-disc pl-5 space-y-1.5 text-[#3d5a4c] text-sm">
+          <ul class="list-disc pl-5 space-y-1.5 text-[15px] text-[#4B5563]">
             <li><strong>Client Identity:</strong> Full name, verified email address, and authentication identifiers provided through Google OAuth or email sign-in.</li>
             <li><strong>Project Brief Specifications:</strong> Project title, detailed descriptions, requested print methods (screen printing, DTF, offset, embroidery), dimensions, spot colors/Pantone codes, and item quantities.</li>
             <li><strong>Artwork &amp; Reference Files:</strong> Source raster images, sketches, logos, typography references, dielines, and technical printer proofs uploaded to your order.</li>
@@ -98,16 +98,16 @@
 
         <!-- 2. Supabase Secure Storage & Row-Level Security -->
         <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
-          <div class="flex items-center gap-3 text-[#14532D]">
+          <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
               <i class="fa-solid fa-database text-sm"></i>
             </div>
-            <h2 class="font-display text-lg sm:text-xl font-bold">2. Supabase Secure Cloud Storage &amp; Row Level Security</h2>
+            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">2. Supabase Secure Cloud Storage &amp;</span> <span class="text-[#15803D]">Row Level Security</span></h2>
           </div>
           <p>
             Your account data, briefs, and order messages are stored in an enterprise-grade <strong>Supabase PostgreSQL database</strong> protected by strict <strong>Row Level Security (RLS)</strong> policies.
           </p>
-          <ul class="list-disc pl-5 space-y-1.5 text-[#3d5a4c] text-sm">
+          <ul class="list-disc pl-5 space-y-1.5 text-[15px] text-[#4B5563]">
             <li><strong>Data Isolation:</strong> Database policies ensure that clients can only read and modify their own orders and messages where <code>client_id = auth.uid()</code>. Cross-account access is strictly blocked at the database engine level.</li>
             <li><strong>Private Storage Buckets:</strong> Client reference files, proof previews, and final deliverables are maintained in private Supabase Storage buckets (<code>brief-references</code>, <code>deliverables</code>, <code>payment-proofs</code>).</li>
             <li><strong>Time-Limited Signed URLs:</strong> File downloads are routed through short-lived cryptographic signed URLs, preventing unauthorized public URL scraping or unauthorized sharing.</li>
@@ -117,16 +117,16 @@
 
         <!-- 3. Third-Party Payment Processing Across Multiple Gateways -->
         <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
-          <div class="flex items-center gap-3 text-[#14532D]">
+          <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
               <i class="fa-solid fa-credit-card text-sm"></i>
             </div>
-            <h2 class="font-display text-lg sm:text-xl font-bold">3. Third-Party Payment Processing Across Gateways</h2>
+            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">3. Third-Party Payment Processing</span> <span class="text-[#15803D]">Across Gateways</span></h2>
           </div>
           <p>
             Press Ready Art operates on a quote-to-pay model. Once our team assesses your project requirements, we issue a transparent, fixed quote. Payment processing is facilitated through trusted, PCI-compliant third-party payment providers across multiple gateways and methods:
           </p>
-          <ul class="list-disc pl-5 space-y-1.5 text-[#3d5a4c] text-sm">
+          <ul class="list-disc pl-5 space-y-1.5 text-[15px] text-[#4B5563]">
             <li><strong>Supported Gateways:</strong> We accept verified payments through Payoneer, Stripe, PayPal, and international bank/wire transfers.</li>
             <li><strong>Zero Local Credential Storage:</strong> We never collect, process, or store credit card numbers, CVVs, or bank account credentials on our servers. All sensitive financial transactions occur directly on the encrypted payment processor’s portal.</li>
             <li><strong>Payment Verification:</strong> We only log public transaction identifiers or confirmation references to verify completion and unlock your print-ready file packages.</li>
@@ -135,16 +135,16 @@
 
         <!-- 4. Confidentiality of Client Artwork -->
         <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
-          <div class="flex items-center gap-3 text-[#14532D]">
+          <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
               <i class="fa-solid fa-file-shield text-sm"></i>
             </div>
-            <h2 class="font-display text-lg sm:text-xl font-bold">4. Confidentiality &amp; Artwork Protection</h2>
+            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">4. Confidentiality &amp;</span> <span class="text-[#15803D]">Artwork Protection</span></h2>
           </div>
           <p>
             Your intellectual property is sacred to us. All files, vectorizations, dielines, and digitizing patterns created for your orders remain strictly confidential:
           </p>
-          <ul class="list-disc pl-5 space-y-1.5 text-[#3d5a4c] text-sm">
+          <ul class="list-disc pl-5 space-y-1.5 text-[15px] text-[#4B5563]">
             <li>We do not sell, rent, license, or publicly publish your submitted artwork or completed print deliverables.</li>
             <li>Files are used solely by our internal design and production staff to execute your order specifications.</li>
             <li>We do not train public artificial intelligence models on your private commercial artwork.</li>
@@ -153,11 +153,11 @@
 
         <!-- 5. Data Retention, Portability & Deletion Requests -->
         <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
-          <div class="flex items-center gap-3 text-[#14532D]">
+          <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
               <i class="fa-solid fa-trash-can text-sm"></i>
             </div>
-            <h2 class="font-display text-lg sm:text-xl font-bold">5. Data Retention &amp; Deletion Requests</h2>
+            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">5. Data Retention &amp;</span> <span class="text-[#15803D]">Deletion Requests</span></h2>
           </div>
           <p>
             You have full control over your project history. Within the first two hours of submitting an order before studio production commences, you may delete your brief directly within the client portal. For completed or archived projects, you may request permanent deletion of your project records and files at any time by messaging in the order chat or emailing us directly.
@@ -166,11 +166,11 @@
 
         <!-- 6. Contact Information -->
         <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
-          <div class="flex items-center gap-3 text-[#14532D]">
+          <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
               <i class="fa-solid fa-envelope text-sm"></i>
             </div>
-            <h2 class="font-display text-lg sm:text-xl font-bold">6. Contact &amp; Privacy Inquiries</h2>
+            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">6. Contact &amp;</span> <span class="text-[#15803D]">Privacy Inquiries</span></h2>
           </div>
           <p>
             If you have questions about our data security practices, file handling, or wish to request an export or deletion of your records, please contact our team:

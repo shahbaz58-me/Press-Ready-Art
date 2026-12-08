@@ -1353,8 +1353,8 @@ export function showAuthModal(): void {
             <i class="fa-solid fa-lock text-sm"></i>
           </div>
           <div class="min-w-0">
-            <h3 id="studioAuthModalTitle" class="font-display text-lg sm:text-xl font-extrabold leading-tight text-[#14532D]">Sign in to Press Ready Art</h3>
-            <p class="mt-0.5 text-xs sm:text-sm leading-snug text-[#3d5a4c]">Passwordless sign-in for orders, briefs &amp; live chat</p>
+            <h3 id="studioAuthModalTitle" class="font-display text-lg sm:text-xl font-bold leading-tight"><span class="text-[#111111]">Sign in to</span> <span class="text-[#15803D]">Press Ready Art</span></h3>
+            <p class="mt-0.5 font-sans font-normal text-[15px] leading-relaxed text-[#4B5563]">Passwordless sign-in for orders, briefs &amp; live chat</p>
           </div>
         </div>
         <button type="button" id="closeStudioAuthModal" class="w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#0f3325] flex items-center justify-center cursor-pointer transition-colors" aria-label="Close">
@@ -4208,7 +4208,7 @@ function initClientPortalDashboard(): void {
       topRow.className = 'flex items-start justify-between gap-3';
 
       const titleSpan = document.createElement('span');
-      titleSpan.className = 'font-display text-sm font-semibold text-[#14532D] leading-snug';
+      titleSpan.className = 'font-display text-sm font-bold text-[#111111] leading-snug';
       titleSpan.textContent = brief.title;
 
       const statusBadge = document.createElement('span');

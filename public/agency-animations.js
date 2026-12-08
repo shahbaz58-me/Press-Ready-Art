@@ -1307,7 +1307,7 @@ function initGlobalLegalHider() {
               <i class="fa-solid fa-shield-halved text-sm" aria-hidden="true"></i>
             </span>
             <div class="min-w-0">
-              <h3 id="praLegalModalTitle" class="font-display text-base sm:text-lg font-bold text-[#14532D] truncate">Studio Legal &amp; Data Protection</h3>
+              <h3 id="praLegalModalTitle" class="font-display text-base sm:text-lg font-bold truncate"><span class="text-[#111111]">Studio Legal &amp;</span> <span class="text-[#15803D]">Data Protection</span></h3>
               <p class="text-[11px] text-[#567365] truncate">Press Ready Art · Privacy Policy &amp; Terms of Service</p>
             </div>
           </div>
@@ -1325,33 +1325,33 @@ function initGlobalLegalHider() {
           </button>
         </div>
 
-        <div class="p-5 sm:p-7 overflow-y-auto overscroll-contain space-y-4 text-xs sm:text-sm text-[#3d5a4c] leading-relaxed">
+        <div class="p-5 sm:p-7 overflow-y-auto overscroll-contain space-y-4 font-sans font-normal text-[15px] text-[#4B5563] leading-relaxed">
           <div data-legal-panel="privacy" class="space-y-3">
             <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] space-y-1.5">
-              <p class="font-bold text-[#0f3325]">1. Strict Account &amp; Storage Isolation</p>
+              <p class="font-bold"><span class="text-[#111111]">1. Strict Account &amp;</span> <span class="text-[#15803D]">Storage Isolation</span></p>
               <p>Project briefs, artwork references, and messages are stored in Supabase PostgreSQL with Row Level Security (<code>client_id = auth.uid()</code>) and private storage buckets accessible only via short-lived signed URLs.</p>
             </div>
             <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] space-y-1.5">
-              <p class="font-bold text-[#0f3325]">2. Artwork Confidentiality</p>
+              <p class="font-bold"><span class="text-[#111111]">2. Artwork</span> <span class="text-[#15803D]">Confidentiality</span></p>
               <p>Your source graphics, vector files, and dielines are never sold, published, or used to train public AI models. Files are handled solely to fulfill your order.</p>
             </div>
             <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] space-y-1.5">
-              <p class="font-bold text-[#0f3325]">3. Secure Payment &amp; Deletion Control</p>
+              <p class="font-bold"><span class="text-[#111111]">3. Secure Payment &amp;</span> <span class="text-[#15803D]">Deletion Control</span></p>
               <p>No card or banking numbers are stored locally. You can delete recent briefs within the portal or request permanent data removal via <a href="mailto:txrespect6@gmail.com" class="text-[#0b7a4b] font-semibold hover:underline">txrespect6@gmail.com</a>.</p>
             </div>
           </div>
 
           <div data-legal-panel="terms" class="hidden space-y-3">
             <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] space-y-1.5">
-              <p class="font-bold text-[#0f3325]">1. Quote-to-Pay Production Workflow</p>
+              <p class="font-bold"><span class="text-[#111111]">1. Quote-to-Pay</span> <span class="text-[#15803D]">Production Workflow</span></p>
               <p>Every brief is reviewed manually ($25/hr studio rate) with confirmed fixed pricing and standard 24-hour turnaround before production starts.</p>
             </div>
             <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] space-y-1.5">
-              <p class="font-bold text-[#0f3325]">2. Proof Preview &amp; Revisions</p>
+              <p class="font-bold"><span class="text-[#111111]">2. Proof Preview &amp;</span> <span class="text-[#15803D]">Revisions</span></p>
               <p>Watermarked proofs are shared for inspection. Approving delivery unlocks final print-ready masters (.AI, .SVG, .EPS, .PDF, .DST/.PES), and included revision rounds cover scope refinements.</p>
             </div>
             <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] space-y-1.5">
-              <p class="font-bold text-[#0f3325]">3. 100% Commercial Ownership</p>
+              <p class="font-bold"><span class="text-[#111111]">3. 100% Commercial</span> <span class="text-[#15803D]">Ownership</span></p>
               <p>Upon verified payment and delivery acceptance, you retain full commercial ownership of your completed deliverables with zero ongoing royalties.</p>
             </div>
           </div>
