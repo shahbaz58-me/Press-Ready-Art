@@ -1460,7 +1460,8 @@ function initBeforeAfterSlider() {
     let position = 50;
     let direction = 1;
     let dragging = false;
-    let focused = false;
+    let pointerDownActive = false;
+    let keyboardFocused = false;
     let frameId = 0;
     let previousTime = 0;
     let lastInteraction = 0;
@@ -1474,7 +1475,7 @@ function initBeforeAfterSlider() {
         Math.round(position) + ' percent before, ' + (100 - Math.round(position)) + ' percent after'
       );
     };
-    const pauseAuto = () => dragging || hovering || focused || document.hidden || reducedMotion.matches;
+    const pauseAuto = () => dragging || keyboardFocused || document.hidden || reducedMotion.matches;
     const updateFromPointer = (event) => {
       const rect = slider.getBoundingClientRect();
       if (!rect.width) return;
@@ -1482,36 +1483,47 @@ function initBeforeAfterSlider() {
       render();
     };
     const stopDrag = (event) => {
+      pointerDownActive = false;
       if (!dragging) return;
       dragging = false;
       slider.classList.remove('is-dragging');
-      if (slider.hasPointerCapture && slider.hasPointerCapture(event.pointerId)) {
-        slider.releasePointerCapture(event.pointerId);
+      if (handle.hasPointerCapture && handle.hasPointerCapture(event.pointerId)) {
+        handle.releasePointerCapture(event.pointerId);
       }
       lastInteraction = performance.now();
     };
 
-    slider.addEventListener('pointerdown', (event) => {
+    handle.addEventListener('pointerdown', (event) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
+      pointerDownActive = true;
+      keyboardFocused = false;
       dragging = true;
       slider.classList.add('is-dragging');
       lastInteraction = performance.now();
       updateFromPointer(event);
-      if (slider.setPointerCapture) slider.setPointerCapture(event.pointerId);
+      if (handle.setPointerCapture) {
+        try { handle.setPointerCapture(event.pointerId); } catch {}
+      }
       event.preventDefault();
     });
-    slider.addEventListener('pointermove', (event) => {
+    window.addEventListener('pointermove', (event) => {
       if (dragging) updateFromPointer(event);
     });
-    slider.addEventListener('pointerup', stopDrag);
-    slider.addEventListener('pointercancel', stopDrag);
-    slider.addEventListener('lostpointercapture', () => {
+    window.addEventListener('pointerup', stopDrag);
+    window.addEventListener('pointercancel', stopDrag);
+    handle.addEventListener('lostpointercapture', () => {
+      pointerDownActive = false;
       dragging = false;
       slider.classList.remove('is-dragging');
     });
 
-    handle.addEventListener('focus', () => { focused = true; });
-    handle.addEventListener('blur', () => { focused = false; });
+    handle.addEventListener('focus', () => {
+      if (!pointerDownActive) keyboardFocused = true;
+    });
+    handle.addEventListener('blur', () => {
+      keyboardFocused = false;
+      pointerDownActive = false;
+    });
 
     handle.addEventListener('keydown', (event) => {
       let next = position;
@@ -1521,6 +1533,7 @@ function initBeforeAfterSlider() {
       else if (event.key === 'End') next = 100;
       else return;
       event.preventDefault();
+      keyboardFocused = true;
       position = clamp(next);
       direction = position >= 85 ? -1 : 1;
       render();

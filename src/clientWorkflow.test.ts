@@ -2672,5 +2672,126 @@ test('FAQPage Schema JSON-LD is valid, reflects all 5 visible FAQ items, and syn
   assert.match(animSrc, /MutationObserver/);
 });
 
+test('hero Before & After comparison slider uses Before 1.png / After 1.png, 30% smaller handle, zero overlays, and ignores hover', () => {
+  const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
+  const cssSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-styles.css'), 'utf8');
+  const animSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-animations.js'), 'utf8');
+
+  // 1. Exact attached assets exist and are rendered with matching 795x488 dimensions
+  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/Before 1.png')), true);
+  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/After 1.png')), true);
+  assert.match(indexHtml, /src="\/assets\/Before%201\.png"[\s\S]*?width="795"[\s\S]*?height="488"/);
+  assert.match(indexHtml, /src="\/assets\/After%201\.png"[\s\S]*?width="795"[\s\S]*?height="488"/);
+
+  // 2. Zero BEFORE/AFTER label overlays or image filters
+  assert.doesNotMatch(indexHtml, /pra-before-after__label|>BEFORE<|>AFTER</);
+  assert.doesNotMatch(cssSrc, /\.pra-before-after__label/);
+  assert.match(cssSrc, /\.pra-before-after\s*\{[\s\S]*?aspect-ratio:\s*795\s*\/\s*488;/);
+  assert.match(cssSrc, /\.pra-before-after__image--before\s*\{\s*filter:\s*none;\s*transform:\s*none;\s*\}/);
+
+  // 3. 30% smaller handle (32px desktop, 28px mobile) and proportionally smaller arrows
+  assert.match(cssSrc, /\.pra-before-after__handle\s*\{[\s\S]*?width:\s*32px;[\s\S]*?height:\s*32px;/);
+  assert.match(cssSrc, /\.pra-before-after__arrows\s*\{[\s\S]*?font-size:\s*9px;/);
+  assert.match(cssSrc, /@media \(max-width:\s*640px\)\s*\{[\s\S]*?\.pra-before-after__handle\s*\{\s*width:\s*28px;\s*height:\s*28px;\s*\}/);
+
+  // 4. Runtime sandbox: hover/slider-click does not move or pause, while handle drag works and auto-loop runs
+  const sliderListeners = new Map<string, Array<(e?: unknown) => void>>();
+  const handleListeners = new Map<string, Array<(e?: unknown) => void>>();
+  const winListeners = new Map<string, Array<(e?: unknown) => void>>();
+  const props = new Map<string, string>();
+  const attrs = new Map<string, string>();
+  let rafCb: ((t: number) => void) | null = null;
+  let now = 2000;
+
+  const mockHandle = {
+    dataset: {} as Record<string, string>,
+    classList: { add() {}, remove() {} },
+    addEventListener(type: string, fn: (e?: unknown) => void) {
+      const list = handleListeners.get(type) || [];
+      list.push(fn);
+      handleListeners.set(type, list);
+    },
+    setAttribute(k: string, v: string) {
+      attrs.set(k, v);
+    },
+    setPointerCapture() {},
+    hasPointerCapture: () => false,
+    releasePointerCapture() {},
+  };
+
+  const mockSlider = {
+    isConnected: true,
+    dataset: {} as Record<string, string>,
+    style: {
+      setProperty(k: string, v: string) {
+        props.set(k, v);
+      },
+    },
+    classList: { add() {}, remove() {} },
+    querySelector: (sel: string) => (sel === '.pra-before-after__handle' ? mockHandle : null),
+    getBoundingClientRect: () => ({ left: 0, width: 500 }),
+    addEventListener(type: string, fn: (e?: unknown) => void) {
+      const list = sliderListeners.get(type) || [];
+      list.push(fn);
+      sliderListeners.set(type, list);
+    },
+  };
+
+  const initMatch = animSrc.match(/function initBeforeAfterSlider\(\)\s*\{[\s\S]*?\n\}/);
+  assert.ok(initMatch, 'initBeforeAfterSlider exists in public/agency-animations.js');
+
+  const sandbox: Record<string, unknown> = {
+    document: {
+      hidden: false,
+      querySelectorAll: (sel: string) => (sel === '[data-before-after-slider]' ? [mockSlider] : []),
+      addEventListener() {},
+    },
+    window: {
+      matchMedia: () => ({ matches: false }),
+      requestAnimationFrame: (cb: (t: number) => void) => {
+        rafCb = cb;
+        return 1;
+      },
+      cancelAnimationFrame() {},
+      addEventListener(type: string, fn: (e?: unknown) => void) {
+        const list = winListeners.get(type) || [];
+        list.push(fn);
+        winListeners.set(type, list);
+      },
+    },
+    performance: { now: () => now },
+  };
+  vm.runInNewContext(`${initMatch[0]}; initBeforeAfterSlider();`, sandbox);
+
+  assert.equal(sliderListeners.has('pointerdown'), false, 'Slider wrapper must not respond to clicks outside handle');
+  assert.equal(sliderListeners.has('mouseenter'), false, 'Slider must not attach hover listeners');
+  assert.equal(sliderListeners.has('pointerenter'), false, 'Slider must not attach pointerenter hover listeners');
+
+  // Auto-animation runs freely across frames (e.g. even while mouse moves without dragging handle)
+  for (const fn of winListeners.get('pointermove') || []) {
+    fn({ clientX: 50 });
+  }
+  assert.equal(props.get('--pra-compare-position'), '50%', 'Hovering/moving mouse must not move slider');
+
+  assert.ok(rafCb);
+  rafCb!(2000);
+  rafCb!(2040);
+  const afterAuto = parseFloat(props.get('--pra-compare-position') || '50');
+  assert.ok(afterAuto > 50, 'Automatic comparison animation must advance smoothly without hovering interference');
+
+  // Intentional click & drag on the center handle updates position
+  for (const fn of handleListeners.get('pointerdown') || []) {
+    fn({ pointerType: 'mouse', button: 0, clientX: 250, pointerId: 1, preventDefault() {} });
+  }
+  for (const fn of winListeners.get('pointermove') || []) {
+    fn({ clientX: 100 });
+  }
+  assert.equal(props.get('--pra-compare-position'), '20%', 'Dragging handle updates divider to 20%');
+  for (const fn of winListeners.get('pointerup') || []) {
+    fn({ pointerId: 1 });
+  }
+});
+
+
 
 
