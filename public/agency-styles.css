@@ -295,7 +295,7 @@ html[data-pra-client="true"] [aria-disabled="true"] {
 /* Desktop fine-pointer hover micro-interactions */
 @media (hover: hover) and (pointer: fine) {
   /* Outlined / surface pill & action buttons */
-  html[data-pra-client="true"] button:not(:disabled):not(.btn-emerald-gradient):not(.faq-trigger):not([role="option"]):not([role="menuitem"]):not(#portalCompletedToggle):not([data-review-star]):hover,
+  html[data-pra-client="true"] button:not(:disabled):not(.btn-emerald-gradient):not(.faq-trigger):not([role="option"]):not([role="menuitem"]):not(#portalCompletedToggle):not([data-review-star]):not(.pra-before-after__handle):hover,
   html[data-pra-client="true"] a[class*="rounded-full"]:not(.btn-emerald-gradient):hover {
     transform: translateY(-1px);
     box-shadow: 0 6px 16px -6px rgba(15, 51, 37, 0.12);
@@ -447,8 +447,8 @@ html[data-pra-client="true"] footer button:focus-visible::after {
 }
 
 /* Tactile Pressed / Active States (Mouse, Touch & Keyboard) */
-html[data-pra-client="true"] button:not(:disabled):not(.faq-trigger):not(#portalCompletedToggle):not([data-review-star]):not([role="option"]):not([role="menuitem"]):active,
-html[data-pra-client="true"] button:not(:disabled):not(.faq-trigger):not(#portalCompletedToggle):not([data-review-star]):not([role="option"]):not([role="menuitem"]).pra-pressed,
+html[data-pra-client="true"] button:not(:disabled):not(.faq-trigger):not(#portalCompletedToggle):not([data-review-star]):not([role="option"]):not([role="menuitem"]):not(.pra-before-after__handle):active,
+html[data-pra-client="true"] button:not(:disabled):not(.faq-trigger):not(#portalCompletedToggle):not([data-review-star]):not([role="option"]):not([role="menuitem"]):not(.pra-before-after__handle).pra-pressed,
 html[data-pra-client="true"] a[class*="rounded-full"]:active,
 html[data-pra-client="true"] a[class*="rounded-full"].pra-pressed,
 html[data-pra-client="true"] label[for="detailMessageAttachment"]:active,
@@ -968,9 +968,22 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   background: #fff;
   color: #173d2b;
   box-shadow: 0 3px 12px rgba(0,0,0,.22);
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
   cursor: ew-resize;
   touch-action: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pra-before-after__handle:hover {
+    transform: translate(-50%, -50%) scale(1.16);
+    box-shadow: 0 6px 18px rgba(0,0,0,.28);
+  }
+}
+.pra-before-after__handle:active,
+.pra-before-after.is-dragging .pra-before-after__handle {
+  transform: translate(-50%, -50%) scale(1.08);
+  box-shadow: 0 6px 18px rgba(0,0,0,.28);
 }
 .pra-before-after__handle:focus-visible {
   outline: 3px solid #1DBF73;
@@ -997,6 +1010,7 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
 }
 @media (prefers-reduced-motion: reduce) {
   .pra-before-after, .pra-before-after * { scroll-behavior: auto !important; }
+  .pra-before-after__handle { transition: none !important; }
 }
 
 /* ==================== NDA PROTECTED ANIMATED GLOW BADGE ==================== */

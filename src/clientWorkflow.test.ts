@@ -2693,8 +2693,10 @@ test('hero Before & After comparison slider uses Before 1.png / After 1.png, 30%
   assert.match(cssSrc, /\.pra-before-after\s*\{[\s\S]*?aspect-ratio:\s*795\s*\/\s*488;/);
   assert.match(cssSrc, /\.pra-before-after__image--before\s*\{\s*filter:\s*none;\s*transform:\s*none;\s*\}/);
 
-  // 3. 30% smaller handle (32px desktop, 28px mobile) and proportionally smaller arrows
-  assert.match(cssSrc, /\.pra-before-after__handle\s*\{[\s\S]*?width:\s*32px;[\s\S]*?height:\s*32px;/);
+  // 3. 30% smaller handle (32px desktop, 28px mobile), proportionally smaller arrows, and smooth centered scaling hover animation
+  assert.match(cssSrc, /\.pra-before-after__handle\s*\{[\s\S]*?width:\s*32px;[\s\S]*?height:\s*32px;[\s\S]*?transition:\s*transform\s+220ms/);
+  assert.match(cssSrc, /\.pra-before-after__handle:hover\s*\{\s*transform:\s*translate\(-50%,\s*-50%\)\s*scale\(1\.16\);/);
+  assert.match(cssSrc, /:not\(\.pra-before-after__handle\):hover/);
   assert.match(cssSrc, /\.pra-before-after__arrows\s*\{[\s\S]*?font-size:\s*9px;/);
   assert.match(cssSrc, /@media \(max-width:\s*640px\)\s*\{[\s\S]*?\.pra-before-after__handle\s*\{\s*width:\s*28px;\s*height:\s*28px;\s*\}/);
 
