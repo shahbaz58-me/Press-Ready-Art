@@ -1486,8 +1486,8 @@ function initBeforeAfterSlider() {
       if (!dragging) return;
       dragging = false;
       slider.classList.remove('is-dragging');
-      if (handle.hasPointerCapture && handle.hasPointerCapture(event.pointerId)) {
-        handle.releasePointerCapture(event.pointerId);
+      if (slider.hasPointerCapture && slider.hasPointerCapture(event.pointerId)) {
+        slider.releasePointerCapture(event.pointerId);
       }
       lastInteraction = performance.now();
     };
