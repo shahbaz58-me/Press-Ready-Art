@@ -1460,7 +1460,6 @@ function initBeforeAfterSlider() {
     let position = 50;
     let direction = 1;
     let dragging = false;
-    let hovering = false;
     let focused = false;
     let frameId = 0;
     let previousTime = 0;
@@ -1511,12 +1510,6 @@ function initBeforeAfterSlider() {
       slider.classList.remove('is-dragging');
     });
 
-    slider.addEventListener('pointerenter', (event) => {
-      if (event.pointerType === 'mouse' || event.pointerType === 'pen') hovering = true;
-    });
-    slider.addEventListener('pointerleave', (event) => {
-      if (event.pointerType === 'mouse' || event.pointerType === 'pen') hovering = false;
-    });
     handle.addEventListener('focus', () => { focused = true; });
     handle.addEventListener('blur', () => { focused = false; });
 
