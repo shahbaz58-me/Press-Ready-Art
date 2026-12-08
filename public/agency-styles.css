@@ -976,8 +976,8 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   left: var(--pra-compare-position);
   display: grid;
   place-items: center;
-  width: 58px;
-  height: 58px;
+  width: 46px;
+  height: 46px;
   padding: 0;
   border: 3px solid rgba(255,255,255,.98);
   border-radius: 50%;
@@ -1004,7 +1004,7 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
 .pra-before-after.is-dragging * { cursor: ew-resize !important; }
 @media (max-width: 640px) {
   .pra-before-after { border-radius: 1.15rem; }
-  .pra-before-after__handle { width: 50px; height: 50px; }
+  .pra-before-after__handle { width: 40px; height: 40px; }
   .pra-before-after__label { top: .7rem; font-size: 9px; padding: .38rem .58rem; }
   .pra-before-after__label--before { left: .7rem; }
   .pra-before-after__label--after { right: .7rem; }
