@@ -156,6 +156,8 @@ jobs:
           check_one_hop_alias "https://pressreadyart.com/terms-of-service.html" "https://pressreadyart.com/terms-of-service"
 
           check_one_hop_alias "https://pressreadyart.com/privacy" "https://pressreadyart.com/privacy-policy"
+          check_one_hop_alias "https://pressreadyart.com/HTML" "https://pressreadyart.com/brief"
+          check_one_hop_alias "https://pressreadyart.com/html" "https://pressreadyart.com/brief"
 
           check_one_hop_alias "https://www.pressreadyart.com/" "https://pressreadyart.com/"
           check_one_hop_alias "http://pressreadyart.com/" "https://pressreadyart.com/"
