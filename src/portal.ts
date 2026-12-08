@@ -925,6 +925,9 @@ export async function triggerLinkedInSignIn(): Promise<PortalUser | null> {
     const { data, error } = await client.auth.signInWithOAuth({
       provider: 'linkedin_oidc',
       options: {
+        // LinkedIn's OIDC app only accepts the OpenID Connect scopes.
+        // Request them explicitly so legacy LinkedIn permissions are not used.
+        scopes: 'openid profile email',
         redirectTo: getOAuthRedirectUrl(window.location.origin),
         // Create and persist the PKCE verifier, but let this app navigate via
         // its same-origin Cloudflare proxy instead of the Supabase host.
