@@ -17,7 +17,7 @@ function safeJson(value) {
 }
 
 function truncateAtWord(value, maxLength) {
-  const text = String(value == null ? '' : value).replace(/\\s+/g, ' ').trim();
+  const text = String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
   if (text.length <= maxLength) return text;
   const candidate = text.slice(0, maxLength + 1);
   const boundary = candidate.lastIndexOf(' ');
@@ -28,11 +28,10 @@ function truncateAtWord(value, maxLength) {
 
 function formatPageTitle(value) {
   const brandSuffix = ' | Press Ready Art';
-  const withoutBrand = String(value || 'Press Ready Art Blog')
-    .replace(/\\s+/g, ' ')
-    .trim()
-    .replace(/\\s*\\|\\s*Press Ready Art$/i, '')
-    .trim();
+  const original = String(value || 'Press Ready Art Blog').replace(/\s+/g, ' ').trim();
+  const withoutBrand = original.toLowerCase().endsWith(brandSuffix.toLowerCase())
+    ? original.slice(0, -brandSuffix.length).trim()
+    : original;
   const maxBaseLength = 60 - brandSuffix.length;
   return truncateAtWord(withoutBrand, maxBaseLength) + brandSuffix;
 }
