@@ -1,3 +1,5 @@
+# Public pages are crawlable. Private account and admin routes stay excluded.
+
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /account
@@ -5,6 +7,23 @@ Disallow: /admin
 Disallow: /admin.html
 Disallow: /portal
 Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /account
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /portal
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /account
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /portal
+Disallow: /api/
+
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /account
@@ -12,6 +31,7 @@ Disallow: /admin
 Disallow: /admin.html
 Disallow: /portal
 Disallow: /api/
+
 User-agent: *
 Allow: /
 Disallow: /account
@@ -19,4 +39,5 @@ Disallow: /admin
 Disallow: /admin.html
 Disallow: /portal
 Disallow: /api/
+
 Sitemap: https://pressreadyart.com/sitemap.xml
