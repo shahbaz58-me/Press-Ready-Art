@@ -4,3 +4,9 @@
 /privacy.html /privacy-policy 301
 /privacy-policy.html /privacy-policy 301
 /terms-of-service.html /terms-of-service 301
+# Legacy malformed client-portal URL: route it to the real client portal.
+# Cloudflare Pages serves brief.html at the canonical /brief path.
+/HTML /brief 301
+/HTML/ /brief 301
+/html /brief 301
+/html/ /brief 301
