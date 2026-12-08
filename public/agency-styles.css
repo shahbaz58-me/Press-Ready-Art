@@ -772,10 +772,10 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   gap: 0.5rem;
   padding: 0.45rem 0.65rem 0.45rem 0.85rem;
   border-radius: 9999px;
-  background-color: rgba(28, 50, 40, 0.96);
-  border: 1px solid #2d4a3d;
-  color: #f5f3ec;
-  box-shadow: 0 12px 28px -10px rgba(3, 34, 21, 0.42);
+  background-color: rgba(239, 248, 240, 0.98);
+  border: 1px solid #D4E8D8;
+  color: #3E5144;
+  box-shadow: 0 8px 24px -12px rgba(60, 80, 64, 0.22);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   font-size: 12px;
@@ -783,7 +783,7 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
 }
 
 #praGlobalLegalHider .pra-hider-link {
-  color: #f5f3ec;
+  color: #405548;
   font-weight: 600;
   white-space: nowrap;
   padding: 0.25rem 0.45rem;
@@ -793,8 +793,8 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
 
 #praGlobalLegalHider .pra-hider-link:hover,
 #praGlobalLegalHider .pra-hider-link[aria-current="page"] {
-  color: #5ceba9;
-  background-color: rgba(92, 235, 169, 0.12);
+  color: #4F805D;
+  background-color: #E1F2E5;
 }
 
 #praGlobalLegalHider .pra-hider-btn {
@@ -805,35 +805,35 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   padding: 0.3rem 0.6rem;
   border-radius: 9999px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 0.16s ease, color 0.16s ease;
 }
 
 #praGlobalLegalHider .pra-hider-quick {
-  background-color: rgba(29, 191, 115, 0.18);
-  border: 1px solid rgba(92, 235, 169, 0.35);
-  color: #91FF7B;
+  background-color: #E1F2E5;
+  border: 1px solid #C8E3CE;
+  color: #477653;
 }
 
 #praGlobalLegalHider .pra-hider-quick:hover {
-  background-color: #1DBF73;
-  border-color: #1DBF73;
-  color: #FFFFFF;
+  background-color: #D5EBD9;
+  border-color: #B9DCC1;
+  color: #3D6849;
 }
 
 #praGlobalLegalHider .pra-hider-close {
   width: 26px;
   height: 26px;
   padding: 0;
-  background-color: rgba(255, 255, 255, 0.08);
-  color: #cfe4d8;
+  background-color: #E5F2E7;
+  color: #52675A;
 }
 
 #praGlobalLegalHider .pra-hider-close:hover {
-  background-color: rgba(255, 255, 255, 0.18);
-  color: #FFFFFF;
+  background-color: #D8EBDD;
+  color: #405548;
 }
 
 #praLegalQuickModal {
