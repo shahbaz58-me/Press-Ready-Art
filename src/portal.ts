@@ -1355,6 +1355,7 @@ export function showAuthModal(): void {
           <div class="min-w-0">
             <h3 id="studioAuthModalTitle" class="font-display text-base sm:text-lg font-bold text-[#14532D] truncate">Sign in to Press Ready Art</h3>
             <p class="text-xs text-[#3d5a4c]">Passwordless sign-in for orders, briefs &amp; live chat</p>
+            <p class="mt-1 text-[10px] font-semibold tracking-wide text-[#0b7a4b]">Private &amp; Secure Sign-In</p>
           </div>
         </div>
         <button type="button" id="closeStudioAuthModal" class="w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#0f3325] flex items-center justify-center cursor-pointer transition-colors" aria-label="Close">
