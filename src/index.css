@@ -11,3 +11,10 @@
   --color-emeraldBrand-deep: #17b978;
   --color-emeraldBrand-ink: #032215;
 }
+
+@layer base {
+  html[data-pra-client="true"] :is(h1, h2, h3, h4, h5, h6):not(footer *) {
+    color: #14532D;
+  }
+}
+

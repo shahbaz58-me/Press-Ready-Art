@@ -1162,7 +1162,7 @@ function initGlobalLegalHider() {
               <i class="fa-solid fa-shield-halved text-sm" aria-hidden="true"></i>
             </span>
             <div class="min-w-0">
-              <h3 id="praLegalModalTitle" class="font-display text-base sm:text-lg font-bold text-[#0f3325] truncate">Studio Legal &amp; Data Protection</h3>
+              <h3 id="praLegalModalTitle" class="font-display text-base sm:text-lg font-bold text-[#14532D] truncate">Studio Legal &amp; Data Protection</h3>
               <p class="text-[11px] text-[#567365] truncate">Press Ready Art · Privacy Policy &amp; Terms of Service</p>
             </div>
           </div>

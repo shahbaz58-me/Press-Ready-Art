@@ -1350,7 +1350,7 @@ export function showAuthModal(): void {
             <i class="fa-solid fa-lock text-sm"></i>
           </div>
           <div class="min-w-0">
-            <h3 id="studioAuthModalTitle" class="font-display text-base sm:text-lg font-bold truncate">Sign in to Press Ready Art</h3>
+            <h3 id="studioAuthModalTitle" class="font-display text-base sm:text-lg font-bold text-[#14532D] truncate">Sign in to Press Ready Art</h3>
             <p class="text-xs text-[#3d5a4c]">Passwordless sign-in for orders, briefs &amp; live chat</p>
           </div>
         </div>
@@ -4199,7 +4199,7 @@ function initClientPortalDashboard(): void {
       topRow.className = 'flex items-start justify-between gap-3';
 
       const titleSpan = document.createElement('span');
-      titleSpan.className = 'font-display text-sm font-semibold text-[#0f3325] leading-snug';
+      titleSpan.className = 'font-display text-sm font-semibold text-[#14532D] leading-snug';
       titleSpan.textContent = brief.title;
 
       const statusBadge = document.createElement('span');
@@ -5428,7 +5428,7 @@ function initClientPortalDashboard(): void {
       const infoWrap = document.createElement('div');
       infoWrap.className = 'min-w-0 flex-1';
       const titleP = document.createElement('p');
-      titleP.className = 'font-bold text-[#0f3325] truncate';
+      titleP.className = 'font-bold text-[#14532D] truncate';
       titleP.textContent = f.name;
       const metaP = document.createElement('p');
       metaP.className = 'text-[10px] text-[#567365] mt-0.5';
@@ -5922,7 +5922,7 @@ function initClientPortalDashboard(): void {
         ? '<i class="fa-solid fa-paperclip text-2xl"></i>'
         : '<i class="fa-solid fa-box-archive text-2xl"></i>';
       const heading = document.createElement('h4');
-      heading.className = 'font-display text-base font-bold text-[#0f3325] break-all';
+      heading.className = 'font-display text-base font-bold text-[#14532D] break-all';
       heading.textContent = file.name;
       const descP = document.createElement('p');
       descP.className = 'text-xs text-[#567365] max-w-sm mx-auto';
