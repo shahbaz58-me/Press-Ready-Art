@@ -177,7 +177,7 @@ test('article renderer keeps internal links, H5/H6, nested lists, tables, underl
     assert.match(html, /<a href=\"https:\/\/example\.com\/prepress\" target=\"_blank\" rel=\"noopener noreferrer\">external guide<\/a>/);
     assert.match(html, /<u>production note<\/u>/);
     assert.match(html, /<mark>important artwork check<\/mark>/);
-    assert.match(html, /<ul><li>Parent item<ul><li>Nested item<\/li><li>Nested <a href=\"\/blog\/dieline-guide\">dieline guide<\/a><\/li><\/ul><\/li><li>Second parent item<\/li><\/ul>/);
+    assert.match(html, /<ul>\s*<li>Parent item\s*<ul>\s*<li>Nested item\s*<\/li>\s*<li>Nested <a href=\"\/blog\/dieline-guide\">dieline guide<\/a>\s*<\/li>\s*<\/ul>\s*<\/li>\s*<li>Second parent item\s*<\/li>\s*<\/ul>/);
     assert.match(html, /<table><thead><tr><th>Check<\/th><th>Resource<\/th><\/tr><\/thead><tbody><tr><td>Bleed<\/td><td><a href=\"\/#services\">Packaging services<\/a><\/td><\/tr><\/tbody><\/table>/);
     assert.doesNotMatch(html, /href=\"javascript:/);
   });
