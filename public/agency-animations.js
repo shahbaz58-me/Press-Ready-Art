@@ -27,6 +27,7 @@ function runStudioMotionBootstrap() {
   initFaqAccordion();
   initScrollProgressBar();
   initBlurUpImages();
+  initBeforeAfterSlider();
   initStartDiscussionActions();
   initServiceDropdown();
   initLegalRevealObserver();
@@ -1439,3 +1440,131 @@ function initGlobalLegalHider() {
 
 
 
+
+
+/* ==========================================================================
+   HERO BEFORE / AFTER SLIDER (AUTO-LOOP + POINTER / TOUCH / KEYBOARD)
+   ========================================================================== */
+function initBeforeAfterSlider() {
+  const sliders = document.querySelectorAll('[data-before-after-slider]');
+  if (!sliders.length) return;
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  sliders.forEach((slider) => {
+    if (slider.dataset.praSliderReady === 'true') return;
+    slider.dataset.praSliderReady = 'true';
+
+    const handle = slider.querySelector('.pra-before-after__handle');
+    if (!handle) return;
+
+    let position = 50;
+    let direction = 1;
+    let dragging = false;
+    let hovering = false;
+    let focused = false;
+    let frameId = 0;
+    let previousTime = 0;
+    let lastInteraction = 0;
+
+    const clamp = (value) => Math.min(100, Math.max(0, value));
+    const render = () => {
+      slider.style.setProperty('--pra-compare-position', position + '%');
+      handle.setAttribute('aria-valuenow', String(Math.round(position)));
+      handle.setAttribute(
+        'aria-valuetext',
+        Math.round(position) + ' percent before, ' + (100 - Math.round(position)) + ' percent after'
+      );
+    };
+    const pauseAuto = () => dragging || hovering || focused || document.hidden || reducedMotion.matches;
+    const updateFromPointer = (event) => {
+      const rect = slider.getBoundingClientRect();
+      if (!rect.width) return;
+      position = clamp(((event.clientX - rect.left) / rect.width) * 100);
+      render();
+    };
+    const stopDrag = (event) => {
+      if (!dragging) return;
+      dragging = false;
+      slider.classList.remove('is-dragging');
+      if (handle.hasPointerCapture && handle.hasPointerCapture(event.pointerId)) {
+        handle.releasePointerCapture(event.pointerId);
+      }
+      lastInteraction = performance.now();
+    };
+
+    slider.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      dragging = true;
+      slider.classList.add('is-dragging');
+      lastInteraction = performance.now();
+      updateFromPointer(event);
+      if (slider.setPointerCapture) slider.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+    slider.addEventListener('pointermove', (event) => {
+      if (dragging) updateFromPointer(event);
+    });
+    slider.addEventListener('pointerup', stopDrag);
+    slider.addEventListener('pointercancel', stopDrag);
+    slider.addEventListener('lostpointercapture', () => {
+      dragging = false;
+      slider.classList.remove('is-dragging');
+    });
+
+    slider.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse' || event.pointerType === 'pen') hovering = true;
+    });
+    slider.addEventListener('pointerleave', (event) => {
+      if (event.pointerType === 'mouse' || event.pointerType === 'pen') hovering = false;
+    });
+    handle.addEventListener('focus', () => { focused = true; });
+    handle.addEventListener('blur', () => { focused = false; });
+
+    handle.addEventListener('keydown', (event) => {
+      let next = position;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') next -= 2;
+      else if (event.key === 'ArrowRight' || event.key === 'ArrowUp') next += 2;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = 100;
+      else return;
+      event.preventDefault();
+      position = clamp(next);
+      direction = position >= 85 ? -1 : 1;
+      render();
+      lastInteraction = performance.now();
+    });
+
+    const animate = (time) => {
+      if (!slider.isConnected) return;
+      if (!previousTime) previousTime = time;
+      const delta = Math.min(time - previousTime, 40);
+      previousTime = time;
+
+      if (!pauseAuto() && time - lastInteraction > 900) {
+        position += direction * delta * 0.017;
+        if (position >= 86) { position = 86; direction = -1; }
+        if (position <= 14) { position = 14; direction = 1; }
+        render();
+      }
+      frameId = window.requestAnimationFrame(animate);
+    };
+
+    const onMotionPreferenceChange = () => {
+      if (reducedMotion.matches) {
+        if (frameId) window.cancelAnimationFrame(frameId);
+        frameId = 0;
+      } else if (!frameId) {
+        previousTime = 0;
+        frameId = window.requestAnimationFrame(animate);
+      }
+    };
+    if (typeof reducedMotion.addEventListener === 'function') {
+      reducedMotion.addEventListener('change', onMotionPreferenceChange);
+    } else if (typeof reducedMotion.addListener === 'function') {
+      reducedMotion.addListener(onMotionPreferenceChange);
+    }
+    document.addEventListener('visibilitychange', () => { previousTime = 0; });
+    if (!reducedMotion.matches) frameId = window.requestAnimationFrame(animate);
+    render();
+  });
+}
