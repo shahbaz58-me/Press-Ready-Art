@@ -53,14 +53,14 @@ textarea::placeholder,
   opacity: 0.8 !important;
 }
 
-.font-primary, .font-display, h1, h2 {
+.font-primary, .font-display, h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-primary) !important;
   letter-spacing: -0.02em;
 }
 
-h1, h2 {
+h1, h2, h3, h4, h5, h6 {
   font-family: "Plus Jakarta Sans", sans-serif !important;
-  font-weight: 500 !important;
+  font-weight: 700;
   text-wrap: balance;
 }
 

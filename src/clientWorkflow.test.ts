@@ -1949,7 +1949,8 @@ test('client portal places chat above file attachments with unified single title
   // Unified title & layout order in brief.html: Chat precedes Order Files & Deliverables
   assert.match(briefHtml, /id="portalPageHeader" class="hidden"/);
   const chatPos = briefHtml.indexOf('aria-label="Live Studio Chat"');
-  const filesPos = briefHtml.indexOf('Order Files &amp; Deliverables');
+  const filesMatch = briefHtml.match(/Order Files &amp;(?:<\/span>\s*<span[^>]*>|\s+)Deliverables/);
+  const filesPos = filesMatch?.index ?? -1;
   assert.ok(chatPos > 0 && filesPos > chatPos, 'Live Studio Chat must render above Order Files & Deliverables');
 
   // Client portal keeps reference files live-synced and prioritizes fresh storagePath signing
@@ -2217,13 +2218,16 @@ test('homepage SEO metadata, hero conversion copy, four service headings, and he
 
   // Hero copy & CTAs
   assert.match(indexHtml, /OUTSOURCED PREPRESS &amp; VECTOR ART DEPARTMENT/);
-  assert.match(indexHtml, /<h1[^>]*>\s*Your Outsourced Prepress &amp; Vector Art Department\.\s*<\/h1>/);
+  assert.match(
+    indexHtml,
+    /<h1[^>]*>\s*(?:<span[^>]*>)?Your Outsourced(?:<\/span>)?\s*(?:<span[^>]*>)?Prepress &amp; Vector Art Department\.(?:<\/span>)?\s*<\/h1>/
+  );
   assert.match(indexHtml, /Submit Your Project Brief/);
   assert.match(indexHtml, /Explore Our Services/);
   assert.match(indexHtml, /Quotes within 4 business hours\./);
 
   // Rewritten Services section & absence of internal strategy / unverified claims
-  assert.match(indexHtml, /Professional Artwork Preparation for Every Print Job/);
+  assert.match(indexHtml, /Professional Artwork Preparation[\s\S]*?for Every Print Job/);
 
 
 
@@ -2585,9 +2589,15 @@ test('homepage sections order, anchor validity, unique IDs, and Deliverables car
   // 2. Deliverables cards styling: CTA Green #1DBF73 default, Soft Light Green #F1F8F2 hover, Forest Green #14532D hover text
   const deliverableMatches = indexHtml.match(/bg-\[#1DBF73\][^>]*hover:bg-\[#F1F8F2\][^>]*hover:border-\[#BBD6BE\]/g) || [];
   assert.equal(deliverableMatches.length, 5, 'All 5 deliverable cards use CTA Green #1DBF73 with #F1F8F2 hover and #BBD6BE border');
-  assert.match(indexHtml, /AI \(Adobe Illustrator\)/);
-  assert.match(indexHtml, /Press-Ready PDF \(PDF\/X-1a\)/);
-  assert.match(indexHtml, /300 DPI Transparent PNG/);
+  assert.match(indexHtml, /AI[\s\S]*?\(Adobe Illustrator\)/);
+  assert.match(indexHtml, /Press-Ready PDF[\s\S]*?\(PDF\/X-1a\)/);
+  assert.match(indexHtml, /300 DPI[\s\S]*?Transparent PNG/);
+
+  // 2b. Standardized typography: Plus Jakarta Sans Bold titles (Black #111111 + Natural Green #15803D) and uniform 15px Gray (#4B5563) descriptions
+  const cssSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-styles.css'), 'utf8');
+  assert.match(cssSrc, /h1,\s*h2,\s*h3,\s*h4,\s*h5,\s*h6\s*\{[\s\S]*?font-weight:\s*700;/);
+  assert.match(indexHtml, /font-sans font-normal text-\[15px\] text-\[#4B5563\]/);
+  assert.match(indexHtml, /text-\[#111111\][\s\S]*?text-\[#15803D\]/);
 
   // 3. Unique IDs check (zero duplicate IDs)
   const idRegex = /\sid="([^"]+)"/g;
