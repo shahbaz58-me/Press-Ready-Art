@@ -1234,7 +1234,7 @@ function initGlobalLegalHider() {
   quickBtn.type = 'button';
   quickBtn.className = 'pra-hider-btn pra-hider-quick';
   quickBtn.setAttribute('data-open-legal-modal', isTermsPage ? 'terms' : 'privacy');
-  quickBtn.setAttribute('aria-label', 'Quick view Privacy Policy and Terms of Service');
+  quickBtn.setAttribute('aria-label', 'Summary');
   quickBtn.textContent = 'Summary';
 
   const closeBtn = document.createElement('button');

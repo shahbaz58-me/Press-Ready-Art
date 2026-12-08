@@ -793,7 +793,7 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
 
 #praGlobalLegalHider .pra-hider-link:hover,
 #praGlobalLegalHider .pra-hider-link[aria-current="page"] {
-  color: #4F805D;
+  color: #245435;
   background-color: #E1F2E5;
 }
 
@@ -814,13 +814,13 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
 #praGlobalLegalHider .pra-hider-quick {
   background-color: #E1F2E5;
   border: 1px solid #C8E3CE;
-  color: #477653;
+  color: #285B39;
 }
 
 #praGlobalLegalHider .pra-hider-quick:hover {
   background-color: #D5EBD9;
   border-color: #B9DCC1;
-  color: #3D6849;
+  color: #204D31;
 }
 
 #praGlobalLegalHider .pra-hider-close {
