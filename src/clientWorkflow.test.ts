@@ -2202,7 +2202,7 @@ test('homepage SEO metadata, hero conversion copy, four service headings, and he
   assert.match(indexHtml, /<title>Print-Ready Artwork &amp; Prepress Services \| Press Ready Art<\/title>/);
   assert.match(
     indexHtml,
-    /<meta name="description" content="Get manual vector tracing, Pantone and CMYK color separations, apparel print artwork, packaging dielines, and print-ready files prepared to your printer’s specs\." \/>/
+    /<meta name="description" content="Manual vector tracing, Pantone color separations, apparel artwork and packaging dielines. Get print-ready files built to your printer’s specs\." \/>/
   );
   assert.match(indexHtml, /<link rel="canonical" href="https:\/\/pressreadyart\.com\/" \/>/);
   assert.match(indexHtml, /<meta property="og:title" content="Print-Ready Artwork &amp; Prepress Services \| Press Ready Art" \/>/);
