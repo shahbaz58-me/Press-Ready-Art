@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 491 109" width="491" height="109" fill="none">
+  <!-- 5 Gold Stars + 5.0 Rating -->
+  <g transform="translate(18, 36)">
+    <!-- Star 1 -->
+    <path d="M18 1.5l5.25 10.63 11.74 1.71-8.5 8.28 2.01 11.69L18 28.29l-10.5 5.52 2.01-11.69-8.5-8.28 11.74-1.71L18 1.5z" fill="#FBBC04" />
+    <!-- Star 2 -->
+    <path d="M56 1.5l5.25 10.63 11.74 1.71-8.5 8.28 2.01 11.69L56 28.29l-10.5 5.52 2.01-11.69-8.5-8.28 11.74-1.71L56 1.5z" fill="#FBBC04" />
+    <!-- Star 3 -->
+    <path d="M94 1.5l5.25 10.63 11.74 1.71-8.5 8.28 2.01 11.69L94 28.29l-10.5 5.52 2.01-11.69-8.5-8.28 11.74-1.71L94 1.5z" fill="#FBBC04" />
+    <!-- Star 4 -->
+    <path d="M132 1.5l5.25 10.63 11.74 1.71-8.5 8.28 2.01 11.69L132 28.29l-10.5 5.52 2.01-11.69-8.5-8.28 11.74-1.71L132 1.5z" fill="#FBBC04" />
+    <!-- Star 5 -->
+    <path d="M170 1.5l5.25 10.63 11.74 1.71-8.5 8.28 2.01 11.69L170 28.29l-10.5 5.52 2.01-11.69-8.5-8.28 11.74-1.71L170 1.5z" fill="#FBBC04" />
+    <!-- 5.0 Rating -->
+    <text x="214" y="27" font-family="-apple-system, BlinkMacSystemFont, 'Google Sans', Roboto, 'Segoe UI', Arial, sans-serif" font-size="26" font-weight="700" fill="#202124">5.0</text>
+  </g>
+
+  <!-- Google G Icon + Wordmark & Reviews -->
+  <g transform="translate(278, 34)">
+    <!-- Official Google G Icon -->
+    <g transform="translate(0, 3) scale(1.65)">
+      <path d="M23.49 12.28c0-.85-.07-1.68-.21-2.48H12v4.69h6.45c-.28 1.48-1.12 2.73-2.38 3.58v2.98h3.85c2.25-2.07 3.57-5.13 3.57-8.77z" fill="#4285F4"/>
+      <path d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.85-2.98c-1.08.72-2.45 1.16-4.08 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.08C3.26 21.3 7.34 24 12 24z" fill="#34A853"/>
+      <path d="M5.27 14.31c-.24-.72-.38-1.49-.38-2.31s.14-1.59.38-2.31V6.61H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.39l3.98-3.08z" fill="#FBBC05"/>
+      <path d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.34 0 3.26 2.7 1.29 6.61l3.98 3.08c.95-2.85 3.6-4.94 6.73-4.94z" fill="#EA4335"/>
+    </g>
+    <!-- Google Reviews text -->
+    <text x="50" y="29" font-family="-apple-system, BlinkMacSystemFont, 'Google Sans', Roboto, 'Segoe UI', Arial, sans-serif" font-size="25" font-weight="700" fill="#202124">Google</text>
+    <text x="140" y="29" font-family="-apple-system, BlinkMacSystemFont, 'Google Sans', Roboto, 'Segoe UI', Arial, sans-serif" font-size="21" font-weight="400" fill="#5F6368">Reviews</text>
+  </g>
+</svg>
