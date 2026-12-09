@@ -1138,6 +1138,16 @@ test('client interface enforces Email OTP + Google + LinkedIn modal order, remov
   assert.doesNotMatch(viteConfigSrc, /admin:\s*path\.resolve\(__dirname,\s*['"]admin\.html['"]\)/);
 
   assert.match(privacyPolicyHtml, /txrespect6@gmail\.com/);
+  assert.match(
+    privacyPolicyHtml,
+    /<!--email_off-->\s*<a href="mailto:txrespect6@gmail\.com"[\s\S]*?>txrespect6@gmail\.com<\/a>\s*<!--\/email_off-->/,
+    'Privacy Policy contact email must be excluded from Cloudflare Email Address Obfuscation'
+  );
+  assert.match(
+    termsOfServiceHtml,
+    /<!--email_off-->\s*<a href="mailto:txrespect6@gmail\.com"[\s\S]*?>txrespect6@gmail\.com<\/a>\s*<!--\/email_off-->/,
+    'Terms contact email must be excluded from Cloudflare Email Address Obfuscation'
+  );
   assert.match(privacyPolicyHtml, /Payoneer/i);
   assert.match(privacyPolicyHtml, /Supabase/i);
   assert.match(termsOfServiceHtml, /Vector Conversion|Vector Tracing/i);
