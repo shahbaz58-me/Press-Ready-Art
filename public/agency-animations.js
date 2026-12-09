@@ -31,6 +31,7 @@ function runStudioMotionBootstrap() {
   initStartDiscussionActions();
   initServiceDropdown();
   initLegalRevealObserver();
+  initTrustpilotWidget();
   // initGlobalLegalHider();
 }
 
@@ -1574,3 +1575,17 @@ function initBeforeAfterSlider() {
     render();
   });
 }
+
+/* ==========================================================================
+   TRUSTPILOT TRUSTBOX WIDGET INITIALIZATION
+   ========================================================================== */
+function initTrustpilotWidget() {
+  const widgetEl = document.querySelector('.trustpilot-widget');
+  if (!widgetEl) return;
+  if (window.Trustpilot && typeof window.Trustpilot.loadFromElement === 'function') {
+    try {
+      window.Trustpilot.loadFromElement(widgetEl);
+    } catch (_e) {}
+  }
+}
+
