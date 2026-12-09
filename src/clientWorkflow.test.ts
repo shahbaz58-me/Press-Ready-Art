@@ -2604,7 +2604,7 @@ test('homepage sections order, anchor validity, unique IDs, and Deliverables car
   assert.match(indexHtml, /\/assets\/vector-engineering\.png/);
   const grayTagMatches = indexHtml.match(/px-3 py-1 rounded-full bg-\[#ffffff\] border border-\[#D1D5DB\] text-xs font-medium text-\[#4B5563\]/g) || [];
   assert.equal(grayTagMatches.length, 24, 'All 24 service capability tags use gray text (#4B5563) and light gray border (#D1D5DB)');
-  assert.match(indexHtml, /class="[^"]*bg-\[#004F0C\][^"]*border-b border-\[#D1D5DB\][^"]*"[^>]*>\s*<div class="animate-marquee-left/, 'Top marquee bar has a gray border (#D1D5DB)');
+  assert.match(indexHtml, /class="[^"]*bg-\[#262626\][^"]*border-b border-\[#D1D5DB\][^"]*"[^>]*>\s*<div class="animate-marquee-left/, 'Top marquee bar has gray background (#262626) and gray border (#D1D5DB)');
 
   // 3. Unique IDs check (zero duplicate IDs)
   const idRegex = /\sid="([^"]+)"/g;
