@@ -177,8 +177,6 @@
   <!-- Studio Theme & Motion Styles -->
   <link rel="stylesheet" href="/agency-styles.css" />
 
-  <!-- Official Trustpilot TrustBox loader -->
-  <script type="text/javascript" src="https://widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js" async></script>
 </head>
 <body class="bg-[#f7fbf9] text-[#0f3325] font-sans antialiased selection:bg-[#2cd48b] selection:text-[#032215] overflow-x-clip">
 
@@ -1154,23 +1152,18 @@
   </section>
 
   <!-- ==================== TRUSTPILOT REVIEWS ==================== -->
-  <section id="reviews" aria-labelledby="trustpilot-reviews-title" class="py-7 sm:py-9 bg-[#f7fbf9] relative z-20">
+  <section id="reviews" aria-labelledby="trustpilot-reviews-title" class="py-9 sm:py-12 bg-[#f7fbf9] relative z-20">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="rounded-2xl border border-[#d4e6dc] bg-white px-5 py-5 sm:px-7 sm:py-6 shadow-sm">
-        <h2 id="trustpilot-reviews-title" class="font-display text-lg sm:text-xl font-bold tracking-tight text-[#111111] mb-4">
+      <div class="flex flex-col items-center justify-center text-center gap-3">
+        <a href="https://www.trustpilot.com/review/pressreadyart.com" target="_blank" rel="noopener noreferrer" aria-label="Trustpilot profile for Press Ready Art" class="inline-flex justify-center">
+          <img src="/assets/trustpilot-wordmark.webp" alt="Trustpilot" width="491" height="130" class="block w-[250px] sm:w-[310px] max-w-full h-auto object-contain" />
+        </a>
+        <h2 id="trustpilot-reviews-title" class="font-display text-lg sm:text-xl font-bold tracking-tight text-[#111111]">
           What Our Customers Say
         </h2>
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div class="min-h-[90px] flex items-center">
-            <!-- Official Trustpilot TrustBox - Micro Combo. Replace the placeholder with the Business Unit ID from Trustpilot Business. -->
-            <div class="trustpilot-widget" data-locale="en-US" data-template-id="5419b6ffb0d04a076446a9af" data-businessunit-id="YOUR_BUSINESS_UNIT_ID" data-style-height="90px" data-style-width="240px" data-theme="light">
-              <a href="https://www.trustpilot.com/review/pressreadyart.com" target="_blank" rel="noopener noreferrer">Trustpilot</a>
-            </div>
-          </div>
-          <a href="https://www.trustpilot.com/review/pressreadyart.com" target="_blank" rel="noopener noreferrer" class="text-xs sm:text-sm font-medium text-[#004F0C] underline underline-offset-2 hover:text-[#1DBF73] transition-colors">
-            Read all reviews on Trustpilot ↗
-          </a>
-        </div>
+        <a href="https://www.trustpilot.com/review/pressreadyart.com" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-[#004F0C] underline underline-offset-2 hover:text-[#1DBF73] transition-colors">
+          Read all reviews on Trustpilot ↗
+        </a>
       </div>
     </div>
   </section>
