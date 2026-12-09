@@ -31,7 +31,7 @@ function runStudioMotionBootstrap() {
   initStartDiscussionActions();
   initServiceDropdown();
   initLegalRevealObserver();
-  initGlobalLegalHider();
+  // initGlobalLegalHider();
 }
 
 if (document.readyState === 'loading') {
