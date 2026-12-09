@@ -58,8 +58,7 @@ input, textarea, select {
 input::placeholder,
 textarea::placeholder,
 ::placeholder {
-  color: #567365 !important;
-  opacity: 1 !important;
+  color: #6b8779 !important;
 }
 
 .font-primary, .font-display, h1, h2, h3, h4, h5, h6 {
@@ -86,7 +85,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .btn-emerald-gradient {
-  background-color: #0B7A4B !important;
+  background-color: #1DBF73 !important;
   background-image: none !important;
   color: #FFFFFF !important;
   box-shadow: none !important;
@@ -179,7 +178,7 @@ h1, h2, h3, h4, h5, h6 {
   left: 0;
   height: 3px;
   width: 0%;
-  background: #0B7A4B;
+  background: #1DBF73;
   box-shadow: 0 0 10px rgba(44, 212, 139, 0.8), 0 0 20px rgba(92, 235, 169, 0.4);
   z-index: 999999;
   pointer-events: none;
@@ -368,7 +367,7 @@ html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] a {
 html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] a:hover,
 html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] a:focus-visible,
 html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] a[aria-current="page"] {
-  color: #0B7A4B !important;
+  color: #1DBF73 !important;
   font-weight: 700 !important;
   letter-spacing: -0.015em;
 }
@@ -381,7 +380,7 @@ html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] a::afte
   bottom: 4px;
   height: 2px;
   border-radius: 9999px;
-  background-color: #0B7A4B;
+  background-color: #1DBF73;
   transform: scaleX(0);
   transform-origin: center;
   opacity: 0;
@@ -408,7 +407,7 @@ html[data-pra-client="true"] #mobileMenu .mobile-nav-item:not(.btn-emerald-gradi
 html[data-pra-client="true"] #mobileMenu .mobile-nav-item:not(.btn-emerald-gradient):active,
 html[data-pra-client="true"] #mobileMenu .mobile-nav-item:not(.btn-emerald-gradient).pra-pressed {
   background-color: #eefaf3;
-  color: #0B7A4B;
+  color: #1DBF73;
   font-weight: 700;
   transform: translateX(3px);
 }

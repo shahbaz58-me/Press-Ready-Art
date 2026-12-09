@@ -95,7 +95,7 @@ function bindLightweightComplexityButtons(): void {
       btn.textContent = level;
       btn.className = `w-full px-2 sm:px-2.5 py-2.5 min-h-[44px] rounded-lg border text-xs sm:text-sm text-center whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1DBF73] ${
         isSelected
-          ? 'bg-[#f4fbf7] border-[#0B7A4B] text-[#0B7A4B] font-semibold'
+          ? 'bg-[#eefaf3] border-[#1DBF73] text-[#004F0C] font-semibold'
           : 'bg-white border-[#cde3d7] text-[#3d5a4c] hover:bg-[#f4fbf7] hover:border-[#8ccaa9] hover:text-[#0f3325] font-medium'
       }`;
       btn.addEventListener('click', () => {

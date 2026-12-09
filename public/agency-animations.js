@@ -811,7 +811,7 @@ function initServiceDropdown() {
       } else {
         label.textContent = 'Select a service (optional)';
         label.classList.remove('text-[#0f3325]');
-        label.classList.add('text-[#4B5563]');
+        label.classList.add('text-[#6b8779]');
       }
       closeMenu();
       renderMenu();
@@ -858,12 +858,12 @@ function initServiceDropdown() {
       const val = select.value;
       if (val) {
         label.textContent = val;
-        label.classList.remove('text-[#4B5563]');
+        label.classList.remove('text-[#6b8779]');
         label.classList.add('text-[#0f3325]');
       } else {
         label.textContent = 'Select a service (optional)';
         label.classList.remove('text-[#0f3325]');
-        label.classList.add('text-[#4B5563]');
+        label.classList.add('text-[#6b8779]');
       }
       renderMenu();
     });
@@ -875,7 +875,7 @@ function initServiceDropdown() {
           select.value = '';
           label.textContent = 'Select a service (optional)';
           label.classList.remove('text-[#0f3325]');
-          label.classList.add('text-[#4B5563]');
+          label.classList.add('text-[#6b8779]');
           renderMenu();
         }, 30);
       });
@@ -1323,7 +1323,7 @@ function initLegalQuickModal() {
         </div>
 
         <div class="px-5 sm:px-7 pt-3.5 pb-2 border-b border-[#e3efe8] flex items-center gap-2 shrink-0 bg-white" role="tablist">
-          <button type="button" role="tab" data-legal-tab="privacy" aria-selected="true" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#0B7A4B] text-white">
+          <button type="button" role="tab" data-legal-tab="privacy" aria-selected="true" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#1DBF73] text-white">
             Privacy Policy
           </button>
           <button type="button" role="tab" data-legal-tab="terms" aria-selected="false" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#f3faf6] text-[#3d5a4c] border border-[#d4e6dc]">
@@ -1391,7 +1391,7 @@ function initLegalQuickModal() {
         const active = btn.getAttribute('data-legal-tab') === targetTab;
         btn.setAttribute('aria-selected', active ? 'true' : 'false');
         btn.className = active
-          ? 'px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#0B7A4B] text-white'
+          ? 'px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#1DBF73] text-white'
           : 'px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#f3faf6] text-[#3d5a4c] border border-[#d4e6dc]';
       });
 
