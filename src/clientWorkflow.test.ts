@@ -2195,11 +2195,11 @@ test('global Privacy Policy & Terms of Service hider uses IntersectionObserver a
   assert.equal(hiderEl.classList.contains('is-hider-hidden'), true);
 });
 
-test('homepage SEO metadata, hero conversion copy, four service headings, and hero-showcase-1.png asset resolution are intact', () => {
+test('homepage SEO metadata, hero conversion copy, four service headings, and vector-engineering.png asset resolution are intact', () => {
   const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
   const briefHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'brief.html'), 'utf8');
 
-  // Metadata title, description, canonical, OG, Twitter, and hero-showcase-1.png
+  // Metadata title, description, canonical, OG, Twitter, and vector-engineering.png
   assert.match(indexHtml, /<title>Print-Ready Artwork &amp; Prepress Services \| Press Ready Art<\/title>/);
   assert.match(
     indexHtml,
@@ -2214,7 +2214,7 @@ test('homepage SEO metadata, hero conversion copy, four service headings, and he
   assert.match(indexHtml, /<meta name="twitter:image" content="https:\/\/pressreadyart\.com\/assets\/hero-showcase-1\.png" \/>/);
   assert.doesNotMatch(indexHtml + briefHtml, /hero-showcase\.png/);
   assert.doesNotMatch(indexHtml, /ais-pre-/);
-  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/hero-showcase-1.png')), true);
+  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/vector-engineering.png')), true);
 
   // Hero copy & CTAs
   assert.match(indexHtml, /OUTSOURCED PREPRESS &amp; VECTOR ART DEPARTMENT/);
