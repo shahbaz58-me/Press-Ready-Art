@@ -1,7 +1,7 @@
 const SITE_ORIGIN = 'https://pressreadyart.com';
 const DEFAULT_SUPABASE_URL = 'https://gjafmjbsnkkoofxhybky.supabase.co';
 const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdqYWZtamJzbmtrb29meGh5Ymt5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMjczMjgsImV4cCI6MjExMTcwMzMyOH0.PCGIqdRXkyy85nAjLCBy1RKQ371fs2Nap-d24wLQPNg';
-const PAGE_CACHE = 'public, max-age=0, s-maxage=60, stale-while-revalidate=300';
+const PAGE_CACHE = 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600';
 
 function escapeHtml(value) {
   return String(value == null ? '' : value)
@@ -14,6 +14,29 @@ function escapeHtml(value) {
 
 function safeJson(value) {
   return JSON.stringify(value).replace(/</g, '\\u003c');
+}
+
+function truncateAtWord(value, maxLength) {
+  const text = String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
+  if (text.length <= maxLength) return text;
+  const candidate = text.slice(0, maxLength + 1);
+  const boundary = candidate.lastIndexOf(' ');
+  return (boundary >= Math.floor(maxLength * 0.7) ? candidate.slice(0, boundary) : candidate.slice(0, maxLength))
+    .replace(/[|–—,:;.!?-]+$/, '')
+    .trim();
+}
+
+function formatPageTitle(value) {
+  const brandSuffix = ' | Press Ready Art';
+  const original = String(value || 'Press Ready Art Blog').replace(/\s+/g, ' ').trim();
+  const withoutBrand = original.toLowerCase().endsWith(brandSuffix.toLowerCase())
+    ? original.slice(0, -brandSuffix.length).trim()
+    : original;
+  return truncateAtWord(withoutBrand, 60 - brandSuffix.length) + brandSuffix;
+}
+
+function formatMetaDescription(value) {
+  return truncateAtWord(value || 'Practical print production and prepress insights from Press Ready Art.', 160);
 }
 
 function safeImageUrl(value) {
@@ -339,13 +362,16 @@ async function fetchPublishedPosts(env, slug) {
 
 
 function pageShell(meta, body, jsonLd) {
-  const title = escapeHtml(meta.title || 'Press Ready Art Blog');
-  const description = escapeHtml(meta.description || 'Practical print production and prepress insights from Press Ready Art.');
+  const title = escapeHtml(formatPageTitle(meta.title || 'Press Ready Art Blog'));
+  const description = escapeHtml(formatMetaDescription(meta.description));
   const canonical = SITE_ORIGIN + (meta.path || '/blog');
   const image = safeImageUrl(meta.image) || (SITE_ORIGIN + '/assets/hero-showcase-1.png');
   const type = meta.type || 'website';
   const robots = meta.robots || 'index,follow,max-image-preview:large';
   const canonicalTag = meta.noCanonical ? '' : '<link rel="canonical" href="' + escapeHtml(canonical) + '">';
+  const imagePreload = meta.preloadImage && meta.image
+    ? '<link rel="preload" as="image" href="' + escapeHtml(image) + '" fetchpriority="high">'
+    : '';
   const ld = jsonLd ? '<script type="application/ld+json">' + safeJson(jsonLd) + '</script>' : '';
   return [
     '<!doctype html><html lang="en"><head><meta charset="utf-8">',
@@ -354,17 +380,19 @@ function pageShell(meta, body, jsonLd) {
     '<meta name="description" content="' + description + '">',
     '<meta name="robots" content="' + escapeHtml(robots) + '">',
     canonicalTag,
+    imagePreload,
     '<meta property="og:site_name" content="Press Ready Art"><meta property="og:type" content="' + type + '"><meta property="og:locale" content="en_US">',
     '<meta property="og:title" content="' + title + '"><meta property="og:description" content="' + description + '">',
     '<meta property="og:url" content="' + escapeHtml(canonical) + '"><meta property="og:image" content="' + escapeHtml(image) + '"><meta property="og:image:alt" content="Press Ready Art print-ready artwork and prepress resources">',
     '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="' + escapeHtml(canonical) + '"><meta name="twitter:title" content="' + title + '">',
     '<meta name="twitter:description" content="' + description + '"><meta name="twitter:image" content="' + escapeHtml(image) + '"><meta name="twitter:image:alt" content="Press Ready Art print-ready artwork and prepress resources">',
-    '<meta name="theme-color" content="#f7fbf9"><link rel="icon" type="image/png" href="/assets/public/assets/fav-01.png">',
+    '<meta name="theme-color" content="#f7fbf9"><link rel="icon" type="image/png" href="/favicon.png">',
     '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
-    '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">',
+    '<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel=\'stylesheet\'">',
+    '<noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>',
     ld, '<link rel="stylesheet" href="/blog.css">', '</head><body>',
     '<header class="site-header"><div class="container nav">',
-    '<a class="brand" href="/" aria-label="Press Ready Art home"><img src="/assets/Art%20Logo.svg" alt="Press Ready Art"></a>',
+    '<a class="brand" href="/" aria-label="Press Ready Art home"><img src="/assets/Art%20Logo.svg" alt="Press Ready Art" width="160" height="60"></a>',
     '<nav class="nav-links" aria-label="Main navigation"><a href="/">Home</a><a href="/blog" aria-current="page">Blog</a><a class="nav-secondary" href="/#services">Services</a><a class="nav-cta" href="/brief.html">Submit a brief</a></nav>',
     '</div></header>',
     body,
@@ -474,7 +502,7 @@ function renderArticle(post) {
   const description = post.seo_description || post.excerpt || 'Practical print production guidance from Press Ready Art.';
   const image = safeImageUrl(post.featured_image_url);
   const cover = image
-    ? '<img class="cover-image" src="' + escapeHtml(image) + '" alt="' + escapeHtml(post.title) + '">'
+    ? '<img class="cover-image" src="' + escapeHtml(image) + '" alt="' + escapeHtml(post.title) + '" loading="eager" fetchpriority="high" decoding="async">'
     : '';
   const tags = Array.isArray(post.tags) ? post.tags.filter(Boolean).slice(0, 12) : [];
   const tagMarkup = tags.length
@@ -529,10 +557,11 @@ function renderArticle(post) {
   };
 
   return pageShell({
-    title: title + ' | Press Ready Art',
+    title: title,
     description: description,
     path: path,
     image: image,
+    preloadImage: Boolean(image),
     type: 'article'
   }, body, jsonLd);
 }
@@ -555,7 +584,7 @@ function htmlResponse(html, status, method) {
     status: status || 200,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': PAGE_CACHE,
+      'Cache-Control': status === 200 ? PAGE_CACHE : 'no-store',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'X-Frame-Options': 'SAMEORIGIN'
