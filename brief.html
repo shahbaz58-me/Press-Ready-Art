@@ -10,25 +10,29 @@
   <meta property="og:site_name" content="Press Ready Art" />
   <meta property="og:title" content="Your Order &amp; Client Portal | Press Ready Art" />
   <meta property="og:description" content="Access your Press Ready Art client portal to track print production orders, review deliverables, download approved files, and message our studio." />
-  <meta property="og:url" content="https://pressreadyart.com/brief.html" />
-  <meta property="og:image" content="https://pressreadyart.com/assets/hero-showcase-1.png" />
+  <meta property="og:url" content="https://pressreadyart.com/brief" />
+  <meta property="og:image" content="https://pressreadyart.com/assets/vector-engineering.png" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:url" content="https://pressreadyart.com/brief.html" />
+  <meta name="twitter:url" content="https://pressreadyart.com/brief" />
   <meta name="twitter:title" content="Your Order &amp; Client Portal | Press Ready Art" />
   <meta name="twitter:description" content="Access your Press Ready Art client portal to track print production orders, review deliverables, download approved files, and message our studio." />
-  <meta name="twitter:image" content="https://pressreadyart.com/assets/hero-showcase-1.png" />
+  <meta name="twitter:image" content="https://pressreadyart.com/assets/vector-engineering.png" />
   <meta name="theme-color" content="#ffffff" />
-  <link rel="icon" type="image/png" href="/favicon.png" />
-  <link rel="apple-touch-icon" href="/favicon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
-  <!-- Google Fonts: Plus Jakarta Sans -->
+  <!-- Google Fonts: Plus Jakarta Sans (non-blocking) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
 
-  <!-- FontAwesome 6 Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- FontAwesome 6 Icons (non-blocking) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  </noscript>
 
   <link rel="stylesheet" href="/src/index.css" />
 
@@ -47,7 +51,7 @@
 
         <!-- Zone 1: Brand Lockup -->
         <a href="index.html" class="flex items-center gap-2.5 group cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978] rounded-lg whitespace-nowrap shrink-0" aria-label="Press Ready Art Home">
-          <img src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" loading="eager" decoding="async" class="h-11 sm:h-[3.6rem] lg:h-[4rem] w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]" />
+          <img src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" width="239" height="64" loading="eager" decoding="async" class="h-11 sm:h-[3.6rem] lg:h-[4rem] w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]" />
         </a>
 
         <!-- Zone 2: Navigation -->
@@ -384,11 +388,11 @@
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[#e3efe8]">
                     <div>
                       <span class="block text-xs font-medium text-[#567365]">Delivery Time</span>
-                      <p id="detailBriefDeliveryTime" class="mt-0.5 text-sm font-normal text-[#6b8779]">Pending confirmation</p>
+                      <p id="detailBriefDeliveryTime" class="mt-0.5 text-sm font-normal text-[#567365]">Pending confirmation</p>
                     </div>
                     <div>
                       <span class="block text-xs font-medium text-[#567365]">Revisions Remaining</span>
-                      <p id="detailBriefRevisions" class="mt-0.5 text-sm font-normal text-[#6b8779]">Pending confirmation</p>
+                      <p id="detailBriefRevisions" class="mt-0.5 text-sm font-normal text-[#567365]">Pending confirmation</p>
                     </div>
                   </div>
                 </div>
@@ -695,7 +699,7 @@
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[#e6e3d8]">
       <div class="flex items-center gap-3">
         <a href="index.html" class="flex items-center gap-2">
-          <img src="/assets/Art_White%20text.svg" alt="Press Ready Art" loading="lazy" decoding="async" class="h-16 w-auto object-contain" />
+          <img src="/assets/Art_White%20text.svg" alt="Press Ready Art" width="239" height="64" loading="lazy" decoding="async" class="h-16 w-auto object-contain" />
         </a>
         <span>&copy; 2026 Press Ready Art.</span>
       </div>
@@ -913,7 +917,7 @@
                 <option value="Pending Confirmation">Pending Confirmation</option>
               </select>
               <button type="button" id="modalBriefServiceBtn" data-service-trigger aria-haspopup="listbox" aria-expanded="false" class="w-full px-4 py-3 rounded-xl bg-[#ffffff] border border-[#b9d7c7] hover:border-[#8ccaa9] focus:outline-none focus:border-[#17b978] text-sm flex items-center justify-between gap-3 transition-colors cursor-pointer text-left">
-                <span data-service-label class="truncate text-[#6b8779]">Select a service (optional)</span>
+                <span data-service-label class="truncate text-[#4B5563]">Select a service (optional)</span>
                 <i data-service-chevron class="fa-solid fa-chevron-down text-xs text-[#3d5a4c] shrink-0 transition-transform duration-150" aria-hidden="true"></i>
               </button>
               <ul role="listbox" aria-labelledby="modalBriefServiceBtn" data-service-menu class="hidden absolute left-0 right-0 top-full mt-1.5 rounded-xl bg-[#ffffff] border border-[#b9d7c7] shadow-lg py-1.5 z-40 max-h-56 overflow-y-auto">
@@ -988,7 +992,7 @@
   </div>
 
   <!-- Studio Interactive Engine & Supabase Client Portal -->
-  <script src="/agency-animations.js"></script>
+  <script defer src="/agency-animations.js"></script>
   <script type="module" src="/src/portal.ts"></script>
 </body>
 </html>

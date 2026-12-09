@@ -2736,14 +2736,14 @@ function initBriefSubmissionForm(): void {
       if (descInput && !descInput.value.trim() && draft.description) {
         descInput.value = draft.description;
       }
-      if (serviceInput && draft.service) {
+      if (serviceInput && !serviceInput.value && draft.service) {
         serviceInput.value = draft.service;
         serviceInput.dispatchEvent(new Event('change', { bubbles: true }));
       }
-      if (itemsInput && draft.numberOfItems) {
+      if (itemsInput && (!itemsInput.value || itemsInput.value === '1') && draft.numberOfItems) {
         itemsInput.value = draft.numberOfItems;
       }
-      if (complexitySelect && draft.artworkComplexity) {
+      if (complexitySelect && !complexitySelect.value && draft.artworkComplexity) {
         complexitySelect.value = draft.artworkComplexity;
         orderFields.syncComplexityButtons();
       }

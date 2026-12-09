@@ -6,6 +6,20 @@
  * powered by Supabase in /src/portal.ts.
  */
 
+const STUDIO_SERVICES = [
+  'Manual Vector Tracing',
+  'Sublimation for Print',
+  'AI generated to DTF',
+  'Merchandise Design',
+  'Custom Artwork',
+  'Print Production Ready',
+  'Seamless Pattern Design',
+  'Color Separation',
+  'Textile Artwork',
+  'Artwork Cleanup',
+  'Pending Confirmation'
+];
+
 function runStudioMotionBootstrap() {
   if (document.documentElement.dataset.praInitialized === 'true') return;
   document.documentElement.dataset.praInitialized = 'true';
@@ -31,14 +45,9 @@ function runStudioMotionBootstrap() {
   initStartDiscussionActions();
   initServiceDropdown();
   initLegalRevealObserver();
+  initLegalQuickModal();
   initTrustpilotWidget();
   // initGlobalLegalHider();
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', runStudioMotionBootstrap);
-} else {
-  runStudioMotionBootstrap();
 }
 
 
@@ -224,6 +233,7 @@ function initHeroMouseParallax() {
   const orb2 = heroSection.querySelector('.hero-orb-2');
   const orb3 = heroSection.querySelector('.hero-orb-3');
   const cyberGrid = heroSection.querySelector('.hero-cyber-grid');
+  if (!orb1 && !orb2 && !orb3 && !cyberGrid) return;
 
   let targetX = 0;
   let targetY = 0;
@@ -700,20 +710,6 @@ function initStartDiscussionActions() {
 /* ==========================================================================
    9. SERVICE NEEDED DROPDOWN UI & SELECTION ENGINE
    ========================================================================== */
-const STUDIO_SERVICES = [
-  'Manual Vector Tracing',
-  'Sublimation for Print',
-  'AI generated to DTF',
-  'Merchandise Design',
-  'Custom Artwork',
-  'Print Production Ready',
-  'Seamless Pattern Design',
-  'Color Separation',
-  'Textile Artwork',
-  'Artwork Cleanup',
-  'Pending Confirmation'
-];
-
 function initServiceDropdown() {
   const dropdownWrappers = document.querySelectorAll('[data-service-dropdown]');
   if (!dropdownWrappers.length) return;
@@ -810,12 +806,12 @@ function initServiceDropdown() {
       select.value = val;
       if (val) {
         label.textContent = val;
-        label.classList.remove('text-[#6b8779]');
+        label.classList.remove('text-[#4B5563]');
         label.classList.add('text-[#0f3325]');
       } else {
         label.textContent = 'Select a service (optional)';
         label.classList.remove('text-[#0f3325]');
-        label.classList.add('text-[#6b8779]');
+        label.classList.add('text-[#4B5563]');
       }
       closeMenu();
       renderMenu();
@@ -862,12 +858,12 @@ function initServiceDropdown() {
       const val = select.value;
       if (val) {
         label.textContent = val;
-        label.classList.remove('text-[#6b8779]');
+        label.classList.remove('text-[#4B5563]');
         label.classList.add('text-[#0f3325]');
       } else {
         label.textContent = 'Select a service (optional)';
         label.classList.remove('text-[#0f3325]');
-        label.classList.add('text-[#6b8779]');
+        label.classList.add('text-[#4B5563]');
       }
       renderMenu();
     });
@@ -879,7 +875,7 @@ function initServiceDropdown() {
           select.value = '';
           label.textContent = 'Select a service (optional)';
           label.classList.remove('text-[#0f3325]');
-          label.classList.add('text-[#6b8779]');
+          label.classList.add('text-[#4B5563]');
           renderMenu();
         }, 30);
       });
@@ -1236,7 +1232,7 @@ function initGlobalLegalHider() {
   quickBtn.type = 'button';
   quickBtn.className = 'pra-hider-btn pra-hider-quick';
   quickBtn.setAttribute('data-open-legal-modal', isTermsPage ? 'terms' : 'privacy');
-  quickBtn.setAttribute('aria-label', 'Quick view Privacy Policy and Terms of Service');
+  quickBtn.setAttribute('aria-label', 'Summary — quick view Privacy Policy and Terms of Service');
   quickBtn.textContent = 'Summary';
 
   const closeBtn = document.createElement('button');
@@ -1287,6 +1283,14 @@ function initGlobalLegalHider() {
 
   syncHiderVisibility();
 
+  initLegalQuickModal();
+}
+
+function initLegalQuickModal() {
+  if (typeof document === 'undefined' || !document.body) return;
+  if (window.__PRA_LEGAL_MODAL_BOUND) return;
+  window.__PRA_LEGAL_MODAL_BOUND = true;
+
   // Lightweight Quick-View Modal for Privacy Policy & Terms of Service on any page
   let legalModal = null;
 
@@ -1319,7 +1323,7 @@ function initGlobalLegalHider() {
         </div>
 
         <div class="px-5 sm:px-7 pt-3.5 pb-2 border-b border-[#e3efe8] flex items-center gap-2 shrink-0 bg-white" role="tablist">
-          <button type="button" role="tab" data-legal-tab="privacy" aria-selected="true" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#1DBF73] text-white">
+          <button type="button" role="tab" data-legal-tab="privacy" aria-selected="true" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#0B7A4B] text-white">
             Privacy Policy
           </button>
           <button type="button" role="tab" data-legal-tab="terms" aria-selected="false" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#f3faf6] text-[#3d5a4c] border border-[#d4e6dc]">
@@ -1387,7 +1391,7 @@ function initGlobalLegalHider() {
         const active = btn.getAttribute('data-legal-tab') === targetTab;
         btn.setAttribute('aria-selected', active ? 'true' : 'false');
         btn.className = active
-          ? 'px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#1DBF73] text-white'
+          ? 'px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#0B7A4B] text-white'
           : 'px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#f3faf6] text-[#3d5a4c] border border-[#d4e6dc]';
       });
 
@@ -1587,5 +1591,11 @@ function initTrustpilotWidget() {
       window.Trustpilot.loadFromElement(widgetEl);
     } catch (_e) {}
   }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', runStudioMotionBootstrap);
+} else {
+  runStudioMotionBootstrap();
 }
 

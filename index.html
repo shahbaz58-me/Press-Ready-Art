@@ -164,26 +164,28 @@
     }
   </script>
 
-  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preload" as="image" href="/assets/before-1.webp" type="image/webp" fetchpriority="high" />
+
+  <!-- Google Fonts: Plus Jakarta Sans (non-blocking) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet" /></noscript>
 
-  <!-- FontAwesome 6 Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- FontAwesome 6 Icons (non-blocking) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" /></noscript>
 
   <link rel="stylesheet" href="/src/index.css" />
 
   <!-- Studio Theme & Motion Styles -->
   <link rel="stylesheet" href="/agency-styles.css" />
-
-  <!-- Trustpilot Bootstrap Script -->
-  <script type="text/javascript" src="//widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.js" async></script>
 </head>
 <body class="bg-[#f7fbf9] text-[#0f3325] font-sans antialiased selection:bg-[#2cd48b] selection:text-[#032215] overflow-x-clip">
 
   <!-- Slim Top Scroll Progress Indicator Bar -->
   <div id="scrollProgressBar" class="fixed top-0 left-0 h-[3px] w-0 z-[999999] pointer-events-none" aria-hidden="true"></div>
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[999999] focus:px-4 focus:py-2 focus:rounded-full focus:bg-[#0B7A4B] focus:text-white focus:text-xs focus:font-semibold focus:shadow-lg">Skip to main content</a>
 
   <!-- ==================== TOP MARQUEE BAR ==================== -->
   <div class="py-3 bg-[#262626] border-b border-[#D1D5DB] overflow-hidden relative z-[60]" aria-hidden="true">
@@ -209,7 +211,7 @@
 
         <!-- Zone 1: Brand Lockup -->
         <a href="#home" class="flex items-center gap-2.5 group cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978] rounded-lg whitespace-nowrap shrink-0" aria-label="Press Ready Art Home">
-          <img src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" loading="eager" decoding="async" fetchpriority="high" width="160" height="60" class="h-11 sm:h-[3.6rem] lg:h-[4rem] w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]" />
+          <img src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" loading="eager" decoding="async" width="224" height="60" class="h-11 sm:h-[3.6rem] lg:h-[4rem] w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]" />
         </a>
 
         <!-- Zone 2: Navigation Links -->
@@ -268,6 +270,9 @@
     </div>
   </header>
 
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main id="main-content">
+
   <!-- ==================== HERO SECTION ==================== -->
   <section id="home" class="relative pt-10 pb-14 sm:pt-16 sm:pb-24 overflow-hidden z-10 bg-[#dff5e8] border-b border-[#c3e6d3]">
     <div class="hero-soft-wash" aria-hidden="true"></div>
@@ -308,27 +313,33 @@
         <!-- Hero Visual Showcase: automatic, interactive before/after comparison -->
         <div class="lg:col-span-5 xl:col-span-6">
           <div class="pra-before-after" data-before-after-slider style="--pra-compare-position: 50%;">
-            <img
-              class="pra-before-after__image pra-before-after__image--after"
-              src="/assets/Before%201.png"
-              alt="Before and after press-ready vector artwork comparison"
-              loading="eager"
-              decoding="async"
-              fetchpriority="high"
-              width="795"
-              height="488"
-            />
-            <div class="pra-before-after__before" aria-hidden="true">
+            <picture class="contents">
+              <source srcset="/assets/before-1.webp" type="image/webp" />
               <img
-                class="pra-before-after__image pra-before-after__image--before"
-                src="/assets/After%201.png"
-                alt=""
+                class="pra-before-after__image pra-before-after__image--after"
+                src="/assets/Before%201.png"
+                alt="Before and after press-ready vector artwork comparison"
                 loading="eager"
                 decoding="async"
                 fetchpriority="high"
                 width="795"
                 height="488"
               />
+            </picture>
+            <div class="pra-before-after__before" aria-hidden="true">
+              <picture class="contents">
+                <source srcset="/assets/after-1-480.avif 480w, /assets/after-1.avif 795w" sizes="(max-width: 640px) calc(100vw - 2rem), (max-width: 1024px) calc(100vw - 3rem), 620px" type="image/avif" />
+                <source srcset="/assets/after-1-480.webp 480w, /assets/after-1.webp 795w" sizes="(max-width: 640px) calc(100vw - 2rem), (max-width: 1024px) calc(100vw - 3rem), 620px" type="image/webp" />
+                <img
+                  class="pra-before-after__image pra-before-after__image--before"
+                  src="/assets/After%201.png"
+                  alt=""
+                  loading="eager"
+                  decoding="async"
+                  width="795"
+                  height="488"
+                />
+              </picture>
             </div>
             <button
               class="pra-before-after__handle"
@@ -375,12 +386,12 @@
             <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#0B7A4B] border border-[#0B7A4B] group-hover:bg-[#DCEBDD] group-hover:border-[#BBD6BE] text-white group-hover:text-[#14532D] font-mono text-xs font-bold tracking-wider transition-colors duration-300">
               .AI
             </span>
-            <i class="fa-solid fa-bezier-curve text-sm text-white group-hover:text-[#15803D] transition-colors duration-300" aria-hidden="true"></i>
+            <i class="fa-solid fa-bezier-curve text-sm text-[#032215] group-hover:text-[#15803D] transition-colors duration-300" aria-hidden="true"></i>
           </div>
-          <h3 class="font-display text-base sm:text-lg font-bold text-white group-hover:text-[#111111] leading-snug mb-2 transition-colors duration-300">
-            <span class="text-white group-hover:text-[#111111] transition-colors duration-300">AI</span> <span class="text-white group-hover:text-[#15803D] transition-colors duration-300">(Adobe Illustrator)</span>
+          <h3 class="font-display text-base sm:text-lg font-bold text-[#032215] group-hover:text-[#111111] leading-snug mb-2 transition-colors duration-300">
+            <span class="text-[#032215] group-hover:text-[#111111] transition-colors duration-300">AI</span> <span class="text-[#032215] group-hover:text-[#15803D] transition-colors duration-300">(Adobe Illustrator)</span>
           </h3>
-          <p class="font-sans font-normal text-[15px] text-white group-hover:text-[#4B5563] leading-relaxed transition-colors duration-300">
+          <p class="font-sans font-normal text-[15px] text-[#032215] group-hover:text-[#4B5563] leading-relaxed transition-colors duration-300">
             Master editable source file with clean manual Bezier paths and organized layers.
           </p>
         </article>
@@ -391,12 +402,12 @@
             <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#0B7A4B] border border-[#0B7A4B] group-hover:bg-[#DCEBDD] group-hover:border-[#BBD6BE] text-white group-hover:text-[#14532D] font-mono text-xs font-bold tracking-wider transition-colors duration-300">
               .EPS
             </span>
-            <i class="fa-solid fa-vector-square text-sm text-white group-hover:text-[#15803D] transition-colors duration-300" aria-hidden="true"></i>
+            <i class="fa-solid fa-vector-square text-sm text-[#032215] group-hover:text-[#15803D] transition-colors duration-300" aria-hidden="true"></i>
           </div>
-          <h3 class="font-display text-base sm:text-lg font-bold text-white group-hover:text-[#15803D] leading-snug mb-2 transition-colors duration-300">
+          <h3 class="font-display text-base sm:text-lg font-bold text-[#032215] group-hover:text-[#15803D] leading-snug mb-2 transition-colors duration-300">
             EPS
           </h3>
-          <p class="font-sans font-normal text-[15px] text-white group-hover:text-[#4B5563] leading-relaxed transition-colors duration-300">
+          <p class="font-sans font-normal text-[15px] text-[#032215] group-hover:text-[#4B5563] leading-relaxed transition-colors duration-300">
             Universal industry-standard vector format compatible with all commercial RIP software and vinyl/packaging cutters.
           </p>
         </article>
@@ -407,12 +418,12 @@
             <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#0B7A4B] border border-[#0B7A4B] group-hover:bg-[#DCEBDD] group-hover:border-[#BBD6BE] text-white group-hover:text-[#14532D] font-mono text-xs font-bold tracking-wider transition-colors duration-300">
               .SVG
             </span>
-            <i class="fa-solid fa-code text-sm text-white group-hover:text-[#15803D] transition-colors duration-300" aria-hidden="true"></i>
+            <i class="fa-solid fa-code text-sm text-[#032215] group-hover:text-[#15803D] transition-colors duration-300" aria-hidden="true"></i>
           </div>
-          <h3 class="font-display text-base sm:text-lg font-bold text-white group-hover:text-[#15803D] leading-snug mb-2 transition-colors duration-300">
+          <h3 class="font-display text-base sm:text-lg font-bold text-[#032215] group-hover:text-[#15803D] leading-snug mb-2 transition-colors duration-300">
             SVG
           </h3>
-          <p class="font-sans font-normal text-[15px] text-white group-hover:text-[#4B5563] leading-relaxed transition-colors duration-300">
+          <p class="font-sans font-normal text-[15px] text-[#032215] group-hover:text-[#4B5563] leading-relaxed transition-colors duration-300">
             Lightweight, infinitely scalable vector file ready for web, laser cutting, and POD platforms.
           </p>
         </article>
@@ -423,12 +434,12 @@
             <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#0B7A4B] border border-[#0B7A4B] group-hover:bg-[#DCEBDD] group-hover:border-[#BBD6BE] text-white group-hover:text-[#14532D] font-mono text-xs font-bold tracking-wider transition-colors duration-300">
               .PDF
             </span>
-            <i class="fa-solid fa-print text-sm text-white group-hover:text-[#15803D] transition-colors duration-300" aria-hidden="true"></i>
+            <i class="fa-solid fa-print text-sm text-[#032215] group-hover:text-[#15803D] transition-colors duration-300" aria-hidden="true"></i>
           </div>
-          <h3 class="font-display text-base sm:text-lg font-bold text-white group-hover:text-[#111111] leading-snug mb-2 transition-colors duration-300">
-            <span class="text-white group-hover:text-[#111111] transition-colors duration-300">Press-Ready PDF</span> <span class="text-white group-hover:text-[#15803D] transition-colors duration-300">(PDF/X-1a)</span>
+          <h3 class="font-display text-base sm:text-lg font-bold text-[#032215] group-hover:text-[#111111] leading-snug mb-2 transition-colors duration-300">
+            <span class="text-[#032215] group-hover:text-[#111111] transition-colors duration-300">Press-Ready PDF</span> <span class="text-[#032215] group-hover:text-[#15803D] transition-colors duration-300">(PDF/X-1a)</span>
           </h3>
-          <p class="font-sans font-normal text-[15px] text-white group-hover:text-[#4B5563] leading-relaxed transition-colors duration-300">
+          <p class="font-sans font-normal text-[15px] text-[#032215] group-hover:text-[#4B5563] leading-relaxed transition-colors duration-300">
             Print-shop-ready file configured with CMYK/Pantone spot separations, bleed, trim, and crop marks.
           </p>
         </article>
@@ -439,12 +450,12 @@
             <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#0B7A4B] border border-[#0B7A4B] group-hover:bg-[#DCEBDD] group-hover:border-[#BBD6BE] text-white group-hover:text-[#14532D] font-mono text-xs font-bold tracking-wider transition-colors duration-300">
               .PNG
             </span>
-            <i class="fa-regular fa-image text-sm text-white group-hover:text-[#15803D] transition-colors duration-300" aria-hidden="true"></i>
+            <i class="fa-regular fa-image text-sm text-[#032215] group-hover:text-[#15803D] transition-colors duration-300" aria-hidden="true"></i>
           </div>
-          <h3 class="font-display text-base sm:text-lg font-bold text-white group-hover:text-[#111111] leading-snug mb-2 transition-colors duration-300">
-            <span class="text-white group-hover:text-[#111111] transition-colors duration-300">300 DPI</span> <span class="text-white group-hover:text-[#15803D] transition-colors duration-300">Transparent PNG</span>
+          <h3 class="font-display text-base sm:text-lg font-bold text-[#032215] group-hover:text-[#111111] leading-snug mb-2 transition-colors duration-300">
+            <span class="text-[#032215] group-hover:text-[#111111] transition-colors duration-300">300 DPI</span> <span class="text-[#032215] group-hover:text-[#15803D] transition-colors duration-300">Transparent PNG</span>
           </h3>
-          <p class="font-sans font-normal text-[15px] text-white group-hover:text-[#4B5563] leading-relaxed transition-colors duration-300">
+          <p class="font-sans font-normal text-[15px] text-[#032215] group-hover:text-[#4B5563] leading-relaxed transition-colors duration-300">
             High-resolution raster file with crisp edges and zero semi-transparent halos, ready for immediate DTF, DTG, and Printful/Printify uploads.
           </p>
         </article>
@@ -475,7 +486,10 @@
         <article id="service-vector-tracing" class="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-12 items-center group scroll-mt-24">
           <div class="md:col-span-6">
             <div class="blur-up-container aspect-[16/10] rounded-2xl overflow-hidden bg-[#f3faf6] border border-[#d4e6dc]">
-              <img src="/assets/vector-engineering.png" alt="Manual Vector Tracing and Artwork Cleanup — clean Bezier paths from low-resolution images" loading="lazy" decoding="async" width="997" height="678" class="blur-up-img w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
+              <picture class="block w-full h-full">
+                <source srcset="/assets/vector-engineering-640.webp 640w, /assets/vector-engineering.webp 997w" sizes="(max-width: 767px) calc(100vw - 2rem), (max-width: 1320px) 46vw, 608px" type="image/webp" />
+                <img src="/assets/vector-engineering.png" alt="Manual Vector Tracing and Artwork Cleanup — clean Bezier paths from low-resolution images" loading="lazy" decoding="async" width="997" height="678" class="blur-up-img w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
+              </picture>
             </div>
           </div>
           <div class="md:col-span-6 space-y-4">
@@ -494,7 +508,7 @@
               <span class="px-3 py-1 rounded-full bg-[#ffffff] border border-[#D1D5DB] text-xs font-medium text-[#4B5563]">Scalable Print Graphics</span>
             </div>
             <div class="pt-2">
-              <a href="#contact" class="inline-flex items-center gap-2 text-sm font-semibold text-[#1DBF73] hover:text-[#004F0C] transition-colors">
+              <a href="#contact" class="inline-flex items-center gap-2 text-sm font-semibold text-[#0B7A4B] hover:text-[#004F0C] transition-colors">
                 <span>Submit Your Project Brief</span>
                 <i class="fa-solid fa-arrow-right text-xs"></i>
               </a>
@@ -506,7 +520,10 @@
         <article id="service-color-separations" class="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-12 items-center group scroll-mt-24">
           <div class="md:col-span-6 md:order-2">
             <div class="blur-up-container aspect-[16/10] rounded-2xl overflow-hidden bg-[#f3faf6] border border-[#d4e6dc]">
-              <img src="/assets/prepress-separations.png" alt="Color Separation and Print Prepress — CMYK, Pantone spot colors, screen printing, and DTF artwork" loading="lazy" decoding="async" width="1470" height="1000" class="blur-up-img w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
+              <picture class="block w-full h-full">
+                <source srcset="/assets/prepress-separations-768.webp 768w, /assets/prepress-separations.webp 1470w" sizes="(max-width: 767px) calc(100vw - 2rem), (max-width: 1320px) 46vw, 608px" type="image/webp" />
+                <img src="/assets/prepress-separations.png" alt="Color Separation and Print Prepress — CMYK, Pantone spot colors, screen printing, and DTF artwork" loading="lazy" decoding="async" width="1470" height="1000" class="blur-up-img w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
+              </picture>
             </div>
           </div>
           <div class="md:col-span-6 md:order-1 space-y-4">
@@ -525,7 +542,7 @@
               <span class="px-3 py-1 rounded-full bg-[#ffffff] border border-[#D1D5DB] text-xs font-medium text-[#4B5563]">Production-Ready PDFs</span>
             </div>
             <div class="pt-2">
-              <a href="#contact" class="inline-flex items-center gap-2 text-sm font-semibold text-[#1DBF73] hover:text-[#004F0C] transition-colors">
+              <a href="#contact" class="inline-flex items-center gap-2 text-sm font-semibold text-[#0B7A4B] hover:text-[#004F0C] transition-colors">
                 <span>Submit Your Project Brief</span>
                 <i class="fa-solid fa-arrow-right text-xs"></i>
               </a>
@@ -537,7 +554,10 @@
         <article id="service-apparel-graphics" class="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-12 items-center group scroll-mt-24">
           <div class="md:col-span-6">
             <div class="blur-up-container aspect-[16/10] rounded-2xl overflow-hidden bg-[#f3faf6] border border-[#d4e6dc]">
-              <img src="/assets/merchandise-pattern.webp" alt="Apparel Graphics and Seamless Pattern Design — T-shirts, sublimation, and all-over-print repeat artwork" loading="lazy" decoding="async" width="800" height="500" class="blur-up-img w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
+              <picture class="block w-full h-full">
+                <source srcset="/assets/merchandise-pattern-768.webp 768w, /assets/merchandise-pattern.webp 1470w" sizes="(max-width: 767px) calc(100vw - 2rem), (max-width: 1320px) 46vw, 608px" type="image/webp" />
+                <img src="/assets/merchandise-pattern.webp" alt="Apparel Graphics and Seamless Pattern Design — T-shirts, sublimation, and all-over-print repeat artwork" loading="lazy" decoding="async" width="1470" height="1000" class="blur-up-img w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
+              </picture>
             </div>
           </div>
           <div class="md:col-span-6 space-y-4">
@@ -556,7 +576,7 @@
               <span class="px-3 py-1 rounded-full bg-[#ffffff] border border-[#D1D5DB] text-xs font-medium text-[#4B5563]">Product-Sized Print Files</span>
             </div>
             <div class="pt-2">
-              <a href="#contact" class="inline-flex items-center gap-2 text-sm font-semibold text-[#1DBF73] hover:text-[#004F0C] transition-colors">
+              <a href="#contact" class="inline-flex items-center gap-2 text-sm font-semibold text-[#0B7A4B] hover:text-[#004F0C] transition-colors">
                 <span>Submit Your Project Brief</span>
                 <i class="fa-solid fa-arrow-right text-xs"></i>
               </a>
@@ -568,7 +588,10 @@
         <article id="service-packaging-dielines" class="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-12 items-center group scroll-mt-24">
           <div class="md:col-span-6 md:order-2">
             <div class="blur-up-container aspect-[16/10] rounded-2xl overflow-hidden bg-[#f3faf6] border border-[#d4e6dc]">
-              <img src="/assets/packaging-dielines.webp" alt="Packaging Dielines and Print-Ready Artwork — boxes, labels, bleed, and manufacturing templates" loading="lazy" decoding="async" width="800" height="500" class="blur-up-img w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
+              <picture class="block w-full h-full">
+                <source srcset="/assets/packaging-dielines-768.webp 768w, /assets/packaging-dielines.webp 1470w" sizes="(max-width: 767px) calc(100vw - 2rem), (max-width: 1320px) 46vw, 608px" type="image/webp" />
+                <img src="/assets/packaging-dielines.webp" alt="Packaging Dielines and Print-Ready Artwork — boxes, labels, bleed, and manufacturing templates" loading="lazy" decoding="async" width="1470" height="1000" class="blur-up-img w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
+              </picture>
             </div>
           </div>
           <div class="md:col-span-6 md:order-1 space-y-4">
@@ -587,7 +610,7 @@
               <span class="px-3 py-1 rounded-full bg-[#ffffff] border border-[#D1D5DB] text-xs font-medium text-[#4B5563]">Print-Ready Packaging Files</span>
             </div>
             <div class="pt-2">
-              <a href="#contact" class="inline-flex items-center gap-2 text-sm font-semibold text-[#1DBF73] hover:text-[#004F0C] transition-colors">
+              <a href="#contact" class="inline-flex items-center gap-2 text-sm font-semibold text-[#0B7A4B] hover:text-[#004F0C] transition-colors">
                 <span>Submit Your Project Brief</span>
                 <i class="fa-solid fa-arrow-right text-xs"></i>
               </a>
@@ -660,7 +683,7 @@
                     <option value="Pending Confirmation">Pending Confirmation</option>
                   </select>
                   <button type="button" id="briefProductBtn" data-service-trigger aria-haspopup="listbox" aria-expanded="false" class="w-full px-4 py-3 rounded-xl bg-[#ffffff] border border-[#b9d7c7] hover:border-[#8ccaa9] focus:outline-none focus:border-[#17b978] text-sm flex items-center justify-between gap-3 transition-colors cursor-pointer text-left">
-                    <span data-service-label class="truncate text-[#6b8779]">Select a service (optional)</span>
+                    <span data-service-label class="truncate text-[#4B5563]">Select a service (optional)</span>
                     <i data-service-chevron class="fa-solid fa-chevron-down text-xs text-[#3d5a4c] shrink-0 transition-transform duration-150" aria-hidden="true"></i>
                   </button>
                   <ul role="listbox" aria-labelledby="briefProductBtn" data-service-menu class="hidden absolute left-0 right-0 top-full mt-1.5 rounded-xl bg-[#ffffff] border border-[#b9d7c7] shadow-lg py-1.5 z-40 max-h-64 overflow-y-auto">
@@ -752,9 +775,9 @@
 
       <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-5">
         <!-- Step 01 -->
-        <li class="group flex flex-col p-5 sm:p-6 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] hover:border-[#1DBF73] hover:bg-[#1DBF73] transition-colors duration-200">
+        <li class="group flex flex-col p-5 sm:p-6 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] hover:border-[#0B7A4B] hover:bg-[#0B7A4B] transition-colors duration-200">
           <div class="flex items-center justify-between gap-3 mb-4 sm:mb-5">
-            <span class="w-11 h-11 rounded-xl bg-[#ffffff] border border-[#bce3cd] text-[#0b7a4b] group-hover:bg-[#ffffff] group-hover:border-[#ffffff] group-hover:text-[#1DBF73] flex items-center justify-center shrink-0 transition-colors duration-200" aria-hidden="true">
+            <span class="w-11 h-11 rounded-xl bg-[#ffffff] border border-[#bce3cd] text-[#0b7a4b] group-hover:bg-[#ffffff] group-hover:border-[#ffffff] group-hover:text-[#0B7A4B] flex items-center justify-center shrink-0 transition-colors duration-200" aria-hidden="true">
               <i class="fa-regular fa-paper-plane text-base"></i>
             </span>
             <span class="font-display text-sm font-bold text-[#0b7a4b] group-hover:text-white tabular-nums transition-colors duration-200">01</span>
@@ -768,9 +791,9 @@
         </li>
 
         <!-- Step 02 -->
-        <li class="group flex flex-col p-5 sm:p-6 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] hover:border-[#1DBF73] hover:bg-[#1DBF73] transition-colors duration-200">
+        <li class="group flex flex-col p-5 sm:p-6 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] hover:border-[#0B7A4B] hover:bg-[#0B7A4B] transition-colors duration-200">
           <div class="flex items-center justify-between gap-3 mb-4 sm:mb-5">
-            <span class="w-11 h-11 rounded-xl bg-[#ffffff] border border-[#bce3cd] text-[#0b7a4b] group-hover:bg-[#ffffff] group-hover:border-[#ffffff] group-hover:text-[#1DBF73] flex items-center justify-center shrink-0 transition-colors duration-200" aria-hidden="true">
+            <span class="w-11 h-11 rounded-xl bg-[#ffffff] border border-[#bce3cd] text-[#0b7a4b] group-hover:bg-[#ffffff] group-hover:border-[#ffffff] group-hover:text-[#0B7A4B] flex items-center justify-center shrink-0 transition-colors duration-200" aria-hidden="true">
               <i class="fa-solid fa-clipboard-check text-base"></i>
             </span>
             <span class="font-display text-sm font-bold text-[#0b7a4b] group-hover:text-white tabular-nums transition-colors duration-200">02</span>
@@ -784,9 +807,9 @@
         </li>
 
         <!-- Step 03 -->
-        <li class="group flex flex-col p-5 sm:p-6 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] hover:border-[#1DBF73] hover:bg-[#1DBF73] transition-colors duration-200">
+        <li class="group flex flex-col p-5 sm:p-6 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] hover:border-[#0B7A4B] hover:bg-[#0B7A4B] transition-colors duration-200">
           <div class="flex items-center justify-between gap-3 mb-4 sm:mb-5">
-            <span class="w-11 h-11 rounded-xl bg-[#ffffff] border border-[#bce3cd] text-[#0b7a4b] group-hover:bg-[#ffffff] group-hover:border-[#ffffff] group-hover:text-[#1DBF73] flex items-center justify-center shrink-0 transition-colors duration-200" aria-hidden="true">
+            <span class="w-11 h-11 rounded-xl bg-[#ffffff] border border-[#bce3cd] text-[#0b7a4b] group-hover:bg-[#ffffff] group-hover:border-[#ffffff] group-hover:text-[#0B7A4B] flex items-center justify-center shrink-0 transition-colors duration-200" aria-hidden="true">
               <i class="fa-solid fa-bezier-curve text-base"></i>
             </span>
             <span class="font-display text-sm font-bold text-[#0b7a4b] group-hover:text-white tabular-nums transition-colors duration-200">03</span>
@@ -800,9 +823,9 @@
         </li>
 
         <!-- Step 04 -->
-        <li class="group flex flex-col p-5 sm:p-6 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] hover:border-[#1DBF73] hover:bg-[#1DBF73] transition-colors duration-200">
+        <li class="group flex flex-col p-5 sm:p-6 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] hover:border-[#0B7A4B] hover:bg-[#0B7A4B] transition-colors duration-200">
           <div class="flex items-center justify-between gap-3 mb-4 sm:mb-5">
-            <span class="w-11 h-11 rounded-xl bg-[#ffffff] border border-[#bce3cd] text-[#0b7a4b] group-hover:bg-[#ffffff] group-hover:border-[#ffffff] group-hover:text-[#1DBF73] flex items-center justify-center shrink-0 transition-colors duration-200" aria-hidden="true">
+            <span class="w-11 h-11 rounded-xl bg-[#ffffff] border border-[#bce3cd] text-[#0b7a4b] group-hover:bg-[#ffffff] group-hover:border-[#ffffff] group-hover:text-[#0B7A4B] flex items-center justify-center shrink-0 transition-colors duration-200" aria-hidden="true">
               <i class="fa-solid fa-arrows-rotate text-base"></i>
             </span>
             <span class="font-display text-sm font-bold text-[#0b7a4b] group-hover:text-white tabular-nums transition-colors duration-200">04</span>
@@ -816,9 +839,9 @@
         </li>
 
         <!-- Step 05 -->
-        <li class="group sm:col-span-2 lg:col-span-1 flex flex-col p-5 sm:p-6 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] hover:border-[#1DBF73] hover:bg-[#1DBF73] transition-colors duration-200">
+        <li class="group sm:col-span-2 lg:col-span-1 flex flex-col p-5 sm:p-6 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] hover:border-[#0B7A4B] hover:bg-[#0B7A4B] transition-colors duration-200">
           <div class="flex items-center justify-between gap-3 mb-5">
-            <span class="w-11 h-11 rounded-xl bg-[#1DBF73] text-[#FFFFFF] group-hover:bg-[#ffffff] group-hover:text-[#1DBF73] flex items-center justify-center shrink-0 transition-colors duration-200" aria-hidden="true">
+            <span class="w-11 h-11 rounded-xl bg-[#0B7A4B] text-[#FFFFFF] group-hover:bg-[#ffffff] group-hover:text-[#0B7A4B] flex items-center justify-center shrink-0 transition-colors duration-200" aria-hidden="true">
               <i class="fa-solid fa-circle-check text-base"></i>
             </span>
             <span class="font-display text-sm font-bold text-[#0b7a4b] group-hover:text-white tabular-nums transition-colors duration-200">05</span>
@@ -857,7 +880,7 @@
           <div>
             <div class="mb-4">
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ffffff] border border-[#b9e6cc] text-xs font-semibold text-[#0b7a4b] group-hover:bg-[#0b7a4b] group-hover:border-[#1DBF73]/40 group-hover:text-white transition-colors duration-200">
-                <i class="fa-solid fa-box text-[11px] text-[#1DBF73] group-hover:text-[#91FF7B] transition-colors duration-200" aria-hidden="true"></i> Package 1
+                <i class="fa-solid fa-box text-[11px] text-[#0B7A4B] group-hover:text-[#91FF7B] transition-colors duration-200" aria-hidden="true"></i> Package 1
               </span>
             </div>
             <h3 class="font-display text-xl sm:text-2xl font-bold leading-snug mb-2 transition-colors duration-200">
@@ -870,19 +893,19 @@
               <p class="text-xs font-bold uppercase tracking-wider text-[#4B5563] group-hover:text-[#a7f3d0] mb-3 transition-colors duration-200">Included Work</p>
               <ul class="space-y-3 font-sans font-normal text-[15px] text-[#4B5563] group-hover:text-white transition-colors duration-200">
                 <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#1DBF73] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
+                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
                   <span>Packaging dieline correction</span>
                 </li>
                 <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#1DBF73] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
+                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
                   <span>Artwork adaptation</span>
                 </li>
                 <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#1DBF73] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
+                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
                   <span>Bleed, trim and safe-area setup</span>
                 </li>
                 <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#1DBF73] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
+                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
                   <span>Print-ready AI/PDF files</span>
                 </li>
               </ul>
@@ -892,7 +915,7 @@
             <div class="text-xs text-[#4B5563] group-hover:text-[#d1fae5] font-medium text-center transition-colors duration-200">
               Quotation based &middot; Custom scope review
             </div>
-            <a href="https://api.whatsapp.com/send?phone=923100666795&text=Hello%20PressReadyArt%2C%20I%20would%20like%20to%20discuss%20a%20Packaging%20Prepress%20project." target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-5 rounded-full font-sans font-semibold text-sm bg-[#1DBF73] text-white group-hover:bg-[#ffffff] group-hover:text-[#004F0C] hover:!bg-[#91FF7B] hover:!text-[#004F0C] inline-flex items-center justify-center gap-2 text-center transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#17b978]">
+            <a href="https://api.whatsapp.com/send?phone=923100666795&text=Hello%20PressReadyArt%2C%20I%20would%20like%20to%20discuss%20a%20Packaging%20Prepress%20project." target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-5 rounded-full font-sans font-semibold text-sm bg-[#0B7A4B] text-white group-hover:bg-[#ffffff] group-hover:text-[#004F0C] hover:!bg-[#91FF7B] hover:!text-[#004F0C] inline-flex items-center justify-center gap-2 text-center transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#17b978]">
               <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
               <span>Discuss Packaging Project</span>
             </a>
@@ -904,7 +927,7 @@
           <div>
             <div class="mb-4">
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ffffff] border border-[#b9e6cc] text-xs font-semibold text-[#0b7a4b] group-hover:bg-[#0b7a4b] group-hover:border-[#1DBF73]/40 group-hover:text-white transition-colors duration-200">
-                <i class="fa-solid fa-bezier-curve text-[11px] text-[#1DBF73] group-hover:text-[#91FF7B] transition-colors duration-200" aria-hidden="true"></i> Package 2
+                <i class="fa-solid fa-bezier-curve text-[11px] text-[#0B7A4B] group-hover:text-[#91FF7B] transition-colors duration-200" aria-hidden="true"></i> Package 2
               </span>
             </div>
             <h3 class="font-display text-xl sm:text-2xl font-bold leading-snug mb-2 transition-colors duration-200">
@@ -917,19 +940,19 @@
               <p class="text-xs font-bold uppercase tracking-wider text-[#4B5563] group-hover:text-[#a7f3d0] mb-3 transition-colors duration-200">Included Work</p>
               <ul class="space-y-3 font-sans font-normal text-[15px] text-[#4B5563] group-hover:text-white transition-colors duration-200">
                 <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#1DBF73] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
+                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
                   <span>Custom manual vector artwork</span>
                 </li>
                 <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#1DBF73] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
+                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
                   <span>Manual logo and graphic redraw</span>
                 </li>
                 <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#1DBF73] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
+                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
                   <span>Raster artwork to clean vector</span>
                 </li>
                 <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#1DBF73] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
+                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
                   <span>Editable AI, EPS, SVG and PDF files</span>
                 </li>
               </ul>
@@ -939,7 +962,7 @@
             <div class="text-xs text-[#4B5563] group-hover:text-[#d1fae5] font-medium text-center transition-colors duration-200">
               Quotation based &middot; Custom scope review
             </div>
-            <a href="https://api.whatsapp.com/send?phone=923100666795&text=Hello%20PressReadyArt%2C%20I%20would%20like%20to%20discuss%20a%20Manual%20Vector%20Art%20Creation%20project." target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-5 rounded-full font-sans font-semibold text-sm bg-[#1DBF73] text-white group-hover:bg-[#ffffff] group-hover:text-[#004F0C] hover:!bg-[#91FF7B] hover:!text-[#004F0C] inline-flex items-center justify-center gap-2 text-center transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#17b978]">
+            <a href="https://api.whatsapp.com/send?phone=923100666795&text=Hello%20PressReadyArt%2C%20I%20would%20like%20to%20discuss%20a%20Manual%20Vector%20Art%20Creation%20project." target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-5 rounded-full font-sans font-semibold text-sm bg-[#0B7A4B] text-white group-hover:bg-[#ffffff] group-hover:text-[#004F0C] hover:!bg-[#91FF7B] hover:!text-[#004F0C] inline-flex items-center justify-center gap-2 text-center transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#17b978]">
               <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
               <span>Discuss Vector Project</span>
             </a>
@@ -951,7 +974,7 @@
           <div>
             <div class="mb-4">
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ffffff] border border-[#b9e6cc] text-xs font-semibold text-[#0b7a4b] group-hover:bg-[#0b7a4b] group-hover:border-[#1DBF73]/40 group-hover:text-white transition-colors duration-200">
-                <i class="fa-solid fa-palette text-[11px] text-[#1DBF73] group-hover:text-[#91FF7B] transition-colors duration-200" aria-hidden="true"></i> Package 3
+                <i class="fa-solid fa-palette text-[11px] text-[#0B7A4B] group-hover:text-[#91FF7B] transition-colors duration-200" aria-hidden="true"></i> Package 3
               </span>
             </div>
             <h3 class="font-display text-xl sm:text-2xl font-bold leading-snug mb-2 transition-colors duration-200">
@@ -964,19 +987,19 @@
               <p class="text-xs font-bold uppercase tracking-wider text-[#4B5563] group-hover:text-[#a7f3d0] mb-3 transition-colors duration-200">Included Work</p>
               <ul class="space-y-3 font-sans font-normal text-[15px] text-[#4B5563] group-hover:text-white transition-colors duration-200">
                 <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#1DBF73] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
+                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
                   <span>CMYK and Pantone spot-color separation</span>
                 </li>
                 <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#1DBF73] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
+                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
                   <span>Screen-print artwork preparation</span>
                 </li>
                 <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#1DBF73] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
+                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
                   <span>DTF artwork and gang-sheet layout</span>
                 </li>
                 <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#1DBF73] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
+                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
                   <span>Production-ready files</span>
                 </li>
               </ul>
@@ -986,7 +1009,7 @@
             <div class="text-xs text-[#4B5563] group-hover:text-[#d1fae5] font-medium text-center transition-colors duration-200">
               Quotation based &middot; Custom scope review
             </div>
-            <a href="https://api.whatsapp.com/send?phone=923100666795&text=Hello%20PressReadyArt%2C%20I%20would%20like%20to%20discuss%20a%20Color%20Separation%20%26%20Print%20Preparation%20project." target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-5 rounded-full font-sans font-semibold text-sm bg-[#1DBF73] text-white group-hover:bg-[#ffffff] group-hover:text-[#004F0C] hover:!bg-[#91FF7B] hover:!text-[#004F0C] inline-flex items-center justify-center gap-2 text-center transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#17b978]">
+            <a href="https://api.whatsapp.com/send?phone=923100666795&text=Hello%20PressReadyArt%2C%20I%20would%20like%20to%20discuss%20a%20Color%20Separation%20%26%20Print%20Preparation%20project." target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-5 rounded-full font-sans font-semibold text-sm bg-[#0B7A4B] text-white group-hover:bg-[#ffffff] group-hover:text-[#004F0C] hover:!bg-[#91FF7B] hover:!text-[#004F0C] inline-flex items-center justify-center gap-2 text-center transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#17b978]">
               <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
               <span>Discuss Production Project</span>
             </a>
@@ -1160,22 +1183,24 @@
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center justify-center">
       <!-- Trustpilot Logo Above Title -->
       <a href="https://www.trustpilot.com/review/pressreadyart.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center hover:opacity-90 transition-opacity mb-4 sm:mb-5" aria-label="Trustpilot Reviews for Press Ready Art">
-        <img src="/assets/Trustpilot.svg" alt="Trustpilot" width="1000" height="335" class="h-[72px] sm:h-[90px] w-auto object-contain" />
+        <img src="/assets/Trustpilot.svg" alt="" loading="lazy" decoding="async" width="1000" height="335" class="h-[72px] sm:h-[90px] w-auto object-contain" />
       </a>
       
       <!-- Section Title -->
-      <h3 class="font-display text-xl sm:text-2xl font-bold text-[#111111] tracking-tight mb-2 sm:mb-2.5">
+      <h2 class="font-display text-xl sm:text-2xl font-bold text-[#111111] tracking-tight mb-2 sm:mb-2.5">
         What Our Customers Say
-      </h3>
+      </h2>
 
       <!-- Review Link -->
       <div>
-        <a href="https://www.trustpilot.com/review/pressreadyart.com" target="_blank" rel="noopener noreferrer" class="text-[#004F0C] hover:text-[#1DBF73] underline font-medium text-xs sm:text-sm transition-colors">
+        <a href="https://www.trustpilot.com/review/pressreadyart.com" target="_blank" rel="noopener noreferrer" class="text-[#004F0C] hover:text-[#0B7A4B] underline font-medium text-xs sm:text-sm transition-colors">
           Read all reviews on Trustpilot ↗
         </a>
       </div>
     </div>
   </section>
+
+  </main>
 
   <!-- ==================== FOOTER (FOREST GREEN FOOTER ONLY) ==================== -->
   <footer class="bg-[#1c3228] border-t border-[#2d4a3d] py-14 relative z-20 text-sm sm:text-[15px] text-white">
@@ -1185,7 +1210,7 @@
         <!-- Brand Column -->
         <div class="space-y-3 lg:col-span-1">
           <div class="flex items-center gap-2.5">
-            <img src="/assets/Art_White%20text.svg" alt="Press Ready Art" loading="lazy" decoding="async" width="200" height="64" class="h-16 w-auto object-contain" />
+            <img src="/assets/Art_White%20text.svg" alt="Press Ready Art" loading="lazy" decoding="async" width="239" height="64" class="h-16 w-auto object-contain" />
           </div>
           <p class="text-white leading-relaxed font-medium">
             Specialist art-to-print and commercial prepress studio · Est. 2022.
@@ -1197,7 +1222,7 @@
 
         <!-- Services Links -->
         <div>
-          <h3 class="font-display text-base font-semibold text-white mb-3.5">Services</h3>
+          <h2 class="font-display text-base font-semibold text-white mb-3.5">Services</h2>
           <ul class="space-y-2 text-white text-xs sm:text-sm">
             <li><a href="#services" class="hover:text-[#5ceba9] transition-colors">Manual Vector Tracing &amp; Artwork Cleanup</a></li>
             <li><a href="#services" class="hover:text-[#5ceba9] transition-colors">Color Separation &amp; Print Prepress</a></li>
@@ -1208,7 +1233,7 @@
 
         <!-- Trust Column -->
         <div>
-          <h3 class="font-display text-base font-semibold text-white mb-3.5">Trust &amp; Quality</h3>
+          <h2 class="font-display text-base font-semibold text-white mb-3.5">Trust &amp; Quality</h2>
           <ul class="space-y-2 text-white text-xs sm:text-sm">
             <li class="flex items-center gap-2"><i class="fa-solid fa-shield-halved text-[#5ceba9]"></i><span>Secure Payments (Stripe/PayPal)</span></li>
             <li class="flex items-center gap-2"><i class="fa-solid fa-file-contract text-[#5ceba9]"></i><span>NDA Guarantee</span></li>
@@ -1219,7 +1244,7 @@
 
         <!-- Navigation & Legal -->
         <div>
-          <h3 class="font-display text-base font-semibold text-white mb-3.5">Studio</h3>
+          <h2 class="font-display text-base font-semibold text-white mb-3.5">Studio</h2>
           <ul class="space-y-2 text-white text-xs sm:text-sm">
             <li><a href="#deliverables" class="hover:text-[#5ceba9] transition-colors">What You Receive</a></li>
             <li><a href="#services" class="hover:text-[#5ceba9] transition-colors">Services</a></li>
@@ -1235,7 +1260,7 @@
 
         <!-- Project Brief Link -->
         <div class="space-y-3.5">
-          <h3 class="font-display text-base font-semibold text-white">Client Portal</h3>
+          <h2 class="font-display text-base font-semibold text-white">Client Portal</h2>
           <div class="space-y-2 text-white text-xs sm:text-sm">
             <p>Submit project specs and track delivery in Your Order:</p>
             <a href="#contact" class="inline-block text-[#5ceba9] hover:underline font-semibold">Start a project brief</a>
@@ -1259,8 +1284,8 @@
     </div>
   </footer>
 
-  <!-- Studio Interactive Engine & Supabase Client Portal -->
-  <script src="/agency-animations.js"></script>
-  <script type="module" src="/src/portal.ts"></script>
+  <!-- Studio Interactive Engine & Deferred Client Portal Entry -->
+  <script src="/agency-animations.js" defer></script>
+  <script type="module" src="/src/publicEntry.ts"></script>
 </body>
 </html>
