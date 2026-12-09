@@ -2209,9 +2209,9 @@ test('homepage SEO metadata, hero conversion copy, four service headings, and ve
   assert.match(indexHtml, /<meta property="og:title" content="Print-Ready Artwork &amp; Prepress Services \| Press Ready Art" \/>/);
   assert.equal((indexHtml.match(/<meta\s+[^>]*name="description"/g) || []).length, 1);
   assert.doesNotMatch(indexHtml, /data-service=/);
-  assert.match(indexHtml, /<meta property="og:image" content="https:\/\/pressreadyart\.com\/assets\/hero-showcase-1\.png" \/>/);
+  assert.match(indexHtml, /<meta property="og:image" content="https:\/\/pressreadyart\.com\/assets\/vector-engineering\.png" \/>/);
   assert.match(indexHtml, /<meta name="twitter:title" content="Print-Ready Artwork &amp; Prepress Services \| Press Ready Art" \/>/);
-  assert.match(indexHtml, /<meta name="twitter:image" content="https:\/\/pressreadyart\.com\/assets\/hero-showcase-1\.png" \/>/);
+  assert.match(indexHtml, /<meta name="twitter:image" content="https:\/\/pressreadyart\.com\/assets\/vector-engineering\.png" \/>/);
   assert.doesNotMatch(indexHtml + briefHtml, /hero-showcase\.png/);
   assert.doesNotMatch(indexHtml, /ais-pre-/);
   assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/vector-engineering.png')), true);
