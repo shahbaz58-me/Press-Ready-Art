@@ -1030,13 +1030,25 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   }
 }
 
-/* ==================== 24 HOUR TURNAROUND BADGE LIGHT SWEEP ==================== */
+/* ==================== 24 HOUR TURNAROUND BADGE PULSE, HOVER SCALE & LIGHT SWEEP ==================== */
+.pra-24-badge-hover {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.pra-24-badge-hover:hover {
+  transform: scale(1.08);
+}
 .pra-24-badge {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   isolation: isolate;
+  animation: pra24Pulse 2.8s ease-in-out infinite;
+  will-change: transform;
 }
 .pra-24-badge__img {
   display: block;
@@ -1071,6 +1083,14 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   animation: pra24LightSweep 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   will-change: background-position, opacity;
 }
+@keyframes pra24Pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
 @keyframes pra24LightSweep {
   0% {
     background-position: 100% 0;
@@ -1089,8 +1109,17 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .pra-24-badge-hover {
+    transition: none !important;
+  }
+  .pra-24-badge-hover:hover {
+    transform: none;
+  }
+  .pra-24-badge,
   .pra-24-badge::after {
     animation: none !important;
+  }
+  .pra-24-badge::after {
     display: none;
   }
 }
