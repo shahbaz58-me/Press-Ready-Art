@@ -1030,3 +1030,68 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   }
 }
 
+/* ==================== 24 HOUR TURNAROUND BADGE LIGHT SWEEP ==================== */
+.pra-24-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+}
+.pra-24-badge__img {
+  display: block;
+  position: relative;
+  z-index: 0;
+}
+.pra-24-badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  -webkit-mask-image: url("/assets/24.svg");
+  mask-image: url("/assets/24.svg");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  background-image: linear-gradient(
+    112deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.3) 45%,
+    rgba(255, 255, 255, 0.88) 50%,
+    rgba(255, 224, 224, 0.32) 55%,
+    transparent 60%
+  );
+  background-size: 300% 100%;
+  background-repeat: no-repeat;
+  background-position: 100% 0;
+  animation: pra24LightSweep 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: background-position, opacity;
+}
+@keyframes pra24LightSweep {
+  0% {
+    background-position: 100% 0;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  55% {
+    background-position: 0% 0;
+    opacity: 1;
+  }
+  62%, 100% {
+    background-position: 0% 0;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pra-24-badge::after {
+    animation: none !important;
+    display: none;
+  }
+}
+
