@@ -513,10 +513,46 @@ html[data-pra-client="true"] main a:not([class*="rounded-"]).pra-pressed {
   }
 }
 
+@keyframes praFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes praAuthSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+html[data-pra-client="true"] .animate-fadeIn {
+  animation: praFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+html[data-pra-client="true"] #studioAuthModal:not(.hidden) > div {
+  animation: praAuthSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+html[data-pra-client="true"] #portalAuthRequiredSection:not(.hidden),
+html[data-pra-client="true"] #portalWorkspaceSection:not(.hidden) {
+  animation: praAuthSlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+html[data-pra-client="true"] #modalEmailOtpSuccess:not(.hidden),
+html[data-pra-client="true"] #portalAuthVerificationNotice:not(.hidden),
+html[data-pra-client="true"] #studioAuthModalNotice:not(.hidden),
 html[data-pra-client="true"] [data-service-menu]:not(.hidden),
 html[data-pra-client="true"] [data-portal-notif-slot] section:not(.hidden),
 html[data-pra-client="true"] [data-portal-auth-slot] [role="menu"]:not(.hidden) {
-  animation: praPanelReveal 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: praPanelReveal 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
   transform-origin: top center;
 }
 
@@ -608,6 +644,13 @@ html[data-pra-client="true"] .pra-ripple-wave {
   html[data-pra-client="true"] label[for],
   html[data-pra-client="true"] #services a[href="#contact"] i,
   html[data-pra-client="true"] footer a[href="#home"] i,
+  html[data-pra-client="true"] .animate-fadeIn,
+  html[data-pra-client="true"] #studioAuthModal:not(.hidden) > div,
+  html[data-pra-client="true"] #portalAuthRequiredSection:not(.hidden),
+  html[data-pra-client="true"] #portalWorkspaceSection:not(.hidden),
+  html[data-pra-client="true"] #modalEmailOtpSuccess:not(.hidden),
+  html[data-pra-client="true"] #portalAuthVerificationNotice:not(.hidden),
+  html[data-pra-client="true"] #studioAuthModalNotice:not(.hidden),
   html[data-pra-client="true"] [data-service-menu],
   html[data-pra-client="true"] [data-portal-notif-slot] section,
   html[data-pra-client="true"] [data-portal-auth-slot] [role="menu"],
