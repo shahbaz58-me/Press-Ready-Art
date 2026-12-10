@@ -342,7 +342,7 @@ function pageShell(meta, body, jsonLd) {
   const title = escapeHtml(meta.title || 'Press Ready Art Blog');
   const description = escapeHtml(meta.description || 'Practical print production and prepress insights from Press Ready Art.');
   const canonical = SITE_ORIGIN + (meta.path || '/blog');
-  const image = safeImageUrl(meta.image) || (SITE_ORIGIN + '/assets/hero-showcase-1.png');
+  const image = safeImageUrl(meta.image) || (SITE_ORIGIN + '/assets/vector-engineering.png');
   const type = meta.type || 'website';
   const robots = meta.robots || 'index,follow,max-image-preview:large';
   const canonicalTag = meta.noCanonical ? '' : '<link rel="canonical" href="' + escapeHtml(canonical) + '">';
@@ -504,7 +504,7 @@ function renderArticle(post) {
         'url': articleUrl,
         'headline': post.title,
         'description': description,
-        'image': image ? [image] : [SITE_ORIGIN + '/assets/hero-showcase-1.png'],
+        'image': image ? [image] : [SITE_ORIGIN + '/assets/vector-engineering.png'],
         'datePublished': post.published_at,
         'dateModified': post.updated_at || post.published_at,
         'mainEntityOfPage': { '@type': 'WebPage', '@id': articleUrl },
