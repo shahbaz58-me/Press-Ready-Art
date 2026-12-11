@@ -1614,19 +1614,53 @@ function computeMonthlyEstimateRange(cardEntries) {
   return { min: totalMin, max: totalMax };
 }
 
+function applyBillingCycleToRange(range, billingCycle) {
+  const safeMin = Math.max(0, Number(range && range.min) || 0);
+  const safeMax = Math.max(safeMin, Number(range && range.max) || safeMin);
+  if (billingCycle === 'bimonthly') {
+    const regularMin = safeMin * 2;
+    const regularMax = safeMax * 2;
+    const min = Math.round(regularMin * 0.8);
+    const max = Math.round(regularMax * 0.8);
+    return {
+      min,
+      max,
+      regularMin,
+      regularMax,
+      monthlyEqMin: Math.round(min / 2),
+      monthlyEqMax: Math.round(max / 2),
+      unit: '/ 2 mos',
+      isDiscounted: true
+    };
+  }
+  return {
+    min: safeMin,
+    max: safeMax,
+    regularMin: safeMin,
+    regularMax: safeMax,
+    monthlyEqMin: safeMin,
+    monthlyEqMax: safeMax,
+    unit: '/ mo',
+    isDiscounted: false
+  };
+}
+
 function initServicePriceCalculator() {
   const container = document.getElementById('packages');
   if (!container) return;
 
   const checkboxes = container.querySelectorAll('.pra-calc-checkbox');
   const cards = container.querySelectorAll('.pra-calc-card');
+  const billingBtns = container.querySelectorAll('[data-billing-btn]');
   const sharedScopeNote = document.getElementById('calcSharedScopeNote');
   const sharedWaBtn = document.getElementById('calcSharedWhatsAppBtn');
   const floatingBar = document.getElementById('calcFloatingBar');
   const floatingSummary = document.getElementById('calcFloatingSummary');
+  const floatingSublabel = document.getElementById('calcFloatingSublabel');
   const floatingWaBtn = document.getElementById('calcFloatingWhatsAppBtn');
   const floatingClearBtn = document.getElementById('calcFloatingClearBtn');
 
+  let billingCycle = 'monthly';
   let isSectionVisible = false;
   let isBottomCtaVisible = false;
   let lastSelectedCount = 0;
@@ -1635,6 +1669,14 @@ function initServicePriceCalculator() {
     if (!floatingBar) return;
     const shouldShow = lastSelectedCount > 0 && isSectionVisible && !isBottomCtaVisible;
     floatingBar.classList.toggle('hidden', !shouldShow);
+  }
+
+  function syncBillingButtons() {
+    billingBtns.forEach((btn) => {
+      const active = btn.dataset.billingBtn === billingCycle;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
   }
 
   function readCheckboxItem(cb) {
@@ -1663,12 +1705,28 @@ function initServicePriceCalculator() {
   }
 
   function updateCardSummaries(cardEntries) {
+    const isBimonthly = billingCycle === 'bimonthly';
+
     cardEntries.forEach((entry) => {
       const { card, baseMin, baseMax, minMonthly, items } = entry;
       const priceEl = card.querySelector('.pra-card-price');
+      const priceLabelEl = card.querySelector('.pra-card-price-label');
+      const discountBadgeEl = card.querySelector('.pra-card-discount-badge');
       const metaEl = card.querySelector('.pra-card-meta');
       const countEl = card.querySelector('.pra-card-count');
-      const range = computeCardMonthlyRange(baseMin, baseMax, items);
+      const baseRange = computeCardMonthlyRange(baseMin, baseMax, items);
+      const billedRange = applyBillingCycleToRange(baseRange, billingCycle);
+
+      if (discountBadgeEl) {
+        discountBadgeEl.classList.toggle('is-active', isBimonthly);
+        discountBadgeEl.textContent = isBimonthly ? '20% Off Applied' : 'Save 20% on 2-Mo';
+      }
+
+      if (priceLabelEl) {
+        priceLabelEl.textContent = isBimonthly
+          ? 'Estimated 2-Month Price (20% Off)'
+          : 'Estimated Monthly Price';
+      }
 
       if (metaEl && countEl) {
         if (items.length === 0) {
@@ -1683,22 +1741,33 @@ function initServicePriceCalculator() {
 
       if (priceEl) {
         if (items.length === 0) {
+          const minBilled = applyBillingCycleToRange({ min: minMonthly, max: minMonthly }, billingCycle);
           priceEl.className = 'pra-card-price font-display text-lg sm:text-xl font-bold text-[#111111] tracking-tight tabular-nums';
-          priceEl.innerHTML = `From $${minMonthly} <span class="font-sans text-xs font-bold text-[#4B5563] align-middle">/ mo</span>`;
+          if (isBimonthly) {
+            priceEl.innerHTML = `<span class="text-sm font-medium text-[#64748B] line-through mr-1.5">$${minBilled.regularMin}</span>From $${minBilled.min} <span class="font-sans text-xs font-bold text-[#4B5563] align-middle">/ 2 mos</span>`;
+          } else {
+            priceEl.innerHTML = `From $${minMonthly} <span class="font-sans text-xs font-bold text-[#4B5563] align-middle">/ mo</span>`;
+          }
         } else {
           priceEl.className = 'pra-card-price font-display text-xl sm:text-2xl font-bold text-[#111111] tracking-tight tabular-nums';
-          priceEl.innerHTML = `$${range.min} &ndash; $${range.max} <span class="font-sans text-xs font-bold text-[#4B5563] align-middle">/ mo</span>`;
+          if (isBimonthly) {
+            priceEl.innerHTML = `<span class="text-sm font-medium text-[#64748B] line-through mr-1.5">$${billedRange.regularMin}&ndash;$${billedRange.regularMax}</span>$${billedRange.min} &ndash; $${billedRange.max} <span class="font-sans text-xs font-bold text-[#4B5563] align-middle">/ 2 mos</span>`;
+          } else {
+            priceEl.innerHTML = `$${billedRange.min} &ndash; $${billedRange.max} <span class="font-sans text-xs font-bold text-[#4B5563] align-middle">/ mo</span>`;
+          }
         }
       }
     });
   }
 
   function updateSharedCTA(cardEntries) {
+    const isBimonthly = billingCycle === 'bimonthly';
     const activeEntries = cardEntries.filter((e) => e.items.length > 0);
     const selectedItems = activeEntries.flatMap((e) => e.items);
     lastSelectedCount = selectedItems.length;
-    const range = computeMonthlyEstimateRange(activeEntries);
-    const formattedRange = `$${range.min} – $${range.max} / mo`;
+    const baseRange = computeMonthlyEstimateRange(activeEntries);
+    const billedRange = applyBillingCycleToRange(baseRange, billingCycle);
+    const formattedRange = `$${billedRange.min} – $${billedRange.max} ${billedRange.unit}`;
 
     if (sharedScopeNote) {
       if (selectedItems.length === 0) {
@@ -1706,7 +1775,11 @@ function initServicePriceCalculator() {
         sharedScopeNote.className = 'hidden font-sans font-normal text-[15px] text-[#4B5563] leading-relaxed mb-4';
       } else {
         const countLabel = selectedItems.length === 1 ? '1 service selected' : `${selectedItems.length} services selected`;
-        sharedScopeNote.innerHTML = `<span class="text-[#111111] font-bold">${countLabel}</span> &middot; Estimated Monthly Price: <span class="text-[#15803D] font-bold">$${range.min} &ndash; $${range.max} / mo</span> &middot; Price confirmed based on workload &amp; requirements.`;
+        if (isBimonthly) {
+          sharedScopeNote.innerHTML = `<span class="text-[#111111] font-bold">${countLabel}</span> &middot; 2-Month Plan (20% Off): <span class="text-[#15803D] font-bold">$${billedRange.min} &ndash; $${billedRange.max} / 2 mos</span> ($${billedRange.monthlyEqMin}&ndash;$${billedRange.monthlyEqMax}/mo equiv.) &middot; Price confirmed based on workload &amp; requirements.`;
+        } else {
+          sharedScopeNote.innerHTML = `<span class="text-[#111111] font-bold">${countLabel}</span> &middot; Estimated Monthly Price: <span class="text-[#15803D] font-bold">$${billedRange.min} &ndash; $${billedRange.max} / mo</span> &middot; Price confirmed based on workload &amp; requirements.`;
+        }
         sharedScopeNote.className = 'font-sans font-normal text-[15px] text-[#4B5563] leading-relaxed mb-4';
       }
     }
@@ -1714,25 +1787,40 @@ function initServicePriceCalculator() {
     if (floatingSummary) {
       if (selectedItems.length > 0) {
         const countLabel = selectedItems.length === 1 ? '1 selected' : `${selectedItems.length} selected`;
-        floatingSummary.innerHTML = `${countLabel} &middot; <span class="text-[#15803D]">$${range.min} &ndash; $${range.max} / mo</span>`;
+        floatingSummary.innerHTML = `${countLabel} &middot; <span class="text-[#15803D]">$${billedRange.min} &ndash; $${billedRange.max} ${billedRange.unit}</span>`;
       } else {
         floatingSummary.textContent = '';
       }
     }
 
-    let waUrl = 'https://api.whatsapp.com/send?phone=923100666795&text=Hello%20PressReadyArt%2C%20I%20would%20like%20to%20discuss%20a%20monthly%20production%20package.';
+    if (floatingSublabel) {
+      floatingSublabel.textContent = isBimonthly
+        ? '2-Month Billing (20% Off) · Confirmed by workload & requirements'
+        : 'Estimated Monthly · Confirmed by workload & requirements';
+    }
+
+    const defaultPlanWord = isBimonthly ? '2-month%20(20%25%20off)%20production%20package' : 'monthly%20production%20package';
+    let waUrl = `https://api.whatsapp.com/send?phone=923100666795&text=Hello%20PressReadyArt%2C%20I%20would%20like%20to%20discuss%20a%20${defaultPlanWord}.`;
     if (activeEntries.length > 0) {
       const packageBlocks = activeEntries
         .map((entry) => {
-          const cardRange = computeCardMonthlyRange(entry.baseMin, entry.baseMax, entry.items);
+          const cardBaseRange = computeCardMonthlyRange(entry.baseMin, entry.baseMax, entry.items);
+          const cardBilledRange = applyBillingCycleToRange(cardBaseRange, billingCycle);
           const subLines = entry.items
             .map((i) => `  • ${i.name}`)
             .join('\n');
-          return `*${entry.packageName}* ($${cardRange.min} – $${cardRange.max} / mo)\n${subLines}`;
+          return `*${entry.packageName}* ($${cardBilledRange.min} – $${cardBilledRange.max} ${cardBilledRange.unit})\n${subLines}`;
         })
         .join('\n\n');
 
-      const msg = `Hello PressReadyArt,\n\nI would like to inquire about a monthly production package with the following selected services:\n\n${packageBlocks}\n\nEstimated Monthly Price: ${formattedRange} (USD)\nNote: Final monthly price will be confirmed according to workload and project requirements.\n\nPlease let me know the next steps to share my artwork files and workload details.`;
+      const billingHeading = isBimonthly
+        ? '2-Month Billing Package (20% Discount Applied)'
+        : 'Monthly Production Package';
+      const estimateLine = isBimonthly
+        ? `Estimated 2-Month Price (20% Off): ${formattedRange} USD (regular $${billedRange.regularMin} – $${billedRange.regularMax})`
+        : `Estimated Monthly Price: ${formattedRange} (USD)`;
+
+      const msg = `Hello PressReadyArt,\n\nI would like to inquire about a ${billingHeading} with the following selected services:\n\n${packageBlocks}\n\n${estimateLine}\nNote: Final price will be confirmed according to workload and project requirements.\n\nPlease let me know the next steps to share my artwork files and workload details.`;
       waUrl = `https://api.whatsapp.com/send?phone=923100666795&text=${encodeURIComponent(msg)}`;
     }
 
@@ -1747,10 +1835,20 @@ function initServicePriceCalculator() {
       if (row) row.classList.toggle('is-selected', cb.checked);
     });
 
+    syncBillingButtons();
     const cardEntries = collectCardEntries();
     updateCardSummaries(cardEntries);
     updateSharedCTA(cardEntries);
   }
+
+  billingBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextCycle = btn.dataset.billingBtn === 'bimonthly' ? 'bimonthly' : 'monthly';
+      if (nextCycle === billingCycle) return;
+      billingCycle = nextCycle;
+      calculate();
+    });
+  });
 
   checkboxes.forEach((cb) => {
     cb.addEventListener('change', () => {

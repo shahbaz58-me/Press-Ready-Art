@@ -2686,10 +2686,15 @@ test('subtest 50: Interactive Service Price Calculator & 4 Production Categories
   assert.doesNotMatch(indexHtml, /data-exclusive-group/, 'Checkboxes must not have mutually exclusive limits');
   assert.doesNotMatch(indexHtml, /pra-calc-stepper-input/, 'Must not include item quantity inputs');
 
-  // 4. Verify Monthly Packages title, Per-Card Estimated Monthly Price, Workload confirmation text, Equal Heading Alignment, Floating Bar, and Sitewide Typography
+  // 4. Verify Monthly Packages title, Billing Toggle, 20% Discount Badges, Per-Card Estimated Monthly Price, Workload confirmation text, Equal Heading Alignment, Floating Bar, and Sitewide Typography
   const pkgSectionMatch = indexHtml.match(/<section id="packages"[\s\S]*?<\/section>/);
   assert.ok(pkgSectionMatch, '#packages section must exist');
   assert.match(pkgSectionMatch[0], /Interactive Monthly<\/span>\s*<span[^>]*>Packages<\/span>/, 'Section title must clearly say Interactive Monthly Packages');
+  assert.match(pkgSectionMatch[0], /id="billingCycleToggle"/, 'Billing toggle must exist');
+  assert.match(pkgSectionMatch[0], /data-billing-btn="monthly"/, 'Monthly billing button must exist');
+  assert.match(pkgSectionMatch[0], /data-billing-btn="bimonthly"/, '2-month billing button must exist');
+  assert.match(pkgSectionMatch[0], /2-Month Billing[\s\S]*?20% Off/, '2-month toggle button must promote 20% off');
+  assert.equal((pkgSectionMatch[0].match(/class="pra-card-discount-badge"/g) || []).length, 4, 'Each of the 4 cards must display a 20% discount badge');
   assert.match(indexHtml, /INCLUDED WORK/);
   assert.doesNotMatch(indexHtml, /Quotation based/, 'Quotation based line must be removed');
   assert.doesNotMatch(jsSrc, /Quotation based/, 'Quotation based line must be removed from JS');
@@ -2713,7 +2718,7 @@ test('subtest 50: Interactive Service Price Calculator & 4 Production Categories
   assert.match(pkgSectionMatch[0], /font-sans font-normal text-\[15px\] text-\[#4B5563\]/, 'Packages text must match sitewide body typography rule');
   assert.match(pkgSectionMatch[0], /font-display text-lg sm:text-xl font-bold leading-snug/, 'Package card titles must match sitewide card heading size');
 
-  // 5. Verify mint-green card style, circular green checkmark CSS (!important override), floating bar CSS, and Plus Jakarta Sans font
+  // 5. Verify mint-green card style, circular green checkmark CSS (!important override), billing toggle, discount badge, floating bar CSS, and Plus Jakarta Sans font
   assert.match(cssSrc, /input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\)/);
   assert.match(cssSrc, /\.pra-calc-section\s*\{[\s\S]*?font-family:\s*var\(--font-primary\)/);
   assert.match(cssSrc, /\.pra-card-price\s*\{[\s\S]*?font-family:\s*var\(--font-primary\)/);
@@ -2722,14 +2727,18 @@ test('subtest 50: Interactive Service Price Calculator & 4 Production Categories
   assert.match(cssSrc, /\.pra-calc-checkbox:checked\s*\{[\s\S]*?background-color:\s*#15803D\s*!important/);
   assert.match(cssSrc, /\.pra-calc-cta-btn\s*\{\s*background-color:\s*#1DBF73/);
   assert.match(cssSrc, /\.pra-calc-floating-bar\s*\{/);
+  assert.match(cssSrc, /\.pra-billing-toggle\s*\{/);
+  assert.match(cssSrc, /\.pra-billing-btn\.is-active\s*\{/);
+  assert.match(cssSrc, /\.pra-card-discount-badge\.is-active\s*\{/);
   assert.doesNotMatch(cssSrc, /\.pra-calc-summary-panel/);
 
-  // 6. Verify JavaScript monthly range calculation engine (per-card industry minimum + per-service increments)
+  // 6. Verify JavaScript monthly & 2-month (20% discount) calculation engine
   const cardFnMatch = jsSrc.match(/function computeCardMonthlyRange\(baseMin, baseMax, items\)[\s\S]*?\n\}/);
   const totalFnMatch = jsSrc.match(/function computeMonthlyEstimateRange\(cardEntries\)[\s\S]*?\n\}/);
-  assert.ok(cardFnMatch && totalFnMatch, 'computeCardMonthlyRange & computeMonthlyEstimateRange must exist in agency-animations.js');
-  const { computeCardRange, computeTotalRange } = new Function(
-    `${cardFnMatch[0]}; ${totalFnMatch[0]}; return { computeCardRange: computeCardMonthlyRange, computeTotalRange: computeMonthlyEstimateRange };`
+  const billingFnMatch = jsSrc.match(/function applyBillingCycleToRange\(range, billingCycle\)[\s\S]*?\n\}/);
+  assert.ok(cardFnMatch && totalFnMatch && billingFnMatch, 'computeCardMonthlyRange, computeMonthlyEstimateRange & applyBillingCycleToRange must exist in agency-animations.js');
+  const { computeCardRange, computeTotalRange, applyBilling } = new Function(
+    `${cardFnMatch[0]}; ${totalFnMatch[0]}; ${billingFnMatch[0]}; return { computeCardRange: computeCardMonthlyRange, computeTotalRange: computeMonthlyEstimateRange, applyBilling: applyBillingCycleToRange };`
   )();
 
   assert.deepEqual(computeCardRange(290, 360, []), { min: 0, max: 0 });
@@ -2749,9 +2758,31 @@ test('subtest 50: Interactive Service Price Calculator & 4 Production Categories
     ]),
     { min: 550, max: 750 }
   );
+  // Billing cycle helper: monthly vs 2-month with 20% discount
+  assert.deepEqual(applyBilling({ min: 350, max: 450 }, 'monthly'), {
+    min: 350,
+    max: 450,
+    regularMin: 350,
+    regularMax: 450,
+    monthlyEqMin: 350,
+    monthlyEqMax: 450,
+    unit: '/ mo',
+    isDiscounted: false
+  });
+  assert.deepEqual(applyBilling({ min: 350, max: 450 }, 'bimonthly'), {
+    min: 560,
+    max: 720,
+    regularMin: 700,
+    regularMax: 900,
+    monthlyEqMin: 280,
+    monthlyEqMax: 360,
+    unit: '/ 2 mos',
+    isDiscounted: true
+  });
 
   assert.match(jsSrc, /function initServicePriceCalculator\(\)/);
   assert.match(jsSrc, /initServicePriceCalculator\(\);/);
+  assert.match(jsSrc, /syncBillingButtons/);
   assert.match(jsSrc, /updateCardSummaries/);
   assert.match(jsSrc, /updateSharedCTA/);
   assert.match(jsSrc, /syncFloatingVisibility/);
