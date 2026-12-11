@@ -46,6 +46,7 @@ export async function onRequest(context) {
     const fixedUrls = [
       { loc: SITE_ORIGIN + '/', lastmod: today, freq: 'weekly', priority: '1.0' },
       { loc: SITE_ORIGIN + '/blog', lastmod: today, freq: 'daily', priority: '0.8' },
+      { loc: SITE_ORIGIN + '/authority-catalog', lastmod: today, freq: 'monthly', priority: '0.7' },
       { loc: SITE_ORIGIN + '/privacy-policy', lastmod: today, freq: 'yearly', priority: '0.3' },
       { loc: SITE_ORIGIN + '/terms-of-service', lastmod: today, freq: 'yearly', priority: '0.3' }
     ];
