@@ -864,167 +864,579 @@
     </div>
   </section>
 
-<!-- ==================== B2B SERVICE PACKAGES ==================== -->
-  <section id="packages" class="py-12 sm:py-24 bg-[#ffffff] relative z-20 border-b border-[#d4e6dc] scroll-mt-20">
-    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+<!-- ==================== INTERACTIVE SERVICE PACKAGES & PRICING ==================== -->
+  <section id="packages" class="py-12 sm:py-24 pra-calc-section relative z-20 border-b border-[#DCE3EA] scroll-mt-20">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
 
-      <div class="max-w-2xl mx-auto text-center mb-10 sm:mb-16 reveal-on-scroll">
+      <!-- Section Header -->
+      <div class="max-w-3xl mx-auto text-center mb-10 sm:mb-16 reveal-on-scroll">
         <p class="font-display text-xs sm:text-[13px] font-bold tracking-[0.14em] text-[#004F0C] uppercase mb-3">
           Dedicated Production Services
         </p>
         <h2 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight leading-[1.15]">
-          <span class="text-[#111111]">B2B Production</span> <span class="text-[#15803D]">Packages</span>
+          <span class="text-[#111111]">Interactive Service</span> <span class="text-[#15803D]">Packages</span>
         </h2>
         <p class="mt-3.5 font-sans font-normal text-[15px] text-[#4B5563] leading-relaxed">
-          Structured production packages for packaging converters, trade printers, and design agencies. Discuss your scope directly on WhatsApp.
+          Select any combination of services below to see your live estimate and discuss your project directly on WhatsApp.
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 items-stretch reveal-on-scroll">
+      <!-- 4 Main Service Packages (4 Columns on Wide Desktop, 2x2 on Tablet, 1 Col Mobile) -->
+      <div id="serviceCalculatorGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 sm:gap-6 items-stretch reveal-on-scroll">
 
-        <!-- Package 1 — Packaging Prepress -->
-        <article class="group flex flex-col justify-between p-6 sm:p-8 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] hover:bg-[#004F0C] hover:border-[#004F0C] transition-colors duration-200">
+        <!-- Package 1: Packaging Prepress & Dielines -->
+        <article class="pra-calc-card p-5 sm:p-6 flex flex-col justify-between" data-package-name="Packaging Prepress &amp; Dielines">
           <div>
-            <div class="mb-4">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ffffff] border border-[#b9e6cc] text-xs font-semibold text-[#0b7a4b] group-hover:bg-[#0b7a4b] group-hover:border-[#1DBF73]/40 group-hover:text-white transition-colors duration-200">
-                <i class="fa-solid fa-box text-[11px] text-[#0B7A4B] group-hover:text-[#91FF7B] transition-colors duration-200" aria-hidden="true"></i> Package 1
+            <div class="mb-3.5">
+              <span class="pra-calc-tag inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold">
+                <i class="fa-solid fa-box text-[11px]" aria-hidden="true"></i> Package 1
               </span>
             </div>
-            <h3 class="font-display text-xl sm:text-2xl font-bold leading-snug mb-2 transition-colors duration-200">
-              <span class="text-[#111111] group-hover:text-white transition-colors duration-200">Packaging</span> <span class="text-[#15803D] group-hover:text-white transition-colors duration-200">Prepress</span>
+            <h3 class="font-display text-lg sm:text-xl font-bold leading-snug mb-3.5 md:min-h-[3.5rem]">
+              <span class="text-[#111111]">Packaging</span> <span class="text-[#15803D]">Prepress &amp; Dielines</span>
             </h3>
-            <p class="font-sans font-normal text-[15px] text-[#4B5563] group-hover:text-[#d1fae5] leading-relaxed mb-5 transition-colors duration-200">
-              Packaging converters, manufacturers, and commercial printers
-            </p>
-            <div class="pt-4 border-t border-[#cbead8] group-hover:border-white/20 transition-colors duration-200">
-              <p class="text-xs font-bold uppercase tracking-wider text-[#4B5563] group-hover:text-[#a7f3d0] mb-3 transition-colors duration-200">Included Work</p>
-              <ul class="space-y-3 font-sans font-normal text-[15px] text-[#4B5563] group-hover:text-white transition-colors duration-200">
-                <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
-                  <span>Packaging dieline correction</span>
-                </li>
-                <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
-                  <span>Artwork adaptation</span>
-                </li>
-                <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
-                  <span>Bleed, trim and safe-area setup</span>
-                </li>
-                <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
-                  <span>Print-ready AI/PDF files</span>
-                </li>
-              </ul>
+
+            <div class="pt-3.5 border-t border-[#D1FAE5]">
+              <p class="font-display text-xs font-bold uppercase tracking-[0.14em] text-[#004F0C] mb-2.5">INCLUDED WORK</p>
+              <div class="space-y-0.5">
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="pkg_dieline"
+                         data-category-title="Packaging Prepress &amp; Dielines"
+                         data-name="Packaging dieline setup or correction"
+                         data-price="35">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Packaging dieline setup or correction
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="pkg_adaptation"
+                         data-category-title="Packaging Prepress &amp; Dielines"
+                         data-name="Artwork adaptation to existing dieline"
+                         data-price="30">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Artwork adaptation to existing dieline
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="pkg_bleed_trim"
+                         data-category-title="Packaging Prepress &amp; Dielines"
+                         data-name="Bleed, trim &amp; safe-area setup"
+                         data-price="15">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Bleed, trim &amp; safe-area setup
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="pkg_trapping_checks"
+                         data-category-title="Packaging Prepress &amp; Dielines"
+                         data-name="Overprint, trapping &amp; print checks"
+                         data-price="20">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Overprint, trapping &amp; print checks
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="pkg_preflight_pdf"
+                         data-category-title="Packaging Prepress &amp; Dielines"
+                         data-name="Print-ready AI/PDF preflight setup"
+                         data-price="20">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Print-ready AI/PDF preflight setup
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="pkg_label_design"
+                         data-category-title="Packaging Prepress &amp; Dielines"
+                         data-name="Product label &amp; bottle wrap design"
+                         data-price="45"
+                         data-from="true">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Product label &amp; bottle wrap design
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="pkg_custom_box"
+                         data-category-title="Packaging Prepress &amp; Dielines"
+                         data-name="Custom packaging &amp; box design"
+                         data-price="65"
+                         data-from="true">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Custom packaging &amp; box design
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="pkg_pouch_mylar"
+                         data-category-title="Packaging Prepress &amp; Dielines"
+                         data-name="Pouch, sleeve &amp; mylar bag setup"
+                         data-price="35">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Pouch, sleeve &amp; mylar bag setup
+                  </span>
+                </label>
+              </div>
             </div>
           </div>
-          <div class="mt-8 pt-5 border-t border-[#cbead8] group-hover:border-white/20 space-y-4 transition-colors duration-200">
-            <div class="text-xs text-[#4B5563] group-hover:text-[#d1fae5] font-medium text-center transition-colors duration-200">
-              Quotation based &middot; Custom scope review
+
+          <div class="mt-4 pt-3.5 border-t border-[#D1FAE5] text-center">
+            <div class="pra-card-meta hidden items-center justify-center gap-2 text-xs font-semibold text-[#15803D] mb-1">
+              <span class="pra-card-count">0 selected</span>
+              <span class="text-[#A7F3D0]" aria-hidden="true">&bull;</span>
+              <button type="button" class="pra-card-clear text-[#4B5563] hover:text-[#111111] underline underline-offset-2 cursor-pointer">Clear</button>
             </div>
-            <a href="https://api.whatsapp.com/send?phone=923100666795&text=Hello%20PressReadyArt%2C%20I%20would%20like%20to%20discuss%20a%20Packaging%20Prepress%20project." target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-5 rounded-full font-sans font-semibold text-sm bg-[#1DBF73] text-white group-hover:bg-[#ffffff] group-hover:text-[#004F0C] hover:!bg-[#91FF7B] hover:!text-[#004F0C] inline-flex items-center justify-center gap-2 text-center transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#17b978]">
-              <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
-              <span>Discuss Packaging Project</span>
-            </a>
+            <div class="pra-card-price font-display text-[15px] font-semibold text-[#4B5563]" data-default-label="Select work above">
+              Select work above
+            </div>
+            <p class="font-sans font-medium text-xs sm:text-sm text-[#4B5563] mt-1">Estimate Price</p>
           </div>
         </article>
 
-        <!-- Package 2 — Manual Vector Art Creation -->
-        <article class="group flex flex-col justify-between p-6 sm:p-8 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] hover:bg-[#004F0C] hover:border-[#004F0C] transition-colors duration-200">
+        <!-- Package 2: Manual Vector Art Creation -->
+        <article class="pra-calc-card p-5 sm:p-6 flex flex-col justify-between" data-package-name="Manual Vector Art Creation">
           <div>
-            <div class="mb-4">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ffffff] border border-[#b9e6cc] text-xs font-semibold text-[#0b7a4b] group-hover:bg-[#0b7a4b] group-hover:border-[#1DBF73]/40 group-hover:text-white transition-colors duration-200">
-                <i class="fa-solid fa-bezier-curve text-[11px] text-[#0B7A4B] group-hover:text-[#91FF7B] transition-colors duration-200" aria-hidden="true"></i> Package 2
+            <div class="mb-3.5">
+              <span class="pra-calc-tag inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold">
+                <i class="fa-solid fa-bezier-curve text-[11px]" aria-hidden="true"></i> Package 2
               </span>
             </div>
-            <h3 class="font-display text-xl sm:text-2xl font-bold leading-snug mb-2 transition-colors duration-200">
-              <span class="text-[#111111] group-hover:text-white transition-colors duration-200">Manual Vector Art</span> <span class="text-[#15803D] group-hover:text-white transition-colors duration-200">Creation</span>
+            <h3 class="font-display text-lg sm:text-xl font-bold leading-snug mb-3.5 md:min-h-[3.5rem]">
+              <span class="text-[#111111]">Manual Vector Art</span> <span class="text-[#15803D]">Creation</span>
             </h3>
-            <p class="font-sans font-normal text-[15px] text-[#4B5563] group-hover:text-[#d1fae5] leading-relaxed mb-5 transition-colors duration-200">
-              Design agencies, apparel brands, and printing businesses
-            </p>
-            <div class="pt-4 border-t border-[#cbead8] group-hover:border-white/20 transition-colors duration-200">
-              <p class="text-xs font-bold uppercase tracking-wider text-[#4B5563] group-hover:text-[#a7f3d0] mb-3 transition-colors duration-200">Included Work</p>
-              <ul class="space-y-3 font-sans font-normal text-[15px] text-[#4B5563] group-hover:text-white transition-colors duration-200">
-                <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
-                  <span>Custom manual vector artwork</span>
-                </li>
-                <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
-                  <span>Manual logo and graphic redraw</span>
-                </li>
-                <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
-                  <span>Raster artwork to clean vector</span>
-                </li>
-                <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
-                  <span>Editable AI, EPS, SVG and PDF files</span>
-                </li>
-              </ul>
+
+            <div class="pt-3.5 border-t border-[#D1FAE5]">
+              <p class="font-display text-xs font-bold uppercase tracking-[0.14em] text-[#004F0C] mb-2.5">INCLUDED WORK</p>
+              <div class="space-y-0.5">
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="vec_simple"
+                         data-category-title="Manual Vector Art Creation"
+                         data-name="Logo vectorizing &amp; low-res tracing"
+                         data-price="25">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Logo vectorizing &amp; low-res tracing
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="vec_standard"
+                         data-category-title="Manual Vector Art Creation"
+                         data-name="Logo vectorized (multi-colour redraw)"
+                         data-price="45">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Logo vectorized (multi-colour redraw)
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="vec_complex"
+                         data-category-title="Manual Vector Art Creation"
+                         data-name="Complex emblem &amp; badge redraw"
+                         data-price="85">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Complex emblem &amp; badge redraw
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="vec_mascot"
+                         data-category-title="Manual Vector Art Creation"
+                         data-name="Mascot &amp; illustration vector redraw"
+                         data-price="120"
+                         data-from="true">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Mascot &amp; illustration vector redraw
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="vec_typography"
+                         data-category-title="Manual Vector Art Creation"
+                         data-name="Typography &amp; path cleanup (AI, SVG)"
+                         data-price="15">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Typography &amp; path cleanup (AI, SVG)
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="vec_custom_tshirt"
+                         data-category-title="Manual Vector Art Creation"
+                         data-name="Custom t-shirt &amp; hoodie design"
+                         data-price="45"
+                         data-from="true">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Custom t-shirt &amp; hoodie design
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="vec_pod_merch"
+                         data-category-title="Manual Vector Art Creation"
+                         data-name="Custom POD art (mugs, totes, posters)"
+                         data-price="35"
+                         data-from="true">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Custom POD art (mugs, totes, posters)
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="vec_sketch_to_vector"
+                         data-category-title="Manual Vector Art Creation"
+                         data-name="AI-generated art or sketch to vector"
+                         data-price="35">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    AI-generated art or sketch to vector
+                  </span>
+                </label>
+              </div>
             </div>
           </div>
-          <div class="mt-8 pt-5 border-t border-[#cbead8] group-hover:border-white/20 space-y-4 transition-colors duration-200">
-            <div class="text-xs text-[#4B5563] group-hover:text-[#d1fae5] font-medium text-center transition-colors duration-200">
-              Quotation based &middot; Custom scope review
+
+          <div class="mt-4 pt-3.5 border-t border-[#D1FAE5] text-center">
+            <div class="pra-card-meta hidden items-center justify-center gap-2 text-xs font-semibold text-[#15803D] mb-1">
+              <span class="pra-card-count">0 selected</span>
+              <span class="text-[#A7F3D0]" aria-hidden="true">&bull;</span>
+              <button type="button" class="pra-card-clear text-[#4B5563] hover:text-[#111111] underline underline-offset-2 cursor-pointer">Clear</button>
             </div>
-            <a href="https://api.whatsapp.com/send?phone=923100666795&text=Hello%20PressReadyArt%2C%20I%20would%20like%20to%20discuss%20a%20Manual%20Vector%20Art%20Creation%20project." target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-5 rounded-full font-sans font-semibold text-sm bg-[#1DBF73] text-white group-hover:bg-[#ffffff] group-hover:text-[#004F0C] hover:!bg-[#91FF7B] hover:!text-[#004F0C] inline-flex items-center justify-center gap-2 text-center transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#17b978]">
-              <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
-              <span>Discuss Vector Project</span>
-            </a>
+            <div class="pra-card-price font-display text-[15px] font-semibold text-[#4B5563]" data-default-label="Select work above">
+              Select work above
+            </div>
+            <p class="font-sans font-medium text-xs sm:text-sm text-[#4B5563] mt-1">Estimate Price</p>
           </div>
         </article>
 
-        <!-- Package 3 — Color Separation & Print Preparation -->
-        <article class="group flex flex-col justify-between p-6 sm:p-8 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] hover:bg-[#004F0C] hover:border-[#004F0C] transition-colors duration-200">
+        <!-- Package 3: Color Separation & Print Preparation -->
+        <article class="pra-calc-card p-5 sm:p-6 flex flex-col justify-between" data-package-name="Color Separation &amp; Print Preparation">
           <div>
-            <div class="mb-4">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ffffff] border border-[#b9e6cc] text-xs font-semibold text-[#0b7a4b] group-hover:bg-[#0b7a4b] group-hover:border-[#1DBF73]/40 group-hover:text-white transition-colors duration-200">
-                <i class="fa-solid fa-palette text-[11px] text-[#0B7A4B] group-hover:text-[#91FF7B] transition-colors duration-200" aria-hidden="true"></i> Package 3
+            <div class="mb-3.5">
+              <span class="pra-calc-tag inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold">
+                <i class="fa-solid fa-palette text-[11px]" aria-hidden="true"></i> Package 3
               </span>
             </div>
-            <h3 class="font-display text-xl sm:text-2xl font-bold leading-snug mb-2 transition-colors duration-200">
-              <span class="text-[#111111] group-hover:text-white transition-colors duration-200">Color Separation</span> <span class="text-[#15803D] group-hover:text-white transition-colors duration-200">&amp; Print Preparation</span>
+            <h3 class="font-display text-lg sm:text-xl font-bold leading-snug mb-3.5 md:min-h-[3.5rem]">
+              <span class="text-[#111111]">Color Separation</span> <span class="text-[#15803D]">&amp; Print Preparation</span>
             </h3>
-            <p class="font-sans font-normal text-[15px] text-[#4B5563] group-hover:text-[#d1fae5] leading-relaxed mb-5 transition-colors duration-200">
-              Screen printing, DTF businesses and apparel production companies
-            </p>
-            <div class="pt-4 border-t border-[#cbead8] group-hover:border-white/20 transition-colors duration-200">
-              <p class="text-xs font-bold uppercase tracking-wider text-[#4B5563] group-hover:text-[#a7f3d0] mb-3 transition-colors duration-200">Included Work</p>
-              <ul class="space-y-3 font-sans font-normal text-[15px] text-[#4B5563] group-hover:text-white transition-colors duration-200">
-                <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
-                  <span>CMYK and Pantone spot-color separation</span>
-                </li>
-                <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
-                  <span>Screen-print artwork preparation</span>
-                </li>
-                <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
-                  <span>DTF artwork and gang-sheet layout</span>
-                </li>
-                <li class="flex items-start gap-2.5">
-                  <i class="fa-solid fa-check text-[#0B7A4B] group-hover:text-[#91FF7B] text-sm mt-1 shrink-0 transition-colors duration-200" aria-hidden="true"></i>
-                  <span>Production-ready files</span>
-                </li>
-              </ul>
+
+            <div class="pt-3.5 border-t border-[#D1FAE5]">
+              <p class="font-display text-xs font-bold uppercase tracking-[0.14em] text-[#004F0C] mb-2.5">INCLUDED WORK</p>
+              <div class="space-y-0.5">
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="sep_spot_1_2"
+                         data-category-title="Color Separation &amp; Print Preparation"
+                         data-name="Spot-color separation (1–2 inks)"
+                         data-price="15">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Spot-color separation (1–2 inks)
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="sep_spot_3_4"
+                         data-category-title="Color Separation &amp; Print Preparation"
+                         data-name="Spot-color separation (3–4 inks)"
+                         data-price="25">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Spot-color separation (3–4 inks)
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="sep_spot_5_plus"
+                         data-category-title="Color Separation &amp; Print Preparation"
+                         data-name="Spot-color separation (5+ inks)"
+                         data-price="35">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Spot-color separation (5+ inks)
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="sep_cmyk"
+                         data-category-title="Color Separation &amp; Print Preparation"
+                         data-name="CMYK color separation"
+                         data-price="25">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    CMYK color separation
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="sep_pantone"
+                         data-category-title="Color Separation &amp; Print Preparation"
+                         data-name="Pantone spot-color matching"
+                         data-price="20">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Pantone spot-color matching
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="sep_simulated"
+                         data-category-title="Color Separation &amp; Print Preparation"
+                         data-name="Simulated-process or index separation"
+                         data-price="55"
+                         data-from="true">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Simulated-process or index separation
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="sep_underbase"
+                         data-category-title="Color Separation &amp; Print Preparation"
+                         data-name="White underbase &amp; trapping setup"
+                         data-price="15">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    White underbase &amp; trapping setup
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="sep_halftone_film"
+                         data-category-title="Color Separation &amp; Print Preparation"
+                         data-name="Halftone LPI &amp; film-positive setup"
+                         data-price="20">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Halftone LPI &amp; film-positive setup
+                  </span>
+                </label>
+              </div>
             </div>
           </div>
-          <div class="mt-8 pt-5 border-t border-[#cbead8] group-hover:border-white/20 space-y-4 transition-colors duration-200">
-            <div class="text-xs text-[#4B5563] group-hover:text-[#d1fae5] font-medium text-center transition-colors duration-200">
-              Quotation based &middot; Custom scope review
+
+          <div class="mt-4 pt-3.5 border-t border-[#D1FAE5] text-center">
+            <div class="pra-card-meta hidden items-center justify-center gap-2 text-xs font-semibold text-[#15803D] mb-1">
+              <span class="pra-card-count">0 selected</span>
+              <span class="text-[#A7F3D0]" aria-hidden="true">&bull;</span>
+              <button type="button" class="pra-card-clear text-[#4B5563] hover:text-[#111111] underline underline-offset-2 cursor-pointer">Clear</button>
             </div>
-            <a href="https://api.whatsapp.com/send?phone=923100666795&text=Hello%20PressReadyArt%2C%20I%20would%20like%20to%20discuss%20a%20Color%20Separation%20%26%20Print%20Preparation%20project." target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-5 rounded-full font-sans font-semibold text-sm bg-[#1DBF73] text-white group-hover:bg-[#ffffff] group-hover:text-[#004F0C] hover:!bg-[#91FF7B] hover:!text-[#004F0C] inline-flex items-center justify-center gap-2 text-center transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#17b978]">
-              <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
-              <span>Discuss Production Project</span>
-            </a>
+            <div class="pra-card-price font-display text-[15px] font-semibold text-[#4B5563]" data-default-label="Select work above">
+              Select work above
+            </div>
+            <p class="font-sans font-medium text-xs sm:text-sm text-[#4B5563] mt-1">Estimate Price</p>
+          </div>
+        </article>
+
+        <!-- Package 4: Apparel & Merchandise Artwork Preparation -->
+        <article class="pra-calc-card p-5 sm:p-6 flex flex-col justify-between" data-package-name="Apparel &amp; Merchandise Artwork Preparation">
+          <div>
+            <div class="mb-3.5">
+              <span class="pra-calc-tag inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold">
+                <i class="fa-solid fa-shirt text-[11px]" aria-hidden="true"></i> Package 4
+              </span>
+            </div>
+            <h3 class="font-display text-lg sm:text-xl font-bold leading-snug mb-3.5 md:min-h-[3.5rem]">
+              <span class="text-[#111111]">Apparel &amp; Merchandise</span> <span class="text-[#15803D]">Artwork Preparation</span>
+            </h3>
+
+            <div class="pt-3.5 border-t border-[#D1FAE5]">
+              <p class="font-display text-xs font-bold uppercase tracking-[0.14em] text-[#004F0C] mb-2.5">INCLUDED WORK</p>
+              <div class="space-y-0.5">
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="app_dtf_transparent"
+                         data-category-title="Apparel &amp; Merchandise Artwork Preparation"
+                         data-name="DTF/DTG transparent artwork prep"
+                         data-price="15">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    DTF/DTG transparent artwork prep
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="app_halo_cleanup"
+                         data-category-title="Apparel &amp; Merchandise Artwork Preparation"
+                         data-name="Pixel &amp; white-halo edge cleanup"
+                         data-price="15">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Pixel &amp; white-halo edge cleanup
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="app_sizing_placement"
+                         data-category-title="Apparel &amp; Merchandise Artwork Preparation"
+                         data-name="Garment sizing &amp; placement setup"
+                         data-price="15">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Garment sizing &amp; placement setup
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="app_gang_sheet"
+                         data-category-title="Apparel &amp; Merchandise Artwork Preparation"
+                         data-name="DTF gang-sheet layout setup"
+                         data-price="20">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    DTF gang-sheet layout setup
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="app_screen_cleanup"
+                         data-category-title="Apparel &amp; Merchandise Artwork Preparation"
+                         data-name="Screen-print apparel art cleanup"
+                         data-price="25">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Screen-print apparel art cleanup
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="app_prod_png_pdf"
+                         data-category-title="Apparel &amp; Merchandise Artwork Preparation"
+                         data-name="Print-ready PNG/PDF file setup"
+                         data-price="15">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Print-ready PNG/PDF file setup
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="app_sublimation_aop"
+                         data-category-title="Apparel &amp; Merchandise Artwork Preparation"
+                         data-name="Sublimation &amp; AOP template setup"
+                         data-price="30">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Sublimation &amp; AOP template setup
+                  </span>
+                </label>
+
+                <label class="pra-calc-row px-2 py-1.5 flex items-start gap-2.5 cursor-pointer min-h-[36px]">
+                  <input type="checkbox"
+                         class="pra-calc-checkbox mt-0.5 shrink-0"
+                         data-service-id="app_seamless_pattern"
+                         data-category-title="Apparel &amp; Merchandise Artwork Preparation"
+                         data-name="Seamless repeat textile pattern"
+                         data-price="35"
+                         data-from="true">
+                  <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
+                    Seamless repeat textile pattern
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3.5 border-t border-[#D1FAE5] text-center">
+            <div class="pra-card-meta hidden items-center justify-center gap-2 text-xs font-semibold text-[#15803D] mb-1">
+              <span class="pra-card-count">0 selected</span>
+              <span class="text-[#A7F3D0]" aria-hidden="true">&bull;</span>
+              <button type="button" class="pra-card-clear text-[#4B5563] hover:text-[#111111] underline underline-offset-2 cursor-pointer">Clear</button>
+            </div>
+            <div class="pra-card-price font-display text-[15px] font-semibold text-[#4B5563]" data-default-label="Select work above">
+              Select work above
+            </div>
+            <p class="font-sans font-medium text-xs sm:text-sm text-[#4B5563] mt-1">Estimate Price</p>
           </div>
         </article>
 
       </div>
 
+      <!-- Single Shared CTA at the end of all cards -->
+      <div class="mt-8 sm:mt-10 text-center reveal-on-scroll">
+        <p id="calcSharedScopeNote" class="hidden font-sans font-normal text-[15px] text-[#4B5563] leading-relaxed mb-4"></p>
+        <a id="calcSharedWhatsAppBtn"
+           href="https://api.whatsapp.com/send?phone=923100666795&text=Hello%20PressReadyArt%2C%20I%20would%20like%20to%20discuss%20a%20production%20project."
+           target="_blank"
+           rel="noopener noreferrer"
+           class="pra-calc-cta-btn w-full sm:w-auto px-9 py-4 rounded-full font-sans font-semibold text-sm inline-flex items-center justify-center gap-2.5 text-center shadow-md">
+          <i class="fa-brands fa-whatsapp text-lg" aria-hidden="true"></i>
+          <span>Discuss Selected Project on WhatsApp</span>
+        </a>
+      </div>
+
+    </div>
+
+    <!-- Contextual Sticky Action Bar (Visible only while browsing #packages with >=1 selection and bottom CTA off-screen) -->
+    <div id="calcFloatingBar" class="pra-calc-floating-bar hidden fixed bottom-4 inset-x-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-40 rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5" role="region" aria-label="Selected services estimate">
+      <div class="flex flex-wrap items-center justify-between gap-3 sm:gap-5">
+        <div class="flex items-center gap-3 min-w-0">
+          <div>
+            <p id="calcFloatingSummary" class="font-display text-sm sm:text-[15px] font-bold text-[#111111] leading-tight tabular-nums"></p>
+            <p class="font-sans text-xs text-[#4B5563]">Estimate Price</p>
+          </div>
+          <button id="calcFloatingClearBtn" type="button" class="text-xs font-semibold text-[#4B5563] hover:text-[#111111] underline underline-offset-2 cursor-pointer shrink-0">
+            Clear all
+          </button>
+        </div>
+        <a id="calcFloatingWhatsAppBtn"
+           href="https://api.whatsapp.com/send?phone=923100666795&text=Hello%20PressReadyArt%2C%20I%20would%20like%20to%20discuss%20a%20production%20project."
+           target="_blank"
+           rel="noopener noreferrer"
+           class="pra-calc-cta-btn px-5 py-2.5 rounded-full font-sans font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 shrink-0">
+          <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
+          <span>Discuss on WhatsApp</span>
+        </a>
+      </div>
     </div>
   </section>
 

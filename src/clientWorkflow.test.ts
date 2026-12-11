@@ -2603,6 +2603,130 @@ test('hero Before & After comparison slider uses Before 1.png / After 1.png, 30%
   }
 });
 
+test('subtest 50: Interactive Service Price Calculator & 4 Production Categories', () => {
+  const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
+  const cssSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-styles.css'), 'utf8');
+  const jsSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-animations.js'), 'utf8');
+
+  // 1. Verify 4 Service Packages matching mint card layout
+  assert.match(indexHtml, /Package 1[\s\S]*?Packaging<\/span>\s*<span[^>]*>Prepress &amp; Dielines/);
+  assert.match(indexHtml, /Package 2[\s\S]*?Manual Vector Art<\/span>\s*<span[^>]*>Creation/);
+  assert.match(indexHtml, /Package 3[\s\S]*?Color Separation<\/span>\s*<span[^>]*>&amp; Print Preparation/);
+  assert.match(indexHtml, /Package 4[\s\S]*?Apparel &amp; Merchandise<\/span>\s*<span[^>]*>Artwork Preparation/);
+
+  // 2. Verify all 32 sub-services (8 per package) with correct pricing and IDs
+  const requiredSubservices = [
+    // Package 1: Packaging Prepress & Dielines (8)
+    { id: 'pkg_dieline', price: '35', name: 'Packaging dieline setup or correction' },
+    { id: 'pkg_adaptation', price: '30', name: 'Artwork adaptation to existing dieline' },
+    { id: 'pkg_bleed_trim', price: '15', name: 'Bleed, trim and safe-area setup' },
+    { id: 'pkg_trapping_checks', price: '20', name: 'Overprint, trapping and production checks' },
+    { id: 'pkg_preflight_pdf', price: '20', name: 'Print-ready AI/PDF preparation and preflight' },
+    { id: 'pkg_label_design', price: '45', name: 'Product label, bottle & jar wrap design' },
+    { id: 'pkg_custom_box', price: '65', name: 'Custom packaging & box artwork design' },
+    { id: 'pkg_pouch_mylar', price: '35', name: 'Pouch, sleeve & mylar bag print setup' },
+
+    // Package 2: Manual Vector Art Creation (8)
+    { id: 'vec_simple', price: '25', name: 'Logo vectorizing & low-res image to vector tracing' },
+    { id: 'vec_standard', price: '45', name: 'Multi-colour logo vectorized & raster-to-vector redraw' },
+    { id: 'vec_complex', price: '85', name: 'Complex artwork, emblem or badge vector redraw' },
+    { id: 'vec_mascot', price: '120', name: 'Detailed mascot or illustration vector redraw' },
+    { id: 'vec_typography', price: '15', name: 'Typography & vector path cleanup (AI, EPS, SVG)' },
+    { id: 'vec_custom_tshirt', price: '45', name: 'Custom t-shirt & hoodie artwork design' },
+    { id: 'vec_pod_merch', price: '35', name: 'Custom POD artwork (mugs, totes, stickers & posters)' },
+    { id: 'vec_sketch_to_vector', price: '35', name: 'AI-generated art or sketch to clean manual vector' },
+
+    // Package 3: Color Separation & Print Preparation (8)
+    { id: 'sep_spot_1_2', price: '15', name: 'Spot-color separation (1–2 inks)' },
+    { id: 'sep_spot_3_4', price: '25', name: 'Spot-color separation (3–4 inks)' },
+    { id: 'sep_spot_5_plus', price: '35', name: 'Spot-color separation (5+ inks)' },
+    { id: 'sep_cmyk', price: '25', name: 'CMYK color separation' },
+    { id: 'sep_pantone', price: '20', name: 'Pantone spot-color matching' },
+    { id: 'sep_simulated', price: '55', name: 'Simulated-process or index separation' },
+    { id: 'sep_underbase', price: '15', name: 'White underbase, highlight white and trapping setup' },
+    { id: 'sep_halftone_film', price: '20', name: 'Halftone LPI mesh & film-positive output setup' },
+
+    // Package 4: Apparel & Merchandise Artwork Preparation (8)
+    { id: 'app_dtf_transparent', price: '15', name: 'DTF/DTG transparent artwork preparation' },
+    { id: 'app_halo_cleanup', price: '15', name: 'Semi-transparent pixel and white-halo cleanup' },
+    { id: 'app_sizing_placement', price: '15', name: 'Garment artwork sizing and placement' },
+    { id: 'app_gang_sheet', price: '20', name: 'DTF gang-sheet layout preparation' },
+    { id: 'app_screen_cleanup', price: '25', name: 'Apparel screen-print artwork cleanup' },
+    { id: 'app_prod_png_pdf', price: '15', name: 'Production-ready PNG/PDF file preparation' },
+    { id: 'app_sublimation_aop', price: '30', name: 'Sublimation & all-over-print (AOP) template setup' },
+    { id: 'app_seamless_pattern', price: '35', name: 'Seamless repeat textile & fabric pattern setup' }
+  ];
+
+  for (const item of requiredSubservices) {
+    const rx = new RegExp(`data-service-id="${item.id}"[\\s\\S]*?data-price="${item.price}"`);
+    assert.match(indexHtml, rx, `Sub-service ${item.id} must exist with price ${item.price}`);
+  }
+
+  // Verify each of the 4 cards has exactly 8 services
+  const cardMatches = indexHtml.match(/<article class="pra-calc-card[\s\S]*?<\/article>/g) || [];
+  assert.equal(cardMatches.length, 4, 'Must have exactly 4 service package cards');
+  for (let idx = 0; idx < cardMatches.length; idx++) {
+    const count = (cardMatches[idx].match(/class="pra-calc-checkbox/g) || []).length;
+    assert.equal(count, 8, `Package ${idx + 1} must have exactly 8 services`);
+  }
+
+  // 3. Verify unrestricted checkmarks (no exclusive group limits, no quantity inputs) and 'From' flags
+  assert.doesNotMatch(indexHtml, /data-exclusive-group/, 'Checkboxes must not have mutually exclusive limits');
+  assert.doesNotMatch(indexHtml, /pra-calc-stepper-input/, 'Must not include item quantity inputs');
+  assert.match(indexHtml, /data-service-id="vec_mascot"[^>]*data-from="true"/, 'Mascot redraw must have data-from="true"');
+  assert.match(indexHtml, /data-service-id="sep_simulated"[^>]*data-from="true"/, 'Simulated process must have data-from="true"');
+
+  // 4. Verify Single Shared CTA, Per-Card Estimate Price, Count/Clear, Equal Heading Alignment, Floating Bar, and Sitewide Typography
+  const pkgSectionMatch = indexHtml.match(/<section id="packages"[\s\S]*?<\/section>/);
+  assert.ok(pkgSectionMatch, '#packages section must exist');
+  assert.match(indexHtml, /INCLUDED WORK/);
+  assert.doesNotMatch(indexHtml, /Quotation based/, 'Quotation based line must be removed');
+  assert.doesNotMatch(jsSrc, /Quotation based/, 'Quotation based line must be removed from JS');
+  assert.equal((indexHtml.match(/Estimate Price<\/p>/g) || []).length, 5, 'Each of the 4 cards plus floating bar must display Estimate Price');
+  assert.equal((pkgSectionMatch[0].match(/md:min-h-\[3\.5rem\]/g) || []).length, 4, 'All 4 card titles must share equal min-height alignment');
+  assert.equal((pkgSectionMatch[0].match(/class="pra-card-clear/g) || []).length, 4, 'Each card must include a Clear button');
+  assert.match(pkgSectionMatch[0], /id="calcFloatingBar"/);
+  assert.match(pkgSectionMatch[0], /id="calcFloatingWhatsAppBtn"[^>]*href="https:\/\/api\.whatsapp\.com\/send\?phone=923100666795/);
+  assert.doesNotMatch(pkgSectionMatch[0], /Packaging converters, manufacturers/, 'Card descriptions must be removed');
+  assert.doesNotMatch(pkgSectionMatch[0], /companies with low-resolution artwork/, 'Card descriptions must be removed');
+  assert.doesNotMatch(pkgSectionMatch[0], /Screen-printing businesses, DTF printers/, 'Card descriptions must be removed');
+  assert.doesNotMatch(pkgSectionMatch[0], /POD sellers, apparel brands/, 'Card descriptions must be removed');
+  assert.match(indexHtml, /id="calcSharedScopeNote"/);
+  assert.match(indexHtml, /id="calcSharedWhatsAppBtn"[^>]*href="https:\/\/api\.whatsapp\.com\/send\?phone=923100666795/);
+  assert.match(indexHtml, /Discuss Selected Project on WhatsApp/);
+  assert.doesNotMatch(indexHtml, /pra-card-wa-btn/, 'Must have one shared CTA below all cards instead of 4 per-card CTAs');
+  assert.doesNotMatch(indexHtml, /id="priceEstimateSummary"/, 'Dark summary box must be removed');
+  assert.doesNotMatch(indexHtml, /id="calcRequestQuoteBtn"/, 'Must not attach quote button to project brief');
+  assert.doesNotMatch(pkgSectionMatch[0], /font-mono/, 'Packages section must use Plus Jakarta Sans, not monospace');
+  assert.match(pkgSectionMatch[0], /font-sans font-normal text-\[15px\] text-\[#4B5563\]/, 'Packages text must match sitewide body typography rule');
+  assert.match(pkgSectionMatch[0], /font-display text-lg sm:text-xl font-bold leading-snug/, 'Package card titles must match sitewide card heading size');
+
+  // 5. Verify mint-green card style, circular green checkmark CSS (!important override), floating bar CSS, and Plus Jakarta Sans font
+  assert.match(cssSrc, /input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\)/);
+  assert.match(cssSrc, /\.pra-calc-section\s*\{[\s\S]*?font-family:\s*var\(--font-primary\)/);
+  assert.match(cssSrc, /\.pra-card-price\s*\{[\s\S]*?font-family:\s*var\(--font-primary\)/);
+  assert.match(cssSrc, /\.pra-calc-card\s*\{\s*background-color:\s*#F3FBF7/);
+  assert.match(cssSrc, /\.pra-calc-checkbox\s*\{[\s\S]*?border-radius:\s*9999px/);
+  assert.match(cssSrc, /\.pra-calc-checkbox:checked\s*\{[\s\S]*?background-color:\s*#15803D\s*!important/);
+  assert.match(cssSrc, /\.pra-calc-cta-btn\s*\{\s*background-color:\s*#1DBF73/);
+  assert.match(cssSrc, /\.pra-calc-floating-bar\s*\{/);
+  assert.doesNotMatch(cssSrc, /\.pra-calc-summary-panel/);
+
+  // 6. Verify JavaScript calculator engine (single shared WhatsApp CTA, floating bar sync, From prefix without '*', no check limits or brief prefill)
+  assert.match(jsSrc, /function initServicePriceCalculator\(\)/);
+  assert.match(jsSrc, /initServicePriceCalculator\(\);/);
+  assert.match(jsSrc, /updateCardSummaries/);
+  assert.match(jsSrc, /updateSharedCTA/);
+  assert.match(jsSrc, /syncFloatingVisibility/);
+  assert.match(jsSrc, /923100666795/);
+  assert.doesNotMatch(jsSrc, /USD\$\{cardHasFrom \? '\*' : ''\}/, 'Must use plain-English From prefix instead of asterisk');
+  assert.doesNotMatch(jsSrc, /calcGrandTotal/);
+  assert.doesNotMatch(jsSrc, /exclusiveGroup/);
+  assert.doesNotMatch(jsSrc, /calcRequestQuoteBtn/);
+  assert.doesNotMatch(jsSrc, /projectBriefForm/);
+});
+
+
 
 
 

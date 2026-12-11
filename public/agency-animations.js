@@ -47,6 +47,7 @@ function runStudioMotionBootstrap() {
   initLegalRevealObserver();
   initLegalQuickModal();
   initTrustpilotWidget();
+  initServicePriceCalculator();
   // initGlobalLegalHider();
 }
 
@@ -1578,6 +1579,198 @@ function initBeforeAfterSlider() {
     if (!reducedMotion.matches) frameId = window.requestAnimationFrame(animate);
     render();
   });
+}
+
+/* ==========================================================================
+   INTERACTIVE SERVICE PRICE CALCULATOR
+   ========================================================================== */
+function initServicePriceCalculator() {
+  const container = document.getElementById('packages');
+  if (!container) return;
+
+  const checkboxes = container.querySelectorAll('.pra-calc-checkbox');
+  const cards = container.querySelectorAll('.pra-calc-card');
+  const sharedScopeNote = document.getElementById('calcSharedScopeNote');
+  const sharedWaBtn = document.getElementById('calcSharedWhatsAppBtn');
+  const floatingBar = document.getElementById('calcFloatingBar');
+  const floatingSummary = document.getElementById('calcFloatingSummary');
+  const floatingWaBtn = document.getElementById('calcFloatingWhatsAppBtn');
+  const floatingClearBtn = document.getElementById('calcFloatingClearBtn');
+
+  let isSectionVisible = false;
+  let isBottomCtaVisible = false;
+  let lastSelectedCount = 0;
+
+  function syncFloatingVisibility() {
+    if (!floatingBar) return;
+    const shouldShow = lastSelectedCount > 0 && isSectionVisible && !isBottomCtaVisible;
+    floatingBar.classList.toggle('hidden', !shouldShow);
+  }
+
+  function updateCardSummaries() {
+    cards.forEach((card) => {
+      const priceEl = card.querySelector('.pra-card-price');
+      const metaEl = card.querySelector('.pra-card-meta');
+      const countEl = card.querySelector('.pra-card-count');
+      const checkedBoxes = card.querySelectorAll('.pra-calc-checkbox:checked');
+
+      let cardTotal = 0;
+      let cardHasFrom = false;
+      checkedBoxes.forEach((cb) => {
+        const price = parseFloat(cb.dataset.price || '0');
+        if (cb.dataset.from === 'true') cardHasFrom = true;
+        cardTotal += price;
+      });
+
+      if (metaEl && countEl) {
+        if (checkedBoxes.length === 0) {
+          metaEl.classList.add('hidden');
+          metaEl.classList.remove('flex');
+        } else {
+          countEl.textContent = `${checkedBoxes.length} selected`;
+          metaEl.classList.remove('hidden');
+          metaEl.classList.add('flex');
+        }
+      }
+
+      if (priceEl) {
+        if (checkedBoxes.length === 0) {
+          priceEl.className = 'pra-card-price font-display text-[15px] font-semibold text-[#4B5563]';
+          priceEl.textContent = priceEl.dataset.defaultLabel || 'Select work above';
+        } else {
+          priceEl.className = 'pra-card-price font-display text-2xl sm:text-[28px] font-bold text-[#111111] tracking-tight tabular-nums';
+          const fromBadge = cardHasFrom ? '<span class="font-sans text-xs font-bold uppercase tracking-wider text-[#15803D] mr-1 align-middle">From</span>' : '';
+          priceEl.innerHTML = `${fromBadge}$${cardTotal.toFixed(2)} <span class="font-sans text-xs font-bold text-[#4B5563] align-middle">USD</span>`;
+        }
+      }
+    });
+  }
+
+  function updateSharedCTA(selectedItems, total, hasFrom) {
+    lastSelectedCount = selectedItems.length;
+    const formattedTotal = `${hasFrom ? 'From ' : ''}$${total.toFixed(2)} USD`;
+
+    if (sharedScopeNote) {
+      if (selectedItems.length === 0) {
+        sharedScopeNote.textContent = '';
+        sharedScopeNote.className = 'hidden font-sans font-normal text-[15px] text-[#4B5563] leading-relaxed mb-4';
+      } else {
+        const countLabel = selectedItems.length === 1 ? '1 service selected' : `${selectedItems.length} services selected`;
+        sharedScopeNote.innerHTML = `<span class="text-[#111111] font-bold">${countLabel}</span> &middot; Combined Estimate: <span class="text-[#15803D] font-bold">${formattedTotal}</span> &middot; Final quotation may vary depending on project scope.`;
+        sharedScopeNote.className = 'font-sans font-normal text-[15px] text-[#4B5563] leading-relaxed mb-4';
+      }
+    }
+
+    if (floatingSummary) {
+      if (selectedItems.length > 0) {
+        const countLabel = selectedItems.length === 1 ? '1 selected' : `${selectedItems.length} selected`;
+        floatingSummary.innerHTML = `${countLabel} &middot; <span class="text-[#15803D]">${formattedTotal}</span>`;
+      } else {
+        floatingSummary.textContent = '';
+      }
+    }
+
+    let waUrl = 'https://api.whatsapp.com/send?phone=923100666795&text=Hello%20PressReadyArt%2C%20I%20would%20like%20to%20discuss%20a%20production%20project.';
+    if (selectedItems.length > 0) {
+      const grouped = new Map();
+      selectedItems.forEach((item) => {
+        if (!grouped.has(item.category)) {
+          grouped.set(item.category, []);
+        }
+        grouped.get(item.category).push(item);
+      });
+
+      const packageBlocks = Array.from(grouped.entries())
+        .map(([category, items]) => {
+          const subLines = items
+            .map((i) => `  • ${i.name} — ${i.isFrom ? 'From ' : ''}$${i.price.toFixed(2)}`)
+            .join('\n');
+          return `*${category}*\n${subLines}`;
+        })
+        .join('\n\n');
+
+      const msg = `Hello PressReadyArt,\n\nI would like to inquire about a custom production project with the following selected services:\n\n${packageBlocks}\n\nEstimated Project Price: ${formattedTotal}\nNote: Final quotation may vary depending on project scope.\n\nPlease let me know the next steps to share my artwork files.`;
+      waUrl = `https://api.whatsapp.com/send?phone=923100666795&text=${encodeURIComponent(msg)}`;
+    }
+
+    if (sharedWaBtn) sharedWaBtn.href = waUrl;
+    if (floatingWaBtn) floatingWaBtn.href = waUrl;
+    syncFloatingVisibility();
+  }
+
+  function calculate() {
+    let total = 0;
+    let hasFrom = false;
+    const selectedItems = [];
+
+    checkboxes.forEach((cb) => {
+      const row = cb.closest('.pra-calc-row');
+      if (!cb.checked) {
+        if (row) row.classList.remove('is-selected');
+        return;
+      }
+      if (row) row.classList.add('is-selected');
+
+      const price = parseFloat(cb.dataset.price || '0');
+      const isFrom = cb.dataset.from === 'true';
+      if (isFrom) hasFrom = true;
+      total += price;
+
+      selectedItems.push({
+        category: cb.dataset.categoryTitle || 'Production Service',
+        name: cb.dataset.name || '',
+        price,
+        isFrom
+      });
+    });
+
+    updateCardSummaries();
+    updateSharedCTA(selectedItems, total, hasFrom);
+  }
+
+  checkboxes.forEach((cb) => {
+    cb.addEventListener('change', () => {
+      calculate();
+    });
+  });
+
+  cards.forEach((card) => {
+    const clearBtn = card.querySelector('.pra-card-clear');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        card.querySelectorAll('.pra-calc-checkbox:checked').forEach((cb) => {
+          cb.checked = false;
+        });
+        calculate();
+      });
+    }
+  });
+
+  if (floatingClearBtn) {
+    floatingClearBtn.addEventListener('click', () => {
+      checkboxes.forEach((cb) => {
+        cb.checked = false;
+      });
+      calculate();
+    });
+  }
+
+  if (typeof window.IntersectionObserver === 'function') {
+    const sectionObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.target === container) isSectionVisible = entry.isIntersecting;
+          if (entry.target === sharedWaBtn) isBottomCtaVisible = entry.isIntersecting;
+        });
+        syncFloatingVisibility();
+      },
+      { threshold: 0.05 }
+    );
+    sectionObserver.observe(container);
+    if (sharedWaBtn) sectionObserver.observe(sharedWaBtn);
+  }
+
+  calculate();
 }
 
 /* ==========================================================================
