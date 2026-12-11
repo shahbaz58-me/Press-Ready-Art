@@ -2366,12 +2366,16 @@ test('homepage sections order, anchor validity, unique IDs, and Deliverables car
   assert.ok(faqIdx > packagesIdx, 'FAQs (#faq) is below Packages');
   assert.ok(footerIdx > faqIdx, 'Footer is below FAQs');
 
-  // 2. Deliverables cards styling: CTA Green #1DBF73 default, Soft Light Green #F1F8F2 hover, Forest Green #14532D hover text
-  const deliverableMatches = indexHtml.match(/bg-\[#1DBF73\][^>]*hover:bg-\[#F1F8F2\][^>]*hover:border-\[#BBD6BE\]/g) || [];
-  assert.equal(deliverableMatches.length, 5, 'All 5 deliverable cards use CTA Green #1DBF73 with #F1F8F2 hover and #BBD6BE border');
+  // 2. Deliverables cards styling: 3 CTA Green #1DBF73 + 2 Dark Green #15803d default, Soft Light Green #F1F8F2 hover, #BBD6BE hover border
+  const deliverablePrimaryMatches = indexHtml.match(/bg-\[#1DBF73\][^>]*hover:bg-\[#F1F8F2\][^>]*hover:border-\[#BBD6BE\]/g) || [];
+  const deliverableAccentMatches = indexHtml.match(/bg-\[#15803d\][^>]*hover:bg-\[#F1F8F2\][^>]*hover:border-\[#BBD6BE\]/g) || [];
+  assert.equal(deliverablePrimaryMatches.length, 3, 'AI, SVG, and Transparent PNG deliverable cards use #1DBF73');
+  assert.equal(deliverableAccentMatches.length, 2, 'EPS and Press-Ready PDF deliverable cards use #15803d');
   assert.match(indexHtml, /AI[\s\S]*?\(Adobe Illustrator\)/);
-  assert.match(indexHtml, /Press-Ready PDF[\s\S]*?\(PDF\/X-1a\)/);
-  assert.match(indexHtml, /300 DPI[\s\S]*?Transparent PNG/);
+  assert.match(indexHtml, /Press-Ready PDF/);
+  assert.doesNotMatch(indexHtml, /\(PDF\/X-1a\)/);
+  assert.match(indexHtml, /Transparent PNG/);
+  assert.doesNotMatch(indexHtml, /300 DPI[\s\S]*?Transparent PNG/);
 
   // 2b. Standardized typography: Plus Jakarta Sans Bold titles (Black #111111 + Natural Green #15803D) and uniform 15px Gray (#4B5563) descriptions
   const cssSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-styles.css'), 'utf8');

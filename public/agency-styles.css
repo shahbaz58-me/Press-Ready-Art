@@ -1124,3 +1124,55 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   }
 }
 
+/* ==================== DELIVERABLES GLASS CARDS ==================== */
+.pra-deliverable-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-image: linear-gradient(
+    145deg,
+    rgba(34, 205, 126, 0.98) 0%,
+    rgba(29, 191, 115, 0.98) 50%,
+    rgba(23, 168, 102, 0.98) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 0 20px 0 rgba(255, 255, 255, 0.08),
+    0 10px 24px -6px rgba(11, 70, 36, 0.22);
+}
+.pra-deliverable-card--accent {
+  background-image: linear-gradient(
+    145deg,
+    rgba(27, 155, 75, 0.98) 0%,
+    rgba(21, 128, 61, 0.98) 50%,
+    rgba(17, 104, 50, 0.98) 100%
+  );
+}
+.pra-deliverable-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.06) 42%,
+    rgba(255, 255, 255, 0) 65%
+  );
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.3s ease;
+}
+.pra-deliverable-card:hover {
+  background-image: none !important;
+  box-shadow:
+    0 10px 24px -6px rgba(16, 75, 40, 0.08),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.8) !important;
+}
+.pra-deliverable-card:hover::before {
+  opacity: 0;
+}
+
