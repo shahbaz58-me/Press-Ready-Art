@@ -8,5 +8,6 @@
 - 100% White-Label and strict NDA compliance for commercial print shops, packaging converters, and agencies.
 
 ## Core Services
+- [Company & Service Authority Catalog](https://pressreadyart.com/authority-catalog): Official company overview, B2B customer segments, production standards, service descriptions, and links to the primary service sections.
 - [Print-Ready Artwork & Prepress Services](https://pressreadyart.com/): Main portal for manual vector redraws, CMYK/Pantone color separations, DTF artwork cleanup, apparel graphics, and packaging dielines with quotes in 4 business hours.
 - [Submit Project Brief](https://pressreadyart.com/#contact): Direct brief submission portal for urgent vector tracing, AI-to-print conversion, and bulk prepress orders with zero minimum order requirements.
