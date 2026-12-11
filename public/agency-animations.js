@@ -1584,6 +1584,36 @@ function initBeforeAfterSlider() {
 /* ==========================================================================
    INTERACTIVE SERVICE PRICE CALCULATOR
    ========================================================================== */
+function computeCardMonthlyRange(baseMin, baseMax, items) {
+  if (!items || items.length === 0) return { min: 0, max: 0 };
+  const safeBaseMin = Math.max(0, Number(baseMin) || 0);
+  const safeBaseMax = Math.max(safeBaseMin, Number(baseMax) || safeBaseMin);
+  let addMinSum = 0;
+  let addMaxSum = 0;
+  items.forEach((item) => {
+    const aMin = Math.max(0, Number(item.addMin) || 0);
+    const aMax = Math.max(aMin, Number(item.addMax) || aMin);
+    addMinSum += aMin;
+    addMaxSum += aMax;
+  });
+  return {
+    min: safeBaseMin + addMinSum,
+    max: safeBaseMax + addMaxSum
+  };
+}
+
+function computeMonthlyEstimateRange(cardEntries) {
+  if (!cardEntries || cardEntries.length === 0) return { min: 0, max: 0 };
+  let totalMin = 0;
+  let totalMax = 0;
+  cardEntries.forEach((entry) => {
+    const range = computeCardMonthlyRange(entry.baseMin, entry.baseMax, entry.items);
+    totalMin += range.min;
+    totalMax += range.max;
+  });
+  return { min: totalMin, max: totalMax };
+}
+
 function initServicePriceCalculator() {
   const container = document.getElementById('packages');
   if (!container) return;
@@ -1607,48 +1637,68 @@ function initServicePriceCalculator() {
     floatingBar.classList.toggle('hidden', !shouldShow);
   }
 
-  function updateCardSummaries() {
+  function readCheckboxItem(cb) {
+    return {
+      category: cb.dataset.categoryTitle || 'Production Service',
+      name: cb.dataset.name || '',
+      addMin: parseFloat(cb.dataset.addMin || '60'),
+      addMax: parseFloat(cb.dataset.addMax || '90')
+    };
+  }
+
+  function collectCardEntries() {
+    const entries = [];
     cards.forEach((card) => {
+      const checkedBoxes = Array.from(card.querySelectorAll('.pra-calc-checkbox:checked'));
+      entries.push({
+        card,
+        packageName: card.dataset.packageName || 'Production Service',
+        baseMin: parseFloat(card.dataset.baseMin || '140'),
+        baseMax: parseFloat(card.dataset.baseMax || '210'),
+        minMonthly: parseFloat(card.dataset.minMonthly || '200'),
+        items: checkedBoxes.map(readCheckboxItem)
+      });
+    });
+    return entries;
+  }
+
+  function updateCardSummaries(cardEntries) {
+    cardEntries.forEach((entry) => {
+      const { card, baseMin, baseMax, minMonthly, items } = entry;
       const priceEl = card.querySelector('.pra-card-price');
       const metaEl = card.querySelector('.pra-card-meta');
       const countEl = card.querySelector('.pra-card-count');
-      const checkedBoxes = card.querySelectorAll('.pra-calc-checkbox:checked');
-
-      let cardTotal = 0;
-      let cardHasFrom = false;
-      checkedBoxes.forEach((cb) => {
-        const price = parseFloat(cb.dataset.price || '0');
-        if (cb.dataset.from === 'true') cardHasFrom = true;
-        cardTotal += price;
-      });
+      const range = computeCardMonthlyRange(baseMin, baseMax, items);
 
       if (metaEl && countEl) {
-        if (checkedBoxes.length === 0) {
+        if (items.length === 0) {
           metaEl.classList.add('hidden');
           metaEl.classList.remove('flex');
         } else {
-          countEl.textContent = `${checkedBoxes.length} selected`;
+          countEl.textContent = `${items.length} selected`;
           metaEl.classList.remove('hidden');
           metaEl.classList.add('flex');
         }
       }
 
       if (priceEl) {
-        if (checkedBoxes.length === 0) {
-          priceEl.className = 'pra-card-price font-display text-[15px] font-semibold text-[#4B5563]';
-          priceEl.textContent = priceEl.dataset.defaultLabel || 'Select work above';
+        if (items.length === 0) {
+          priceEl.className = 'pra-card-price font-display text-lg sm:text-xl font-bold text-[#111111] tracking-tight tabular-nums';
+          priceEl.innerHTML = `From $${minMonthly} <span class="font-sans text-xs font-bold text-[#4B5563] align-middle">/ mo</span>`;
         } else {
-          priceEl.className = 'pra-card-price font-display text-2xl sm:text-[28px] font-bold text-[#111111] tracking-tight tabular-nums';
-          const fromBadge = cardHasFrom ? '<span class="font-sans text-xs font-bold uppercase tracking-wider text-[#15803D] mr-1 align-middle">From</span>' : '';
-          priceEl.innerHTML = `${fromBadge}$${cardTotal.toFixed(2)} <span class="font-sans text-xs font-bold text-[#4B5563] align-middle">USD</span>`;
+          priceEl.className = 'pra-card-price font-display text-xl sm:text-2xl font-bold text-[#111111] tracking-tight tabular-nums';
+          priceEl.innerHTML = `$${range.min} &ndash; $${range.max} <span class="font-sans text-xs font-bold text-[#4B5563] align-middle">/ mo</span>`;
         }
       }
     });
   }
 
-  function updateSharedCTA(selectedItems, total, hasFrom) {
+  function updateSharedCTA(cardEntries) {
+    const activeEntries = cardEntries.filter((e) => e.items.length > 0);
+    const selectedItems = activeEntries.flatMap((e) => e.items);
     lastSelectedCount = selectedItems.length;
-    const formattedTotal = `${hasFrom ? 'From ' : ''}$${total.toFixed(2)} USD`;
+    const range = computeMonthlyEstimateRange(activeEntries);
+    const formattedRange = `$${range.min} – $${range.max} / mo`;
 
     if (sharedScopeNote) {
       if (selectedItems.length === 0) {
@@ -1656,7 +1706,7 @@ function initServicePriceCalculator() {
         sharedScopeNote.className = 'hidden font-sans font-normal text-[15px] text-[#4B5563] leading-relaxed mb-4';
       } else {
         const countLabel = selectedItems.length === 1 ? '1 service selected' : `${selectedItems.length} services selected`;
-        sharedScopeNote.innerHTML = `<span class="text-[#111111] font-bold">${countLabel}</span> &middot; Combined Estimate: <span class="text-[#15803D] font-bold">${formattedTotal}</span> &middot; Final quotation may vary depending on project scope.`;
+        sharedScopeNote.innerHTML = `<span class="text-[#111111] font-bold">${countLabel}</span> &middot; Estimated Monthly Price: <span class="text-[#15803D] font-bold">$${range.min} &ndash; $${range.max} / mo</span> &middot; Price confirmed based on workload &amp; requirements.`;
         sharedScopeNote.className = 'font-sans font-normal text-[15px] text-[#4B5563] leading-relaxed mb-4';
       }
     }
@@ -1664,32 +1714,25 @@ function initServicePriceCalculator() {
     if (floatingSummary) {
       if (selectedItems.length > 0) {
         const countLabel = selectedItems.length === 1 ? '1 selected' : `${selectedItems.length} selected`;
-        floatingSummary.innerHTML = `${countLabel} &middot; <span class="text-[#15803D]">${formattedTotal}</span>`;
+        floatingSummary.innerHTML = `${countLabel} &middot; <span class="text-[#15803D]">$${range.min} &ndash; $${range.max} / mo</span>`;
       } else {
         floatingSummary.textContent = '';
       }
     }
 
-    let waUrl = 'https://api.whatsapp.com/send?phone=923100666795&text=Hello%20PressReadyArt%2C%20I%20would%20like%20to%20discuss%20a%20production%20project.';
-    if (selectedItems.length > 0) {
-      const grouped = new Map();
-      selectedItems.forEach((item) => {
-        if (!grouped.has(item.category)) {
-          grouped.set(item.category, []);
-        }
-        grouped.get(item.category).push(item);
-      });
-
-      const packageBlocks = Array.from(grouped.entries())
-        .map(([category, items]) => {
-          const subLines = items
-            .map((i) => `  • ${i.name} — ${i.isFrom ? 'From ' : ''}$${i.price.toFixed(2)}`)
+    let waUrl = 'https://api.whatsapp.com/send?phone=923100666795&text=Hello%20PressReadyArt%2C%20I%20would%20like%20to%20discuss%20a%20monthly%20production%20package.';
+    if (activeEntries.length > 0) {
+      const packageBlocks = activeEntries
+        .map((entry) => {
+          const cardRange = computeCardMonthlyRange(entry.baseMin, entry.baseMax, entry.items);
+          const subLines = entry.items
+            .map((i) => `  • ${i.name}`)
             .join('\n');
-          return `*${category}*\n${subLines}`;
+          return `*${entry.packageName}* ($${cardRange.min} – $${cardRange.max} / mo)\n${subLines}`;
         })
         .join('\n\n');
 
-      const msg = `Hello PressReadyArt,\n\nI would like to inquire about a custom production project with the following selected services:\n\n${packageBlocks}\n\nEstimated Project Price: ${formattedTotal}\nNote: Final quotation may vary depending on project scope.\n\nPlease let me know the next steps to share my artwork files.`;
+      const msg = `Hello PressReadyArt,\n\nI would like to inquire about a monthly production package with the following selected services:\n\n${packageBlocks}\n\nEstimated Monthly Price: ${formattedRange} (USD)\nNote: Final monthly price will be confirmed according to workload and project requirements.\n\nPlease let me know the next steps to share my artwork files and workload details.`;
       waUrl = `https://api.whatsapp.com/send?phone=923100666795&text=${encodeURIComponent(msg)}`;
     }
 
@@ -1699,33 +1742,14 @@ function initServicePriceCalculator() {
   }
 
   function calculate() {
-    let total = 0;
-    let hasFrom = false;
-    const selectedItems = [];
-
     checkboxes.forEach((cb) => {
       const row = cb.closest('.pra-calc-row');
-      if (!cb.checked) {
-        if (row) row.classList.remove('is-selected');
-        return;
-      }
-      if (row) row.classList.add('is-selected');
-
-      const price = parseFloat(cb.dataset.price || '0');
-      const isFrom = cb.dataset.from === 'true';
-      if (isFrom) hasFrom = true;
-      total += price;
-
-      selectedItems.push({
-        category: cb.dataset.categoryTitle || 'Production Service',
-        name: cb.dataset.name || '',
-        price,
-        isFrom
-      });
+      if (row) row.classList.toggle('is-selected', cb.checked);
     });
 
-    updateCardSummaries();
-    updateSharedCTA(selectedItems, total, hasFrom);
+    const cardEntries = collectCardEntries();
+    updateCardSummaries(cardEntries);
+    updateSharedCTA(cardEntries);
   }
 
   checkboxes.forEach((cb) => {

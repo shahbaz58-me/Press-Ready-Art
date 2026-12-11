@@ -871,13 +871,13 @@
       <!-- Section Header -->
       <div class="max-w-3xl mx-auto text-center mb-10 sm:mb-16 reveal-on-scroll">
         <p class="font-display text-xs sm:text-[13px] font-bold tracking-[0.14em] text-[#004F0C] uppercase mb-3">
-          Dedicated Production Services
+          Dedicated Monthly Production Services
         </p>
         <h2 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight leading-[1.15]">
-          <span class="text-[#111111]">Interactive Service</span> <span class="text-[#15803D]">Packages</span>
+          <span class="text-[#111111]">Interactive Monthly</span> <span class="text-[#15803D]">Packages</span>
         </h2>
         <p class="mt-3.5 font-sans font-normal text-[15px] text-[#4B5563] leading-relaxed">
-          Select any combination of services below to see your live estimate and discuss your project directly on WhatsApp.
+          Select any combination of services below to view your monthly estimate (starting from $200/month by category) and discuss your project on WhatsApp.
         </p>
       </div>
 
@@ -885,7 +885,7 @@
       <div id="serviceCalculatorGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 sm:gap-6 items-stretch reveal-on-scroll">
 
         <!-- Package 1: Packaging Prepress & Dielines -->
-        <article class="pra-calc-card p-5 sm:p-6 flex flex-col justify-between" data-package-name="Packaging Prepress &amp; Dielines">
+        <article class="pra-calc-card p-5 sm:p-6 flex flex-col justify-between" data-package-name="Packaging Prepress &amp; Dielines" data-base-min="290" data-base-max="360" data-min-monthly="350">
           <div>
             <div class="mb-3.5">
               <span class="pra-calc-tag inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold">
@@ -905,7 +905,8 @@
                          data-service-id="pkg_dieline"
                          data-category-title="Packaging Prepress &amp; Dielines"
                          data-name="Packaging dieline setup or correction"
-                         data-price="35">
+                         data-add-min="110"
+                         data-add-max="160">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Packaging dieline setup or correction
                   </span>
@@ -917,7 +918,8 @@
                          data-service-id="pkg_adaptation"
                          data-category-title="Packaging Prepress &amp; Dielines"
                          data-name="Artwork adaptation to existing dieline"
-                         data-price="30">
+                         data-add-min="95"
+                         data-add-max="135">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Artwork adaptation to existing dieline
                   </span>
@@ -929,7 +931,8 @@
                          data-service-id="pkg_bleed_trim"
                          data-category-title="Packaging Prepress &amp; Dielines"
                          data-name="Bleed, trim &amp; safe-area setup"
-                         data-price="15">
+                         data-add-min="60"
+                         data-add-max="90">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Bleed, trim &amp; safe-area setup
                   </span>
@@ -941,7 +944,8 @@
                          data-service-id="pkg_trapping_checks"
                          data-category-title="Packaging Prepress &amp; Dielines"
                          data-name="Overprint, trapping &amp; print checks"
-                         data-price="20">
+                         data-add-min="70"
+                         data-add-max="100">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Overprint, trapping &amp; print checks
                   </span>
@@ -953,7 +957,8 @@
                          data-service-id="pkg_preflight_pdf"
                          data-category-title="Packaging Prepress &amp; Dielines"
                          data-name="Print-ready AI/PDF preflight setup"
-                         data-price="20">
+                         data-add-min="70"
+                         data-add-max="100">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Print-ready AI/PDF preflight setup
                   </span>
@@ -965,8 +970,8 @@
                          data-service-id="pkg_label_design"
                          data-category-title="Packaging Prepress &amp; Dielines"
                          data-name="Product label &amp; bottle wrap design"
-                         data-price="45"
-                         data-from="true">
+                         data-add-min="160"
+                         data-add-max="240">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Product label &amp; bottle wrap design
                   </span>
@@ -978,8 +983,8 @@
                          data-service-id="pkg_custom_box"
                          data-category-title="Packaging Prepress &amp; Dielines"
                          data-name="Custom packaging &amp; box design"
-                         data-price="65"
-                         data-from="true">
+                         data-add-min="210"
+                         data-add-max="340">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Custom packaging &amp; box design
                   </span>
@@ -991,7 +996,8 @@
                          data-service-id="pkg_pouch_mylar"
                          data-category-title="Packaging Prepress &amp; Dielines"
                          data-name="Pouch, sleeve &amp; mylar bag setup"
-                         data-price="35">
+                         data-add-min="110"
+                         data-add-max="160">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Pouch, sleeve &amp; mylar bag setup
                   </span>
@@ -1006,15 +1012,16 @@
               <span class="text-[#A7F3D0]" aria-hidden="true">&bull;</span>
               <button type="button" class="pra-card-clear text-[#4B5563] hover:text-[#111111] underline underline-offset-2 cursor-pointer">Clear</button>
             </div>
-            <div class="pra-card-price font-display text-[15px] font-semibold text-[#4B5563]" data-default-label="Select work above">
-              Select work above
+            <div class="pra-card-price font-display text-lg sm:text-xl font-bold text-[#111111] tracking-tight tabular-nums" data-min-monthly="350">
+              From $350 <span class="font-sans text-xs font-bold text-[#4B5563] align-middle">/ mo</span>
             </div>
-            <p class="font-sans font-medium text-xs sm:text-sm text-[#4B5563] mt-1">Estimate Price</p>
+            <p class="font-sans font-semibold text-xs sm:text-sm text-[#4B5563] mt-1">Estimated Monthly Price</p>
+            <p class="font-sans font-normal text-xs text-[#64748B] mt-0.5">Price confirmed based on workload &amp; requirements</p>
           </div>
         </article>
 
         <!-- Package 2: Manual Vector Art Creation -->
-        <article class="pra-calc-card p-5 sm:p-6 flex flex-col justify-between" data-package-name="Manual Vector Art Creation">
+        <article class="pra-calc-card p-5 sm:p-6 flex flex-col justify-between" data-package-name="Manual Vector Art Creation" data-base-min="190" data-base-max="260" data-min-monthly="250">
           <div>
             <div class="mb-3.5">
               <span class="pra-calc-tag inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold">
@@ -1034,7 +1041,8 @@
                          data-service-id="vec_simple"
                          data-category-title="Manual Vector Art Creation"
                          data-name="Logo vectorizing &amp; low-res tracing"
-                         data-price="25">
+                         data-add-min="70"
+                         data-add-max="100">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Logo vectorizing &amp; low-res tracing
                   </span>
@@ -1046,7 +1054,8 @@
                          data-service-id="vec_standard"
                          data-category-title="Manual Vector Art Creation"
                          data-name="Logo vectorized (multi-colour redraw)"
-                         data-price="45">
+                         data-add-min="110"
+                         data-add-max="150">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Logo vectorized (multi-colour redraw)
                   </span>
@@ -1058,7 +1067,8 @@
                          data-service-id="vec_complex"
                          data-category-title="Manual Vector Art Creation"
                          data-name="Complex emblem &amp; badge redraw"
-                         data-price="85">
+                         data-add-min="160"
+                         data-add-max="220">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Complex emblem &amp; badge redraw
                   </span>
@@ -1070,8 +1080,8 @@
                          data-service-id="vec_mascot"
                          data-category-title="Manual Vector Art Creation"
                          data-name="Mascot &amp; illustration vector redraw"
-                         data-price="120"
-                         data-from="true">
+                         data-add-min="210"
+                         data-add-max="290">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Mascot &amp; illustration vector redraw
                   </span>
@@ -1083,7 +1093,8 @@
                          data-service-id="vec_typography"
                          data-category-title="Manual Vector Art Creation"
                          data-name="Typography &amp; path cleanup (AI, SVG)"
-                         data-price="15">
+                         data-add-min="60"
+                         data-add-max="90">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Typography &amp; path cleanup (AI, SVG)
                   </span>
@@ -1095,8 +1106,8 @@
                          data-service-id="vec_custom_tshirt"
                          data-category-title="Manual Vector Art Creation"
                          data-name="Custom t-shirt &amp; hoodie design"
-                         data-price="45"
-                         data-from="true">
+                         data-add-min="140"
+                         data-add-max="200">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Custom t-shirt &amp; hoodie design
                   </span>
@@ -1108,8 +1119,8 @@
                          data-service-id="vec_pod_merch"
                          data-category-title="Manual Vector Art Creation"
                          data-name="Custom POD art (mugs, totes, posters)"
-                         data-price="35"
-                         data-from="true">
+                         data-add-min="95"
+                         data-add-max="140">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Custom POD art (mugs, totes, posters)
                   </span>
@@ -1121,7 +1132,8 @@
                          data-service-id="vec_sketch_to_vector"
                          data-category-title="Manual Vector Art Creation"
                          data-name="AI-generated art or sketch to vector"
-                         data-price="35">
+                         data-add-min="90"
+                         data-add-max="130">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     AI-generated art or sketch to vector
                   </span>
@@ -1136,15 +1148,16 @@
               <span class="text-[#A7F3D0]" aria-hidden="true">&bull;</span>
               <button type="button" class="pra-card-clear text-[#4B5563] hover:text-[#111111] underline underline-offset-2 cursor-pointer">Clear</button>
             </div>
-            <div class="pra-card-price font-display text-[15px] font-semibold text-[#4B5563]" data-default-label="Select work above">
-              Select work above
+            <div class="pra-card-price font-display text-lg sm:text-xl font-bold text-[#111111] tracking-tight tabular-nums" data-min-monthly="250">
+              From $250 <span class="font-sans text-xs font-bold text-[#4B5563] align-middle">/ mo</span>
             </div>
-            <p class="font-sans font-medium text-xs sm:text-sm text-[#4B5563] mt-1">Estimate Price</p>
+            <p class="font-sans font-semibold text-xs sm:text-sm text-[#4B5563] mt-1">Estimated Monthly Price</p>
+            <p class="font-sans font-normal text-xs text-[#64748B] mt-0.5">Price confirmed based on workload &amp; requirements</p>
           </div>
         </article>
 
         <!-- Package 3: Color Separation & Print Preparation -->
-        <article class="pra-calc-card p-5 sm:p-6 flex flex-col justify-between" data-package-name="Color Separation &amp; Print Preparation">
+        <article class="pra-calc-card p-5 sm:p-6 flex flex-col justify-between" data-package-name="Color Separation &amp; Print Preparation" data-base-min="140" data-base-max="210" data-min-monthly="200">
           <div>
             <div class="mb-3.5">
               <span class="pra-calc-tag inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold">
@@ -1164,7 +1177,8 @@
                          data-service-id="sep_spot_1_2"
                          data-category-title="Color Separation &amp; Print Preparation"
                          data-name="Spot-color separation (1–2 inks)"
-                         data-price="15">
+                         data-add-min="65"
+                         data-add-max="95">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Spot-color separation (1–2 inks)
                   </span>
@@ -1176,7 +1190,8 @@
                          data-service-id="sep_spot_3_4"
                          data-category-title="Color Separation &amp; Print Preparation"
                          data-name="Spot-color separation (3–4 inks)"
-                         data-price="25">
+                         data-add-min="90"
+                         data-add-max="130">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Spot-color separation (3–4 inks)
                   </span>
@@ -1188,7 +1203,8 @@
                          data-service-id="sep_spot_5_plus"
                          data-category-title="Color Separation &amp; Print Preparation"
                          data-name="Spot-color separation (5+ inks)"
-                         data-price="35">
+                         data-add-min="120"
+                         data-add-max="175">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Spot-color separation (5+ inks)
                   </span>
@@ -1200,7 +1216,8 @@
                          data-service-id="sep_cmyk"
                          data-category-title="Color Separation &amp; Print Preparation"
                          data-name="CMYK color separation"
-                         data-price="25">
+                         data-add-min="95"
+                         data-add-max="140">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     CMYK color separation
                   </span>
@@ -1212,7 +1229,8 @@
                          data-service-id="sep_pantone"
                          data-category-title="Color Separation &amp; Print Preparation"
                          data-name="Pantone spot-color matching"
-                         data-price="20">
+                         data-add-min="70"
+                         data-add-max="100">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Pantone spot-color matching
                   </span>
@@ -1224,8 +1242,8 @@
                          data-service-id="sep_simulated"
                          data-category-title="Color Separation &amp; Print Preparation"
                          data-name="Simulated-process or index separation"
-                         data-price="55"
-                         data-from="true">
+                         data-add-min="160"
+                         data-add-max="240">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Simulated-process or index separation
                   </span>
@@ -1237,7 +1255,8 @@
                          data-service-id="sep_underbase"
                          data-category-title="Color Separation &amp; Print Preparation"
                          data-name="White underbase &amp; trapping setup"
-                         data-price="15">
+                         data-add-min="60"
+                         data-add-max="90">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     White underbase &amp; trapping setup
                   </span>
@@ -1249,7 +1268,8 @@
                          data-service-id="sep_halftone_film"
                          data-category-title="Color Separation &amp; Print Preparation"
                          data-name="Halftone LPI &amp; film-positive setup"
-                         data-price="20">
+                         data-add-min="75"
+                         data-add-max="110">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Halftone LPI &amp; film-positive setup
                   </span>
@@ -1264,15 +1284,16 @@
               <span class="text-[#A7F3D0]" aria-hidden="true">&bull;</span>
               <button type="button" class="pra-card-clear text-[#4B5563] hover:text-[#111111] underline underline-offset-2 cursor-pointer">Clear</button>
             </div>
-            <div class="pra-card-price font-display text-[15px] font-semibold text-[#4B5563]" data-default-label="Select work above">
-              Select work above
+            <div class="pra-card-price font-display text-lg sm:text-xl font-bold text-[#111111] tracking-tight tabular-nums" data-min-monthly="200">
+              From $200 <span class="font-sans text-xs font-bold text-[#4B5563] align-middle">/ mo</span>
             </div>
-            <p class="font-sans font-medium text-xs sm:text-sm text-[#4B5563] mt-1">Estimate Price</p>
+            <p class="font-sans font-semibold text-xs sm:text-sm text-[#4B5563] mt-1">Estimated Monthly Price</p>
+            <p class="font-sans font-normal text-xs text-[#64748B] mt-0.5">Price confirmed based on workload &amp; requirements</p>
           </div>
         </article>
 
         <!-- Package 4: Apparel & Merchandise Artwork Preparation -->
-        <article class="pra-calc-card p-5 sm:p-6 flex flex-col justify-between" data-package-name="Apparel &amp; Merchandise Artwork Preparation">
+        <article class="pra-calc-card p-5 sm:p-6 flex flex-col justify-between" data-package-name="Apparel &amp; Merchandise Artwork Preparation" data-base-min="190" data-base-max="260" data-min-monthly="250">
           <div>
             <div class="mb-3.5">
               <span class="pra-calc-tag inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold">
@@ -1292,7 +1313,8 @@
                          data-service-id="app_dtf_transparent"
                          data-category-title="Apparel &amp; Merchandise Artwork Preparation"
                          data-name="DTF/DTG transparent artwork prep"
-                         data-price="15">
+                         data-add-min="60"
+                         data-add-max="90">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     DTF/DTG transparent artwork prep
                   </span>
@@ -1304,7 +1326,8 @@
                          data-service-id="app_halo_cleanup"
                          data-category-title="Apparel &amp; Merchandise Artwork Preparation"
                          data-name="Pixel &amp; white-halo edge cleanup"
-                         data-price="15">
+                         data-add-min="60"
+                         data-add-max="90">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Pixel &amp; white-halo edge cleanup
                   </span>
@@ -1316,7 +1339,8 @@
                          data-service-id="app_sizing_placement"
                          data-category-title="Apparel &amp; Merchandise Artwork Preparation"
                          data-name="Garment sizing &amp; placement setup"
-                         data-price="15">
+                         data-add-min="65"
+                         data-add-max="95">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Garment sizing &amp; placement setup
                   </span>
@@ -1328,7 +1352,8 @@
                          data-service-id="app_gang_sheet"
                          data-category-title="Apparel &amp; Merchandise Artwork Preparation"
                          data-name="DTF gang-sheet layout setup"
-                         data-price="20">
+                         data-add-min="85"
+                         data-add-max="125">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     DTF gang-sheet layout setup
                   </span>
@@ -1340,7 +1365,8 @@
                          data-service-id="app_screen_cleanup"
                          data-category-title="Apparel &amp; Merchandise Artwork Preparation"
                          data-name="Screen-print apparel art cleanup"
-                         data-price="25">
+                         data-add-min="95"
+                         data-add-max="140">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Screen-print apparel art cleanup
                   </span>
@@ -1352,7 +1378,8 @@
                          data-service-id="app_prod_png_pdf"
                          data-category-title="Apparel &amp; Merchandise Artwork Preparation"
                          data-name="Print-ready PNG/PDF file setup"
-                         data-price="15">
+                         data-add-min="65"
+                         data-add-max="95">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Print-ready PNG/PDF file setup
                   </span>
@@ -1364,7 +1391,8 @@
                          data-service-id="app_sublimation_aop"
                          data-category-title="Apparel &amp; Merchandise Artwork Preparation"
                          data-name="Sublimation &amp; AOP template setup"
-                         data-price="30">
+                         data-add-min="120"
+                         data-add-max="175">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Sublimation &amp; AOP template setup
                   </span>
@@ -1376,8 +1404,8 @@
                          data-service-id="app_seamless_pattern"
                          data-category-title="Apparel &amp; Merchandise Artwork Preparation"
                          data-name="Seamless repeat textile pattern"
-                         data-price="35"
-                         data-from="true">
+                         data-add-min="150"
+                         data-add-max="220">
                   <span class="font-sans font-normal text-[15px] text-[#4B5563] leading-snug">
                     Seamless repeat textile pattern
                   </span>
@@ -1392,10 +1420,11 @@
               <span class="text-[#A7F3D0]" aria-hidden="true">&bull;</span>
               <button type="button" class="pra-card-clear text-[#4B5563] hover:text-[#111111] underline underline-offset-2 cursor-pointer">Clear</button>
             </div>
-            <div class="pra-card-price font-display text-[15px] font-semibold text-[#4B5563]" data-default-label="Select work above">
-              Select work above
+            <div class="pra-card-price font-display text-lg sm:text-xl font-bold text-[#111111] tracking-tight tabular-nums" data-min-monthly="250">
+              From $250 <span class="font-sans text-xs font-bold text-[#4B5563] align-middle">/ mo</span>
             </div>
-            <p class="font-sans font-medium text-xs sm:text-sm text-[#4B5563] mt-1">Estimate Price</p>
+            <p class="font-sans font-semibold text-xs sm:text-sm text-[#4B5563] mt-1">Estimated Monthly Price</p>
+            <p class="font-sans font-normal text-xs text-[#64748B] mt-0.5">Price confirmed based on workload &amp; requirements</p>
           </div>
         </article>
 
@@ -1405,31 +1434,31 @@
       <div class="mt-8 sm:mt-10 text-center reveal-on-scroll">
         <p id="calcSharedScopeNote" class="hidden font-sans font-normal text-[15px] text-[#4B5563] leading-relaxed mb-4"></p>
         <a id="calcSharedWhatsAppBtn"
-           href="https://api.whatsapp.com/send?phone=923100666795&text=Hello%20PressReadyArt%2C%20I%20would%20like%20to%20discuss%20a%20production%20project."
+           href="https://api.whatsapp.com/send?phone=923100666795&text=Hello%20PressReadyArt%2C%20I%20would%20like%20to%20discuss%20a%20monthly%20production%20package."
            target="_blank"
            rel="noopener noreferrer"
            class="pra-calc-cta-btn w-full sm:w-auto px-9 py-4 rounded-full font-sans font-semibold text-sm inline-flex items-center justify-center gap-2.5 text-center shadow-md">
           <i class="fa-brands fa-whatsapp text-lg" aria-hidden="true"></i>
-          <span>Discuss Selected Project on WhatsApp</span>
+          <span>Discuss Selected Monthly Plan on WhatsApp</span>
         </a>
       </div>
 
     </div>
 
     <!-- Contextual Sticky Action Bar (Visible only while browsing #packages with >=1 selection and bottom CTA off-screen) -->
-    <div id="calcFloatingBar" class="pra-calc-floating-bar hidden fixed bottom-4 inset-x-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-40 rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5" role="region" aria-label="Selected services estimate">
+    <div id="calcFloatingBar" class="pra-calc-floating-bar hidden fixed bottom-4 inset-x-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-40 rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5" role="region" aria-label="Selected monthly services estimate">
       <div class="flex flex-wrap items-center justify-between gap-3 sm:gap-5">
         <div class="flex items-center gap-3 min-w-0">
           <div>
             <p id="calcFloatingSummary" class="font-display text-sm sm:text-[15px] font-bold text-[#111111] leading-tight tabular-nums"></p>
-            <p class="font-sans text-xs text-[#4B5563]">Estimate Price</p>
+            <p class="font-sans text-xs text-[#4B5563]">Estimated Monthly &middot; Confirmed by workload &amp; requirements</p>
           </div>
           <button id="calcFloatingClearBtn" type="button" class="text-xs font-semibold text-[#4B5563] hover:text-[#111111] underline underline-offset-2 cursor-pointer shrink-0">
             Clear all
           </button>
         </div>
         <a id="calcFloatingWhatsAppBtn"
-           href="https://api.whatsapp.com/send?phone=923100666795&text=Hello%20PressReadyArt%2C%20I%20would%20like%20to%20discuss%20a%20production%20project."
+           href="https://api.whatsapp.com/send?phone=923100666795&text=Hello%20PressReadyArt%2C%20I%20would%20like%20to%20discuss%20a%20monthly%20production%20package."
            target="_blank"
            rel="noopener noreferrer"
            class="pra-calc-cta-btn px-5 py-2.5 rounded-full font-sans font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 shrink-0">

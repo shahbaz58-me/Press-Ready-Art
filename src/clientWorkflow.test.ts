@@ -2614,52 +2614,64 @@ test('subtest 50: Interactive Service Price Calculator & 4 Production Categories
   assert.match(indexHtml, /Package 3[\s\S]*?Color Separation<\/span>\s*<span[^>]*>&amp; Print Preparation/);
   assert.match(indexHtml, /Package 4[\s\S]*?Apparel &amp; Merchandise<\/span>\s*<span[^>]*>Artwork Preparation/);
 
-  // 2. Verify all 32 sub-services (8 per package) with correct pricing and IDs
+  // 2. Verify all 4 card industry minimums and all 32 sub-services (8 per package) with per-service monthly increments
+  const expectedCardMinimums = [
+    { name: 'Packaging Prepress &amp; Dielines', baseMin: '290', baseMax: '360', minMonthly: '350' },
+    { name: 'Manual Vector Art Creation', baseMin: '190', baseMax: '260', minMonthly: '250' },
+    { name: 'Color Separation &amp; Print Preparation', baseMin: '140', baseMax: '210', minMonthly: '200' },
+    { name: 'Apparel &amp; Merchandise Artwork Preparation', baseMin: '190', baseMax: '260', minMonthly: '250' }
+  ];
+  for (const card of expectedCardMinimums) {
+    const cardRx = new RegExp(`data-package-name="${card.name}"[^>]*data-base-min="${card.baseMin}"[^>]*data-base-max="${card.baseMax}"[^>]*data-min-monthly="${card.minMonthly}"`);
+    assert.match(indexHtml, cardRx, `Card ${card.name} must define industry minimum $${card.minMonthly}/mo`);
+    assert.match(indexHtml, new RegExp(`data-min-monthly="${card.minMonthly}"[^>]*>\\s*From \\$${card.minMonthly}`), `Card ${card.name} footer must display From $${card.minMonthly} / mo`);
+  }
+
   const requiredSubservices = [
     // Package 1: Packaging Prepress & Dielines (8)
-    { id: 'pkg_dieline', price: '35', name: 'Packaging dieline setup or correction' },
-    { id: 'pkg_adaptation', price: '30', name: 'Artwork adaptation to existing dieline' },
-    { id: 'pkg_bleed_trim', price: '15', name: 'Bleed, trim and safe-area setup' },
-    { id: 'pkg_trapping_checks', price: '20', name: 'Overprint, trapping and production checks' },
-    { id: 'pkg_preflight_pdf', price: '20', name: 'Print-ready AI/PDF preparation and preflight' },
-    { id: 'pkg_label_design', price: '45', name: 'Product label, bottle & jar wrap design' },
-    { id: 'pkg_custom_box', price: '65', name: 'Custom packaging & box artwork design' },
-    { id: 'pkg_pouch_mylar', price: '35', name: 'Pouch, sleeve & mylar bag print setup' },
+    { id: 'pkg_dieline', addMin: '110', addMax: '160' },
+    { id: 'pkg_adaptation', addMin: '95', addMax: '135' },
+    { id: 'pkg_bleed_trim', addMin: '60', addMax: '90' },
+    { id: 'pkg_trapping_checks', addMin: '70', addMax: '100' },
+    { id: 'pkg_preflight_pdf', addMin: '70', addMax: '100' },
+    { id: 'pkg_label_design', addMin: '160', addMax: '240' },
+    { id: 'pkg_custom_box', addMin: '210', addMax: '340' },
+    { id: 'pkg_pouch_mylar', addMin: '110', addMax: '160' },
 
     // Package 2: Manual Vector Art Creation (8)
-    { id: 'vec_simple', price: '25', name: 'Logo vectorizing & low-res image to vector tracing' },
-    { id: 'vec_standard', price: '45', name: 'Multi-colour logo vectorized & raster-to-vector redraw' },
-    { id: 'vec_complex', price: '85', name: 'Complex artwork, emblem or badge vector redraw' },
-    { id: 'vec_mascot', price: '120', name: 'Detailed mascot or illustration vector redraw' },
-    { id: 'vec_typography', price: '15', name: 'Typography & vector path cleanup (AI, EPS, SVG)' },
-    { id: 'vec_custom_tshirt', price: '45', name: 'Custom t-shirt & hoodie artwork design' },
-    { id: 'vec_pod_merch', price: '35', name: 'Custom POD artwork (mugs, totes, stickers & posters)' },
-    { id: 'vec_sketch_to_vector', price: '35', name: 'AI-generated art or sketch to clean manual vector' },
+    { id: 'vec_simple', addMin: '70', addMax: '100' },
+    { id: 'vec_standard', addMin: '110', addMax: '150' },
+    { id: 'vec_complex', addMin: '160', addMax: '220' },
+    { id: 'vec_mascot', addMin: '210', addMax: '290' },
+    { id: 'vec_typography', addMin: '60', addMax: '90' },
+    { id: 'vec_custom_tshirt', addMin: '140', addMax: '200' },
+    { id: 'vec_pod_merch', addMin: '95', addMax: '140' },
+    { id: 'vec_sketch_to_vector', addMin: '90', addMax: '130' },
 
     // Package 3: Color Separation & Print Preparation (8)
-    { id: 'sep_spot_1_2', price: '15', name: 'Spot-color separation (1–2 inks)' },
-    { id: 'sep_spot_3_4', price: '25', name: 'Spot-color separation (3–4 inks)' },
-    { id: 'sep_spot_5_plus', price: '35', name: 'Spot-color separation (5+ inks)' },
-    { id: 'sep_cmyk', price: '25', name: 'CMYK color separation' },
-    { id: 'sep_pantone', price: '20', name: 'Pantone spot-color matching' },
-    { id: 'sep_simulated', price: '55', name: 'Simulated-process or index separation' },
-    { id: 'sep_underbase', price: '15', name: 'White underbase, highlight white and trapping setup' },
-    { id: 'sep_halftone_film', price: '20', name: 'Halftone LPI mesh & film-positive output setup' },
+    { id: 'sep_spot_1_2', addMin: '65', addMax: '95' },
+    { id: 'sep_spot_3_4', addMin: '90', addMax: '130' },
+    { id: 'sep_spot_5_plus', addMin: '120', addMax: '175' },
+    { id: 'sep_cmyk', addMin: '95', addMax: '140' },
+    { id: 'sep_pantone', addMin: '70', addMax: '100' },
+    { id: 'sep_simulated', addMin: '160', addMax: '240' },
+    { id: 'sep_underbase', addMin: '60', addMax: '90' },
+    { id: 'sep_halftone_film', addMin: '75', addMax: '110' },
 
     // Package 4: Apparel & Merchandise Artwork Preparation (8)
-    { id: 'app_dtf_transparent', price: '15', name: 'DTF/DTG transparent artwork preparation' },
-    { id: 'app_halo_cleanup', price: '15', name: 'Semi-transparent pixel and white-halo cleanup' },
-    { id: 'app_sizing_placement', price: '15', name: 'Garment artwork sizing and placement' },
-    { id: 'app_gang_sheet', price: '20', name: 'DTF gang-sheet layout preparation' },
-    { id: 'app_screen_cleanup', price: '25', name: 'Apparel screen-print artwork cleanup' },
-    { id: 'app_prod_png_pdf', price: '15', name: 'Production-ready PNG/PDF file preparation' },
-    { id: 'app_sublimation_aop', price: '30', name: 'Sublimation & all-over-print (AOP) template setup' },
-    { id: 'app_seamless_pattern', price: '35', name: 'Seamless repeat textile & fabric pattern setup' }
+    { id: 'app_dtf_transparent', addMin: '60', addMax: '90' },
+    { id: 'app_halo_cleanup', addMin: '60', addMax: '90' },
+    { id: 'app_sizing_placement', addMin: '65', addMax: '95' },
+    { id: 'app_gang_sheet', addMin: '85', addMax: '125' },
+    { id: 'app_screen_cleanup', addMin: '95', addMax: '140' },
+    { id: 'app_prod_png_pdf', addMin: '65', addMax: '95' },
+    { id: 'app_sublimation_aop', addMin: '120', addMax: '175' },
+    { id: 'app_seamless_pattern', addMin: '150', addMax: '220' }
   ];
 
   for (const item of requiredSubservices) {
-    const rx = new RegExp(`data-service-id="${item.id}"[\\s\\S]*?data-price="${item.price}"`);
-    assert.match(indexHtml, rx, `Sub-service ${item.id} must exist with price ${item.price}`);
+    const rx = new RegExp(`data-service-id="${item.id}"[\\s\\S]*?data-add-min="${item.addMin}"[\\s\\S]*?data-add-max="${item.addMax}"`);
+    assert.match(indexHtml, rx, `Sub-service ${item.id} must define per-service monthly increment ${item.addMin}-${item.addMax}`);
   }
 
   // Verify each of the 4 cards has exactly 8 services
@@ -2670,19 +2682,19 @@ test('subtest 50: Interactive Service Price Calculator & 4 Production Categories
     assert.equal(count, 8, `Package ${idx + 1} must have exactly 8 services`);
   }
 
-  // 3. Verify unrestricted checkmarks (no exclusive group limits, no quantity inputs) and 'From' flags
+  // 3. Verify unrestricted checkmarks (no exclusive group limits, no quantity inputs)
   assert.doesNotMatch(indexHtml, /data-exclusive-group/, 'Checkboxes must not have mutually exclusive limits');
   assert.doesNotMatch(indexHtml, /pra-calc-stepper-input/, 'Must not include item quantity inputs');
-  assert.match(indexHtml, /data-service-id="vec_mascot"[^>]*data-from="true"/, 'Mascot redraw must have data-from="true"');
-  assert.match(indexHtml, /data-service-id="sep_simulated"[^>]*data-from="true"/, 'Simulated process must have data-from="true"');
 
-  // 4. Verify Single Shared CTA, Per-Card Estimate Price, Count/Clear, Equal Heading Alignment, Floating Bar, and Sitewide Typography
+  // 4. Verify Monthly Packages title, Per-Card Estimated Monthly Price, Workload confirmation text, Equal Heading Alignment, Floating Bar, and Sitewide Typography
   const pkgSectionMatch = indexHtml.match(/<section id="packages"[\s\S]*?<\/section>/);
   assert.ok(pkgSectionMatch, '#packages section must exist');
+  assert.match(pkgSectionMatch[0], /Interactive Monthly<\/span>\s*<span[^>]*>Packages<\/span>/, 'Section title must clearly say Interactive Monthly Packages');
   assert.match(indexHtml, /INCLUDED WORK/);
   assert.doesNotMatch(indexHtml, /Quotation based/, 'Quotation based line must be removed');
   assert.doesNotMatch(jsSrc, /Quotation based/, 'Quotation based line must be removed from JS');
-  assert.equal((indexHtml.match(/Estimate Price<\/p>/g) || []).length, 5, 'Each of the 4 cards plus floating bar must display Estimate Price');
+  assert.equal((indexHtml.match(/Estimated Monthly Price<\/p>/g) || []).length, 4, 'Each of the 4 cards must display Estimated Monthly Price');
+  assert.equal((pkgSectionMatch[0].match(/Price confirmed based on workload &amp; requirements<\/p>/g) || []).length, 4, 'Each card must clearly explain price confirmation based on workload and requirements');
   assert.equal((pkgSectionMatch[0].match(/md:min-h-\[3\.5rem\]/g) || []).length, 4, 'All 4 card titles must share equal min-height alignment');
   assert.equal((pkgSectionMatch[0].match(/class="pra-card-clear/g) || []).length, 4, 'Each card must include a Clear button');
   assert.match(pkgSectionMatch[0], /id="calcFloatingBar"/);
@@ -2693,7 +2705,7 @@ test('subtest 50: Interactive Service Price Calculator & 4 Production Categories
   assert.doesNotMatch(pkgSectionMatch[0], /POD sellers, apparel brands/, 'Card descriptions must be removed');
   assert.match(indexHtml, /id="calcSharedScopeNote"/);
   assert.match(indexHtml, /id="calcSharedWhatsAppBtn"[^>]*href="https:\/\/api\.whatsapp\.com\/send\?phone=923100666795/);
-  assert.match(indexHtml, /Discuss Selected Project on WhatsApp/);
+  assert.match(indexHtml, /Discuss Selected Monthly Plan on WhatsApp/);
   assert.doesNotMatch(indexHtml, /pra-card-wa-btn/, 'Must have one shared CTA below all cards instead of 4 per-card CTAs');
   assert.doesNotMatch(indexHtml, /id="priceEstimateSummary"/, 'Dark summary box must be removed');
   assert.doesNotMatch(indexHtml, /id="calcRequestQuoteBtn"/, 'Must not attach quote button to project brief');
@@ -2712,14 +2724,39 @@ test('subtest 50: Interactive Service Price Calculator & 4 Production Categories
   assert.match(cssSrc, /\.pra-calc-floating-bar\s*\{/);
   assert.doesNotMatch(cssSrc, /\.pra-calc-summary-panel/);
 
-  // 6. Verify JavaScript calculator engine (single shared WhatsApp CTA, floating bar sync, From prefix without '*', no check limits or brief prefill)
+  // 6. Verify JavaScript monthly range calculation engine (per-card industry minimum + per-service increments)
+  const cardFnMatch = jsSrc.match(/function computeCardMonthlyRange\(baseMin, baseMax, items\)[\s\S]*?\n\}/);
+  const totalFnMatch = jsSrc.match(/function computeMonthlyEstimateRange\(cardEntries\)[\s\S]*?\n\}/);
+  assert.ok(cardFnMatch && totalFnMatch, 'computeCardMonthlyRange & computeMonthlyEstimateRange must exist in agency-animations.js');
+  const { computeCardRange, computeTotalRange } = new Function(
+    `${cardFnMatch[0]}; ${totalFnMatch[0]}; return { computeCardRange: computeCardMonthlyRange, computeTotalRange: computeMonthlyEstimateRange };`
+  )();
+
+  assert.deepEqual(computeCardRange(290, 360, []), { min: 0, max: 0 });
+  // Packaging Prepress: cheapest 1 service hits $350-$450 minimum; adding dieline increases by +$110-$160
+  assert.deepEqual(computeCardRange(290, 360, [{ addMin: 60, addMax: 90 }]), { min: 350, max: 450 });
+  assert.deepEqual(computeCardRange(290, 360, [{ addMin: 60, addMax: 90 }, { addMin: 110, addMax: 160 }]), { min: 460, max: 610 });
+  // Packaging Prepress: custom box solo = $500-$700
+  assert.deepEqual(computeCardRange(290, 360, [{ addMin: 210, addMax: 340 }]), { min: 500, max: 700 });
+  // Color Separation: cheapest 1 service hits $200-$300 minimum; adding simulated process adds +$160-$240
+  assert.deepEqual(computeCardRange(140, 210, [{ addMin: 60, addMax: 90 }]), { min: 200, max: 300 });
+  assert.deepEqual(computeCardRange(140, 210, [{ addMin: 60, addMax: 90 }, { addMin: 160, addMax: 240 }]), { min: 360, max: 540 });
+  // Multi-card sum matches sum of active cards
+  assert.deepEqual(
+    computeTotalRange([
+      { baseMin: 290, baseMax: 360, items: [{ addMin: 60, addMax: 90 }] },
+      { baseMin: 140, baseMax: 210, items: [{ addMin: 60, addMax: 90 }] }
+    ]),
+    { min: 550, max: 750 }
+  );
+
   assert.match(jsSrc, /function initServicePriceCalculator\(\)/);
   assert.match(jsSrc, /initServicePriceCalculator\(\);/);
   assert.match(jsSrc, /updateCardSummaries/);
   assert.match(jsSrc, /updateSharedCTA/);
   assert.match(jsSrc, /syncFloatingVisibility/);
   assert.match(jsSrc, /923100666795/);
-  assert.doesNotMatch(jsSrc, /USD\$\{cardHasFrom \? '\*' : ''\}/, 'Must use plain-English From prefix instead of asterisk');
+  assert.match(jsSrc, /workload and project requirements/);
   assert.doesNotMatch(jsSrc, /calcGrandTotal/);
   assert.doesNotMatch(jsSrc, /exclusiveGroup/);
   assert.doesNotMatch(jsSrc, /calcRequestQuoteBtn/);
