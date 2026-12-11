@@ -275,7 +275,7 @@ function initTilt3D() {
   if (window.matchMedia('(pointer: coarse)').matches) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const tiltCards = document.querySelectorAll('.tilt-card');
+  const tiltCards = document.querySelectorAll('.tilt-card, .pra-deliverable-card');
   tiltCards.forEach((card) => {
     let glare = card.querySelector('.tilt-glare');
     if (!glare) {
@@ -292,16 +292,16 @@ function initTilt3D() {
       const centerX = rect.width / 2;
       const centerY = rect.height / 2;
 
-      const rotateX = ((y - centerY) / centerY) * -6;
-      const rotateY = ((x - centerX) / centerX) * 6;
+      const rotateX = ((y - centerY) / centerY) * -5;
+      const rotateY = ((x - centerX) / centerX) * 5;
 
-      card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-3px)`;
+      card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-5px) translateZ(8px)`;
       glare.style.opacity = '1';
-      glare.style.background = `radial-gradient(circle 250px at ${x}px ${y}px, rgba(44, 212, 139, 0.16), transparent 75%)`;
+      glare.style.background = `radial-gradient(circle 250px at ${x}px ${y}px, rgba(255, 255, 255, 0.16), transparent 75%)`;
     });
 
     card.addEventListener('mouseleave', () => {
-      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+      card.style.transform = '';
       glare.style.opacity = '0';
     });
   });
