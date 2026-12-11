@@ -63,6 +63,7 @@ jobs:
           required = {
               "https://pressreadyart.com/privacy-policy",
               "https://pressreadyart.com/terms-of-service",
+              "https://pressreadyart.com/authority-catalog",
           }
           missing = required.difference(urls)
           stale = [url for url in urls if url.endswith(("/privacy-policy.html", "/terms-of-service.html"))]
@@ -148,6 +149,7 @@ jobs:
 
           check_direct_200 "https://pressreadyart.com/"
           check_direct_200 "https://pressreadyart.com/blog"
+          check_direct_200 "https://pressreadyart.com/authority-catalog"
           check_direct_200 "https://pressreadyart.com/sitemap.xml"
           check_direct_200 "https://pressreadyart.com/privacy-policy"
           check_direct_200 "https://pressreadyart.com/terms-of-service"
