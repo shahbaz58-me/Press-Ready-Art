@@ -1150,6 +1150,17 @@ test('client interface enforces Email OTP + Google + LinkedIn modal order, remov
   );
   assert.match(privacyPolicyHtml, /Payoneer/i);
   assert.match(privacyPolicyHtml, /Supabase/i);
+  // Public payment claims must match the implemented quote -> Payoneer link/proof -> manual verification flow.
+  assert.match(indexHtml, /Payment details after quote approval/);
+  assert.doesNotMatch(indexHtml, /Stripe|PayPal/i, 'Homepage must not advertise unsupported Stripe or PayPal checkout');
+  const paymentFaqAnswer = 'Digital proofs are shared inside Your Order for review. This website does not process payments or collect card or bank credentials. After quote approval, our team adds payment instructions or an external payment link to Your Order where applicable; the current portal supports Payoneer payment links. We manually verify payment confirmation before production proceeds and final files are released.';
+  assert.equal(indexHtml.split(paymentFaqAnswer).length - 1, 2, 'Visible FAQ and FAQ schema must share the same payment explanation');
+  assert.match(privacyPolicyHtml, /external payment link[\s\S]*?current client portal supports Payoneer links/i);
+  assert.match(privacyPolicyHtml, /manually verifies the confirmation/i);
+  assert.doesNotMatch(privacyPolicyHtml, /Stripe|PayPal|PCI-compliant|multiple gateways/i);
+  assert.match(termsOfServiceHtml, /current portal supports Payoneer links/i);
+  assert.match(termsOfServiceHtml, /manually verifies payment before production proceeds/i);
+  assert.doesNotMatch(termsOfServiceHtml, /Stripe|PayPal|Multi-Gateway/i);
   assert.match(termsOfServiceHtml, /Vector Conversion|Vector Tracing/i);
   assert.match(termsOfServiceHtml, /Digitizing/i);
   assert.match(termsOfServiceHtml, /Revision Policy/i);
