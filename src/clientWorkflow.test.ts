@@ -2366,16 +2366,21 @@ test('homepage sections order, anchor validity, unique IDs, and Deliverables car
   assert.ok(faqIdx > packagesIdx, 'FAQs (#faq) is below Packages');
   assert.ok(footerIdx > faqIdx, 'Footer is below FAQs');
 
-  // 2. Deliverables cards styling: 3 CTA Green #1DBF73 + 2 Dark Green #15803d default, Soft Light Green #F1F8F2 hover, #BBD6BE hover border
-  const deliverablePrimaryMatches = indexHtml.match(/bg-\[#1DBF73\][^>]*hover:bg-\[#F1F8F2\][^>]*hover:border-\[#BBD6BE\]/g) || [];
-  const deliverableAccentMatches = indexHtml.match(/bg-\[#15803d\][^>]*hover:bg-\[#F1F8F2\][^>]*hover:border-\[#BBD6BE\]/g) || [];
-  assert.equal(deliverablePrimaryMatches.length, 3, 'AI, SVG, and Transparent PNG deliverable cards use #1DBF73');
-  assert.equal(deliverableAccentMatches.length, 2, 'EPS and Press-Ready PDF deliverable cards use #15803d');
-  assert.match(indexHtml, /AI[\s\S]*?\(Adobe Illustrator\)/);
-  assert.match(indexHtml, /Press-Ready PDF/);
-  assert.doesNotMatch(indexHtml, /\(PDF\/X-1a\)/);
-  assert.match(indexHtml, /Transparent PNG/);
-  assert.doesNotMatch(indexHtml, /300 DPI[\s\S]*?Transparent PNG/);
+  // 2. Deliverables card structure: five consistent title/icon rows with aligned descriptions and no extension pills.
+  const deliverablesMarkup = indexHtml.slice(deliverablesIdx, servicesIdx);
+  const deliverableCards = deliverablesMarkup.match(/<article class="pra-deliverable-card[\s\S]*?<\/article>/g) || [];
+  assert.equal(deliverableCards.length, 5, 'All five production file-format cards remain present');
+  assert.equal((deliverablesMarkup.match(/class="pra-format-icon"/g) || []).length, 5, 'Each format card has one icon beside its title');
+  assert.equal((deliverablesMarkup.match(/class="pra-format-title"/g) || []).length, 5, 'Each format card has one title');
+  assert.equal((deliverablesMarkup.match(/class="pra-format-description/g) || []).length, 5, 'Each format card has one aligned description');
+  assert.doesNotMatch(deliverablesMarkup, /<span[^>]*>\s*\.(?:AI|EPS|SVG|PDF|PNG)\s*<\/span>/, 'Standalone crossed-out extension labels are removed');
+  assert.match(deliverablesMarkup, /<h3 class="pra-format-title-row[\s\S]*?<span class="pra-format-icon"/, 'Format icon is placed in the title row');
+  assert.match(deliverablesMarkup, /AI \(Adobe Illustrator\)/);
+  assert.match(deliverablesMarkup, /Press-Ready PDF/);
+  assert.match(deliverablesMarkup, /Transparent PNG/);
+  const brandCssSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/brand-system.css'), 'utf8');
+  assert.match(brandCssSrc, /#deliverables#deliverables#deliverables \.pra-format-title-row/);
+  assert.match(brandCssSrc, /\.pra-format-description[\s\S]*?min-height: 8rem/);
 
   // 2b. Standardized typography: Plus Jakarta Sans Bold titles (Black #111111 + Natural Green #15803D) and uniform 15px Gray (#4B5563) descriptions
   const cssSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-styles.css'), 'utf8');
