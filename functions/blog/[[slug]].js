@@ -362,7 +362,7 @@ function pageShell(meta, body, jsonLd) {
     '<meta name="theme-color" content="#f7fbf9"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">',
     '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
     '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">',
-    ld, '<link rel="stylesheet" href="/blog.css">', '</head><body>',
+    ld, '<link rel="stylesheet" href="/blog.css">', '<link rel="stylesheet" href="/brand-system.css">', '</head><body>',
     '<header class="site-header"><div class="container nav">',
     '<a class="brand" href="/" aria-label="Press Ready Art home"><img src="/assets/Art%20Logo.svg" alt="Press Ready Art"></a>',
     '<nav class="nav-links" aria-label="Main navigation"><a href="/">Home</a><a href="/blog" aria-current="page">Blog</a><a class="nav-secondary" href="/#services">Services</a><a class="nav-cta" href="/brief.html">Submit a brief</a></nav>',
