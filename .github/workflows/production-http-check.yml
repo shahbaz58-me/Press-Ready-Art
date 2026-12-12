@@ -68,6 +68,11 @@ jobs:
               "https://pressreadyart.com/services/color-separation-prepress",
               "https://pressreadyart.com/services/packaging-dielines",
               "https://pressreadyart.com/services/apparel-artwork",
+              "https://pressreadyart.com/de/",
+              "https://pressreadyart.com/de/services/verpackungsdruckvorstufe",
+              "https://pressreadyart.com/de/services/manuelle-vektorisierung",
+              "https://pressreadyart.com/de/services/farbseparation-druckvorstufe",
+              "https://pressreadyart.com/de/services/textildruck-artwork",
           }
           missing = required.difference(urls)
           stale = [url for url in urls if url.endswith(("/privacy-policy.html", "/terms-of-service.html"))]
@@ -158,6 +163,11 @@ jobs:
           check_direct_200 "https://pressreadyart.com/services/color-separation-prepress"
           check_direct_200 "https://pressreadyart.com/services/packaging-dielines"
           check_direct_200 "https://pressreadyart.com/services/apparel-artwork"
+          check_direct_200 "https://pressreadyart.com/de/"
+          check_direct_200 "https://pressreadyart.com/de/services/verpackungsdruckvorstufe"
+          check_direct_200 "https://pressreadyart.com/de/services/manuelle-vektorisierung"
+          check_direct_200 "https://pressreadyart.com/de/services/farbseparation-druckvorstufe"
+          check_direct_200 "https://pressreadyart.com/de/services/textildruck-artwork"
           check_direct_200 "https://pressreadyart.com/sitemap.xml"
           check_direct_200 "https://pressreadyart.com/privacy-policy"
           check_direct_200 "https://pressreadyart.com/terms-of-service"
