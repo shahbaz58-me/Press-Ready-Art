@@ -48,8 +48,8 @@ a{color:#087b4e;text-underline-offset:3px}a:hover{color:#075f3d}
 .primary-nav a,.mobile-nav a{color:inherit;text-decoration:none;white-space:nowrap;transition:color .18s ease}
 .primary-nav a:hover,.mobile-nav a:hover{color:#0b7a4b}
 .header-actions{display:flex;align-items:center;gap:12px;flex:0 0 auto}
-.nav-cta,.cta{display:inline-flex;align-items:center;justify-content:center;min-height:42px;border:1px solid #16b978;border-radius:999px;background:#2cd48b;color:#000!important;padding:0 20px;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;transition:background .18s,border-color .18s,transform .18s}
-.nav-cta:hover,.cta:hover{background:#5ceba9;border-color:#2cd48b;color:#000!important;transform:translateY(-1px)}
+.nav-cta,.cta{display:inline-flex;align-items:center;justify-content:center;min-height:42px;border:1px solid #1dbf73;border-radius:999px;background:#1dbf73;color:#000!important;padding:0 20px;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;transition:background .18s,border-color .18s,transform .18s}
+.nav-cta:hover,.cta:hover{background:#1dbf73;border-color:#1dbf73;color:#000!important;transform:translateY(-1px)}
 .menu-toggle{display:none;width:42px;height:42px;border:1px solid #a7d9bd;border-radius:12px;background:#fff;color:#111;align-items:center;justify-content:center;cursor:pointer}
 .mobile-menu{display:none;background:#fff;border-top:1px solid #d4e6dc;padding:12px 20px 18px}
 .mobile-nav{display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:600;color:#111}
@@ -57,6 +57,7 @@ a{color:#087b4e;text-underline-offset:3px}a:hover{color:#075f3d}
 main{padding:38px 0 78px}
 .crumb{font-size:12px;color:#111;margin-bottom:22px}.crumb a{color:#087b4e;font-weight:600}
 .hero{padding:clamp(28px,4vw,48px);border:1px solid #b8e5cb;border-radius:24px;background:linear-gradient(135deg,#e0f6e9 0%,#f7fbf9 58%,#eefaf3 100%);box-shadow:0 12px 34px rgba(15,51,37,.045)}
+.hero .cta{background:#2cd48b;border-color:#16b978;color:#000!important}.hero .cta:hover{background:#5ceba9;border-color:#2cd48b;color:#000!important}
 .eyebrow{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#087b4e}
 h1,h2,h3,h4,h5,h6{color:#000!important}
 h1{font-size:clamp(30px,4.2vw,50px);line-height:1.12;letter-spacing:-.045em;margin:12px 0 16px}
@@ -77,7 +78,7 @@ section{margin-top:48px;scroll-margin-top:105px}
 .card{display:block;color:#111;text-decoration:none;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
 .card:hover{border-color:#8ac7a5;transform:translateY(-2px);box-shadow:0 14px 28px rgba(15,51,37,.07);color:#111}
 .card p,.panel p{color:#111;font-size:14px;line-height:1.75}
-.card p{min-height:68px}.service-link{display:inline-block;margin-top:12px;font-weight:800;text-decoration:none;color:#087b4e;font-size:13px}
+.card p{min-height:68px}.service-link{display:inline-block;margin-top:12px;font-weight:800;text-decoration:none;color:#15803d;font-size:13px}
 .panel ul{padding-left:21px;margin:10px 0 0;color:#111;font-size:14px}.panel li{padding:4px 0;color:#111}
 .audience-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 .audience-item{background:#f7fbf9;border:1px solid #e0ebe4;border-radius:14px;padding:16px;color:#111;font-size:14px;font-weight:600}
@@ -92,24 +93,24 @@ section{margin-top:48px;scroll-margin-top:105px}
 .faq summary{cursor:pointer;font-weight:700;color:#000}.faq p{margin:10px 0 0;color:#111;font-size:14px}
 .closing{margin-top:48px;border:1px solid #b8e5cb;border-radius:24px;background:linear-gradient(135deg,#e0f6e9,#f7fbf9);color:#111;padding:clamp(26px,4vw,40px);box-shadow:0 14px 32px rgba(15,51,37,.07)}
 .closing h2{color:#000!important}.closing p{color:#111;font-size:14px}
-.closing .cta{margin-top:4px;background:#2cd48b;color:#000!important}
-.site-footer{background:#eaf7ef;border-top:1px solid #c3e6d3;padding:48px 0 22px;position:relative;z-index:20;color:#111;font-size:14px}
-.footer-grid{display:grid;grid-template-columns:1.15fr 1.3fr 1.15fr 1.1fr 1.1fr;gap:32px;padding-bottom:34px;border-bottom:1px solid #c8dfd0}
+.closing .cta{margin-top:4px;background:#1dbf73;color:#000!important}
+.site-footer{background:#1c3228;border-top:1px solid #2d4a3d;padding:56px 0 24px;position:relative;z-index:20;color:#fff;font-size:14px}
+.footer-grid{display:grid;grid-template-columns:1.15fr 1.3fr 1.15fr 1.1fr 1.1fr;gap:32px;padding-bottom:38px;border-bottom:1px solid #2d4a3d}
 .footer-brand img{display:block;height:64px;width:auto;max-width:100%;object-fit:contain;margin-bottom:10px}
-.footer-brand p{color:#111;font-size:13px;font-weight:600;line-height:1.7;margin:0 0 10px}
-.footer-brand .muted{color:#333;font-size:12px;font-weight:400}
-.footer-col h2{font-size:16px;line-height:1.35;color:#000!important;font-weight:800;margin:0 0 14px;letter-spacing:-.01em}
+.footer-brand p{color:#fff;font-size:13px;font-weight:500;line-height:1.7;margin:0 0 10px}
+.footer-brand .muted{color:rgba(255,255,255,.82);font-size:12px;font-weight:400}
+.footer-col h2{font-size:16px;line-height:1.35;color:#fff!important;font-weight:700;margin:0 0 14px;letter-spacing:-.01em}
 .footer-col ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px}
-.footer-col li,.footer-col p{font-size:12px;line-height:1.65;color:#111;margin:0}
-.footer-col a,.footer-bottom a{color:#111;text-decoration:none;transition:color .18s}
-.footer-col a:hover,.footer-bottom a:hover{color:#087b4e}
-.footer-icon{color:#087b4e;margin-right:7px;font-weight:900}
-.footer-action{display:inline-block;margin-top:10px;color:#087b4e!important;font-weight:800}
-.footer-bottom{padding-top:20px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;color:#111;font-size:12px}
-.footer-bottom p{margin:0;color:#111}
+.footer-col li,.footer-col p{font-size:12px;line-height:1.65;color:#fff;margin:0}
+.footer-col a,.footer-bottom a{color:#fff;text-decoration:none;transition:color .18s}
+.footer-col a:hover,.footer-bottom a:hover{color:#1dbf73}
+.footer-icon{color:#1dbf73;margin-right:7px;font-weight:900}
+.footer-action{display:inline-block;margin-top:10px;color:#1dbf73!important;font-weight:800}
+.footer-bottom{padding-top:22px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;color:#fff;font-size:12px}
+.footer-bottom p{margin:0;color:#fff}
 .footer-bottom-links{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-.language-footer{display:inline-flex;align-items:center;color:#087b4e!important;font-weight:800}
-.language-footer:hover{color:#075f3d!important}
+.language-footer{display:inline-flex;align-items:center;color:#1dbf73!important;font-weight:800}
+.language-footer:hover{color:#1dbf73!important}
 .back-top{display:inline-flex;align-items:center;gap:6px}
 @media(max-width:1100px){.primary-nav{gap:12px;font-size:12px}.header-inner{gap:14px}.brand img{height:58px}.header-actions .nav-cta{padding:0 14px}.footer-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:850px){.primary-nav,.header-actions .nav-cta{display:none}.menu-toggle{display:inline-flex}.header-inner{min-height:72px}.mobile-menu.open{display:block}}
@@ -261,7 +262,7 @@ section{margin-top:48px;scroll-margin-top:105px}
 </div>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="/de/" aria-label="Press Ready Art Startseite">
+    <a class="brand" href="/" aria-label="Press Ready Art Homepage">
       <img src="/assets/Art%20Logo.svg" alt="Press Ready Art" width="224" height="60">
     </a>
     <nav class="primary-nav" aria-label="Hauptnavigation">
@@ -425,17 +426,19 @@ section{margin-top:48px;scroll-margin-top:105px}
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <img src="/assets/Art%20Logo.svg" alt="Press Ready Art" width="224" height="60" loading="lazy">
+        <a href="/" aria-label="Press Ready Art Homepage" class="inline-flex items-center">
+          <img src="/assets/Art_White%20text.svg" alt="Press Ready Art" width="239" height="64" loading="lazy">
+        </a>
         <p>Spezialisiertes Studio für Artwork und professionelle Druckvorstufe · Seit 2022.</p>
         <p class="muted">Globales Remote-Studio · Zusammenarbeit in EST- und PST-Zeitzonen.</p>
       </div>
       <div class="footer-col">
         <h2>Leistungen</h2>
         <ul>
-          <li><a href="/de/services/verpackungsdruckvorstufe">Verpackungsdruckvorstufe und Stanzkonturen</a></li>
           <li><a href="/de/services/manuelle-vektorisierung">Manuelle Vektorisierung und Artwork-Bereinigung</a></li>
           <li><a href="/de/services/farbseparation-druckvorstufe">CMYK- und Pantone-Farbseparation</a></li>
           <li><a href="/de/services/textildruck-artwork">Textil- und Merchandise-Artwork</a></li>
+          <li><a href="/de/services/verpackungsdruckvorstufe">Verpackungsdruckvorstufe und Stanzkonturen</a></li>
         </ul>
       </div>
       <div class="footer-col">
