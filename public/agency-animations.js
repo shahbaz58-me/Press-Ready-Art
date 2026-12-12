@@ -1719,7 +1719,7 @@ function initServicePriceCalculator() {
 
       if (discountBadgeEl) {
         discountBadgeEl.classList.toggle('is-active', isBimonthly);
-        discountBadgeEl.textContent = isBimonthly ? '20% Off Applied' : 'Save 20% on 2-Mo';
+        discountBadgeEl.textContent = isBimonthly ? 'Save 20% on 2-Mo' : '';
       }
 
       if (priceLabelEl) {
