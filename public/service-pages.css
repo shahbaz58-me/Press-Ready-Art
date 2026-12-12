@@ -1,0 +1,45 @@
+/* Shared layout and component styles for English and German service/case-study pages. */
+:root{font-family:"Plus Jakarta Sans",Arial,sans-serif;color:#173b2c;background:#f7fbf9;font-synthesis:none;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}
+body{margin:0;line-height:1.7}
+a{text-underline-offset:3px}
+html[lang^="en"] a{color:#087b4e}
+html[lang^="en"] a:hover{color:#075f3d}
+html[lang^="de"] a{color:#15803d}
+.wrap{width:min(1080px,calc(100% - 40px));margin:0 auto}
+header{background:#fff;border-bottom:1px solid #e4eee8}
+.nav{min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-weight:800;color:#123d2c;text-decoration:none}
+html[lang^="en"] .brand{letter-spacing:-.04em}
+.nav-actions{display:flex;align-items:center;gap:18px}
+.language-link{font-size:13px;font-weight:700;color:#0b7a4b;text-decoration:none;white-space:nowrap}
+.nav-cta,.cta{display:inline-block;border-radius:999px;padding:10px 18px;font-weight:700;text-decoration:none}
+html[lang^="en"] .nav-cta,html[lang^="en"] .cta{background:#0b7a4b;color:#fff}
+html[lang^="de"] .nav-cta,html[lang^="de"] .cta{background:#1dbf73;color:#000}
+main{padding:38px 0 76px}
+.crumb{font-size:13px;color:#628071;margin-bottom:22px}
+.hero{padding:36px 38px;border:1px solid #dcebe2;border-radius:24px;background:linear-gradient(145deg,#fff,#eef8f2)}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#0b7a4b}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.12;margin:12px 0 16px;color:#103b29}
+html[lang^="en"] h1{letter-spacing:-.045em}
+h2{font-size:25px;line-height:1.25;margin:0 0 14px;color:#103b29}
+html[lang^="en"] h2{letter-spacing:-.03em}
+h3{font-size:18px;line-height:1.35;margin:0 0 10px;color:#103b29}
+html[lang^="de"] section h2,html[lang^="de"] section h3{color:#000}
+p{margin:0 0 14px}
+.lead{max-width:850px;font-size:17px;color:#456756}
+section{margin-top:38px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card,.panel{background:#fff;border:1px solid #e0ebe4;border-radius:18px;padding:22px}
+.card p,.panel p{color:#567364;font-size:14px}
+.card ul,.panel ul{padding-left:21px;margin:10px 0 0}
+.card li,.panel li{padding:3px 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.faq details{padding:16px 0;border-bottom:1px solid #e0ebe4}
+.faq summary{cursor:pointer;font-weight:700;color:#153e2d}
+.faq p{margin:10px 0 0;color:#567364}
+.closing{margin-top:38px;border-radius:20px;background:#123d2c;color:#fff;padding:28px}
+.closing h2{color:#fff}
+.closing p{color:#d4e8dc}
+footer{padding:24px 0;border-top:1px solid #e0ebe4;background:#fff;color:#638071;font-size:13px}
+@media(max-width:700px){.grid,.split{grid-template-columns:1fr}.hero{padding:26px 22px}.nav{min-height:66px}.wrap{width:min(100% - 28px,1080px)}.nav-actions{gap:10px}}
