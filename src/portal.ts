@@ -2438,6 +2438,7 @@ if (supabase) {
     if (_event === 'SIGNED_IN' && session?.user) {
       const provider = String(session.user.app_metadata?.provider || 'email').slice(0, 40);
       window.dispatchEvent(new CustomEvent('pra:ga4', { detail: { name: 'login', params: { method: provider } } }));
+      window.dispatchEvent(new CustomEvent('pra:ga4', { detail: { name: 'client_portal_login', params: { method: provider } } }));
     }
 
     // Validate a restored local session once, outside the auth callback stack.
