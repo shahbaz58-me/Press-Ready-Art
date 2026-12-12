@@ -767,3 +767,50 @@ html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover .p
   }
 }
 
+/* SITEWIDE FOOTER COLOUR STANDARD — white text and natural-green icon glyphs on every page. */
+html body :is(footer, .site-footer) {
+  background: #000000 !important;
+  background-color: #000000 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  font-family: var(--pra-font-family) !important;
+}
+
+html body :is(footer, .site-footer) :is(
+  h1, h2, h3, h4, h5, h6,
+  p, li, span, small, strong, em, b, cite, time, address, label,
+  div, a, button
+) {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  font-family: var(--pra-font-family) !important;
+}
+
+html body :is(footer, .site-footer) :is(
+  a, a:link, a:visited, a:hover, a:focus, a:active,
+  button, button:hover, button:focus, button:active
+) {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+html body :is(footer, .site-footer) :is(i, svg, .footer-icon) {
+  color: #15803D !important;
+  -webkit-text-fill-color: #15803D !important;
+}
+
+html body :is(footer, .site-footer) svg {
+  color: #15803D !important;
+}
+
+/* Preserve the green CTA surface and white CTA label inside footers. */
+html body :is(footer, .site-footer) .footer-action {
+  background: #1DBF73 !important;
+  background-color: #1DBF73 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border-color: #1DBF73 !important;
+}
+
+
