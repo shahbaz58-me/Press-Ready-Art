@@ -2816,7 +2816,40 @@ test('subtest 50: Interactive Service Price Calculator & 4 Production Categories
   assert.doesNotMatch(jsSrc, /projectBriefForm/);
 });
 
+test('subtest 51: FAQ #4/#5 quote-confirmed & Payoneer parity, Legal Summary sync, and clean WhatsApp CTA', () => {
+  const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
+  const jsSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-animations.js'), 'utf8');
 
+  // 1. Verify #faqJsonLd and visible #faq-panel-4 / #faq-panel-5 match exactly and reflect Payoneer / scope-confirmed workflow
+  const scriptMatch = indexHtml.match(/<script id="faqJsonLd" type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(scriptMatch, '#faqJsonLd must exist');
+  const schema = JSON.parse(scriptMatch[1]);
 
+  const panel4Match = indexHtml.match(/id="faq-panel-4"[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/);
+  const panel5Match = indexHtml.match(/id="faq-panel-5"[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/);
+  assert.ok(panel4Match && panel5Match, 'FAQ #4 and #5 panels must exist');
+
+  const panel4Text = panel4Match[1].replace(/\s+/g, ' ').trim();
+  const panel5Text = panel5Match[1].replace(/\s+/g, ' ').trim();
+
+  assert.equal(schema.mainEntity[3].acceptedAnswer.text, panel4Text, 'FAQ #4 JSON-LD must match visible FAQ #4 answer');
+  assert.equal(schema.mainEntity[4].acceptedAnswer.text, panel5Text, 'FAQ #5 JSON-LD must match visible FAQ #5 answer');
+
+  assert.match(panel4Text, /fixed-price packages/i);
+  assert.match(panel4Text, /confirmed quote and delivery schedule before work begins/i);
+  assert.match(panel5Text, /Digital proofs are shared inside Your Order/i);
+  assert.match(panel5Text, /does not process payments or collect card or bank credentials/i);
+  assert.match(panel5Text, /Payoneer payment links/i);
+  assert.match(panel5Text, /manually verify payment confirmation/i);
+
+  // 2. Verify preserved WhatsApp CTA and removal of orphaned #calcSendBriefBtn references
+  assert.match(indexHtml, /id="calcSharedWhatsAppBtn"[^>]*href="https:\/\/api\.whatsapp\.com\/send\?phone=923100666795/);
+  assert.doesNotMatch(indexHtml, /calcSendBriefBtn/);
+  assert.doesNotMatch(jsSrc, /calcSendBriefBtn|buildCalculatorBriefPayload|PACKAGE_TO_BRIEF_SERVICE|pra_selected_package_brief/);
+
+  // 3. Verify Legal Summary quick modal is in sync (no stale $25/hr pricing text)
+  assert.doesNotMatch(jsSrc, /\$25\/hr/);
+  assert.match(jsSrc, /Payoneer payment links verified manually inside Your Order/i);
+});
 
 

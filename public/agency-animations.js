@@ -1344,14 +1344,14 @@ function initLegalQuickModal() {
             </div>
             <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] space-y-1.5">
               <p class="font-bold"><span class="text-[#111111]">3. Secure Payment &amp;</span> <span class="text-[#15803D]">Deletion Control</span></p>
-              <p>No card or banking numbers are stored locally. You can delete recent briefs within the portal or request permanent data removal via <a href="mailto:txrespect6@gmail.com" class="text-[#0b7a4b] font-semibold hover:underline">txrespect6@gmail.com</a>.</p>
+              <p>This website does not process payments or collect card or banking credentials directly. You can delete recent briefs within the portal or request permanent data removal via <a href="mailto:txrespect6@gmail.com" class="text-[#0b7a4b] font-semibold hover:underline">txrespect6@gmail.com</a>.</p>
             </div>
           </div>
 
           <div data-legal-panel="terms" class="hidden space-y-3">
             <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] space-y-1.5">
               <p class="font-bold"><span class="text-[#111111]">1. Quote-to-Pay</span> <span class="text-[#15803D]">Production Workflow</span></p>
-              <p>Every brief is reviewed manually ($25/hr studio rate) with confirmed fixed pricing and standard 24-hour turnaround before production starts.</p>
+              <p>Every brief is reviewed manually against your production specs with a confirmed fixed-price quote and delivery schedule shared before production starts, and Payoneer payment links verified manually inside Your Order.</p>
             </div>
             <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] space-y-1.5">
               <p class="font-bold"><span class="text-[#111111]">2. Proof Preview &amp;</span> <span class="text-[#15803D]">Revisions</span></p>
@@ -1680,9 +1680,14 @@ function initServicePriceCalculator() {
   }
 
   function readCheckboxItem(cb) {
+    const card = typeof cb.closest === 'function' ? cb.closest('.pra-calc-card') : null;
+    const row = typeof cb.closest === 'function' ? cb.closest('.pra-calc-row') : null;
+    const labelText = row && typeof row.querySelector === 'function'
+      ? (row.querySelector('span')?.textContent || '').trim()
+      : '';
     return {
-      category: cb.dataset.categoryTitle || 'Production Service',
-      name: cb.dataset.name || '',
+      category: cb.dataset.categoryTitle || (card && card.dataset && card.dataset.packageName) || 'Production Service',
+      name: cb.dataset.name || labelText,
       addMin: parseFloat(cb.dataset.addMin || '60'),
       addMax: parseFloat(cb.dataset.addMax || '90')
     };

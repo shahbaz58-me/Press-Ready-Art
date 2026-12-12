@@ -1,4 +1,5 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 import { transform } from 'esbuild';
 
 const assets = [
@@ -14,4 +15,62 @@ for (const asset of assets) {
   const result = await transform(source, options);
   await writeFile(asset.output, result.code, 'utf8');
   console.log('Minified ' + asset.source + ' -> ' + asset.output);
+}
+
+const STRUCTURAL_TAG =
+  'html|head|meta|link|title|base|body|header|footer|main|nav|section|article|aside|ul|ol|li|div|form|fieldset|table|thead|tbody|tfoot|tr|td|th|picture|source|hr|br|script|style|noscript';
+const BOTH_STRUCTURAL_GAP_RX = new RegExp(
+  `(<(?:\\/?(?:${STRUCTURAL_TAG})|!DOCTYPE)(?:\\s[^>]*)?>)\\s+(?=<\\/?(?:${STRUCTURAL_TAG})(?:\\s|>|\\/))`,
+  'gi'
+);
+const TRIM_INNER_LEAD_RX = new RegExp(
+  `<((?:${STRUCTURAL_TAG}|p|h[1-6]|label|button|option|title))(\\b[^>]*)>\\s+`,
+  'gi'
+);
+const TRIM_INNER_TRAIL_RX = new RegExp(
+  `\\s+</((?:${STRUCTURAL_TAG}|p|h[1-6]|label|button|option|title))>`,
+  'gi'
+);
+
+export function minifyHtml(source) {
+  const preserved = [];
+  let out = source.replace(/<(pre|textarea|script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, (match, tag) => {
+    let value = match;
+    if (/^script$/i.test(tag) && /type=["']application\/ld\+json["']/i.test(match)) {
+      value = match.replace(/(<script\b[^>]*>)([\s\S]*?)(<\/script>)/i, (m, open, body, close) => {
+        try {
+          return open + JSON.stringify(JSON.parse(body)) + close;
+        } catch {
+          return m;
+        }
+      });
+    }
+    const token = `___PRA_PRESERVED_${preserved.length}___`;
+    preserved.push(value);
+    return token;
+  });
+
+  out = out.replace(/<!--(?!\s*\[if\b)[\s\S]*?-->/g, '');
+  out = out.replace(/\s+/g, ' ');
+
+  let prev;
+  do {
+    prev = out;
+    out = out.replace(BOTH_STRUCTURAL_GAP_RX, '$1');
+  } while (out !== prev);
+
+  out = out.replace(TRIM_INNER_LEAD_RX, '<$1$2>');
+  out = out.replace(TRIM_INNER_TRAIL_RX, '</$1>');
+  out = out.replace(/___PRA_PRESERVED_(\d+)___/g, (_, idx) => preserved[Number(idx)]);
+  return out.trim() + '\n';
+}
+
+const distEntries = await readdir('dist', { withFileTypes: true });
+for (const entry of distEntries) {
+  if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
+  const target = path.join('dist', entry.name);
+  const raw = await readFile(target, 'utf8');
+  const minified = minifyHtml(raw);
+  await writeFile(target, minified, 'utf8');
+  console.log(`Minified ${target} (${raw.length} -> ${minified.length} bytes)`);
 }
