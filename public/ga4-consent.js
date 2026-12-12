@@ -34,6 +34,13 @@
     }
   }, true);
   document.addEventListener('change', function (event) {
+    var field = event.target;
+    if (!(field instanceof HTMLSelectElement) || !['briefProduct', 'modalBriefService'].includes(field.id)) return;
+    var selectedService = String(field.value || '').trim();
+    if (!selectedService) return;
+    track('service_select', { service_name: selectedService, form_id: field.id });
+  });
+  document.addEventListener('change', function (event) {
     var checkbox = event.target;
     if (!(checkbox instanceof HTMLInputElement) || !checkbox.matches('.pra-calc-checkbox') || !checkbox.checked) return;
     var card = checkbox.closest('.pra-calc-card');
