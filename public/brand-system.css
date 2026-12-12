@@ -1,0 +1,347 @@
+/* Press Ready Art — Global Brand System
+   Loaded last on every public/app page. Hero sections and the NDA badge are deliberately excluded. */
+:root {
+  --pra-brand-green: #1DBF73;
+  --pra-brand-black: #000000;
+  --pra-brand-white: #FFFFFF;
+  --pra-font-family: "Plus Jakarta Sans", Arial, sans-serif;
+  --color-black-forest: #000000;
+  --color-emerald: #1DBF73;
+  --color-background: #FFFFFF;
+  --color-text-primary: #000000;
+  --color-brand-primary: #1DBF73;
+  --color-brand-dark: #000000;
+  --color-brand-highlight: #1DBF73;
+  --brand-emerald: #1DBF73;
+  --brand-forest: #000000;
+  --text-primary: #000000;
+  --text-secondary: #000000;
+  --text-muted: #000000;
+  --emerald-accent: #1DBF73;
+  --emerald-bright: #1DBF73;
+}
+
+html {
+  color-scheme: light;
+  font-family: var(--pra-font-family);
+}
+
+html body,
+html body button,
+html body input,
+html body textarea,
+html body select,
+html body label,
+html body p,
+html body li,
+html body a,
+html body summary,
+html body dt,
+html body dd {
+  font-family: var(--pra-font-family);
+}
+
+html body {
+  background-color: #FFFFFF;
+  color: #000000;
+}
+
+/* All non-hero headings share one black, predictable type hierarchy. */
+html body :is(h1,h2,h3,h4,h5,h6):not(.hero h1):not(.hero h2):not(.hero h3):not(.hero h4):not(.hero h5):not(.hero h6):not(#home h1):not(#home h2):not(#home h3):not(#home h4):not(#home h5):not(#home h6) {
+  color: #000000 !important;
+  font-family: var(--pra-font-family) !important;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+html body h1:not(.hero h1):not(#home h1) {
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+html body h2:not(.hero h2):not(#home h2) {
+  font-size: clamp(1.75rem, 3vw, 2.375rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+html body h3:not(.hero h3):not(#home h3) {
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+html body :is(p,li,dt,dd,label,summary):not(.hero *):not(#home *):not(footer *) {
+  color: #000000;
+  line-height: 1.65;
+}
+html body main p:not(.hero p):not(#home p) {
+  font-size: 1rem;
+}
+html body :is(small,[class~="text-xs"],[class*="text-[11px]"],[class*="text-[10px]"],[class*="text-[9px]"]):not(i):not(svg):not(.hero *):not(#home *):not(.pra-nda-badge *):not(footer *) {
+  font-size: 0.8125rem !important;
+  line-height: 1.5 !important;
+}
+html body :is(input,textarea,select):not(.hero *) {
+  font-family: var(--pra-font-family);
+  color: #000000;
+  font-size: 0.9375rem;
+}
+
+/* Remove forest-green text treatments outside protected hero sections. */
+html body :is(h1,h2,h3,h4,h5,h6) span:not(.hero *):not(#home *) {
+  color: #000000 !important;
+}
+html body :is([class*="text-[#0f3325]"],[class*="text-[#0F3325]"],[class*="text-[#111111]"],[class*="text-[#14532D]"],[class*="text-[#15803D]"],[class*="text-[#15803d]"],[class*="text-[#004F0C]"],[class*="text-[#095d39]"],[class*="text-[#0b7a4b]"],[class*="text-[#0B7A4B]"],[class*="text-[#3d5a4c]"],[class*="text-[#4B5563]"],[class*="text-[#567365]"],[class*="text-[#567364]"],[class*="text-[#638071]"],[class*="text-[#456756]"]):not(.hero *):not(#home *):not(footer *) {
+  color: #000000 !important;
+}
+
+/* Replace decorative dark/forest-green panels with black and pale-green panels with white.
+   Buttons and CTAs are restyled separately below. */
+html body :is([class*="bg-[#1c3228]"],[class*="bg-[#123d2c]"],[class*="bg-[#004F0C]"],[class*="bg-[#095d39]"],[class*="bg-[#07472b]"],[class*="bg-[#0B7A4B]"],[class*="bg-[#0b7a4b]"],[class*="bg-[#15803d]"],[class*="bg-[#15803D]"]):not(button):not(a):not(.hero):not(.hero *):not(#home):not(#home *):not(footer):not(footer *) {
+  background-color: #000000 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+}
+html body :is([class*="bg-[#f7fbf9]"],[class*="bg-[#f3faf6]"],[class*="bg-[#f4fbf7]"],[class*="bg-[#eefaf3]"],[class*="bg-[#eef9f3]"],[class*="bg-[#e6f7ee]"],[class*="bg-[#eaf8ef]"],[class*="bg-[#f8fcf9]"],[class*="bg-[#F7FBF7]"],[class*="bg-[#f0fdf4]"]):not(.hero):not(.hero *):not(#home):not(#home *) {
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+}
+
+/* Common CTA/button system. The #home and .hero trees are intentionally untouched. */
+html body :is(.btn-emerald-gradient,.nav-cta,.cta,.secondary-cta,.pra-calc-cta-btn,[data-primary-cta],.footer-action):not(.hero *):not(#home *) {
+  background: #1DBF73 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border: 1px solid #1DBF73 !important;
+  border-radius: 9999px;
+  min-height: 42px;
+  padding: 10px 18px;
+  font-family: var(--pra-font-family) !important;
+  font-size: 0.875rem !important;
+  font-weight: 700 !important;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+html body :is(.btn-emerald-gradient,.nav-cta,.cta,.secondary-cta,.pra-calc-cta-btn,[data-primary-cta],.footer-action):not(.hero *):not(#home *):hover,
+html body :is(.btn-emerald-gradient,.nav-cta,.cta,.secondary-cta,.pra-calc-cta-btn,[data-primary-cta],.footer-action):not(.hero *):not(#home *):focus-visible {
+  background: #1DBF73 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border-color: #1DBF73 !important;
+  filter: brightness(0.96);
+}
+html body :is(.btn-emerald-gradient,.nav-cta,.cta,.secondary-cta,.pra-calc-cta-btn,[data-primary-cta],.footer-action):not(.hero *):not(#home *):active {
+  background: #1DBF73 !important;
+  color: #FFFFFF !important;
+  transform: scale(0.98);
+}
+
+/* Known primary actions that use utility colours instead of a shared CTA class. */
+html body :is(button,a)[class*="bg-[#095d39]"]:not(.hero *):not(#home *),
+html body :is(button,a)[class*="bg-[#07472b]"]:not(.hero *):not(#home *),
+html body :is(button,a)[class*="bg-[#0b7a4b]"]:not(.hero *):not(#home *),
+html body :is(button,a)[class*="bg-[#0B7A4B]"]:not(.hero *):not(#home *),
+html body :is(button,a)[class*="bg-[#004F0C]"]:not(.hero *):not(#home *),
+html body :is(button,a)[class*="bg-[#0369a1]"]:not(.hero *):not(#home *),
+html body button[type="submit"]:not(.hero *):not(#home *),
+html body input[type="submit"]:not(.hero *) {
+  background: #1DBF73 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border-color: #1DBF73 !important;
+  border-radius: 9999px;
+  min-height: 42px;
+  font-family: var(--pra-font-family) !important;
+  font-size: 0.875rem !important;
+  font-weight: 700 !important;
+}
+html body :is(button,a)[class*="bg-[#095d39]"]:not(.hero *):not(#home *):hover,
+html body :is(button,a)[class*="bg-[#07472b]"]:not(.hero *):not(#home *):hover,
+html body :is(button,a)[class*="bg-[#0b7a4b]"]:not(.hero *):not(#home *):hover,
+html body :is(button,a)[class*="bg-[#0B7A4B]"]:not(.hero *):not(#home *):hover,
+html body :is(button,a)[class*="bg-[#004F0C]"]:not(.hero *):not(#home *):hover,
+html body :is(button,a)[class*="bg-[#0369a1]"]:not(.hero *):not(#home *):hover,
+html body button[type="submit"]:not(.hero *):not(#home *):hover,
+html body input[type="submit"]:not(.hero *):hover {
+  background: #1DBF73 !important;
+  color: #FFFFFF !important;
+  border-color: #1DBF73 !important;
+  filter: brightness(0.96);
+}
+
+/* Inline service brief links become consistent CTA actions without changing destinations. */
+html body #services a[href="#contact"]:not(.hero *) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  background: #1DBF73 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #1DBF73;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+html body #services a[href="#contact"]:hover {
+  background: #1DBF73 !important;
+  color: #FFFFFF !important;
+  filter: brightness(0.96);
+}
+
+/* What You Receive: neutral white cards; green/white hover state. */
+html body #deliverables .pra-deliverable-card {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  color: #000000 !important;
+  border: 1px solid #000000 !important;
+  box-shadow: none !important;
+}
+html body #deliverables .pra-deliverable-card :is(h3,p) {
+  color: #000000 !important;
+}
+html body #deliverables .pra-deliverable-card h3 span {
+  color: #000000 !important;
+}
+html body #deliverables .pra-deliverable-card > div:first-child > span {
+  background: #000000 !important;
+  color: #FFFFFF !important;
+  border-color: #000000 !important;
+}
+html body #deliverables .pra-deliverable-card > div:first-child > i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #1DBF73 !important;
+  color: #FFFFFF !important;
+}
+html body #deliverables .pra-deliverable-card:hover {
+  background: #1DBF73 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border-color: #1DBF73 !important;
+}
+html body #deliverables .pra-deliverable-card:hover :is(h3,p,h3 span) {
+  color: #FFFFFF !important;
+}
+html body #deliverables .pra-deliverable-card:hover > div:first-child > span {
+  background: #000000 !important;
+  color: #FFFFFF !important;
+  border-color: #000000 !important;
+}
+html body #deliverables .pra-deliverable-card:hover > div:first-child > i {
+  background: #1DBF73 !important;
+  color: #FFFFFF !important;
+}
+
+/* Feature/process/service icon containers: green background with white glyphs. */
+html body :is(.icon-box,.icon-wrap,.feature-icon,.service-icon,.benefit-icon,.process-icon,.pra-icon-box):not(.hero *):not(#home *) {
+  background: #1DBF73 !important;
+  border-color: #1DBF73 !important;
+  color: #FFFFFF !important;
+}
+html body :is(.w-11.h-11.rounded-xl,.w-12.h-12.rounded-2xl,.w-14.h-14.rounded-2xl,.w-16.h-16.rounded-2xl):has(> i.fa-solid, > i.fa-regular, > i.fa-brands, > svg):not(.hero *):not(#home *):not(.pra-nda-badge *) {
+  background: #1DBF73 !important;
+  border-color: #1DBF73 !important;
+  color: #FFFFFF !important;
+}
+html body :is(.icon-box,.icon-wrap,.feature-icon,.service-icon,.benefit-icon,.process-icon,.pra-icon-box,.w-11.h-11.rounded-xl,.w-12.h-12.rounded-2xl,.w-14.h-14.rounded-2xl,.w-16.h-16.rounded-2xl):not(.hero *):not(#home *):not(.pra-nda-badge *) :is(i,svg) {
+  color: #FFFFFF !important;
+  fill: currentColor;
+}
+html body :is(main,section,article) i[class*="fa-"]:not(.hero *):not(#home *):not(.pra-nda-badge *) {
+  color: inherit;
+}
+
+/* Header/navigation typography and links. */
+html body header:not(.hero *):not(#home *) {
+  font-family: var(--pra-font-family);
+}
+html body header nav a:not(.hero *):not(#home *) {
+  color: #000000 !important;
+  font-family: var(--pra-font-family) !important;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+html body header nav a:not(.hero *):not(#home *):hover,
+html body header nav a[aria-current="page"]:not(.hero *):not(#home *) {
+  color: #1DBF73 !important;
+}
+
+/* Footer design system: same black base, white text, green interactive accents. */
+html body footer,
+html body .site-footer {
+  background: #000000 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border-color: #000000 !important;
+  font-family: var(--pra-font-family) !important;
+  padding-top: 42px;
+  padding-bottom: 24px;
+}
+html body footer :is(h1,h2,h3,h4,h5,h6,p,li,span,small,strong,div),
+html body .site-footer :is(h1,h2,h3,h4,h5,h6,p,li,span,small,strong,div) {
+  color: #FFFFFF !important;
+  font-family: var(--pra-font-family) !important;
+}
+html body footer a[href],
+html body .site-footer a[href] {
+  color: #FFFFFF !important;
+  font-family: var(--pra-font-family) !important;
+}
+html body footer a[href]:hover,
+html body .site-footer a[href]:hover {
+  color: #1DBF73 !important;
+}
+html body footer .footer-action,
+html body .site-footer .footer-action {
+  background: #1DBF73 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #1DBF73 !important;
+}
+
+/* Keep semantic code blocks legible while preserving one brand type family elsewhere. */
+html body pre {
+  background: #000000 !important;
+  color: #FFFFFF !important;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace !important;
+}
+html body code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace !important;
+}
+html body :is(input,textarea,select):focus {
+  border-color: #1DBF73 !important;
+  outline-color: #1DBF73 !important;
+}
+html body ::selection {
+  background: #1DBF73;
+  color: #FFFFFF;
+}
+
+/* Focus states and scrollbars use only the approved accent. */
+html body :is(button,a,input,textarea,select,[tabindex]):focus-visible {
+  outline-color: #1DBF73;
+}
+html {
+  scrollbar-color: #1DBF73 #FFFFFF;
+}
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track { background: #FFFFFF; }
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb { background: #1DBF73; border-color: #FFFFFF; }
+
+/* Responsive typography guardrails. */
+@media (max-width: 640px) {
+  html body h1:not(.hero h1):not(#home h1) { font-size: clamp(2rem, 8vw, 2.5rem); }
+  html body h2:not(.hero h2):not(#home h2) { font-size: clamp(1.5rem, 6vw, 2rem); }
+  html body main p:not(.hero p):not(#home p) { font-size: 0.9375rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body :is(a,button,.pra-deliverable-card) { transition: none !important; }
+}
