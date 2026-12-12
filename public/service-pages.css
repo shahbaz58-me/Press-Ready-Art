@@ -3,9 +3,9 @@
 *{box-sizing:border-box}
 body{margin:0;line-height:1.7}
 a{text-underline-offset:3px}
-html[lang^="en"] a{color:#087b4e}
-html[lang^="en"] a:hover{color:#075f3d}
-html[lang^="de"] a{color:#15803d}
+html[lang^="en"] a:not(.brand):not(.language-link){color:#087b4e}
+html[lang^="en"] a:not(.brand):not(.language-link):hover{color:#075f3d}
+html[lang^="de"] a:not(.brand):not(.language-link){color:#15803d}
 .wrap{width:min(1080px,calc(100% - 40px));margin:0 auto}
 header{background:#fff;border-bottom:1px solid #e4eee8}
 .nav{min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:20px}
