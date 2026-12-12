@@ -447,3 +447,105 @@ html body #deliverables .pra-deliverable-card:hover :is(h3, h3 span, p) {
   }
 }
 
+/* FINAL OVERRIDE — all five deliverable cards use one identical colour system.
+   Triple section-ID specificity intentionally beats the legacy dark-panel utility classes. */
+html body #deliverables#deliverables#deliverables .pra-deliverable-card,
+html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent {
+  background: #EEFAF3 !important;
+  background-color: #EEFAF3 !important;
+  background-image: none !important;
+  color: #000000 !important;
+  border: 1px solid #B9E6CC !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease !important;
+}
+
+html body #deliverables#deliverables#deliverables .pra-deliverable-card::before,
+html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent::before {
+  display: none !important;
+  content: none !important;
+  opacity: 0 !important;
+}
+
+html body #deliverables#deliverables#deliverables .pra-deliverable-card :is(h3, h3 span, p),
+html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent :is(h3, h3 span, p) {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  transition: color 200ms ease !important;
+}
+
+html body #deliverables#deliverables#deliverables .pra-deliverable-card > div:first-child > span,
+html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent > div:first-child > span {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border: 1px solid #B9E6CC !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  font-family: var(--pra-font-family) !important;
+  font-weight: 700 !important;
+}
+
+html body #deliverables#deliverables#deliverables .pra-deliverable-card > div:first-child > i,
+html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent > div:first-child > i {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 44px !important;
+  width: 44px !important;
+  height: 44px !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  background: #1DBF73 !important;
+  background-color: #1DBF73 !important;
+  border: 1px solid #1DBF73 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  font-size: 1rem !important;
+  box-shadow: none !important;
+}
+
+html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover,
+html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent:hover {
+  background: #1DBF73 !important;
+  background-color: #1DBF73 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border-color: #1DBF73 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover :is(h3, h3 span, p),
+html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent:hover :is(h3, h3 span, p),
+html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover > div:first-child > span,
+html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent:hover > div:first-child > span {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover > div:first-child > i,
+html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent:hover > div:first-child > i {
+  background: #1DBF73 !important;
+  background-color: #1DBF73 !important;
+  border-color: #FFFFFF !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body #deliverables#deliverables#deliverables .pra-deliverable-card,
+  html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover,
+  html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent,
+  html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent:hover {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
