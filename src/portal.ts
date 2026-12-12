@@ -2435,6 +2435,11 @@ if (supabase) {
       pendingOAuthCallbackError = null;
     }
     applyPortalAuthState(session?.user ?? null);
+    if (_event === 'SIGNED_IN' && session?.user) {
+      const provider = String(session.user.app_metadata?.provider || 'email').slice(0, 40);
+      window.dispatchEvent(new CustomEvent('pra:ga4', { detail: { name: 'login', params: { method: provider } } }));
+      window.dispatchEvent(new CustomEvent('pra:ga4', { detail: { name: 'client_portal_login', params: { method: provider } } }));
+    }
 
     // Validate a restored local session once, outside the auth callback stack.
     // A rejected/stale token is cleared locally; transient non-auth failures do
@@ -3275,6 +3280,7 @@ function initBriefSubmissionForm(): void {
 
       try {
         await createBrief(supabaseBriefInsert);
+      window.dispatchEvent(new CustomEvent('pra:ga4', { detail: { name: 'generate_lead', params: { method: 'project_brief' } } }));
         void sendBriefReceivedEmail({
           briefId,
           title,
@@ -7143,6 +7149,7 @@ function initClientPortalDashboard(): void {
 
         try {
           await createBrief(modalBriefInsert);
+          window.dispatchEvent(new CustomEvent('pra:ga4', { detail: { name: 'generate_lead', params: { method: 'client_portal_brief' } } }));
           void sendBriefReceivedEmail({
             briefId,
             title: title.slice(0, 160),
