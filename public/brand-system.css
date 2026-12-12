@@ -640,3 +640,90 @@ html body #billingCycleToggle .pra-billing-btn.is-active .pra-billing-btn-save {
   }
 }
 
+/* File-format cards: remove the standalone extension labels and align each icon with its title. */
+html body #deliverables#deliverables#deliverables .pra-format-title-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.75rem !important;
+  min-height: 3.5rem;
+  margin: 0 0 0.75rem !important;
+  color: #000000 !important;
+  line-height: 1.3 !important;
+}
+
+html body #deliverables#deliverables#deliverables .pra-format-title {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  font-weight: 700 !important;
+}
+
+html body #deliverables#deliverables#deliverables .pra-format-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 44px !important;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 12px !important;
+  background: #1DBF73 !important;
+  border: 1px solid #1DBF73 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  font-size: 1rem !important;
+  line-height: 1 !important;
+}
+
+html body #deliverables#deliverables#deliverables .pra-format-icon i {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+html body #deliverables#deliverables#deliverables .pra-format-description {
+  flex: 1 1 auto;
+  margin: 0 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  font-size: 15px !important;
+  line-height: 1.65 !important;
+  text-wrap: pretty;
+}
+
+html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover .pra-format-title-row,
+html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover .pra-format-title,
+html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover .pra-format-description {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover .pra-format-icon,
+html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover .pra-format-icon i {
+  background: #1DBF73 !important;
+  border-color: #FFFFFF !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+/* Keep the five descriptions ending at a visually consistent baseline on desktop. */
+@media (min-width: 1024px) {
+  html body #deliverables#deliverables#deliverables .pra-format-description {
+    min-height: 8rem;
+  }
+}
+
+@media (max-width: 640px) {
+  html body #deliverables#deliverables#deliverables .pra-format-title-row {
+    min-height: 3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body #deliverables#deliverables#deliverables .pra-format-icon,
+  html body #deliverables#deliverables#deliverables .pra-format-title,
+  html body #deliverables#deliverables#deliverables .pra-format-description {
+    transition: none !important;
+  }
+}
+
