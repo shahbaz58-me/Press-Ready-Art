@@ -1481,7 +1481,8 @@ function initBeforeAfterSlider() {
         Math.round(position) + ' percent before, ' + (100 - Math.round(position)) + ' percent after'
       );
     };
-    const pauseAuto = () => dragging || keyboardFocused || document.hidden || reducedMotion.matches;
+    let isSliderVisible = true;
+    const pauseAuto = () => dragging || keyboardFocused || document.hidden || !isSliderVisible || reducedMotion.matches;
     const updateFromPointer = (event) => {
       const rect = slider.getBoundingClientRect();
       if (!rect.width) return;
@@ -1548,6 +1549,10 @@ function initBeforeAfterSlider() {
 
     const animate = (time) => {
       if (!slider.isConnected) return;
+      if (document.hidden || !isSliderVisible || reducedMotion.matches) {
+        frameId = 0;
+        return;
+      }
       if (!previousTime) previousTime = time;
       const delta = Math.min(time - previousTime, 40);
       previousTime = time;
@@ -1561,22 +1566,38 @@ function initBeforeAfterSlider() {
       frameId = window.requestAnimationFrame(animate);
     };
 
-    const onMotionPreferenceChange = () => {
-      if (reducedMotion.matches) {
+    const syncAnimationState = () => {
+      if (document.hidden || !isSliderVisible || reducedMotion.matches) {
         if (frameId) window.cancelAnimationFrame(frameId);
         frameId = 0;
-      } else if (!frameId) {
+        previousTime = 0;
+        return;
+      }
+      if (!frameId) {
         previousTime = 0;
         frameId = window.requestAnimationFrame(animate);
       }
     };
+    const onMotionPreferenceChange = syncAnimationState;
+    if (typeof window.IntersectionObserver === 'function') {
+      const visibilityObserver = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.target === slider) isSliderVisible = entry.isIntersecting;
+        }
+        syncAnimationState();
+      }, { threshold: 0.01 });
+      visibilityObserver.observe(slider);
+    }
     if (typeof reducedMotion.addEventListener === 'function') {
       reducedMotion.addEventListener('change', onMotionPreferenceChange);
     } else if (typeof reducedMotion.addListener === 'function') {
       reducedMotion.addListener(onMotionPreferenceChange);
     }
-    document.addEventListener('visibilitychange', () => { previousTime = 0; });
-    if (!reducedMotion.matches) frameId = window.requestAnimationFrame(animate);
+    document.addEventListener('visibilitychange', () => {
+      previousTime = 0;
+      syncAnimationState();
+    });
+    if (!reducedMotion.matches && !document.hidden) frameId = window.requestAnimationFrame(animate);
     render();
   });
 }
