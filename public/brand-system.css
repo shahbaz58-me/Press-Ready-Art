@@ -345,3 +345,105 @@ body::-webkit-scrollbar-thumb { background: #1DBF73; border-color: #FFFFFF; }
 @media (prefers-reduced-motion: reduce) {
   html body :is(a,button,.pra-deliverable-card) { transition: none !important; }
 }
+
+/* Deliverable format cards: match the "How Quick Brief Works" step cards exactly.
+   Neutral pale-green surface; solid brand-green hover; white icon tile with green glyph. */
+html body #deliverables .pra-deliverable-card,
+html body #deliverables .pra-deliverable-card--accent {
+  background: #eefaf3 !important;
+  background-image: none !important;
+  color: #000000 !important;
+  border: 1px solid #b9e6cc !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease !important;
+}
+
+html body #deliverables .pra-deliverable-card::before,
+html body #deliverables .pra-deliverable-card--accent::before {
+  display: none !important;
+  content: none !important;
+}
+
+html body #deliverables .pra-deliverable-card:hover,
+html body #deliverables .pra-deliverable-card--accent:hover {
+  background: #1DBF73 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border-color: #1DBF73 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+html body #deliverables .pra-deliverable-card > div:first-child > span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 !important;
+  background: transparent !important;
+  color: #0b7a4b !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  font-family: var(--pra-font-family) !important;
+  font-size: 0.875rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em;
+}
+
+html body #deliverables .pra-deliverable-card:hover > div:first-child > span {
+  background: transparent !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+}
+
+html body #deliverables .pra-deliverable-card > div:first-child > i {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px !important;
+  height: 44px !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  background: #FFFFFF !important;
+  border: 1px solid #bce3cd !important;
+  color: #0b7a4b !important;
+  font-size: 1rem !important;
+  box-shadow: none !important;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease !important;
+}
+
+html body #deliverables .pra-deliverable-card:hover > div:first-child > i {
+  background: #FFFFFF !important;
+  border-color: #FFFFFF !important;
+  color: #1DBF73 !important;
+}
+
+html body #deliverables .pra-deliverable-card h3 {
+  color: #111111 !important;
+  transition: color 200ms ease !important;
+}
+
+html body #deliverables .pra-deliverable-card h3 span:nth-child(2) {
+  color: #15803D !important;
+}
+
+html body #deliverables .pra-deliverable-card p {
+  color: #4B5563 !important;
+  transition: color 200ms ease !important;
+}
+
+html body #deliverables .pra-deliverable-card:hover :is(h3, h3 span, p) {
+  color: #FFFFFF !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body #deliverables .pra-deliverable-card,
+  html body #deliverables .pra-deliverable-card:hover {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
