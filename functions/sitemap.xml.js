@@ -51,6 +51,11 @@ export async function onRequest(context) {
       { loc: SITE_ORIGIN + '/services/color-separation-prepress', lastmod: today, freq: 'monthly', priority: '0.7' },
       { loc: SITE_ORIGIN + '/services/packaging-dielines', lastmod: today, freq: 'monthly', priority: '0.7' },
       { loc: SITE_ORIGIN + '/services/apparel-artwork', lastmod: today, freq: 'monthly', priority: '0.7' },
+      { loc: SITE_ORIGIN + '/de/', lastmod: today, freq: 'monthly', priority: '0.8' },
+      { loc: SITE_ORIGIN + '/de/services/verpackungsdruckvorstufe', lastmod: today, freq: 'monthly', priority: '0.7' },
+      { loc: SITE_ORIGIN + '/de/services/manuelle-vektorisierung', lastmod: today, freq: 'monthly', priority: '0.7' },
+      { loc: SITE_ORIGIN + '/de/services/farbseparation-druckvorstufe', lastmod: today, freq: 'monthly', priority: '0.7' },
+      { loc: SITE_ORIGIN + '/de/services/textildruck-artwork', lastmod: today, freq: 'monthly', priority: '0.7' },
       { loc: SITE_ORIGIN + '/privacy-policy', lastmod: today, freq: 'yearly', priority: '0.3' },
       { loc: SITE_ORIGIN + '/terms-of-service', lastmod: today, freq: 'yearly', priority: '0.3' }
     ];
