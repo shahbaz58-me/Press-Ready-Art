@@ -2699,7 +2699,13 @@ test('subtest 50: Interactive Service Price Calculator & 4 Production Categories
   assert.match(pkgSectionMatch[0], /data-billing-btn="monthly"/, 'Monthly billing button must exist');
   assert.match(pkgSectionMatch[0], /data-billing-btn="bimonthly"/, '2-month billing button must exist');
   assert.match(pkgSectionMatch[0], /2-Month Billing[\s\S]*?20% Off/, '2-month toggle button must promote 20% off');
-  assert.equal((pkgSectionMatch[0].match(/class="pra-card-discount-badge"/g) || []).length, 4, 'Each of the 4 cards must display a 20% discount badge');
+  assert.equal((pkgSectionMatch[0].match(/class="pra-card-discount-badge"/g) || []).length, 4, 'Each of the 4 cards has a discount badge controlled by billing state');
+  const brandSystemCss = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/brand-system.css'), 'utf8');
+  assert.match(brandSystemCss, /#serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid \.pra-calc-card\s*\{[\s\S]*?background:\s*#F3FBF7/, 'Pricing cards must retain their soft-green background');
+  assert.match(brandSystemCss, /\.pra-card-discount-badge\s*\{\s*display:\s*none\s*!important/, 'Discount badges must be hidden by default');
+  assert.match(brandSystemCss, /\.pra-card-discount-badge\.is-active\s*\{\s*display:\s*inline-flex\s*!important/, 'Discount badges only appear in the selected 2-month state');
+  assert.match(jsSrc, /discountBadgeEl\.classList\.toggle\('is-active', isBimonthly\)/, 'Badge visibility follows the selected billing cycle');
+  assert.match(jsSrc, /discountBadgeEl\.textContent = isBimonthly \? 'Save 20% on 2-Mo' : ''/, 'The savings label appears only while 2-month billing is selected');
   assert.match(indexHtml, /INCLUDED WORK/);
   assert.doesNotMatch(indexHtml, /Quotation based/, 'Quotation based line must be removed');
   assert.doesNotMatch(jsSrc, /Quotation based/, 'Quotation based line must be removed from JS');
