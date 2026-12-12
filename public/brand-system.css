@@ -549,3 +549,94 @@ html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent:
   }
 }
 
+/* Monthly package calculator — use the primary CTA green across all four package cards.
+   The cards remain a uniform green surface; typography stays white for clear contrast.
+   White package/discount chips preserve a legible label treatment. */
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card {
+  background: #1DBF73 !important;
+  background-color: #1DBF73 !important;
+  background-image: none !important;
+  border: 1px solid #1DBF73 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 22px -10px rgba(0, 0, 0, 0.24) !important;
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease !important;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card:hover {
+  background: #1DBF73 !important;
+  background-color: #1DBF73 !important;
+  border-color: #1DBF73 !important;
+  box-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.28) !important;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card :is(h3, h3 span, p, label, label span, .pra-card-price, .pra-card-price span, .pra-card-price-label, .pra-card-meta, .pra-card-count, .pra-card-clear, strong, small) {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-tag,
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-card-discount-badge,
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-card-discount-badge.is-active {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  color: #15803D !important;
+  -webkit-text-fill-color: #15803D !important;
+  border: 1px solid #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-tag i {
+  color: #15803D !important;
+  -webkit-text-fill-color: #15803D !important;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .border-t {
+  border-color: rgba(255, 255, 255, 0.42) !important;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row {
+  background: transparent !important;
+  border-bottom-color: rgba(255, 255, 255, 0.35) !important;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row:hover,
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row.is-selected {
+  background: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: none !important;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row.is-selected span {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-checkbox {
+  border-color: rgba(255, 255, 255, 0.9);
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-checkbox:checked {
+  background-color: #15803D !important;
+  border-color: #FFFFFF !important;
+}
+
+/* Keep the selected billing-cycle option on the same primary CTA green. */
+html body #billingCycleToggle .pra-billing-btn.is-active {
+  background: #1DBF73 !important;
+  background-color: #1DBF73 !important;
+  color: #FFFFFF !important;
+  border-color: #1DBF73 !important;
+  box-shadow: 0 4px 12px -3px rgba(29, 191, 115, 0.35) !important;
+}
+
+html body #billingCycleToggle .pra-billing-btn.is-active .pra-billing-btn-save {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #FFFFFF !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card,
+  html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card:hover {
+    transition: none !important;
+  }
+}
+
