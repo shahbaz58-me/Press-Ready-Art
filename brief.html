@@ -41,6 +41,11 @@
   <!-- Studio Theme & Motion Styles -->
   <link rel="stylesheet" href="/agency-styles.css" />
   <link rel="stylesheet" href="/brand-system.css" />
+<style>
+/* Client portal uses the public canvas and core green only; semantic payment/status colors remain unchanged. */
+:root { --portal-brand-primary: #1DBF73; --portal-canvas: #F4F4F4; }
+body { background-color: var(--portal-canvas) !important; }
+</style>
 </head>
 <body id="top" class="bg-white text-[#333333] font-sans antialiased selection:bg-[#1dbf73] selection:text-white overflow-x-clip min-h-screen flex flex-col">
 
