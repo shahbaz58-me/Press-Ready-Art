@@ -453,33 +453,33 @@
 
                 <!-- Brief Description -->
                 <div class="space-y-1.5">
-                  <span class="block text-xs font-medium text-[#567365]">Brief Description</span>
-                  <p id="detailBriefDescription" class="font-sans font-normal text-[15px] text-[#4B5563] whitespace-pre-wrap break-words leading-relaxed"></p>
+                  <span class="block text-[10px] font-bold uppercase tracking-wider text-[#567365]">Brief Description</span>
+                  <p id="detailBriefDescription" class="font-sans font-normal text-xs sm:text-sm text-[#4B5563] whitespace-pre-wrap break-words leading-relaxed"></p>
                 </div>
 
                 <!-- Selected Service, Delivery Time & Number of Revisions -->
-                <div class="pt-4 border-t border-[#e3efe8] space-y-4">
+                <div class="pt-3.5 border-t border-[#e3efe8] space-y-3.5">
                   <div>
-                    <span class="block text-xs font-medium text-[#567365]">Selected Service</span>
-                    <p id="detailBriefService" class="mt-0.5 text-sm sm:text-[15px] font-medium text-[#111827]"></p>
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-[#567365]">Selected Service</span>
+                    <p id="detailBriefService" class="mt-0.5 text-xs sm:text-sm font-semibold text-[#111827]"></p>
                   </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[#e3efe8]">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-3 border-t border-[#e3efe8]">
                     <div>
-                      <span class="block text-xs font-medium text-[#567365]">Delivery Time</span>
-                      <p id="detailBriefDeliveryTime" class="mt-0.5 text-sm font-normal text-[#6b8779]">Pending confirmation</p>
+                      <span class="block text-[10px] font-bold uppercase tracking-wider text-[#567365]">Delivery Time</span>
+                      <p id="detailBriefDeliveryTime" class="mt-0.5 text-xs sm:text-sm font-medium text-[#6b8779]">Pending confirmation</p>
                     </div>
                     <div>
-                      <span class="block text-xs font-medium text-[#567365]">Revisions Remaining</span>
-                      <p id="detailBriefRevisions" class="mt-0.5 text-sm font-normal text-[#6b8779]">Pending confirmation</p>
+                      <span class="block text-[10px] font-bold uppercase tracking-wider text-[#567365]">Revisions Remaining</span>
+                      <p id="detailBriefRevisions" class="mt-0.5 text-xs sm:text-sm font-medium text-[#6b8779]">Pending confirmation</p>
                     </div>
                   </div>
                 </div>
                 <div id="clientEditBriefWrap" class="hidden">
-                  <button type="button" id="clientEditBriefBtn" class="px-4 py-2 rounded-full bg-[#ffffff] hover:bg-[#e4fef1] border border-[#8ccaa9] text-sm font-semibold text-[#111827] cursor-pointer transition-colors">Edit brief</button>
-                  <form id="clientEditBriefForm" class="hidden mt-4 p-4 rounded-2xl bg-[#e4fef1] border border-[#CFE3D4] space-y-3" novalidate>
-                    <label class="block text-sm font-semibold text-[#111827]">Brief title<input id="clientEditBriefTitle" minlength="3" maxlength="160" required class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#CFE3D4] text-sm text-[#111827] focus:outline-none focus:border-[#1dbf73]"></label>
-                    <label class="block text-sm font-semibold text-[#111827]">Project brief<textarea id="clientEditBriefDescription" minlength="10" maxlength="3000" rows="5" required class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#CFE3D4] text-sm text-[#111827] focus:outline-none focus:border-[#1dbf73]"></textarea></label>
-                    <label class="block text-sm font-semibold text-[#111827]">Service<input id="clientEditBriefService" list="studioServiceDatalist" maxlength="120" class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#CFE3D4] text-sm text-[#111827] focus:outline-none focus:border-[#1dbf73]"></label>
+                  <button type="button" id="clientEditBriefBtn" class="px-3.5 py-1.5 rounded-full bg-[#ffffff] hover:bg-[#e4fef1] border border-[#8ccaa9] text-xs font-semibold text-[#111827] cursor-pointer transition-colors">Edit brief</button>
+                  <form id="clientEditBriefForm" class="hidden mt-3 p-3.5 rounded-2xl bg-[#e4fef1] border border-[#CFE3D4] space-y-2.5" novalidate>
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-[#3d5a4c]">Brief title<input id="clientEditBriefTitle" minlength="3" maxlength="160" required class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-[#CFE3D4] text-xs sm:text-sm text-[#111827] focus:outline-none focus:border-[#1dbf73]"></label>
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-[#3d5a4c]">Project brief<textarea id="clientEditBriefDescription" minlength="10" maxlength="3000" rows="4" required class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-[#CFE3D4] text-xs sm:text-sm text-[#111827] focus:outline-none focus:border-[#1dbf73]"></textarea></label>
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-[#3d5a4c]">Service<input id="clientEditBriefService" list="studioServiceDatalist" maxlength="120" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-[#CFE3D4] text-xs sm:text-sm text-[#111827] focus:outline-none focus:border-[#1dbf73]"></label>
                     <datalist id="studioServiceDatalist">
                       <option value="Manual Vector Tracing"></option>
                       <option value="Color Separation &amp; Prepress"></option>
@@ -495,23 +495,23 @@
                       <option value="Artwork Cleanup"></option>
                       <option value="Pending Confirmation"></option>
                     </datalist>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
-                      <label class="block text-sm font-semibold text-[#111827]">Number of Items *<input id="clientEditBriefItems" type="number" min="1" step="1" value="1" inputmode="numeric" required class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#CFE3D4] text-sm text-[#111827] focus:outline-none focus:border-[#1dbf73] tabular-nums"></label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-start">
+                      <label class="block text-[10px] font-bold uppercase tracking-wider text-[#3d5a4c]">Number of Items *<input id="clientEditBriefItems" type="number" min="1" step="1" value="1" inputmode="numeric" required class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-[#CFE3D4] text-xs sm:text-sm text-[#111827] focus:outline-none focus:border-[#1dbf73] tabular-nums"></label>
                       <div>
-                        <label class="block text-sm font-semibold text-[#111827] mb-1.5" for="clientEditBriefComplexity">Artwork Complexity</label>
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-[#3d5a4c] mb-1" for="clientEditBriefComplexity">Artwork Complexity</label>
                         <select id="clientEditBriefComplexity" class="sr-only" tabindex="-1" aria-hidden="true">
                           <option value="">Select</option>
                           <option value="Basic">Basic</option>
                           <option value="Medium">Medium</option>
                           <option value="Premium">Premium</option>
                         </select>
-                        <div id="clientEditBriefComplexityButtons" role="radiogroup" aria-label="Artwork Complexity" class="grid grid-cols-3 gap-2"></div>
+                        <div id="clientEditBriefComplexityButtons" role="radiogroup" aria-label="Artwork Complexity" class="grid grid-cols-3 gap-1.5"></div>
                       </div>
                     </div>
-                    <label class="block text-sm font-semibold text-[#111827]">Print method / colors<input id="clientEditBriefPrintMethod" maxlength="120" class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#CFE3D4] text-sm text-[#111827] focus:outline-none focus:border-[#1dbf73]"></label>
-                    <label class="block text-sm font-semibold text-[#111827]">Dimensions / reference link<input id="clientEditBriefSpecs" maxlength="500" class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#CFE3D4] text-sm text-[#111827] focus:outline-none focus:border-[#1dbf73]"></label>
-                    <p id="clientEditBriefError" class="hidden text-sm font-medium text-[#dc2626]" role="alert"></p>
-                    <div class="flex justify-end gap-2"><button type="button" id="clientEditBriefCancelBtn" class="px-4 py-2 rounded-full bg-white hover:bg-[#e4fef1] border border-[#CFE3D4] text-sm font-semibold text-[#111827] cursor-pointer transition-colors">Cancel</button><button type="submit" id="clientEditBriefSaveBtn" class="px-4 py-2 rounded-full btn-emerald-gradient text-sm font-semibold cursor-pointer">Save changes</button></div>
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-[#3d5a4c]">Print method / colors<input id="clientEditBriefPrintMethod" maxlength="120" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-[#CFE3D4] text-xs sm:text-sm text-[#111827] focus:outline-none focus:border-[#1dbf73]"></label>
+                    <label class="block text-[10px] font-bold uppercase tracking-wider text-[#3d5a4c]">Dimensions / reference link<input id="clientEditBriefSpecs" maxlength="500" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-[#CFE3D4] text-xs sm:text-sm text-[#111827] focus:outline-none focus:border-[#1dbf73]"></label>
+                    <p id="clientEditBriefError" class="hidden text-xs font-medium text-[#dc2626]" role="alert"></p>
+                    <div class="flex justify-end gap-2 pt-1"><button type="button" id="clientEditBriefCancelBtn" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#e4fef1] border border-[#CFE3D4] text-xs font-semibold text-[#111827] cursor-pointer transition-colors">Cancel</button><button type="submit" id="clientEditBriefSaveBtn" class="px-4 py-1.5 rounded-full btn-emerald-gradient text-xs font-semibold cursor-pointer">Save changes</button></div>
                   </form>
                 </div>
               </div>
@@ -536,9 +536,31 @@
                   </div>
                 </div>
 
-                <!-- Watermarked Proof Preview Viewport -->
+                <!-- Proof Review Toolbar & Annotation Mode -->
+                <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+                  <div class="flex items-center gap-2">
+                    <button type="button" id="proofAnnotateToggleBtn" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#e4fef1] border border-[#CFE3D4] text-xs font-semibold text-[#111827] cursor-pointer inline-flex items-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-[#1dbf73]">
+                      <i class="fa-solid fa-location-dot text-[#148f55] text-xs" aria-hidden="true"></i>
+                      <span id="proofAnnotateToggleLabel">Pin Annotations</span>
+                    </button>
+                    <span id="proofAnnotateHint" class="hidden text-[11px] text-[#567365] font-medium animate-pulse">
+                      Click anywhere on the artwork below to drop a pin marker.
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span id="proofPinsCountBadge" class="hidden px-2 py-0.5 rounded-full bg-[#fef3c7] text-[#92400e] text-[10px] font-bold border border-[#fde68a]">
+                      0 pins added
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Watermarked Proof Preview Viewport with Pin Annotation Layer -->
                 <div id="proofPreviewStage" class="hidden relative rounded-2xl border border-[#CFE3D4] bg-[#e4fef1] overflow-hidden select-none pra-image-placeholder">
-                  <img id="proofWatermarkedImg" src="" alt="Watermarked artwork proof preview" referrerpolicy="no-referrer" draggable="false" class="hidden w-full max-h-[380px] object-contain mx-auto pointer-events-none select-none bg-[#e4fef1]" />
+                  <img id="proofWatermarkedImg" src="" alt="Watermarked artwork proof preview" referrerpolicy="no-referrer" draggable="false" class="hidden w-full max-h-[380px] object-contain mx-auto select-none bg-[#e4fef1] transition-transform" />
+                  
+                  <!-- Interactive Pin Annotations Layer -->
+                  <div id="proofPinOverlay" class="absolute inset-0 z-20 pointer-events-none cursor-crosshair"></div>
+
                   <div id="proofPreviewFallback" class="hidden p-8 text-center space-y-2.5">
                     <div class="w-12 h-12 rounded-2xl bg-[#e4fef1] border border-[#b9dfc9] text-[#148f55] mx-auto flex items-center justify-center">
                       <i class="fa-solid fa-file-shield text-lg" aria-hidden="true"></i>
@@ -564,6 +586,20 @@
                     <i class="fa-solid fa-magnifying-glass-plus text-[11px] text-[#148f55]" aria-hidden="true"></i>
                     <span>Inspect Fullscreen</span>
                   </button>
+                </div>
+
+                <!-- Proof Pins Tray (List of dropped annotation notes) -->
+                <div id="proofPinsTray" class="hidden p-3 rounded-xl bg-[#e4fef1] border border-[#cfe5d9] space-y-2">
+                  <div class="flex items-center justify-between text-[11px] font-bold text-[#111827]">
+                    <span class="flex items-center gap-1.5">
+                      <i class="fa-solid fa-map-pin text-[#148f55]"></i>
+                      <span>Marked Adjustment Locations</span>
+                    </span>
+                    <button type="button" id="proofClearPinsBtn" class="text-[#dc2626] hover:underline font-normal text-[10px] cursor-pointer">
+                      Clear all pins
+                    </button>
+                  </div>
+                  <div id="proofPinsItemsList" class="flex flex-wrap gap-2"></div>
                 </div>
 
                 <!-- Two Primary Action Buttons (Active when Ready for Review or Order Delivered) -->

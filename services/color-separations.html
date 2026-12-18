@@ -397,80 +397,23 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-        <figure class="rounded-2xl bg-white border border-[#EFEFEF] p-5 sm:p-6 flex flex-col items-center text-center">
-          <div class="w-full rounded-xl overflow-hidden bg-[#FFFFFF] p-3">
-            <svg viewBox="0 0 460 250" class="w-full h-auto block" role="img" aria-label="Auto-separation problems diagram showing unchoked white underbase halo, halftone moiré clash, and excessive ink layers">
-              <rect width="460" height="250" rx="8" fill="#FFFFFF" />
-              <rect x="14" y="16" width="136" height="178" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.2" />
-              <rect x="38" y="48" width="88" height="82" rx="10" fill="#FFFFFF" stroke="#EF4444" stroke-width="2" />
-              <rect x="44" y="54" width="76" height="70" rx="6" fill="#64748B" />
-              <text x="82" y="93" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF" font-family="sans-serif">HALO</text>
-              <text x="82" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C" font-family="sans-serif">WHITE HALO BLEED</text>
-              <text x="82" y="172" text-anchor="middle" font-size="8.5" fill="#64748B" font-family="sans-serif">Unchoked base edge</text>
-
-              <rect x="162" y="16" width="136" height="178" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.2" />
-              <g stroke="#DC2626" stroke-width="1.3" opacity="0.65">
-                <line x1="184" y1="50" x2="276" y2="128" /><line x1="184" y1="68" x2="258" y2="128" /><line x1="202" y1="50" x2="276" y2="110" />
-                <line x1="184" y1="128" x2="276" y2="50" /><line x1="184" y1="110" x2="258" y2="50" /><line x1="202" y1="128" x2="276" y2="68" />
-              </g>
-              <text x="230" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C" font-family="sans-serif">MOIRÉ CLASH</text>
-              <text x="230" y="172" text-anchor="middle" font-size="8.5" fill="#64748B" font-family="sans-serif">Mismatched angles</text>
-
-              <rect x="310" y="16" width="136" height="178" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.2" />
-              <rect x="338" y="48" width="80" height="14" rx="3" fill="#FCA5A5" />
-              <rect x="338" y="67" width="80" height="14" rx="3" fill="#F87171" />
-              <rect x="338" y="86" width="80" height="14" rx="3" fill="#EF4444" />
-              <rect x="338" y="105" width="80" height="14" rx="3" fill="#DC2626" />
-              <text x="378" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C" font-family="sans-serif">BLOATED LAYERS</text>
-              <text x="378" y="172" text-anchor="middle" font-size="8.5" fill="#64748B" font-family="sans-serif">10+ unoptimized screens</text>
-
-              <rect x="14" y="206" width="432" height="30" rx="6" fill="#FEF2F2" />
-              <text x="230" y="225" text-anchor="middle" font-size="10" font-weight="700" fill="#B91C1C" font-family="sans-serif">AUTO-SEPARATION · HALO BLEED · MOIRÉ · POOR REGISTRATION</text>
-            </svg>
+        <figure class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col items-center text-center">
+          <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
+            <img src="/assets/separations/unchoked-halo-print.jpg" alt="Flawed screen print on black cotton showing unchoked white underbase halo and jagged edges" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
-          <figcaption class="mt-5 text-center">
+          <figcaption class="p-5 sm:p-6 text-center">
             <h3 class="font-display text-lg font-bold text-[#111111]">Auto-Separation Problems</h3>
-            <p class="mt-1.5 font-sans text-sm text-[#333333]">Unchoked white halos, halftone moiré, ink bleed, and excess screens.</p>
+            <p class="mt-1.5 font-sans text-sm text-[#333333]">Unchoked white halos, halftone moiré clashes, heavy ink buildup, and excess screens slow down press setup.</p>
           </figcaption>
         </figure>
 
-        <figure class="rounded-2xl bg-white border border-[#EFEFEF] p-5 sm:p-6 flex flex-col items-center text-center">
-          <div class="w-full rounded-xl overflow-hidden bg-[#FFFFFF] p-3">
-            <svg viewBox="0 0 460 250" class="w-full h-auto block" role="img" aria-label="Engineered ink channels diagram showing 1 to 2 pixel choked white underbase, staggered 45 to 55 LPI elliptical halftones, and pin registration marks">
-              <defs>
-                <pattern id="precisionHalftone" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(22.5)">
-                  <circle cx="5" cy="5" r="2.2" fill="#1dbf73" fill-opacity="0.45" />
-                </pattern>
-              </defs>
-              <rect width="460" height="250" rx="8" fill="#FFFFFF" />
-              <rect x="14" y="16" width="136" height="178" rx="8" fill="#F4F4F4" stroke="#EFEFEF" stroke-width="1.2" />
-              <rect x="38" y="48" width="88" height="82" rx="10" fill="#1dbf73" />
-              <rect x="46" y="56" width="72" height="66" rx="6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="4 2" />
-              <text x="82" y="93" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF" font-family="sans-serif">-1.5PX</text>
-              <text x="82" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111111" font-family="sans-serif">CHOKED BASE</text>
-              <text x="82" y="172" text-anchor="middle" font-size="8.5" fill="#333333" font-family="sans-serif">Zero edge halo</text>
-
-              <rect x="162" y="16" width="136" height="178" rx="8" fill="#F4F4F4" stroke="#EFEFEF" stroke-width="1.2" />
-              <rect x="184" y="48" width="92" height="82" rx="8" fill="url(#precisionHalftone)" stroke="#1dbf73" stroke-width="1.2" />
-              <text x="230" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111111" font-family="sans-serif">45–55 LPI MESH</text>
-              <text x="230" y="172" text-anchor="middle" font-size="8.5" fill="#333333" font-family="sans-serif">Staggered angles</text>
-
-              <rect x="310" y="16" width="136" height="178" rx="8" fill="#F4F4F4" stroke="#EFEFEF" stroke-width="1.2" />
-              <g stroke="#111111" stroke-width="1.6" fill="none">
-                <circle cx="378" cy="89" r="24" />
-                <line x1="344" y1="89" x2="412" y2="89" />
-                <line x1="378" y1="55" x2="378" y2="123" />
-              </g>
-              <text x="378" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111111" font-family="sans-serif">PIN REGISTERED</text>
-              <text x="378" y="172" text-anchor="middle" font-size="8.5" fill="#333333" font-family="sans-serif">Optimized screen count</text>
-
-              <rect x="14" y="206" width="432" height="30" rx="6" fill="#B2ED96" />
-              <text x="230" y="225" text-anchor="middle" font-size="10" font-weight="700" fill="#111111" font-family="sans-serif">ENGINEERED CHANNELS · CHOKED BASE · CALIBRATED HALFTONES</text>
-            </svg>
+        <figure class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col items-center text-center">
+          <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
+            <img src="/assets/separations/clean-dark-print.jpg" alt="Crisp multi-color screen print on black cotton with choked white underbase and zero edge halo" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
-          <figcaption class="mt-5 text-center">
+          <figcaption class="p-5 sm:p-6 text-center">
             <h3 class="font-display text-lg font-bold text-[#111111]">Engineered Ink Channels</h3>
-            <p class="mt-1.5 font-sans text-sm text-[#333333]">1–2px choked underbase, mesh-tuned LPI halftones, and clean registration.</p>
+            <p class="mt-1.5 font-sans text-sm text-[#333333]">1–2px choked underbase, staggered 45–55 LPI elliptical halftones, and pin registration marks ensure clean output.</p>
           </figcaption>
         </figure>
       </div>
@@ -485,7 +428,7 @@
           Before &amp; After Color Separation
         </h2>
         <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
-          Large-format technical previews comparing underbase choke control and composite artwork against separated ink plates.
+          Macro garment and film-positive comparisons verifying underbase choke control and clean ink separation plates.
         </p>
       </div>
 
@@ -495,17 +438,24 @@
           <figcaption class="font-display text-xl sm:text-2xl font-bold text-[#111111] mb-4">
             Comparison A: Underbase &amp; White Ink Treatment
           </figcaption>
-          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-            <img src="/assets/separations/compare-underbase.jpg" alt="Comparison A showing unchoked white underbase halo versus 1 to 2 pixel choked white underbase and bright highlight white ink on dark cotton" loading="lazy" decoding="async" width="1408" height="768" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
-          </div>
-          <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-center">
-            <div class="rounded-xl bg-white border border-[#EFEFEF] px-5 py-3">
-              <p class="font-display text-sm font-bold text-[#111111]">Before: Unchoked White Underbase</p>
-              <p class="mt-0.5 font-sans text-xs text-[#333333]">White flash bleeds outside colored edges on dark fabric.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            <div class="space-y-3">
+              <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
+                <img src="/assets/separations/unchoked-halo-print.jpg" alt="Before comparison on dark cotton showing unchoked white underbase halo bleeding outside graphic perimeter" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+              </div>
+              <div class="rounded-xl bg-white border border-[#EFEFEF] px-5 py-3">
+                <p class="font-display text-sm font-bold text-[#111111]">Before: Unchoked White Underbase</p>
+                <p class="mt-0.5 font-sans text-xs text-[#333333]">Unchoked white flash bleeds outside colored ink edges on dark cotton garments.</p>
+              </div>
             </div>
-            <div class="rounded-xl bg-white border border-[#EFEFEF] px-5 py-3">
-              <p class="font-display text-sm font-bold text-[#111111]">After: 1–2px Choked Base &amp; Highlight White</p>
-              <p class="mt-0.5 font-sans text-xs text-[#333333]">White base tucks beneath top inks with crisp white highlights.</p>
+            <div class="space-y-3">
+              <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
+                <img src="/assets/separations/clean-dark-print.jpg" alt="After comparison on dark cotton showing 1 to 2 pixel choked white underbase and bright highlight white ink" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+              </div>
+              <div class="rounded-xl bg-white border border-[#EFEFEF] px-5 py-3">
+                <p class="font-display text-sm font-bold text-[#111111]">After: 1–2px Choked Base &amp; Highlight White</p>
+                <p class="mt-0.5 font-sans text-xs text-[#333333]">Choked white base tucks cleanly beneath top colors with crisp white highlights.</p>
+              </div>
             </div>
           </div>
         </figure>
@@ -515,17 +465,24 @@
           <figcaption class="font-display text-xl sm:text-2xl font-bold text-[#111111] mb-4">
             Comparison B: Before &amp; After: Composite Artwork to Separated Ink Plates
           </figcaption>
-          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-            <img src="/assets/separations/compare-plates.jpg" alt="Comparison B showing full-color composite illustration alongside five separated halftone ink film plates with corner registration crosshairs" loading="lazy" decoding="async" width="1408" height="768" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
-          </div>
-          <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-center">
-            <div class="rounded-xl bg-white border border-[#EFEFEF] px-5 py-3">
-              <p class="font-display text-sm font-bold text-[#111111]">Before: Composite Artwork</p>
-              <p class="mt-0.5 font-sans text-xs text-[#333333]">Unseparated RGB/AI illustration cannot expose individual screens.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            <div class="space-y-3">
+              <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
+                <img src="/assets/vector/mascot.jpg" alt="Before full-color composite mascot illustration prior to press channel separation" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+              </div>
+              <div class="rounded-xl bg-white border border-[#EFEFEF] px-5 py-3">
+                <p class="font-display text-sm font-bold text-[#111111]">Before: Composite Artwork</p>
+                <p class="mt-0.5 font-sans text-xs text-[#333333]">Unseparated RGB/AI illustration cannot expose individual silkscreen press plates.</p>
+              </div>
             </div>
-            <div class="rounded-xl bg-white border border-[#EFEFEF] px-5 py-3">
-              <p class="font-display text-sm font-bold text-[#111111]">After: Separated Ink Plates</p>
-              <p class="mt-0.5 font-sans text-xs text-[#333333]">Individual halftone plates with registration crosshairs and color labels.</p>
+            <div class="space-y-3">
+              <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
+                <img src="/assets/separations/cmyk-film-plates.jpg" alt="After separated halftone ink film positive plates with registration crosshairs and Pantone swatch guide" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+              </div>
+              <div class="rounded-xl bg-white border border-[#EFEFEF] px-5 py-3">
+                <p class="font-display text-sm font-bold text-[#111111]">After: Separated Ink Plates</p>
+                <p class="mt-0.5 font-sans text-xs text-[#333333]">Individual halftone film positives with corner registration crosshairs and Pantone color labels.</p>
+              </div>
             </div>
           </div>
         </figure>
@@ -557,64 +514,19 @@
           <div class="p-5 sm:p-6">
             <h3 class="font-display text-lg font-bold text-[#111111]">Source Requirements &amp; Prepress QC</h3>
             <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed max-w-md">
-              Send .PSD, .AI, .PDF, or 300 DPI .PNG with station count (4–10 screens) and mesh (110–305). <a href="/services/manual-vector-tracing" class="text-[#111111] font-semibold underline underline-offset-2 hover:text-[#1dbf73]">Need vector cleanup?</a>
+              Send layered .PSD, .AI, .PDF, or 300 DPI .PNG artwork with target garment colors, press station limits (4–10 screens), and mesh count (110–305 TPI). <a href="/services/manual-vector-tracing" class="text-[#111111] font-semibold underline underline-offset-2 hover:text-[#1dbf73]">Need vector cleanup?</a>
             </p>
           </div>
         </div>
 
         <div class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col items-center text-center">
-          <div class="aspect-[4/3] w-full overflow-hidden bg-white p-4">
-            <svg viewBox="0 0 480 360" class="w-full h-full block" role="img" aria-label="Separated film plate previews 01_White_Base, 02_Pantone_185C, 03_Black and deliverable file formats PSD, PDF, AI, EPS, PNG">
-              <defs>
-                <pattern id="deliverableHalftone" width="8" height="8" patternUnits="userSpaceOnUse">
-                  <circle cx="4" cy="4" r="1.4" fill="#334155" fill-opacity="0.4" />
-                </pattern>
-              </defs>
-              <rect width="480" height="360" fill="#FFFFFF" />
-              <!-- Top row: 3 labeled film plates -->
-              <rect x="24" y="22" width="136" height="176" rx="8" fill="#FFFFFF" stroke="#1dbf73" stroke-width="1.5" />
-              <circle cx="92" cy="40" r="4" fill="none" stroke="#111111" stroke-width="1" />
-              <line x1="86" y1="40" x2="98" y2="40" stroke="#111111" stroke-width="1" /><line x1="92" y1="34" x2="92" y2="46" stroke="#111111" stroke-width="1" />
-              <circle cx="92" cy="96" r="32" fill="#F4F4F4" stroke="#1dbf73" stroke-width="2" />
-              <text x="92" y="156" text-anchor="middle" font-size="10" font-weight="700" fill="#111111" font-family="monospace">01_White_Base</text>
-              <text x="92" y="176" text-anchor="middle" font-size="8.5" font-weight="700" fill="#111111" font-family="sans-serif">CHOKED 1–2PX</text>
-
-              <rect x="172" y="22" width="136" height="176" rx="8" fill="#FFFFFF" stroke="#EFEFEF" stroke-width="1.5" />
-              <circle cx="240" cy="40" r="4" fill="none" stroke="#111111" stroke-width="1" />
-              <line x1="234" y1="40" x2="246" y2="40" stroke="#111111" stroke-width="1" /><line x1="240" y1="34" x2="240" y2="46" stroke="#111111" stroke-width="1" />
-              <circle cx="240" cy="96" r="32" fill="url(#deliverableHalftone)" stroke="#DC2626" stroke-width="1.5" />
-              <text x="240" y="156" text-anchor="middle" font-size="10" font-weight="700" fill="#111111" font-family="monospace">02_Pantone_185C</text>
-              <text x="240" y="176" text-anchor="middle" font-size="8.5" font-weight="700" fill="#333333" font-family="sans-serif">50 LPI · 22.5°</text>
-
-              <rect x="320" y="22" width="136" height="176" rx="8" fill="#FFFFFF" stroke="#EFEFEF" stroke-width="1.5" />
-              <circle cx="388" cy="40" r="4" fill="none" stroke="#111111" stroke-width="1" />
-              <line x1="382" y1="40" x2="394" y2="40" stroke="#111111" stroke-width="1" /><line x1="388" y1="34" x2="388" y2="46" stroke="#111111" stroke-width="1" />
-              <circle cx="388" cy="96" r="32" fill="none" stroke="#111111" stroke-width="4" />
-              <text x="388" y="156" text-anchor="middle" font-size="10" font-weight="700" fill="#111111" font-family="monospace">03_Black</text>
-              <text x="388" y="176" text-anchor="middle" font-size="8.5" font-weight="700" fill="#333333" font-family="sans-serif">TOP LINEWORK</text>
-
-              <!-- Bottom row: 4 Deliverable Format Previews -->
-              <rect x="24" y="220" width="99" height="114" rx="8" fill="#F4F4F4" stroke="#EFEFEF" stroke-width="1.4" />
-              <text x="73" y="268" text-anchor="middle" font-size="13" font-weight="800" fill="#111111" font-family="sans-serif">.PSD</text>
-              <text x="73" y="290" text-anchor="middle" font-size="9" font-weight="700" fill="#111111" font-family="sans-serif">DCS 2.0 Channels</text>
-
-              <rect x="135" y="220" width="99" height="114" rx="8" fill="#F4F4F4" stroke="#EFEFEF" stroke-width="1.4" />
-              <text x="184" y="268" text-anchor="middle" font-size="13" font-weight="800" fill="#111111" font-family="sans-serif">.PDF</text>
-              <text x="184" y="290" text-anchor="middle" font-size="9" font-weight="700" fill="#111111" font-family="sans-serif">Film Positive Plates</text>
-
-              <rect x="246" y="220" width="99" height="114" rx="8" fill="#F4F4F4" stroke="#EFEFEF" stroke-width="1.4" />
-              <text x="295" y="268" text-anchor="middle" font-size="13" font-weight="800" fill="#111111" font-family="sans-serif">.AI / .EPS</text>
-              <text x="295" y="290" text-anchor="middle" font-size="9" font-weight="700" fill="#111111" font-family="sans-serif">Spot Vector Masters</text>
-
-              <rect x="357" y="220" width="99" height="114" rx="8" fill="#F4F4F4" stroke="#EFEFEF" stroke-width="1.4" />
-              <text x="406" y="268" text-anchor="middle" font-size="13" font-weight="800" fill="#111111" font-family="sans-serif">.PNG</text>
-              <text x="406" y="290" text-anchor="middle" font-size="9" font-weight="700" fill="#111111" font-family="sans-serif">300 DPI Press Proof</text>
-            </svg>
+          <div class="aspect-[4/3] w-full overflow-hidden bg-white pra-image-placeholder">
+            <img src="/assets/separations/cmyk-film-plates.jpg" alt="Separated RIP film positive plates on light table alongside Pantone formula guide for pressroom output" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
           <div class="p-5 sm:p-6">
             <h3 class="font-display text-lg font-bold text-[#111111]">RIP &amp; Pressroom Deliverables</h3>
             <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed max-w-md">
-              Formatted for AccuRIP, Separation Studio, and FilmMaker with .PSD/DCS 2.0, .PDF plates, .AI/.EPS, and .PNG proof.
+              Includes channel-named plates (01_White_Base, 02_Pantone_185C, 03_Black) for AccuRIP, Separation Studio, and FilmMaker across .PSD DCS 2.0 channels, .PDF film positive plates, .AI/.EPS spot vector masters, and 300 DPI .PNG press proofs.
             </p>
           </div>
         </div>
@@ -726,6 +638,9 @@
           <i class="fa-solid fa-box-archive text-xs text-[#1dbf73]" aria-hidden="true"></i>
         </a>
       </div>
+      <p class="text-xs text-[#333333] mt-5">
+        Strict NDA &amp; White-Label Confidentiality · Invoices &amp; Secure Payment Links (Payoneer / Stripe / PayPal) sent after quote approval.
+      </p>
     </div>
   </section>
   </main>

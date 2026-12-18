@@ -2,6 +2,7 @@ import {
   ARTWORK_COMPLEXITY_OPTIONS,
   normalizeArtworkComplexity,
 } from './briefFormShared';
+import { initFilePreflightChecker } from './site/filePreflightChecker';
 
 const CLIENT_AUTH_STORAGE_KEY = 'pra-client-auth-v2';
 
@@ -155,6 +156,7 @@ function hasSavedBriefDraft(): boolean {
 }
 
 function initPublicPortalEntry(): void {
+  initFilePreflightChecker();
   if (hasPersistedClientSession() || hasAuthCallbackInUrl() || hasSavedBriefDraft()) {
     void loadPortalModule();
     return;

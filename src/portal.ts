@@ -3638,6 +3638,7 @@ function initClientPortalDashboard(): void {
   let pendingFocusChat = initialUrlParams.get('chat') === '1';
   let subscribedBriefId: string | null = null;
   let subscribedDeliverablesBriefId: string | null = null;
+  let resetProofPinsFn: () => void = () => {};
 
   function focusConversationComposer(): void {
     window.requestAnimationFrame(() => {
@@ -4225,21 +4226,31 @@ function initClientPortalDashboard(): void {
 
       const itemBtn = document.createElement('button');
       itemBtn.type = 'button';
-      itemBtn.className = `w-full text-left p-4 rounded-2xl border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978] ${
+      itemBtn.className = `w-full text-left p-3 sm:p-3.5 rounded-xl border transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978] ${
         isSelected
-          ? 'bg-[#e4fef1] border-[#17b978] shadow-sm ring-1 ring-[#17b978]'
+          ? 'bg-[#e4fef1] border-[#17b978] shadow-xs ring-1 ring-[#17b978]'
           : 'bg-[#ffffff] hover:bg-[#e4fef1] border-[#d4e6dc]'
       }`;
 
       const topRow = document.createElement('div');
-      topRow.className = 'flex items-start justify-between gap-3';
+      topRow.className = 'flex items-start justify-between gap-2.5';
+
+      const titleWrap = document.createElement('div');
+      titleWrap.className = 'min-w-0 flex-1';
+
+      const orderNumberSpan = document.createElement('span');
+      orderNumberSpan.className = 'block font-mono text-[10px] font-bold text-[#095d39] tracking-tight mb-0.5';
+      orderNumberSpan.textContent = brief.orderNumber;
 
       const titleSpan = document.createElement('span');
-      titleSpan.className = 'font-display text-sm font-bold text-[#111111] leading-snug';
+      titleSpan.className = 'block font-display text-xs sm:text-[13px] font-bold text-[#111111] leading-snug truncate';
       titleSpan.textContent = brief.title;
 
+      titleWrap.appendChild(orderNumberSpan);
+      titleWrap.appendChild(titleSpan);
+
       const statusBadge = document.createElement('span');
-      statusBadge.className = `px-2.5 py-1 rounded-full border text-[11px] font-semibold inline-flex items-center gap-1.5 shrink-0 ${appearance.badgeClass}`;
+      statusBadge.className = `px-2 py-0.5 rounded-full border text-[10px] font-semibold inline-flex items-center gap-1.5 shrink-0 ${appearance.badgeClass}`;
       const statusDot = document.createElement('span');
       statusDot.className = `w-1.5 h-1.5 rounded-full ${appearance.dotClass}`;
       const statusText = document.createElement('span');
@@ -4247,11 +4258,11 @@ function initClientPortalDashboard(): void {
       statusBadge.appendChild(statusDot);
       statusBadge.appendChild(statusText);
 
-      topRow.appendChild(titleSpan);
+      topRow.appendChild(titleWrap);
       topRow.appendChild(statusBadge);
 
       const updateRow = document.createElement('p');
-      updateRow.className = 'mt-2 text-xs text-[#3d5a4c] line-clamp-1';
+      updateRow.className = 'mt-1.5 text-[11px] text-[#4B5563] line-clamp-1';
       const timeLabel = formatRelativeOrDate(brief.updatedAt || brief.createdAt);
       const specParts: string[] = [];
       if (brief.numberOfItems) {
@@ -4268,11 +4279,11 @@ function initClientPortalDashboard(): void {
 
       if (isActiveTurnaroundOrderStatus(brief.status) && !brief.clientDeletedAt) {
         const slaRow = document.createElement('div');
-        slaRow.className = 'mt-2.5 pt-2 border-t border-[#CFE3D4] flex items-center justify-between gap-2';
+        slaRow.className = 'mt-2 pt-1.5 border-t border-[#e3efe8] flex items-center justify-between gap-2';
 
         const orderCodeEl = document.createElement('span');
-        orderCodeEl.className = 'font-mono text-[11px] font-semibold text-[#567365]';
-        orderCodeEl.textContent = brief.orderNumber;
+        orderCodeEl.className = 'font-mono text-[10px] font-medium text-[#567365]';
+        orderCodeEl.textContent = `${brief.serviceCategory}`;
 
         const anchorTs = brief.startedAt || brief.createdAt;
         const startMs = toTimestampMillis(anchorTs) || Date.now();
@@ -4304,6 +4315,7 @@ function initClientPortalDashboard(): void {
   }
 
   function clearSelectedBriefDetail(): void {
+    resetProofPinsFn();
     selectedBriefId = null;
     subscribedBriefId = null;
     subscribedDeliverablesBriefId = null;
@@ -6208,6 +6220,144 @@ function initClientPortalDashboard(): void {
     void downloadAllDeliverableFiles();
   });
 
+  // Interactive Proof Pin Annotation System
+  interface ProofAnnotationPin {
+    id: string;
+    number: number;
+    xPercent: number;
+    yPercent: number;
+    comment: string;
+  }
+  let activeProofPins: ProofAnnotationPin[] = [];
+  let isPinAnnotationMode = false;
+
+  const proofAnnotateToggleBtn = document.getElementById('proofAnnotateToggleBtn') as HTMLButtonElement | null;
+  const proofAnnotateToggleLabel = document.getElementById('proofAnnotateToggleLabel');
+  const proofAnnotateHint = document.getElementById('proofAnnotateHint');
+  const proofPinsCountBadge = document.getElementById('proofPinsCountBadge');
+  const proofPinOverlay = document.getElementById('proofPinOverlay');
+  const proofPinsTray = document.getElementById('proofPinsTray');
+  const proofPinsItemsList = document.getElementById('proofPinsItemsList');
+  const proofClearPinsBtn = document.getElementById('proofClearPinsBtn') as HTMLButtonElement | null;
+
+  function renderProofPins(): void {
+    if (!proofPinOverlay) return;
+    proofPinOverlay.innerHTML = '';
+    if (proofPinsItemsList) proofPinsItemsList.innerHTML = '';
+
+    if (proofPinsCountBadge) {
+      if (activeProofPins.length > 0) {
+        proofPinsCountBadge.textContent = `${activeProofPins.length} ${activeProofPins.length === 1 ? 'pin' : 'pins'} added`;
+        proofPinsCountBadge.classList.remove('hidden');
+      } else {
+        proofPinsCountBadge.classList.add('hidden');
+      }
+    }
+
+    if (proofPinsTray) {
+      proofPinsTray.classList.toggle('hidden', activeProofPins.length === 0);
+    }
+
+    activeProofPins.forEach((pin) => {
+      // 1. Overlay Pin Marker
+      const pinEl = document.createElement('button');
+      pinEl.type = 'button';
+      pinEl.className = 'absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-[#1dbf73] border-2 border-white text-white font-bold text-[11px] flex items-center justify-center shadow-md ring-2 ring-[#095d39]/40 cursor-pointer pointer-events-auto transition-transform hover:scale-125 z-30 focus:outline-none';
+      pinEl.style.left = `${pin.xPercent.toFixed(1)}%`;
+      pinEl.style.top = `${pin.yPercent.toFixed(1)}%`;
+      pinEl.textContent = String(pin.number);
+      pinEl.title = `Pin #${pin.number}: ${pin.comment}`;
+      pinEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const next = window.prompt(`Edit annotation for Pin #${pin.number}:`, pin.comment);
+        if (next !== null && next.trim()) {
+          pin.comment = next.trim();
+          renderProofPins();
+        }
+      });
+      proofPinOverlay.appendChild(pinEl);
+
+      // 2. Tray Chip
+      if (proofPinsItemsList) {
+        const chip = document.createElement('div');
+        chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#b9dfc9] text-xs text-[#111827] shadow-xs';
+        
+        const numSpan = document.createElement('span');
+        numSpan.className = 'w-4 h-4 rounded-full bg-[#1dbf73] text-white text-[10px] font-bold flex items-center justify-center';
+        numSpan.textContent = String(pin.number);
+
+        const commentSpan = document.createElement('span');
+        commentSpan.className = 'max-w-[200px] truncate font-medium';
+        commentSpan.textContent = pin.comment;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'text-[#719280] hover:text-[#dc2626] ml-1 cursor-pointer';
+        delBtn.innerHTML = '<i class="fa-solid fa-xmark text-[10px]" aria-hidden="true"></i>';
+        delBtn.title = 'Remove pin';
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          activeProofPins = activeProofPins.filter((p) => p.id !== pin.id);
+          activeProofPins.forEach((p, idx) => { p.number = idx + 1; });
+          renderProofPins();
+        });
+
+        chip.append(numSpan, commentSpan, delBtn);
+        proofPinsItemsList.appendChild(chip);
+      }
+    });
+  }
+
+  proofAnnotateToggleBtn?.addEventListener('click', () => {
+    isPinAnnotationMode = !isPinAnnotationMode;
+    if (proofAnnotateToggleBtn) {
+      proofAnnotateToggleBtn.className = isPinAnnotationMode
+        ? 'px-3.5 py-1.5 rounded-full bg-[#095d39] text-white border border-[#095d39] text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-[#1dbf73]'
+        : 'px-3.5 py-1.5 rounded-full bg-white hover:bg-[#e4fef1] border border-[#CFE3D4] text-xs font-semibold text-[#111827] cursor-pointer inline-flex items-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-[#1dbf73]';
+    }
+    if (proofAnnotateHint) {
+      proofAnnotateHint.classList.toggle('hidden', !isPinAnnotationMode);
+    }
+    if (proofPinOverlay) {
+      proofPinOverlay.style.pointerEvents = isPinAnnotationMode ? 'auto' : 'none';
+    }
+  });
+
+  proofPinOverlay?.addEventListener('click', (e) => {
+    if (!isPinAnnotationMode) return;
+    const rect = proofPinOverlay.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const xPercent = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    const yPercent = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+
+    const note = window.prompt(`Add annotation pin #${activeProofPins.length + 1} at this spot:\n(e.g., Fix vector curve, lighten background, or Pantone spot color)`);
+    if (note && note.trim()) {
+      activeProofPins.push({
+        id: `pin-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        number: activeProofPins.length + 1,
+        xPercent,
+        yPercent,
+        comment: note.trim().slice(0, 200),
+      });
+      renderProofPins();
+    }
+  });
+
+  proofClearPinsBtn?.addEventListener('click', () => {
+    activeProofPins = [];
+    renderProofPins();
+  });
+
+  resetProofPinsFn = () => {
+    activeProofPins = [];
+    isPinAnnotationMode = false;
+    renderProofPins();
+    if (proofAnnotateHint) proofAnnotateHint.classList.add('hidden');
+    if (proofAnnotateToggleBtn) {
+      proofAnnotateToggleBtn.className = 'px-3.5 py-1.5 rounded-full bg-white hover:bg-[#e4fef1] border border-[#CFE3D4] text-xs font-semibold text-[#111827] cursor-pointer inline-flex items-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-[#1dbf73]';
+    }
+  };
+
   // Inline Proof & Approval Workflow Handlers (Ready for Review)
   const proofApproveUnlockBtn = document.getElementById('proofApproveUnlockBtn') as HTMLButtonElement | null;
   const proofApproveUnlockLabel = document.getElementById('proofApproveUnlockLabel');
@@ -6250,6 +6400,17 @@ function initClientPortalDashboard(): void {
     proofRevisionForm.classList.toggle('hidden', !isHidden);
     if (proofRevisionError) proofRevisionError.classList.add('hidden');
     if (isHidden) {
+      if (activeProofPins.length > 0 && proofRevisionNoteInput) {
+        const pinHeader = 'Visual Pin Annotations:';
+        if (!proofRevisionNoteInput.value.includes(pinHeader)) {
+          const pinText = activeProofPins.map((p) => `• Pin #${p.number} [${Math.round(p.xPercent)}%, ${Math.round(p.yPercent)}%]: ${p.comment}`).join('\n');
+          const existing = proofRevisionNoteInput.value.trim();
+          proofRevisionNoteInput.value = `${pinHeader}\n${pinText}${existing ? `\n\n${existing}` : ''}`;
+          if (proofRevisionCharCount) {
+            proofRevisionCharCount.textContent = `${proofRevisionNoteInput.value.length} / 1000`;
+          }
+        }
+      }
       proofRevisionNoteInput?.focus();
     }
   });

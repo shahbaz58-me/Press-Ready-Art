@@ -1360,7 +1360,7 @@ export const PACKAGING_DESIGN_SERVICES: PackagingServiceCatalogItem[] = [
     title: 'Bag & Carry Packaging',
     description:
       'Paper shopping bags, kraft bags, poly mailers & custom tote packaging.',
-    image: '/assets/packaging/bag-carry-packaging.svg',
+    image: '/assets/packaging/bag-carry-packaging.jpg',
     imageAlt: 'Luxury retail and kraft shopping carry bags with gusset folds and handles',
   },
   {
@@ -1368,7 +1368,7 @@ export const PACKAGING_DESIGN_SERVICES: PackagingServiceCatalogItem[] = [
     title: 'Sleeve & Belly Band Design',
     description:
       'Conical cup sleeves, tray sleeves & soap/candle belly bands.',
-    image: '/assets/packaging/sleeve-belly-band.svg',
+    image: '/assets/packaging/sleeve-belly-band.jpg',
     imageAlt: 'Packaging sleeve and wraparound belly band aligned over drawer and carton boxes',
   },
   {
@@ -1376,7 +1376,7 @@ export const PACKAGING_DESIGN_SERVICES: PackagingServiceCatalogItem[] = [
     title: 'Hang Tags & Backing Cards',
     description:
       'Apparel hang tags & jewelry/accessory blister cards with punch coordinates.',
-    image: '/assets/packaging/hang-tags-backing-cards.svg',
+    image: '/assets/packaging/hang-tags-backing-cards.jpg',
     imageAlt: 'Die-cut retail hang tags and euro-slot product backing cards with barcode zone',
   },
   {

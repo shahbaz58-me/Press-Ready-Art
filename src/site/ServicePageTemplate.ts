@@ -788,80 +788,23 @@ ${separationMethodsHtml}
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-        <figure class="rounded-2xl bg-white border border-[#EFEFEF] p-5 sm:p-6 flex flex-col items-center text-center">
-          <div class="w-full rounded-xl overflow-hidden bg-[#FFFFFF] p-3">
-            <svg viewBox="0 0 460 250" class="w-full h-auto block" role="img" aria-label="Auto-separation problems diagram showing unchoked white underbase halo, halftone moiré clash, and excessive ink layers">
-              <rect width="460" height="250" rx="8" fill="#FFFFFF" />
-              <rect x="14" y="16" width="136" height="178" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.2" />
-              <rect x="38" y="48" width="88" height="82" rx="10" fill="#FFFFFF" stroke="#EF4444" stroke-width="2" />
-              <rect x="44" y="54" width="76" height="70" rx="6" fill="#64748B" />
-              <text x="82" y="93" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF" font-family="sans-serif">HALO</text>
-              <text x="82" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C" font-family="sans-serif">WHITE HALO BLEED</text>
-              <text x="82" y="172" text-anchor="middle" font-size="8.5" fill="#64748B" font-family="sans-serif">Unchoked base edge</text>
-
-              <rect x="162" y="16" width="136" height="178" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.2" />
-              <g stroke="#DC2626" stroke-width="1.3" opacity="0.65">
-                <line x1="184" y1="50" x2="276" y2="128" /><line x1="184" y1="68" x2="258" y2="128" /><line x1="202" y1="50" x2="276" y2="110" />
-                <line x1="184" y1="128" x2="276" y2="50" /><line x1="184" y1="110" x2="258" y2="50" /><line x1="202" y1="128" x2="276" y2="68" />
-              </g>
-              <text x="230" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C" font-family="sans-serif">MOIRÉ CLASH</text>
-              <text x="230" y="172" text-anchor="middle" font-size="8.5" fill="#64748B" font-family="sans-serif">Mismatched angles</text>
-
-              <rect x="310" y="16" width="136" height="178" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.2" />
-              <rect x="338" y="48" width="80" height="14" rx="3" fill="#FCA5A5" />
-              <rect x="338" y="67" width="80" height="14" rx="3" fill="#F87171" />
-              <rect x="338" y="86" width="80" height="14" rx="3" fill="#EF4444" />
-              <rect x="338" y="105" width="80" height="14" rx="3" fill="#DC2626" />
-              <text x="378" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B91C1C" font-family="sans-serif">BLOATED LAYERS</text>
-              <text x="378" y="172" text-anchor="middle" font-size="8.5" fill="#64748B" font-family="sans-serif">10+ unoptimized screens</text>
-
-              <rect x="14" y="206" width="432" height="30" rx="6" fill="#FEF2F2" />
-              <text x="230" y="225" text-anchor="middle" font-size="10" font-weight="700" fill="#B91C1C" font-family="sans-serif">AUTO-SEPARATION · HALO BLEED · MOIRÉ · POOR REGISTRATION</text>
-            </svg>
+        <figure class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col items-center text-center">
+          <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
+            <img src="/assets/separations/unchoked-halo-print.jpg" alt="Flawed screen print on black cotton showing unchoked white underbase halo and jagged edges" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
-          <figcaption class="mt-5 text-center">
+          <figcaption class="p-5 sm:p-6 text-center">
             <h3 class="font-display text-lg font-bold text-[#111111]">Auto-Separation Problems</h3>
-            <p class="mt-1.5 font-sans text-sm text-[#333333]">Unchoked white halos, halftone moiré, ink bleed, and excess screens.</p>
+            <p class="mt-1.5 font-sans text-sm text-[#333333]">Unchoked white halos, halftone moiré clashes, heavy ink buildup, and excess screens slow down press setup.</p>
           </figcaption>
         </figure>
 
-        <figure class="rounded-2xl bg-white border border-[#EFEFEF] p-5 sm:p-6 flex flex-col items-center text-center">
-          <div class="w-full rounded-xl overflow-hidden bg-[#FFFFFF] p-3">
-            <svg viewBox="0 0 460 250" class="w-full h-auto block" role="img" aria-label="Engineered ink channels diagram showing 1 to 2 pixel choked white underbase, staggered 45 to 55 LPI elliptical halftones, and pin registration marks">
-              <defs>
-                <pattern id="precisionHalftone" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(22.5)">
-                  <circle cx="5" cy="5" r="2.2" fill="#1dbf73" fill-opacity="0.45" />
-                </pattern>
-              </defs>
-              <rect width="460" height="250" rx="8" fill="#FFFFFF" />
-              <rect x="14" y="16" width="136" height="178" rx="8" fill="#F4F4F4" stroke="#EFEFEF" stroke-width="1.2" />
-              <rect x="38" y="48" width="88" height="82" rx="10" fill="#1dbf73" />
-              <rect x="46" y="56" width="72" height="66" rx="6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="4 2" />
-              <text x="82" y="93" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFFFFF" font-family="sans-serif">-1.5PX</text>
-              <text x="82" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111111" font-family="sans-serif">CHOKED BASE</text>
-              <text x="82" y="172" text-anchor="middle" font-size="8.5" fill="#333333" font-family="sans-serif">Zero edge halo</text>
-
-              <rect x="162" y="16" width="136" height="178" rx="8" fill="#F4F4F4" stroke="#EFEFEF" stroke-width="1.2" />
-              <rect x="184" y="48" width="92" height="82" rx="8" fill="url(#precisionHalftone)" stroke="#1dbf73" stroke-width="1.2" />
-              <text x="230" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111111" font-family="sans-serif">45–55 LPI MESH</text>
-              <text x="230" y="172" text-anchor="middle" font-size="8.5" fill="#333333" font-family="sans-serif">Staggered angles</text>
-
-              <rect x="310" y="16" width="136" height="178" rx="8" fill="#F4F4F4" stroke="#EFEFEF" stroke-width="1.2" />
-              <g stroke="#111111" stroke-width="1.6" fill="none">
-                <circle cx="378" cy="89" r="24" />
-                <line x1="344" y1="89" x2="412" y2="89" />
-                <line x1="378" y1="55" x2="378" y2="123" />
-              </g>
-              <text x="378" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111111" font-family="sans-serif">PIN REGISTERED</text>
-              <text x="378" y="172" text-anchor="middle" font-size="8.5" fill="#333333" font-family="sans-serif">Optimized screen count</text>
-
-              <rect x="14" y="206" width="432" height="30" rx="6" fill="#B2ED96" />
-              <text x="230" y="225" text-anchor="middle" font-size="10" font-weight="700" fill="#111111" font-family="sans-serif">ENGINEERED CHANNELS · CHOKED BASE · CALIBRATED HALFTONES</text>
-            </svg>
+        <figure class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col items-center text-center">
+          <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
+            <img src="/assets/separations/clean-dark-print.jpg" alt="Crisp multi-color screen print on black cotton with choked white underbase and zero edge halo" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
-          <figcaption class="mt-5 text-center">
+          <figcaption class="p-5 sm:p-6 text-center">
             <h3 class="font-display text-lg font-bold text-[#111111]">Engineered Ink Channels</h3>
-            <p class="mt-1.5 font-sans text-sm text-[#333333]">1–2px choked underbase, mesh-tuned LPI halftones, and clean registration.</p>
+            <p class="mt-1.5 font-sans text-sm text-[#333333]">1–2px choked underbase, staggered 45–55 LPI elliptical halftones, and pin registration marks ensure clean output.</p>
           </figcaption>
         </figure>
       </div>
@@ -876,7 +819,7 @@ ${separationMethodsHtml}
           Before &amp; After Color Separation
         </h2>
         <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
-          Large-format technical previews comparing underbase choke control and composite artwork against separated ink plates.
+          Macro garment and film-positive comparisons verifying underbase choke control and clean ink separation plates.
         </p>
       </div>
 
@@ -886,17 +829,24 @@ ${separationMethodsHtml}
           <figcaption class="font-display text-xl sm:text-2xl font-bold text-[#111111] mb-4">
             Comparison A: Underbase &amp; White Ink Treatment
           </figcaption>
-          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-            <img src="/assets/separations/compare-underbase.jpg" alt="Comparison A showing unchoked white underbase halo versus 1 to 2 pixel choked white underbase and bright highlight white ink on dark cotton" loading="lazy" decoding="async" width="1408" height="768" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
-          </div>
-          <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-center">
-            <div class="rounded-xl bg-white border border-[#EFEFEF] px-5 py-3">
-              <p class="font-display text-sm font-bold text-[#111111]">Before: Unchoked White Underbase</p>
-              <p class="mt-0.5 font-sans text-xs text-[#333333]">White flash bleeds outside colored edges on dark fabric.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            <div class="space-y-3">
+              <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
+                <img src="/assets/separations/unchoked-halo-print.jpg" alt="Before comparison on dark cotton showing unchoked white underbase halo bleeding outside graphic perimeter" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+              </div>
+              <div class="rounded-xl bg-white border border-[#EFEFEF] px-5 py-3">
+                <p class="font-display text-sm font-bold text-[#111111]">Before: Unchoked White Underbase</p>
+                <p class="mt-0.5 font-sans text-xs text-[#333333]">Unchoked white flash bleeds outside colored ink edges on dark cotton garments.</p>
+              </div>
             </div>
-            <div class="rounded-xl bg-white border border-[#EFEFEF] px-5 py-3">
-              <p class="font-display text-sm font-bold text-[#111111]">After: 1–2px Choked Base &amp; Highlight White</p>
-              <p class="mt-0.5 font-sans text-xs text-[#333333]">White base tucks beneath top inks with crisp white highlights.</p>
+            <div class="space-y-3">
+              <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
+                <img src="/assets/separations/clean-dark-print.jpg" alt="After comparison on dark cotton showing 1 to 2 pixel choked white underbase and bright highlight white ink" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+              </div>
+              <div class="rounded-xl bg-white border border-[#EFEFEF] px-5 py-3">
+                <p class="font-display text-sm font-bold text-[#111111]">After: 1–2px Choked Base &amp; Highlight White</p>
+                <p class="mt-0.5 font-sans text-xs text-[#333333]">Choked white base tucks cleanly beneath top colors with crisp white highlights.</p>
+              </div>
             </div>
           </div>
         </figure>
@@ -906,17 +856,24 @@ ${separationMethodsHtml}
           <figcaption class="font-display text-xl sm:text-2xl font-bold text-[#111111] mb-4">
             Comparison B: Before &amp; After: Composite Artwork to Separated Ink Plates
           </figcaption>
-          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-            <img src="/assets/separations/compare-plates.jpg" alt="Comparison B showing full-color composite illustration alongside five separated halftone ink film plates with corner registration crosshairs" loading="lazy" decoding="async" width="1408" height="768" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
-          </div>
-          <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-center">
-            <div class="rounded-xl bg-white border border-[#EFEFEF] px-5 py-3">
-              <p class="font-display text-sm font-bold text-[#111111]">Before: Composite Artwork</p>
-              <p class="mt-0.5 font-sans text-xs text-[#333333]">Unseparated RGB/AI illustration cannot expose individual screens.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            <div class="space-y-3">
+              <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
+                <img src="/assets/vector/mascot.jpg" alt="Before full-color composite mascot illustration prior to press channel separation" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+              </div>
+              <div class="rounded-xl bg-white border border-[#EFEFEF] px-5 py-3">
+                <p class="font-display text-sm font-bold text-[#111111]">Before: Composite Artwork</p>
+                <p class="mt-0.5 font-sans text-xs text-[#333333]">Unseparated RGB/AI illustration cannot expose individual silkscreen press plates.</p>
+              </div>
             </div>
-            <div class="rounded-xl bg-white border border-[#EFEFEF] px-5 py-3">
-              <p class="font-display text-sm font-bold text-[#111111]">After: Separated Ink Plates</p>
-              <p class="mt-0.5 font-sans text-xs text-[#333333]">Individual halftone plates with registration crosshairs and color labels.</p>
+            <div class="space-y-3">
+              <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
+                <img src="/assets/separations/cmyk-film-plates.jpg" alt="After separated halftone ink film positive plates with registration crosshairs and Pantone swatch guide" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+              </div>
+              <div class="rounded-xl bg-white border border-[#EFEFEF] px-5 py-3">
+                <p class="font-display text-sm font-bold text-[#111111]">After: Separated Ink Plates</p>
+                <p class="mt-0.5 font-sans text-xs text-[#333333]">Individual halftone film positives with corner registration crosshairs and Pantone color labels.</p>
+              </div>
             </div>
           </div>
         </figure>
@@ -948,64 +905,19 @@ ${separationMethodsHtml}
           <div class="p-5 sm:p-6">
             <h3 class="font-display text-lg font-bold text-[#111111]">Source Requirements &amp; Prepress QC</h3>
             <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed max-w-md">
-              Send .PSD, .AI, .PDF, or 300 DPI .PNG with station count (4–10 screens) and mesh (110–305). <a href="/services/manual-vector-tracing" class="text-[#111111] font-semibold underline underline-offset-2 hover:text-[#1dbf73]">Need vector cleanup?</a>
+              Send layered .PSD, .AI, .PDF, or 300 DPI .PNG artwork with target garment colors, press station limits (4–10 screens), and mesh count (110–305 TPI). <a href="/services/manual-vector-tracing" class="text-[#111111] font-semibold underline underline-offset-2 hover:text-[#1dbf73]">Need vector cleanup?</a>
             </p>
           </div>
         </div>
 
         <div class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col items-center text-center">
-          <div class="aspect-[4/3] w-full overflow-hidden bg-white p-4">
-            <svg viewBox="0 0 480 360" class="w-full h-full block" role="img" aria-label="Separated film plate previews 01_White_Base, 02_Pantone_185C, 03_Black and deliverable file formats PSD, PDF, AI, EPS, PNG">
-              <defs>
-                <pattern id="deliverableHalftone" width="8" height="8" patternUnits="userSpaceOnUse">
-                  <circle cx="4" cy="4" r="1.4" fill="#334155" fill-opacity="0.4" />
-                </pattern>
-              </defs>
-              <rect width="480" height="360" fill="#FFFFFF" />
-              <!-- Top row: 3 labeled film plates -->
-              <rect x="24" y="22" width="136" height="176" rx="8" fill="#FFFFFF" stroke="#1dbf73" stroke-width="1.5" />
-              <circle cx="92" cy="40" r="4" fill="none" stroke="#111111" stroke-width="1" />
-              <line x1="86" y1="40" x2="98" y2="40" stroke="#111111" stroke-width="1" /><line x1="92" y1="34" x2="92" y2="46" stroke="#111111" stroke-width="1" />
-              <circle cx="92" cy="96" r="32" fill="#F4F4F4" stroke="#1dbf73" stroke-width="2" />
-              <text x="92" y="156" text-anchor="middle" font-size="10" font-weight="700" fill="#111111" font-family="monospace">01_White_Base</text>
-              <text x="92" y="176" text-anchor="middle" font-size="8.5" font-weight="700" fill="#111111" font-family="sans-serif">CHOKED 1–2PX</text>
-
-              <rect x="172" y="22" width="136" height="176" rx="8" fill="#FFFFFF" stroke="#EFEFEF" stroke-width="1.5" />
-              <circle cx="240" cy="40" r="4" fill="none" stroke="#111111" stroke-width="1" />
-              <line x1="234" y1="40" x2="246" y2="40" stroke="#111111" stroke-width="1" /><line x1="240" y1="34" x2="240" y2="46" stroke="#111111" stroke-width="1" />
-              <circle cx="240" cy="96" r="32" fill="url(#deliverableHalftone)" stroke="#DC2626" stroke-width="1.5" />
-              <text x="240" y="156" text-anchor="middle" font-size="10" font-weight="700" fill="#111111" font-family="monospace">02_Pantone_185C</text>
-              <text x="240" y="176" text-anchor="middle" font-size="8.5" font-weight="700" fill="#333333" font-family="sans-serif">50 LPI · 22.5°</text>
-
-              <rect x="320" y="22" width="136" height="176" rx="8" fill="#FFFFFF" stroke="#EFEFEF" stroke-width="1.5" />
-              <circle cx="388" cy="40" r="4" fill="none" stroke="#111111" stroke-width="1" />
-              <line x1="382" y1="40" x2="394" y2="40" stroke="#111111" stroke-width="1" /><line x1="388" y1="34" x2="388" y2="46" stroke="#111111" stroke-width="1" />
-              <circle cx="388" cy="96" r="32" fill="none" stroke="#111111" stroke-width="4" />
-              <text x="388" y="156" text-anchor="middle" font-size="10" font-weight="700" fill="#111111" font-family="monospace">03_Black</text>
-              <text x="388" y="176" text-anchor="middle" font-size="8.5" font-weight="700" fill="#333333" font-family="sans-serif">TOP LINEWORK</text>
-
-              <!-- Bottom row: 4 Deliverable Format Previews -->
-              <rect x="24" y="220" width="99" height="114" rx="8" fill="#F4F4F4" stroke="#EFEFEF" stroke-width="1.4" />
-              <text x="73" y="268" text-anchor="middle" font-size="13" font-weight="800" fill="#111111" font-family="sans-serif">.PSD</text>
-              <text x="73" y="290" text-anchor="middle" font-size="9" font-weight="700" fill="#111111" font-family="sans-serif">DCS 2.0 Channels</text>
-
-              <rect x="135" y="220" width="99" height="114" rx="8" fill="#F4F4F4" stroke="#EFEFEF" stroke-width="1.4" />
-              <text x="184" y="268" text-anchor="middle" font-size="13" font-weight="800" fill="#111111" font-family="sans-serif">.PDF</text>
-              <text x="184" y="290" text-anchor="middle" font-size="9" font-weight="700" fill="#111111" font-family="sans-serif">Film Positive Plates</text>
-
-              <rect x="246" y="220" width="99" height="114" rx="8" fill="#F4F4F4" stroke="#EFEFEF" stroke-width="1.4" />
-              <text x="295" y="268" text-anchor="middle" font-size="13" font-weight="800" fill="#111111" font-family="sans-serif">.AI / .EPS</text>
-              <text x="295" y="290" text-anchor="middle" font-size="9" font-weight="700" fill="#111111" font-family="sans-serif">Spot Vector Masters</text>
-
-              <rect x="357" y="220" width="99" height="114" rx="8" fill="#F4F4F4" stroke="#EFEFEF" stroke-width="1.4" />
-              <text x="406" y="268" text-anchor="middle" font-size="13" font-weight="800" fill="#111111" font-family="sans-serif">.PNG</text>
-              <text x="406" y="290" text-anchor="middle" font-size="9" font-weight="700" fill="#111111" font-family="sans-serif">300 DPI Press Proof</text>
-            </svg>
+          <div class="aspect-[4/3] w-full overflow-hidden bg-white pra-image-placeholder">
+            <img src="/assets/separations/cmyk-film-plates.jpg" alt="Separated RIP film positive plates on light table alongside Pantone formula guide for pressroom output" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
           <div class="p-5 sm:p-6">
             <h3 class="font-display text-lg font-bold text-[#111111]">RIP &amp; Pressroom Deliverables</h3>
             <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed max-w-md">
-              Formatted for AccuRIP, Separation Studio, and FilmMaker with .PSD/DCS 2.0, .PDF plates, .AI/.EPS, and .PNG proof.
+              Includes channel-named plates (01_White_Base, 02_Pantone_185C, 03_Black) for AccuRIP, Separation Studio, and FilmMaker across .PSD DCS 2.0 channels, .PDF film positive plates, .AI/.EPS spot vector masters, and 300 DPI .PNG press proofs.
             </p>
           </div>
         </div>
@@ -1050,6 +962,9 @@ ${faqsHtml}
           <i class="fa-solid fa-box-archive text-xs text-[#1dbf73]" aria-hidden="true"></i>
         </a>
       </div>
+      <p class="text-xs text-[#333333] mt-5">
+        Strict NDA &amp; White-Label Confidentiality · ${escapeHtml(TRUST_PAYMENT_LINE)}
+      </p>
     </div>
   </section>`;
 
@@ -1066,14 +981,26 @@ ${faqsHtml}
   });
 }
 
+const PACKAGING_RESPONSIVE_BASES = new Set([
+  '/assets/packaging/box-design',
+  '/assets/packaging/product-label-design',
+  '/assets/packaging/pouch-flexible-packaging',
+  '/assets/packaging/food-beverage-packaging',
+  '/assets/packaging/cosmetic-skincare-packaging',
+  '/assets/packaging/supplement-pharma-packaging',
+]);
+
 function renderPackagingItemPicture(item: PackagingServiceCatalogItem): string {
   if (item.image.endsWith('.jpg')) {
     const base = item.image.slice(0, -4);
-    return `            <picture class="block w-full h-full">
+    if (PACKAGING_RESPONSIVE_BASES.has(base)) {
+      return `            <picture class="block w-full h-full">
               <source srcset="${escapeHtml(base)}-600.avif 600w, ${escapeHtml(base)}.avif 1200w" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw" type="image/avif" />
               <source srcset="${escapeHtml(base)}-600.webp 600w, ${escapeHtml(base)}.webp 1200w" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw" type="image/webp" />
               <img src="${escapeHtml(base)}-600.webp" alt="${escapeHtml(item.imageAlt)}" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" />
             </picture>`;
+    }
+    return `            <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.imageAlt)}" loading="lazy" decoding="async" width="1000" height="750" class="w-full h-full object-cover object-center block" />`;
   }
   if (item.image === '/assets/packaging-dielines.webp') {
     return `            <picture class="block w-full h-full">
@@ -1082,7 +1009,7 @@ function renderPackagingItemPicture(item: PackagingServiceCatalogItem): string {
               <img src="/assets/packaging-dielines-768.webp" alt="${escapeHtml(item.imageAlt)}" loading="lazy" decoding="async" width="1470" height="1000" class="w-full h-full object-cover object-center block" />
             </picture>`;
   }
-  return `            <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.imageAlt)}" loading="lazy" decoding="async" width="800" height="600" class="w-full h-full object-cover object-center block" />`;
+  return `            <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.imageAlt)}" loading="lazy" decoding="async" width="1000" height="750" class="w-full h-full object-cover object-center block" />`;
 }
 
 function renderPackagingDielinesPage(config: ServicePageConfig): string {
@@ -1390,26 +1317,38 @@ ${packagingServicesHtml}
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
-        <a href="/blog/paper-bag-dieline-setup-print-ready-guide" class="group p-6 rounded-2xl bg-white border border-[#EFEFEF] flex flex-col justify-between">
-          <div>
-            <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white mb-4 pra-image-placeholder">
-              <img src="/assets/packaging-dielines-768.webp" alt="Packaging dieline guide" loading="lazy" class="w-full h-full object-cover" />
-            </div>
-            <h3 class="font-display text-lg font-bold text-[#111111]">How to Prepare CAD Dielines for Folding Cartons</h3>
-            <p class="mt-2 font-sans text-sm text-[#333333]">Essential rules for bleed, folding scores, and glue-flap knockouts.</p>
+        <a href="/blog/paper-bag-dieline-setup-print-ready-guide" class="group rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col justify-between">
+          <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
+            <picture class="block w-full h-full">
+              <source srcset="/assets/packaging-dielines-768.avif 768w, /assets/packaging-dielines.avif 1470w" sizes="(max-width: 768px) 100vw, 560px" type="image/avif" />
+              <source srcset="/assets/packaging-dielines-768.webp 768w, /assets/packaging-dielines.webp 1470w" sizes="(max-width: 768px) 100vw, 560px" type="image/webp" />
+              <img src="/assets/packaging-dielines-768.webp" alt="Packaging dieline guide" loading="lazy" decoding="async" width="1470" height="1000" class="w-full h-full object-cover object-center block" />
+            </picture>
           </div>
-          <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#111111]">Read Guide <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-display text-lg font-bold text-[#111111]">How to Prepare CAD Dielines for Folding Cartons</h3>
+              <p class="mt-2 font-sans text-sm text-[#333333]">Essential rules for bleed, folding scores, and glue-flap knockouts.</p>
+            </div>
+            <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#111111]">Read Guide <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+          </div>
         </a>
 
-        <a href="/blog/ai-packaging-design-print-ready-files" class="group p-6 rounded-2xl bg-white border border-[#EFEFEF] flex flex-col justify-between">
-          <div>
-            <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white mb-4 pra-image-placeholder">
-              <img src="/assets/packaging/box-design-600.webp" alt="Rigid box prepress guide" loading="lazy" class="w-full h-full object-cover" />
-            </div>
-            <h3 class="font-display text-lg font-bold text-[#111111]">Rigid Box &amp; Pouch Prepress Specifications</h3>
-            <p class="mt-2 font-sans text-sm text-[#333333]">Avoiding common foil stamping and lamination misregistrations.</p>
+        <a href="/blog/ai-packaging-design-print-ready-files" class="group rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col justify-between">
+          <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
+            <picture class="block w-full h-full">
+              <source srcset="/assets/packaging/box-design-600.avif 600w, /assets/packaging/box-design.avif 1200w" sizes="(max-width: 768px) 100vw, 560px" type="image/avif" />
+              <source srcset="/assets/packaging/box-design-600.webp 600w, /assets/packaging/box-design.webp 1200w" sizes="(max-width: 768px) 100vw, 560px" type="image/webp" />
+              <img src="/assets/packaging/box-design-600.webp" alt="Rigid box prepress guide" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" />
+            </picture>
           </div>
-          <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#111111]">Read Guide <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-display text-lg font-bold text-[#111111]">Rigid Box &amp; Pouch Prepress Specifications</h3>
+              <p class="mt-2 font-sans text-sm text-[#333333]">Avoiding common foil stamping and lamination misregistrations.</p>
+            </div>
+            <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#111111]">Read Guide <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+          </div>
         </a>
       </div>
     </div>
@@ -1710,70 +1649,34 @@ ${apparelServicesHtml}
         </p>
       </div>
 
-      <!-- Garment Blueprint & Gang Sheet Nesting SVGs -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start text-left mb-16">
-        <figure class="border-t-2 border-[#1DBF73] pt-6">
-          <figcaption class="font-display text-xl font-bold text-[#111111] mb-4">
-            Calibrated Garment Placement &amp; Line Specs
-          </figcaption>
-          <div class="rounded-2xl bg-white border border-[#EFEFEF] p-4">
-            <svg viewBox="0 0 380 210" class="w-full h-auto block" role="img" aria-label="Garment placement blueprint showing Left Chest 3.5 to 4 inches, Full Front or Back 12 by 16 inches, Sleeve 3 by 3 inches, Neck Tag 2.5 inches, 300 DPI and 0.5mm minimum line weight">
-              <rect x="0" y="0" width="380" height="210" rx="10" fill="#FFFFFF" />
-              <path d="M126 24 L154 24 C162 38, 178 38, 186 24 L214 24 L268 46 L252 88 L228 80 L228 186 L112 186 L112 80 L88 88 L72 46 Z" fill="#F4F4F4" stroke="#1DBF73" stroke-width="2" />
-              <rect x="155" y="34" width="30" height="14" rx="2" fill="#FFFFFF" stroke="#1DBF73" stroke-width="1.2" stroke-dasharray="2 2" />
-              <rect x="190" y="62" width="26" height="24" rx="2" fill="#B2ED96" fill-opacity="0.35" stroke="#1DBF73" stroke-width="1.4" />
-              <rect x="132" y="64" width="76" height="96" rx="4" fill="#B2ED96" fill-opacity="0.22" stroke="#1DBF73" stroke-width="1.5" stroke-dasharray="4 3" />
-              <text x="170" y="109" text-anchor="middle" font-size="10" font-weight="700" fill="#111111" font-family="sans-serif">FULL FRONT / BACK</text>
-              <text x="170" y="124" text-anchor="middle" font-size="10" font-weight="600" fill="#111111" font-family="sans-serif">12" × 16"</text>
-              <rect x="82" y="54" width="20" height="20" rx="2" fill="#B2ED96" fill-opacity="0.35" stroke="#1DBF73" stroke-width="1.4" />
-              <line x1="216" y1="74" x2="264" y2="74" stroke="#1DBF73" stroke-width="1" />
-              <text x="268" y="72" text-anchor="start" font-size="9" font-weight="700" fill="#111111" font-family="sans-serif">Left Chest</text>
-              <text x="268" y="83" text-anchor="start" font-size="9" font-weight="700" fill="#111111" font-family="sans-serif">3.5"–4" wide</text>
-              <line x1="170" y1="34" x2="264" y2="26" stroke="#1DBF73" stroke-width="1" />
-              <text x="268" y="25" text-anchor="start" font-size="9" font-weight="700" fill="#111111" font-family="sans-serif">Neck Tag: 2.5"</text>
-              <line x1="82" y1="64" x2="58" y2="112" stroke="#1DBF73" stroke-width="1" />
-              <text x="14" y="114" text-anchor="start" font-size="9" font-weight="700" fill="#111111" font-family="sans-serif">Sleeve</text>
-              <text x="14" y="125" text-anchor="start" font-size="9" font-weight="700" fill="#111111" font-family="sans-serif">3" × 3"</text>
-              <rect x="264" y="142" width="102" height="22" rx="6" fill="#F4F4F4" stroke="#EFEFEF" />
-              <text x="315" y="156" text-anchor="middle" font-size="9" font-weight="700" fill="#111111" font-family="sans-serif">300 DPI · sRGB</text>
-              <rect x="264" y="170" width="102" height="22" rx="6" fill="#F4F4F4" stroke="#EFEFEF" />
-              <text x="315" y="184" text-anchor="middle" font-size="9" font-weight="700" fill="#111111" font-family="sans-serif">Min Line: 0.5mm</text>
-            </svg>
+      <!-- Garment Print Zones & DTF Gang Sheet Natural Photography -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch text-left mb-16">
+        <figure class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col text-left">
+          <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
+            <img src="/assets/apparel/pod-multi-sku-collection.jpg" alt="Calibrated 300 DPI garment and merchandise graphics across apparel blanks and hard goods" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
+          <figcaption class="p-5 sm:p-6">
+            <h3 class="font-display text-xl font-bold text-[#111111]">
+              Calibrated Garment Placement &amp; Line Specs
+            </h3>
+            <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed">
+              Exact 300 DPI sRGB dimensions across chest (3.5"–4"), full back (12"×16"), sleeve, and 2.5" neck labels with 0.5mm minimum line weight.
+            </p>
+          </figcaption>
         </figure>
 
-        <figure class="border-t-2 border-[#1DBF73] pt-6">
-          <figcaption class="font-display text-xl font-bold text-[#111111] mb-4">
-            High-Density 22" DTF Gang-Sheet Nesting
-          </figcaption>
-          <div class="rounded-2xl bg-white border border-[#EFEFEF] p-4">
-            <svg viewBox="0 0 380 210" class="w-full h-auto block" role="img" aria-label="22-inch DTF gang sheet nesting diagram showing tightly packed front prints, sleeve hits, and neck labels with 0.25-inch cut margins">
-              <rect x="0" y="0" width="380" height="210" rx="10" fill="#FFFFFF" />
-              <line x1="34" y1="20" x2="346" y2="20" stroke="#1DBF73" stroke-width="1.4" />
-              <line x1="34" y1="15" x2="34" y2="25" stroke="#1DBF73" stroke-width="1.4" />
-              <line x1="346" y1="15" x2="346" y2="25" stroke="#1DBF73" stroke-width="1.4" />
-              <rect x="122" y="10" width="136" height="18" rx="4" fill="#B2ED96" />
-              <text x="190" y="23" text-anchor="middle" font-size="10" font-weight="700" fill="#111111" font-family="sans-serif">22" DTF ROLL WIDTH</text>
-              <rect x="34" y="34" width="312" height="148" rx="6" fill="#F4F4F4" stroke="#1DBF73" stroke-width="1.6" stroke-dasharray="5 3" />
-              <rect x="44" y="44" width="110" height="128" rx="5" fill="#B2ED96" fill-opacity="0.3" stroke="#1DBF73" stroke-width="1.4" />
-              <text x="99" y="104" text-anchor="middle" font-size="10" font-weight="700" fill="#111111" font-family="sans-serif">BACK PRINT</text>
-              <text x="99" y="118" text-anchor="middle" font-size="9" font-weight="600" fill="#111111" font-family="sans-serif">12" × 15"</text>
-              <rect x="164" y="44" width="92" height="90" rx="5" fill="#B2ED96" fill-opacity="0.3" stroke="#1DBF73" stroke-width="1.4" />
-              <text x="210" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#111111" font-family="sans-serif">FRONT</text>
-              <text x="210" y="101" text-anchor="middle" font-size="9" font-weight="600" fill="#111111" font-family="sans-serif">10" × 11"</text>
-              <rect x="266" y="44" width="70" height="42" rx="4" fill="#FFFFFF" stroke="#1DBF73" stroke-width="1.3" />
-              <text x="301" y="68" text-anchor="middle" font-size="9" font-weight="700" fill="#111111" font-family="sans-serif">CHEST 4"</text>
-              <rect x="266" y="94" width="70" height="40" rx="4" fill="#FFFFFF" stroke="#1DBF73" stroke-width="1.3" />
-              <text x="301" y="117" text-anchor="middle" font-size="9" font-weight="700" fill="#111111" font-family="sans-serif">SLEEVE 3"</text>
-              <rect x="164" y="142" width="52" height="30" rx="4" fill="#FFFFFF" stroke="#1DBF73" stroke-width="1.2" />
-              <text x="190" y="160" text-anchor="middle" font-size="8.5" font-weight="700" fill="#111111" font-family="sans-serif">NECK 2.5"</text>
-              <rect x="224" y="142" width="52" height="30" rx="4" fill="#FFFFFF" stroke="#1DBF73" stroke-width="1.2" />
-              <text x="250" y="160" text-anchor="middle" font-size="8.5" font-weight="700" fill="#111111" font-family="sans-serif">NECK 2.5"</text>
-              <rect x="284" y="142" width="52" height="30" rx="4" fill="#FFFFFF" stroke="#1DBF73" stroke-width="1.2" />
-              <text x="310" y="160" text-anchor="middle" font-size="8.5" font-weight="700" fill="#111111" font-family="sans-serif">NECK 2.5"</text>
-              <text x="190" y="199" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111111" font-family="sans-serif">0.25" UNIFORM SCISSOR CUT MARGINS · ZERO WASTED FILM</text>
-            </svg>
+        <figure class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col text-left">
+          <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
+            <img src="/assets/apparel/dtf-gang-sheet-roll.jpg" alt="22-inch DTF film gang sheet roll tightly packed with streetwear chest graphics, sleeve hits, and neck labels" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
+          <figcaption class="p-5 sm:p-6">
+            <h3 class="font-display text-xl font-bold text-[#111111]">
+              High-Density 22" DTF Gang-Sheet Nesting
+            </h3>
+            <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed">
+              Tightly interlocked 22" PET roll layouts with uniform 0.25" scissor cut margins and zero wasted transfer film.
+            </p>
+          </figcaption>
         </figure>
       </div>
 
@@ -1797,21 +1700,7 @@ ${apparelServicesHtml}
               Fuzzy White Adhesive Halo &amp; Jagged Low-DPI Edges
             </figcaption>
             <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-              <svg viewBox="0 0 360 270" class="w-full h-full block" role="img" aria-label="Before comparison on dark cotton garment showing semi-transparent white adhesive halo and jagged pixelated corners">
-                <rect x="0" y="0" width="360" height="270" fill="#FFFFFF" />
-                <path d="M0 45 H360 M0 90 H360 M0 135 H360 M0 180 H360 M0 225 H360" stroke="#EFEFEF" stroke-width="1" />
-                <circle cx="130" cy="122" r="52" fill="none" stroke="#94A3B8" stroke-opacity="0.45" stroke-width="10" stroke-dasharray="3 2" />
-                <circle cx="130" cy="122" r="48" fill="none" stroke="#CBD5E1" stroke-opacity="0.85" stroke-width="4" />
-                <polygon points="130,82 162,102 156,152 104,152 98,102" fill="#1DBF73" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 1" />
-                <text x="130" y="128" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF" font-family="sans-serif">72 DPI</text>
-                <circle cx="272" cy="116" r="48" fill="#FFFFFF" stroke="#DC2626" stroke-width="2" />
-                <line x1="176" y1="108" x2="225" y2="108" stroke="#DC2626" stroke-width="1.4" stroke-dasharray="3 3" />
-                <rect x="242" y="94" width="12" height="12" fill="#CBD5E1" stroke="#94A3B8" stroke-width="0.5" />
-                <rect x="254" y="94" width="12" height="12" fill="#E2E8F0" stroke="#94A3B8" stroke-width="0.5" />
-                <rect x="266" y="106" width="14" height="28" fill="#1DBF73" />
-                <text x="272" y="148" text-anchor="middle" font-size="8.5" font-weight="700" fill="#DC2626" font-family="sans-serif">WHITE HALO PIXELS</text>
-                <text x="180" y="230" text-anchor="middle" font-size="10" font-weight="700" fill="#DC2626" font-family="sans-serif">1–30% ALPHA FRINGE = CHALKY WHITE OUTLINE ON DARK SHIRT</text>
-              </svg>
+              <img src="/assets/apparel/dtf-halo-before.jpg" alt="Before comparison on dark cotton shirt showing chalky white adhesive halo and jagged low-DPI transfer edges" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
             </div>
             <ul class="space-y-2 text-sm text-[#333333]">
               <li class="flex items-start gap-2.5"><i class="fa-solid fa-xmark text-[#DC2626] mt-1 shrink-0" aria-hidden="true"></i><span>Semi-transparent feathered shadows trigger white glue spray on dark garments</span></li>
@@ -1824,17 +1713,7 @@ ${apparelServicesHtml}
               Razor-Sharp Hard-Alpha Graphic with Zero Halo
             </figcaption>
             <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-              <svg viewBox="0 0 360 270" class="w-full h-full block" role="img" aria-label="After comparison on dark cotton garment showing 300 DPI transparent edge cleanup with zero white border">
-                <rect x="0" y="0" width="360" height="270" fill="#FFFFFF" />
-                <path d="M0 45 H360 M0 90 H360 M0 135 H360 M0 180 H360 M0 225 H360" stroke="#EFEFEF" stroke-width="1" />
-                <polygon points="130,82 162,102 156,152 104,152 98,102" fill="#1DBF73" />
-                <text x="130" y="128" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF" font-family="sans-serif">300 DPI</text>
-                <circle cx="272" cy="116" r="48" fill="#FFFFFF" stroke="#1DBF73" stroke-width="2" />
-                <line x1="162" y1="108" x2="225" y2="108" stroke="#1DBF73" stroke-width="1.4" />
-                <path d="M250 136 L272 92 L294 136 Z" fill="#1DBF73" />
-                <text x="272" y="150" text-anchor="middle" font-size="8.5" font-weight="700" fill="#111111" font-family="sans-serif">0% HALO · CRISP EDGE</text>
-                <text x="180" y="230" text-anchor="middle" font-size="10" font-weight="700" fill="#111111" font-family="sans-serif">100% HARD-ALPHA CHOKED MASK · CLEAN DARK GARMENT PRINT</text>
-              </svg>
+              <img src="/assets/apparel/dtf-clean-edge.jpg" alt="After comparison on black cotton garment showing razor-sharp 300 DPI hard-alpha transfer print with zero white halo" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
             </div>
             <ul class="space-y-2 text-sm text-[#333333]">
               <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-[#1DBF73] mt-1 shrink-0" aria-hidden="true"></i><span>100% hard-alpha perimeter with inward edge choke and zero white halo</span></li>
@@ -2006,28 +1885,70 @@ ${faqsHtml}
   });
 }
 
-export function renderServicePageHtml(config: ServicePageConfig): string {
-  if (config.slug === 'manual-vector-tracing') {
-    return renderManualVectorTracingPage(config);
-  }
-  if (config.slug === 'color-separations') {
-    return renderColorSeparationsPage(config);
-  }
-  if (config.slug === 'custom-packaging-dieline-design') {
-    return renderPackagingDielinesPage(config);
-  }
-  if (config.slug === 'apparel-artwork') {
-    return renderApparelArtworkPage(config);
-  }
-
-  // Dedicated POD Prepress & Vector Design page (/services/pod-prepress-vector-design)
+function renderPodPrepressPage(config: ServicePageConfig): string {
   const briefHref = `/#submit-brief?service=${encodeURIComponent(config.slug)}`;
   const packagesHref = '/#packages';
   const jsonLd = buildServiceJsonLd(config);
   const faqsHtml = renderFaqsMarkup(config);
   const { proof } = config;
 
-  const mainHtml = `  <!-- ==================== HERO (1600x500 Background Banner) ==================== -->
+  const podServices = [
+    {
+      icon: 'fa-solid fa-wand-magic-sparkles',
+      title: 'AI & Canva Artwork Repair',
+      description:
+        'Redraw distorted AI text, pixelated graphics, and rough concepts into razor-sharp Bezier vector linework.',
+    },
+    {
+      icon: 'fa-solid fa-file-image',
+      title: '300 DPI Transparent PNG Exports',
+      description:
+        'Halo-free transparent PNGs formatted to Printify, Printful, Etsy, and Merch by Amazon physical dimensions.',
+    },
+    {
+      icon: 'fa-solid fa-cubes',
+      title: 'Multi-SKU Ratio Adaptation',
+      description:
+        'Proportioned safe zones and bleed margins tailored across tees, drinkware wraps, phone cases, and wall art.',
+    },
+    {
+      icon: 'fa-solid fa-shirt',
+      title: 'Dark & Light Colorway Variants',
+      description:
+        'Matched high-contrast light-ink and dark-ink transparent files organized cleanly by garment colorway.',
+    },
+    {
+      icon: 'fa-solid fa-tag',
+      title: 'Inside Neck Labels & Inserts',
+      description:
+        'Compliant 2.5" inside neck tags, sticker cut contours, and custom branded packaging thank-you insert cards.',
+    },
+    {
+      icon: 'fa-solid fa-layer-group',
+      title: 'Commercial Master Ownership',
+      description:
+        'Editable .AI, .EPS, and .SVG masters allowing frictionless transition from POD listings to wholesale production.',
+    },
+  ];
+
+  // Single card-based section allowed on this page (1 of 1)
+  const podServicesHtml = podServices
+    .map(
+      (item) => `        <article class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-center flex flex-col items-center">
+          <span class="w-12 h-12 rounded-xl bg-[#B2ED96] text-white flex items-center justify-center mb-4 shrink-0" aria-hidden="true">
+            <i class="${escapeHtml(item.icon)} text-base"></i>
+          </span>
+          <h3 class="font-display text-lg font-bold text-[#111111] leading-snug">
+            ${escapeHtml(item.title)}
+          </h3>
+          <p class="mt-2.5 font-sans text-sm text-[#333333] leading-relaxed">
+            ${escapeHtml(item.description)}
+          </p>
+        </article>`
+    )
+    .join('\n');
+
+  const mainHtml = `  <!-- ==================== HERO (1600x500 Background Banner) — 100% LOCKED ==================== -->
   <section class="relative w-full max-w-[1600px] mx-auto h-[500px] overflow-hidden flex items-center">
     <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F4F4F4]">
       <picture class="block w-full h-full">
@@ -2061,535 +1982,344 @@ export function renderServicePageHtml(config: ServicePageConfig): string {
     </div>
   </section>
 
-  <!-- ==================== SECTION 1 — INTRODUCTION ==================== -->
-  <section class="py-16 sm:py-22 bg-[#F4F4F4]">
-    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-      <div class="lg:col-span-5 text-left">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
-          Print-Ready Artwork Built for Fulfillment Automation
+  <!-- ==================== SECTION 1 — POD PREPRESS CAPABILITIES ==================== -->
+  <section class="py-14 sm:py-20 bg-[#F4F4F4] text-center border-t border-[#E5E7EB]">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto mb-12 text-center">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+          Fulfillment Capabilities
+        </span>
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+          Print-on-Demand Prepress &amp; Vector Capabilities
         </h2>
-        <p class="mt-4 font-sans text-base text-[#333333] leading-relaxed max-w-md">
-          Turn rough AI drafts and Canva exports into clean 300 DPI files backed by editable vectors.
+        <p class="mt-3.5 font-sans text-base text-[#333333] leading-relaxed max-w-2xl mx-auto">
+          Turn low-res drafts, Canva files, and AI concepts into compliant 300 DPI print files and editable vector masters.
         </p>
       </div>
-      <div class="lg:col-span-7">
-        <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-          <picture class="block w-full h-full">
-            <source srcset="/assets/vector-engineering-640.avif 640w, /assets/vector-engineering.avif 1024w" sizes="(max-width: 1024px) 100vw, 720px" type="image/avif" />
-            <source srcset="/assets/vector-engineering-640.webp 640w, /assets/vector-engineering.webp 1024w" sizes="(max-width: 1024px) 100vw, 720px" type="image/webp" />
-            <img src="/assets/vector-engineering-640.webp" alt="Print-on-Demand vector prepress artwork reconstruction preview" loading="lazy" decoding="async" width="1024" height="768" class="w-full h-full object-cover object-center block" />
-          </picture>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+${podServicesHtml}
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 2 — POD PRODUCTION SOLUTIONS ==================== -->
+  <section class="py-14 sm:py-20 bg-[#F4F4F4] text-center border-t border-[#E5E7EB]">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto mb-12 text-center">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+          Storefront Engineering
+        </span>
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+          POD Fulfillment &amp; Storefront Solutions
+        </h2>
+        <p class="mt-3.5 font-sans text-base text-[#333333] leading-relaxed max-w-2xl mx-auto">
+          Eliminate automated DPI rejections, muddy graphic halos, and cropped products across your online store.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-left flex flex-col justify-between">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
+              <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
+            </span>
+            <h3 class="mt-3 font-display text-base font-bold text-[#111111]">Warped AI Text &amp; Muddy Artifacts</h3>
+            <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
+              Generative art tools create warped lettering and muddy tones that look blotchy on fulfillment tees.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-[#EFEFEF]">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#B2ED96] text-[#111111] text-xs font-semibold">
+              <i class="fa-solid fa-circle-check text-[11px] text-[#1DBF73]" aria-hidden="true"></i> Engineered Solution
+            </span>
+            <h4 class="mt-2 font-display text-base font-bold text-[#111111]">Manual Typography &amp; Vector Redraw</h4>
+            <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
+              Redrawn with clean pen-tool Beziers and matched fonts for razor-sharp storefront apparel prints.
+            </p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-left flex flex-col justify-between">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
+              <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
+            </span>
+            <h3 class="mt-3 font-display text-base font-bold text-[#111111]">Square Background Box Clutter</h3>
+            <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
+              Consumer Canva exports leave opaque rectangular backgrounds that ruin colored shirts and hoodies.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-[#EFEFEF]">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#B2ED96] text-[#111111] text-xs font-semibold">
+              <i class="fa-solid fa-circle-check text-[11px] text-[#1DBF73]" aria-hidden="true"></i> Engineered Solution
+            </span>
+            <h4 class="mt-2 font-display text-base font-bold text-[#111111]">100% Clean Alpha Transparency</h4>
+            <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
+              Inspected at 400% zoom with clean edge choke for seamless prints on dark and light blanks.
+            </p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-left flex flex-col justify-between">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
+              <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
+            </span>
+            <h3 class="mt-3 font-display text-base font-bold text-[#111111]">Multi-SKU Ratio Cropping</h3>
+            <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
+              Pasting one tee ratio onto mugs, tote bags, or posters cuts off essential artwork details.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-[#EFEFEF]">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#B2ED96] text-[#111111] text-xs font-semibold">
+              <i class="fa-solid fa-circle-check text-[11px] text-[#1DBF73]" aria-hidden="true"></i> Engineered Solution
+            </span>
+            <h4 class="mt-2 font-display text-base font-bold text-[#111111]">Template-Calibrated Safe Margins</h4>
+            <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
+              Individually adapted bleed zones and dimensions tailored for each catalog product SKU.
+            </p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-left flex flex-col justify-between">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
+              <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
+            </span>
+            <h3 class="mt-3 font-display text-base font-bold text-[#111111]">Trapped in Low-Resolution Rasters</h3>
+            <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
+              Viral listings cannot scale to wholesale screen printing or packaging without vectors.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-[#EFEFEF]">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#B2ED96] text-[#111111] text-xs font-semibold">
+              <i class="fa-solid fa-circle-check text-[11px] text-[#1DBF73]" aria-hidden="true"></i> Engineered Solution
+            </span>
+            <h4 class="mt-2 font-display text-base font-bold text-[#111111]">Complete Vector Source Ownership</h4>
+            <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
+              Layered .AI/.EPS/.SVG masters included so your brand owns every bestselling asset outright.
+            </p>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ==================== SECTION 2 — POD PREPRESS & MULTI-SKU ADAPTATION (SINGLE CARD SECTION) ==================== -->
-  <section class="py-16 sm:py-24 bg-[#F4F4F4] border-t border-[#E5E7EB]">
+  <!-- ==================== SECTION 3 — BEFORE & AFTER POD ARTWORK PREPRESS PROOF ==================== -->
+  <section id="proof" class="py-14 sm:py-20 bg-[#F4F4F4] text-center border-t border-[#E5E7EB] scroll-mt-20">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="max-w-2xl mb-12 text-left">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
-          POD Prepress &amp; Multi-SKU Adaptation
+      <div class="max-w-3xl mx-auto mb-10 text-center">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+          Prepress Proof Inspection
+        </span>
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+          Before &amp; After POD Artwork Prepress Proof
         </h2>
-        <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
-          From AI text repair to full catalog sizing, every design ships upload-ready.
+        <p class="mt-3.5 font-sans text-base text-[#333333] leading-relaxed max-w-2xl mx-auto">
+          Compare raw raster drafts against our razor-sharp 300 DPI vector masters ready for automated print fulfillment.
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <article class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col">
-          <div class="aspect-[4/3] w-full overflow-hidden bg-white pra-image-placeholder">
-            <svg viewBox="0 0 480 360" class="w-full h-full block" role="img" aria-label="Warped raster lettering reconstructed into crisp Bezier vector geometry">
-              <rect width="480" height="360" fill="#FFFFFF" />
-              <rect x="28" y="42" width="196" height="276" rx="10" fill="#F4F4F4" stroke="#E2E8F0" stroke-width="1.5" />
-              <text x="126" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#DB5461" font-family="sans-serif">RAW AI / RASTER</text>
-              <rect x="54" y="102" width="144" height="144" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-dasharray="4 3" />
-              <path d="M84 188 L104 128 L124 184 L144 134 L168 188" fill="none" stroke="#94A3B8" stroke-width="8" stroke-linejoin="bevel" stroke-dasharray="6 3" />
-              <text x="126" y="274" text-anchor="middle" font-size="12" font-weight="600" fill="#64748B" font-family="sans-serif">Boxed BG · Warped Type</text>
-              <path d="M230 180 H252" stroke="#1DBF73" stroke-width="3" stroke-linecap="round" />
-              <polygon points="250,173 262,180 250,187" fill="#1DBF73" />
-              <rect x="266" y="42" width="186" height="276" rx="10" fill="#FFFFFF" stroke="#1DBF73" stroke-width="1.8" />
-              <text x="359" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#111111" font-family="sans-serif">CLEAN VECTOR</text>
-              <path d="M294 214 C314 140, 336 122, 359 122 C382 122, 404 140, 424 214" fill="none" stroke="#1DBF73" stroke-width="6" stroke-linecap="round" />
-              <circle cx="359" cy="122" r="5" fill="#111111" />
-              <line x1="326" y1="122" x2="392" y2="122" stroke="#1DBF73" stroke-width="1.5" />
-              <circle cx="326" cy="122" r="3.5" fill="#1DBF73" />
-              <circle cx="392" cy="122" r="3.5" fill="#1DBF73" />
-              <text x="359" y="274" text-anchor="middle" font-size="12" font-weight="700" fill="#111111" font-family="sans-serif">Crisp Bezier · Zero BG</text>
-            </svg>
-          </div>
-          <div class="p-6 text-left">
-            <h3 class="font-display text-xl font-bold text-[#111111]">Artwork Reconstruction</h3>
-            <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed">
-              Redraw garbled AI text and blurry drafts into clean Bezier vectors.
-            </p>
-          </div>
-        </article>
-
-        <article class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col">
-          <div class="aspect-[4/3] w-full overflow-hidden bg-white pra-image-placeholder">
-            <svg viewBox="0 0 480 360" class="w-full h-full block" role="img" aria-label="Dark and light garment 300 DPI transparent PNG fulfillment previews">
-              <rect width="480" height="360" fill="#FFFFFF" />
-              <path d="M58 76 L100 60 C114 78, 146 78, 160 60 L202 76 L224 128 L194 140 L194 294 L66 294 L66 140 L36 128 Z" fill="#1E3A2F" />
-              <circle cx="130" cy="164" r="36" fill="none" stroke="#FFFFFF" stroke-width="4" />
-              <text x="130" y="169" text-anchor="middle" font-size="13" font-weight="800" fill="#B2ED96" font-family="sans-serif">LIGHT INK</text>
-              <text x="130" y="324" text-anchor="middle" font-size="12" font-weight="700" fill="#111111" font-family="sans-serif">Dark Garment Variant</text>
-              <path d="M278 76 L320 60 C334 78, 366 78, 380 60 L422 76 L444 128 L414 140 L414 294 L286 294 L286 140 L256 128 Z" fill="#F4F4F4" stroke="#CBD5E1" stroke-width="1.5" />
-              <circle cx="350" cy="164" r="36" fill="none" stroke="#334155" stroke-width="4" />
-              <text x="350" y="169" text-anchor="middle" font-size="13" font-weight="800" fill="#111111" font-family="sans-serif">DARK INK</text>
-              <text x="350" y="324" text-anchor="middle" font-size="12" font-weight="700" fill="#111111" font-family="sans-serif">Light Garment Variant</text>
-            </svg>
-          </div>
-          <div class="p-6 text-left">
-            <h3 class="font-display text-xl font-bold text-[#111111]">Print-Ready File Preparation</h3>
-            <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed">
-              Export halo-free 300 DPI transparent PNGs for dark and light blanks.
-            </p>
-          </div>
-        </article>
-
-        <article class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col">
-          <div class="aspect-[4/3] w-full overflow-hidden bg-white pra-image-placeholder">
-            <svg viewBox="0 0 480 360" class="w-full h-full block" role="img" aria-label="Multi-SKU sizing grid across 4500 by 5400 tee, 11oz mug wrap, tote bag, and poster template">
-              <rect width="480" height="360" fill="#FFFFFF" />
-              <rect x="36" y="42" width="170" height="196" rx="8" fill="#FFFFFF" stroke="#1DBF73" stroke-width="1.8" />
-              <text x="121" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#111111" font-family="sans-serif">TEE · 4500 × 5400</text>
-              <rect x="64" y="88" width="114" height="128" rx="6" fill="#F4F4F4" stroke="#1DBF73" stroke-dasharray="4 3" />
-              <circle cx="121" cy="152" r="28" fill="#B2ED96" fill-opacity="0.45" stroke="#1DBF73" stroke-width="2" />
-              <rect x="234" y="42" width="210" height="90" rx="8" fill="#FFFFFF" stroke="#1DBF73" stroke-width="1.8" />
-              <text x="339" y="70" text-anchor="middle" font-size="11" font-weight="700" fill="#111111" font-family="sans-serif">MUG WRAP · 11OZ / 15OZ</text>
-              <rect x="256" y="82" width="166" height="36" rx="4" fill="#F4F4F4" stroke="#1DBF73" stroke-dasharray="4 3" />
-              <rect x="234" y="150" width="98" height="168" rx="8" fill="#FFFFFF" stroke="#1DBF73" stroke-width="1.8" />
-              <text x="283" y="178" text-anchor="middle" font-size="10" font-weight="700" fill="#111111" font-family="sans-serif">POSTER 18×24</text>
-              <rect x="250" y="192" width="66" height="106" rx="4" fill="#F4F4F4" stroke="#1DBF73" stroke-dasharray="4 3" />
-              <rect x="348" y="150" width="96" height="168" rx="8" fill="#FFFFFF" stroke="#1DBF73" stroke-width="1.8" />
-              <text x="396" y="178" text-anchor="middle" font-size="10" font-weight="700" fill="#111111" font-family="sans-serif">PHONE CASE</text>
-              <rect x="368" y="194" width="56" height="102" rx="10" fill="#F4F4F4" stroke="#1DBF73" stroke-dasharray="4 3" />
-              <rect x="36" y="254" width="170" height="64" rx="8" fill="#F4F4F4" stroke="#EFEFEF" stroke-width="1.5" />
-              <text x="121" y="291" text-anchor="middle" font-size="11" font-weight="700" fill="#111111" font-family="sans-serif">Zero Cropping · Exact Safe Zones</text>
-            </svg>
-          </div>
-          <div class="p-6 text-left">
-            <h3 class="font-display text-xl font-bold text-[#111111]">Multi-SKU Adaptation</h3>
-            <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed">
-              Scale winning designs cleanly across apparel, drinkware wraps, cases, and posters.
-            </p>
-          </div>
-        </article>
-
-        <article class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col">
-          <div class="aspect-[4/3] w-full overflow-hidden bg-white pra-image-placeholder">
-            <svg viewBox="0 0 480 360" class="w-full h-full block" role="img" aria-label="Custom inside neck label print template and branded packaging thank-you card">
-              <rect width="480" height="360" fill="#FFFFFF" />
-              <rect x="44" y="64" width="176" height="132" rx="10" fill="#F4F4F4" stroke="#1DBF73" stroke-width="1.8" />
-              <path d="M98 64 C110 88, 154 88, 166 64" fill="#FFFFFF" stroke="#1DBF73" stroke-width="1.5" />
-              <rect x="92" y="104" width="80" height="58" rx="4" fill="#FFFFFF" stroke="#1DBF73" stroke-dasharray="3 2" />
-              <text x="132" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#111111" font-family="sans-serif">NECK TAG</text>
-              <text x="132" y="178" text-anchor="middle" font-size="10" font-weight="700" fill="#111111" font-family="sans-serif">2.5" × 2.5" SAFE</text>
-              <rect x="248" y="64" width="188" height="232" rx="10" fill="#F4F4F4" stroke="#1DBF73" stroke-width="1.8" />
-              <rect x="266" y="84" width="152" height="172" rx="6" fill="#FFFFFF" stroke="#1DBF73" stroke-dasharray="4 3" />
-              <text x="342" y="156" text-anchor="middle" font-size="13" font-weight="700" fill="#111111" font-family="sans-serif">BRANDED INSERT</text>
-              <text x="342" y="178" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111111" font-family="sans-serif">CMYK · 3mm BLEED</text>
-              <rect x="44" y="218" width="176" height="78" rx="10" fill="#F4F4F4" stroke="#EFEFEF" stroke-width="1.5" />
-              <text x="132" y="262" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111111" font-family="sans-serif">Sticker &amp; Polybag Ready</text>
-            </svg>
-          </div>
-          <div class="p-6 text-left">
-            <h3 class="font-display text-xl font-bold text-[#111111]">Product &amp; Format Adaptation</h3>
-            <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed">
-              Add compliant inside neck labels, sticker cutlines, and packaging inserts.
-            </p>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== SECTION 3 — POD FILE REJECTION PROBLEMS ==================== -->
-  <section class="py-16 sm:py-24 bg-[#F4F4F4] border-t border-[#E5E7EB]">
-    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="max-w-2xl mb-12 text-left">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
-          Eliminate POD File Rejection Problems
-        </h2>
-        <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
-          Visual fixes for halo outlines, cropped layouts, and low-resolution upload warnings.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 text-left">
-        <figure class="space-y-4">
-          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-            <picture class="block w-full h-full">
-              <source srcset="/assets/packaging/box-design-600.avif 600w, /assets/packaging/box-design.avif 1200w" sizes="(max-width: 1024px) 100vw, 420px" type="image/avif" />
-              <source srcset="/assets/packaging/box-design-600.webp 600w, /assets/packaging/box-design.webp 1200w" sizes="(max-width: 1024px) 100vw, 420px" type="image/webp" />
-              <img src="/assets/packaging/box-design-600.webp" alt="Transparent die-cut and print-ready mockup eliminating AI background box clutter" loading="lazy" decoding="async" width="600" height="450" class="w-full h-full object-cover object-center block" />
-            </picture>
-          </div>
-          <figcaption>
-            <h3 class="font-display text-lg font-bold text-[#111111]">AI Clutter &amp; Background Boxes</h3>
-          </figcaption>
-        </figure>
-
-        <figure class="space-y-4">
-          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-            <picture class="block w-full h-full">
-              <source srcset="/assets/merchandise-pattern-768.avif 768w, /assets/merchandise-pattern.avif 1200w" sizes="(max-width: 1024px) 100vw, 420px" type="image/avif" />
-              <source srcset="/assets/merchandise-pattern-768.webp 768w, /assets/merchandise-pattern.webp 1200w" sizes="(max-width: 1024px) 100vw, 420px" type="image/webp" />
-              <img src="/assets/merchandise-pattern-768.webp" alt="Multi-SKU seamless merchandise ratios matched to safe zones without clipped edges" loading="lazy" decoding="async" width="768" height="576" class="w-full h-full object-cover object-center block" />
-            </picture>
-          </div>
-          <figcaption>
-            <h3 class="font-display text-lg font-bold text-[#111111]">Multi-SKU Ratio Mismatches</h3>
-          </figcaption>
-        </figure>
-
-        <figure class="space-y-4">
-          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-            <picture class="block w-full h-full">
-              <source srcset="/assets/after-1-480.avif 480w, /assets/after-1.avif 795w" sizes="(max-width: 1024px) 100vw, 420px" type="image/avif" />
-              <source srcset="/assets/after-1-480.webp 480w, /assets/after-1.webp 795w" sizes="(max-width: 1024px) 100vw, 420px" type="image/webp" />
-              <img src="/assets/After%201.png" alt="Low-resolution raster artwork rebuilt into sharp infinitely scalable 300 DPI vector masters" loading="lazy" decoding="async" width="795" height="596" class="w-full h-full object-cover object-center block" />
-            </picture>
-          </div>
-          <figcaption>
-            <h3 class="font-display text-lg font-bold text-[#111111]">Low-Resolution Best Sellers</h3>
-          </figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== SECTION 4 — BEFORE & AFTER POD ARTWORK PREPRESS PROOF (BOSS SLIDER) ==================== -->
-  <section id="proof" class="py-16 sm:py-24 bg-[#F4F4F4] border-t border-[#E5E7EB] scroll-mt-20">
-    <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="max-w-2xl mx-auto text-center mb-10">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
-          ${escapeHtml(proof.heading)}
-        </h2>
-        <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
-          Drag the slider to compare raw raster artwork against our clean 300 DPI vector master.
-        </p>
-      </div>
-
-      <figure class="max-w-4xl mx-auto">
-        <div class="pra-compare-slider relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder" data-compare-slider style="--pra-compare-position: 50%">
-          <picture class="block w-full h-full">
+      <!-- Proof Comparison Slider -->
+      <figure class="max-w-4xl mx-auto mb-14">
+        <div class="pra-before-after rounded-2xl overflow-hidden bg-white" data-before-after-slider style="--pra-compare-position: 50%">
+          <picture>
             <source srcset="/assets/after-1-480.avif 480w, /assets/after-1.avif 795w" sizes="(max-width: 1024px) 100vw, 1000px" type="image/avif" />
             <source srcset="/assets/after-1-480.webp 480w, /assets/after-1.webp 795w" sizes="(max-width: 1024px) 100vw, 1000px" type="image/webp" />
-            <img src="${escapeHtml(proof.afterImage)}" alt="${escapeHtml(proof.afterImageAlt)}" loading="lazy" decoding="async" width="795" height="488" class="pra-compare-image pra-compare-after w-full h-full object-cover" />
+            <img src="${escapeHtml(proof.afterImage)}" alt="${escapeHtml(proof.afterImageAlt)}" loading="lazy" decoding="async" width="795" height="488" class="pra-before-after__image pra-before-after__image--after" />
           </picture>
-          <div class="pra-compare-before-layer">
-            <picture class="block w-full h-full">
+          <div class="pra-before-after__before">
+            <picture>
               <source srcset="/assets/before-1.avif" type="image/avif" />
               <source srcset="/assets/before-1.webp" type="image/webp" />
-              <img src="${escapeHtml(proof.beforeImage)}" alt="${escapeHtml(proof.beforeImageAlt)}" loading="lazy" decoding="async" width="795" height="488" class="pra-compare-image pra-compare-before w-full h-full object-cover" />
+              <img src="${escapeHtml(proof.beforeImage)}" alt="${escapeHtml(proof.beforeImageAlt)}" loading="lazy" decoding="async" width="795" height="488" class="pra-before-after__image pra-before-after__image--before" />
             </picture>
           </div>
-          <div class="pra-compare-labels" aria-hidden="true">
-            <span class="pra-compare-label pra-compare-label--before">Before (Raster)</span>
-            <span class="pra-compare-label pra-compare-label--after">After (Vector Master)</span>
-          </div>
-          <button type="button" class="pra-compare-handle" role="slider" aria-label="Compare before raster and after clean vector proof" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 percent before, 50 percent after">
-            <span class="pra-compare-divider" aria-hidden="true"></span>
-            <span class="pra-compare-knob" aria-hidden="true">
-              <i class="fa-solid fa-arrows-left-right text-xs"></i>
+          <button type="button" class="pra-before-after__handle" role="slider" aria-label="Compare before raster and after clean vector proof" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 percent before, 50 percent after">
+            <span class="pra-before-after__arrows" aria-hidden="true">
+              <i class="fa-solid fa-chevron-left"></i>
+              <i class="fa-solid fa-chevron-right"></i>
             </span>
           </button>
         </div>
-        <figcaption class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
-          <div class="rounded-2xl bg-white p-5 border border-[#EFEFEF]">
-            <h3 class="font-display text-base font-bold text-[#111111]">Original Source File</h3>
+        <figcaption class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+          <div class="rounded-xl bg-white p-4 border border-[#EFEFEF]">
+            <p class="font-display text-sm font-bold text-[#111111]">Before: Raw Raster or AI Draft</p>
+            <p class="mt-1 font-sans text-xs text-[#333333]">Low resolution, fuzzy alpha halo, and warped lettering unsuited for print.</p>
           </div>
-          <div class="rounded-2xl bg-white p-5 border border-[#EFEFEF]">
-            <h3 class="font-display text-base font-bold text-[#111111]">Print-Ready Vector &amp; 300 DPI Master</h3>
+          <div class="rounded-xl bg-white p-4 border border-[#EFEFEF]">
+            <p class="font-display text-sm font-bold text-[#111111]">After: 300 DPI Vector Master</p>
+            <p class="mt-1 font-sans text-xs text-[#333333]">100% hard-alpha edge, crisp typography, and full editable vector ownership.</p>
           </div>
         </figcaption>
       </figure>
-    </div>
-  </section>
 
-  <!-- ==================== SECTION 5 — POD PROVIDER REQUIREMENTS ==================== -->
-  <section class="py-16 sm:py-24 bg-[#F4F4F4] border-t border-[#E5E7EB]">
-    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-      <div class="lg:col-span-6">
-        <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-          <svg viewBox="0 0 480 360" class="w-full h-full block" role="img" aria-label="POD provider upload compliance matrix for Printify, Printful, Merch by Amazon, and Etsy">
-            <rect width="480" height="360" fill="#FFFFFF" />
-            <rect x="34" y="38" width="412" height="58" rx="10" fill="#F4F4F4" stroke="#EFEFEF" stroke-width="1.5" />
-            <text x="56" y="72" font-size="14" font-weight="700" fill="#111111" font-family="sans-serif">Printify · Printful</text>
-            <text x="424" y="72" text-anchor="end" font-size="13" font-weight="700" fill="#111111" font-family="monospace">4500 × 5400 PX · 300 DPI</text>
-            <rect x="34" y="112" width="412" height="58" rx="10" fill="#F4F4F4" stroke="#EFEFEF" stroke-width="1.5" />
-            <text x="56" y="146" font-size="14" font-weight="700" fill="#111111" font-family="sans-serif">Merch by Amazon</text>
-            <text x="424" y="146" text-anchor="end" font-size="13" font-weight="700" fill="#111111" font-family="monospace">sRGB · HARD TRANSPARENCY</text>
-            <rect x="34" y="186" width="412" height="58" rx="10" fill="#F4F4F4" stroke="#EFEFEF" stroke-width="1.5" />
-            <text x="56" y="220" font-size="14" font-weight="700" fill="#111111" font-family="sans-serif">Drinkware &amp; Hard Goods</text>
-            <text x="424" y="220" text-anchor="end" font-size="13" font-weight="700" fill="#111111" font-family="monospace">FULL BLEED · SAFE ZONES</text>
-            <rect x="34" y="260" width="412" height="58" rx="10" fill="#F4F4F4" stroke="#1DBF73" stroke-width="1.5" />
-            <text x="56" y="294" font-size="14" font-weight="700" fill="#111111" font-family="sans-serif">SKU File Organization</text>
-            <text x="424" y="294" text-anchor="end" font-size="13" font-weight="700" fill="#111111" font-family="monospace">DARK / LIGHT LABELED</text>
-          </svg>
-        </div>
-      </div>
-
-      <div class="lg:col-span-6 text-left">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
-          Exact Compliance for Every POD Platform
-        </h2>
-        <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
-          Share your target storefronts and product list; we deliver ready-to-upload packages.
-        </p>
-        <ul class="mt-6 space-y-4">
-          <li class="flex items-start gap-3">
-            <i class="fa-solid fa-check text-[#1DBF73] mt-1 shrink-0" aria-hidden="true"></i>
-            <span class="font-sans text-[15px] text-[#111111]"><strong>Platform Dimensions:</strong> Printify, Printful, and 4500 × 5400 px Merch templates.</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <i class="fa-solid fa-check text-[#1DBF73] mt-1 shrink-0" aria-hidden="true"></i>
-            <span class="font-sans text-[15px] text-[#111111]"><strong>Ink Color Variants:</strong> Matched light-ink and dark-ink files by garment color.</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <i class="fa-solid fa-check text-[#1DBF73] mt-1 shrink-0" aria-hidden="true"></i>
-            <span class="font-sans text-[15px] text-[#111111]"><strong>Catalog Variations:</strong> Text swaps, niche editions, and multi-product sizing.</span>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== SECTION 6 — POD FULFILLMENT & QUALITY VERIFICATION ==================== -->
-  <section class="py-16 sm:py-24 bg-[#F4F4F4] border-t border-[#E5E7EB]">
-    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="max-w-2xl mx-auto text-center mb-12">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
-          Verified at 300 DPI Before Every Delivery
-        </h2>
-        <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
-          Every export is inspected on dark and light garment previews prior to sign-off.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 text-left">
-        <figure class="space-y-3">
-          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-            <svg viewBox="0 0 480 360" class="w-full h-full block" role="img" aria-label="400 percent alpha zoom inspection proving zero white edge halo on black shirts">
-              <rect width="480" height="360" fill="#FFFFFF" />
-              <path d="M0 90 H480 M0 180 H480 M0 270 H480 M120 0 V360 M240 0 V360 M360 0 V360" stroke="#EFEFEF" stroke-width="1" />
-              <polygon points="155,95 215,135 200,245 110,245 95,135" fill="#1DBF73" />
-              <circle cx="325" cy="175" r="78" fill="#FFFFFF" stroke="#1DBF73" stroke-width="3" />
-              <line x1="205" y1="150" x2="249" y2="155" stroke="#1DBF73" stroke-width="2" />
-              <path d="M290 210 L325 132 L360 210 Z" fill="#1DBF73" />
-              <text x="325" y="232" text-anchor="middle" font-size="11" font-weight="700" fill="#111111" font-family="sans-serif">0% ALPHA HALO</text>
-              <text x="240" y="324" text-anchor="middle" font-size="13" font-weight="700" fill="#111111" font-family="sans-serif">400% ZOOM · CRISP DARK-GARMENT PERIMETER</text>
-            </svg>
+      <!-- Multi-SKU Sizing & Alpha Inspection Photography -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch text-left">
+        <figure class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col text-left">
+          <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
+            <img src="/assets/apparel/pod-multi-sku-collection.jpg" alt="Matching custom botanical graphic printed across a folded cotton tee, ceramic mug, framed wall art, and matte phone case" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
-          <figcaption>
-            <h3 class="font-display text-lg font-bold text-[#111111]">Zero White Edge Halos</h3>
+          <figcaption class="p-5 sm:p-6">
+            <h3 class="font-display text-xl font-bold text-[#111111]">
+              Multi-SKU Template &amp; Safe Zone Adaptation
+            </h3>
+            <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed">
+              Calibrated aspect ratios for 4500×5400 tees, 11oz/15oz ceramic mugs, framed wall posters, and hard goods with zero cropping.
+            </p>
           </figcaption>
         </figure>
 
-        <figure class="space-y-3">
-          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-            <svg viewBox="0 0 480 360" class="w-full h-full block" role="img" aria-label="Safe zone and sRGB gamut verification across POD apparel and print frames">
-              <rect width="480" height="360" fill="#FFFFFF" />
-              <rect x="44" y="42" width="392" height="276" rx="10" fill="#F4F4F4" stroke="#CBD5E1" stroke-width="1.5" />
-              <rect x="68" y="66" width="344" height="228" rx="6" fill="none" stroke="#1DBF73" stroke-width="2" stroke-dasharray="6 4" />
-              <rect x="108" y="102" width="264" height="156" rx="6" fill="#FFFFFF" />
-              <text x="240" y="172" text-anchor="middle" font-size="16" font-weight="800" fill="#111111" font-family="sans-serif">SAFE ARTWORK ZONE</text>
-              <text x="240" y="198" text-anchor="middle" font-size="12" font-weight="700" fill="#111111" font-family="sans-serif">300 DPI · sRGB VERIFIED</text>
-              <text x="240" y="59" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748B" font-family="sans-serif">BLEED &amp; TRIM BOUNDARY</text>
-            </svg>
+        <figure class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col text-left">
+          <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
+            <img src="/assets/apparel/dtf-clean-edge.jpg" alt="Macro studio inspection of a crisp 300 DPI dark garment print showing clean hard-alpha edges and zero white halo" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
-          <figcaption>
-            <h3 class="font-display text-lg font-bold text-[#111111]">Verified Safe Zones &amp; Color Contrast</h3>
+          <figcaption class="p-5 sm:p-6">
+            <h3 class="font-display text-xl font-bold text-[#111111]">
+              400% Alpha Zoom Edge Inspection
+            </h3>
+            <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed">
+              Every transparent PNG is zoomed to 400% to strip semi-transparent pixels and guarantee borderless prints on dark apparel.
+            </p>
           </figcaption>
         </figure>
       </div>
     </div>
   </section>
 
-  <!-- ==================== SECTION 7 — BUILT FOR POD BUSINESSES ==================== -->
-  <section class="py-16 sm:py-24 bg-[#F4F4F4] border-t border-[#E5E7EB]">
+  <!-- ==================== SECTION 4 — PRODUCTION-READY FILES & PLATFORM COMPLIANCE ==================== -->
+  <section class="py-14 sm:py-20 bg-[#F4F4F4] text-center border-t border-[#E5E7EB]">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="max-w-2xl mb-12 text-left">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
-          Built for Growing POD Businesses
+      <div class="max-w-3xl mx-auto mb-12 text-center">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+          Provider Compliance
+        </span>
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+          Production-Ready Files &amp; Platform Compliance
         </h2>
-        <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
-          Consistent prepress quality for active storefronts, merch drops, and scaling catalogs.
+        <p class="mt-3.5 font-sans text-base text-[#333333] leading-relaxed max-w-2xl mx-auto">
+          Every package passes strict 300 DPI quality verification and ships formatted for major fulfillment platforms.
         </p>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-left">
-        <div class="space-y-3">
-          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch text-left">
+        <!-- Print-on-Demand Merch Product Preview -->
+        <div class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col items-center text-center">
+          <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
             <picture class="block w-full h-full">
-              <source srcset="/assets/merchandise-pattern-768.avif 768w, /assets/merchandise-pattern.avif 1200w" sizes="(max-width: 1024px) 50vw, 300px" type="image/avif" />
-              <source srcset="/assets/merchandise-pattern-768.webp 768w, /assets/merchandise-pattern.webp 1200w" sizes="(max-width: 1024px) 50vw, 300px" type="image/webp" />
-              <img src="/assets/merchandise-pattern-768.webp" alt="Etsy and Shopify POD apparel store artwork preview" loading="lazy" decoding="async" width="768" height="576" class="w-full h-full object-cover object-center block" />
+              <source srcset="/assets/merchandise-pattern-768.avif 768w, /assets/merchandise-pattern.avif 1400w" sizes="(max-width: 1024px) 100vw, 540px" type="image/avif" />
+              <source srcset="/assets/merchandise-pattern-768.webp 768w, /assets/merchandise-pattern.webp 1400w" sizes="(max-width: 1024px) 100vw, 540px" type="image/webp" />
+              <img src="/assets/merchandise-pattern-768.webp" alt="Print-on-demand apparel, merchandise, and hard-goods artwork suite ready for Printify and Printful" loading="lazy" decoding="async" width="1400" height="933" class="w-full h-full object-cover object-center block" />
             </picture>
           </div>
-          <h3 class="font-display text-base font-bold text-[#111111]">Etsy &amp; Shopify POD Stores</h3>
-          <p class="font-sans text-sm text-[#333333]">Crisp print files matching your storefront mockups.</p>
+          <div class="p-5 sm:p-6 text-center">
+            <h3 class="font-display text-lg font-bold text-[#111111]">Fulfillment Matrix &amp; Provider Specs</h3>
+            <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed max-w-md mx-auto">
+              Automated DPI compliance for Etsy, Shopify, Printify, Printful, and Merch by Amazon storefronts.
+            </p>
+          </div>
         </div>
 
-        <div class="space-y-3">
-          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-            <svg viewBox="0 0 360 270" class="w-full h-full block" role="img" aria-label="Merchandise creator hoodie, cap, and drop artwork preview">
-              <rect width="360" height="270" fill="#FFFFFF" />
-              <path d="M92 58 L138 42 C152 60, 208 60, 222 42 L268 58 L296 116 L262 130 L262 232 L98 232 L98 130 L64 116 Z" fill="#F4F4F4" stroke="#1DBF73" stroke-width="2" />
-              <rect x="134" y="92" width="92" height="92" rx="8" fill="#FFFFFF" stroke="#1DBF73" stroke-width="1.5" />
-              <text x="180" y="143" text-anchor="middle" font-size="13" font-weight="800" fill="#111111" font-family="sans-serif">MERCH DROP</text>
-            </svg>
-          </div>
-          <h3 class="font-display text-base font-bold text-[#111111]">Merchandise Creators</h3>
-          <p class="font-sans text-sm text-[#333333]">Clean artwork across drops, hoodies, and creator lines.</p>
-        </div>
+        <!-- Master Formats & Prepress QC Checklist -->
+        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 sm:p-8 flex flex-col justify-between text-left">
+          <div>
+            <h3 class="font-display text-lg font-bold text-[#111111] mb-4 text-center sm:text-left">
+              Production File Formats
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
+              <div class="rounded-xl bg-[#F4F4F4] border border-[#EFEFEF] p-3 text-center">
+                <span class="font-display text-sm font-bold text-[#111111] block">.PNG</span>
+                <span class="text-[11px] text-[#333333] block mt-0.5">300 DPI Transparent</span>
+              </div>
+              <div class="rounded-xl bg-[#F4F4F4] border border-[#EFEFEF] p-3 text-center">
+                <span class="font-display text-sm font-bold text-[#111111] block">.AI</span>
+                <span class="text-[11px] text-[#333333] block mt-0.5">Vector Source Master</span>
+              </div>
+              <div class="rounded-xl bg-[#F4F4F4] border border-[#EFEFEF] p-3 text-center">
+                <span class="font-display text-sm font-bold text-[#111111] block">.EPS</span>
+                <span class="text-[11px] text-[#333333] block mt-0.5">Commercial Master</span>
+              </div>
+              <div class="rounded-xl bg-[#F4F4F4] border border-[#EFEFEF] p-3 text-center">
+                <span class="font-display text-sm font-bold text-[#111111] block">.SVG</span>
+                <span class="text-[11px] text-[#333333] block mt-0.5">Scalable Asset</span>
+              </div>
+              <div class="rounded-xl bg-[#F4F4F4] border border-[#EFEFEF] p-3 text-center col-span-2 sm:col-span-1">
+                <span class="font-display text-sm font-bold text-[#111111] block">.PDF</span>
+                <span class="text-[11px] text-[#333333] block mt-0.5">Press / Poster Ready</span>
+              </div>
+            </div>
 
-        <div class="space-y-3">
-          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-            <picture class="block w-full h-full">
-              <source srcset="/assets/prepress-separations-768.avif 768w, /assets/prepress-separations.avif 1200w" sizes="(max-width: 1024px) 50vw, 300px" type="image/avif" />
-              <source srcset="/assets/prepress-separations-768.webp 768w, /assets/prepress-separations.webp 1200w" sizes="(max-width: 1024px) 50vw, 300px" type="image/webp" />
-              <img src="/assets/prepress-separations-768.webp" alt="Multi-product print files resized for POD hard goods and apparel" loading="lazy" decoding="async" width="768" height="576" class="w-full h-full object-cover object-center block" />
-            </picture>
+            <h3 class="font-display text-lg font-bold text-[#111111] mb-3 text-center sm:text-left">
+              Storefront Quality Checklist
+            </h3>
+            <ul class="space-y-2.5 text-xs sm:text-sm text-[#333333]">
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-circle-check text-[#1DBF73] mt-0.5 shrink-0" aria-hidden="true"></i>
+                <span>100% hard transparent perimeter with zero edge haze on black cotton.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-circle-check text-[#1DBF73] mt-0.5 shrink-0" aria-hidden="true"></i>
+                <span>Light and dark ink colorways verified on dark and white mockups.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-circle-check text-[#1DBF73] mt-0.5 shrink-0" aria-hidden="true"></i>
+                <span>Safe margins matched to apparel, mugs, posters, and phone cases.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-circle-check text-[#1DBF73] mt-0.5 shrink-0" aria-hidden="true"></i>
+                <span>Full commercial source ownership with editable vector layers.</span>
+              </li>
+            </ul>
           </div>
-          <h3 class="font-display text-base font-bold text-[#111111]">Multi-Product Sellers</h3>
-          <p class="font-sans text-sm text-[#333333]">Ratio-fitted exports for mugs, totes, and wall art.</p>
-        </div>
 
-        <div class="space-y-3">
-          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-            <picture class="block w-full h-full">
-              <source srcset="/assets/packaging-dielines-768.webp" type="image/webp" />
-              <img src="/assets/packaging-dielines-768.webp" alt="Wholesale and retail vector master scaling for high-volume POD brands" loading="lazy" decoding="async" width="768" height="576" class="w-full h-full object-cover object-center block" />
-            </picture>
+          <div class="mt-6 pt-5 border-t border-[#EFEFEF] flex flex-wrap items-center justify-between gap-3 text-xs text-[#111111]">
+            <span class="font-semibold">Related Prepress Workflows:</span>
+            <div class="flex flex-wrap items-center gap-3">
+              <a href="/services/manual-vector-tracing" class="underline hover:text-[#1DBF73]">Manual Vector Tracing</a>
+              <a href="/services/apparel-artwork" class="underline hover:text-[#1DBF73]">Apparel Artwork</a>
+              <a href="/blog/dtf-file-setup-guide" class="underline hover:text-[#1DBF73]">DTF Setup Guide</a>
+            </div>
           </div>
-          <h3 class="font-display text-base font-bold text-[#111111]">High-Volume POD Businesses</h3>
-          <p class="font-sans text-sm text-[#333333]">Graduate hits from POD into wholesale vector runs.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ==================== SECTION 8 — COMPLETE POD DELIVERABLES ==================== -->
-  <section class="py-16 sm:py-24 bg-[#F4F4F4] border-t border-[#E5E7EB]">
-    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="max-w-2xl mb-12 text-left">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
-          Complete POD File Package
-        </h2>
-        <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
-          Full vector source ownership packaged alongside ready-to-upload print files.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5 text-left">
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-5">
-          <div class="pra-pod-format-tile aspect-[4/3] w-full rounded-xl bg-[#F4F4F4] flex items-center justify-center mb-4">
-            <span class="font-display text-2xl font-bold text-[#111111]">.AI / .EPS</span>
-          </div>
-          <h3 class="font-display text-base font-bold text-[#111111]">Vector Masters</h3>
-          <p class="mt-1 font-sans text-xs text-[#333333]">Editable paths for wholesale and bulk production.</p>
-        </div>
-
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-5">
-          <div class="pra-pod-format-tile aspect-[4/3] w-full rounded-xl bg-[#F4F4F4] flex items-center justify-center mb-4">
-            <span class="font-display text-2xl font-bold text-[#111111]">.SVG</span>
-          </div>
-          <h3 class="font-display text-base font-bold text-[#111111]">Scalable Vector</h3>
-          <p class="mt-1 font-sans text-xs text-[#333333]">Clean files for stickers, decals, and customizers.</p>
-        </div>
-
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-5">
-          <div class="pra-pod-format-tile aspect-[4/3] w-full rounded-xl bg-[#F4F4F4] flex items-center justify-center mb-4">
-            <span class="font-display text-2xl font-bold text-[#111111]">.PSD</span>
-          </div>
-          <h3 class="font-display text-base font-bold text-[#111111]">Layered Source</h3>
-          <p class="mt-1 font-sans text-xs text-[#333333]">High-resolution layered templates for POD SKUs.</p>
-        </div>
-
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-5">
-          <div class="pra-pod-format-tile aspect-[4/3] w-full rounded-xl bg-[#F4F4F4] flex items-center justify-center mb-4">
-            <span class="font-display text-xl font-bold text-[#111111] text-center leading-tight">300 DPI<br />PNG</span>
-          </div>
-          <h3 class="font-display text-base font-bold text-[#111111]">POD Upload Ready</h3>
-          <p class="mt-1 font-sans text-xs text-[#333333]">Transparent sRGB files for Printify &amp; Printful.</p>
-        </div>
-
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-5">
-          <div class="pra-pod-format-tile aspect-[4/3] w-full rounded-xl bg-[#F4F4F4] flex items-center justify-center mb-4">
-            <span class="font-display text-xl font-bold text-[#111111]">PDF/X-1a</span>
-          </div>
-          <h3 class="font-display text-base font-bold text-[#111111]">Print PDF</h3>
-          <p class="mt-1 font-sans text-xs text-[#333333]">CMYK press files for posters, cards, and inserts.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== SECTION 9 — RELATED SERVICES & GUIDES ==================== -->
-  <section class="py-16 sm:py-24 bg-[#F4F4F4] border-t border-[#E5E7EB]">
-    <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="max-w-2xl mb-10 text-left">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
-          Related Services &amp; Guides
-        </h2>
-        <p class="mt-3 font-sans text-base text-[#333333]">
-          Explore related garment prepress guides and production design capabilities.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
-        <a href="/blog/dtf-file-setup-guide" class="group block rounded-2xl bg-white border border-[#EFEFEF] p-5">
-          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white mb-4 pra-image-placeholder">
-            <img src="/assets/prepress-separations-768.webp" alt="DTF print-ready artwork guide" loading="lazy" decoding="async" width="768" height="576" class="w-full h-full object-cover object-center block" />
-          </div>
-          <h3 class="font-display text-lg font-bold text-[#111111]">
-            DTF File Setup: How to Prepare Print-Ready Artwork
-          </h3>
-          <p class="mt-1.5 font-sans text-sm text-[#333333]">
-            Avoid white adhesive halos and thin-line peeling on dark fulfillment apparel.
-          </p>
-        </a>
-
-        <a href="/services/apparel-artwork" class="group block rounded-2xl bg-white border border-[#EFEFEF] p-5">
-          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white mb-4 pra-image-placeholder">
-            <img src="/assets/merchandise-pattern-768.webp" alt="Apparel artwork and seamless pattern production" loading="lazy" decoding="async" width="768" height="576" class="w-full h-full object-cover object-center block" />
-          </div>
-          <h3 class="font-display text-lg font-bold text-[#111111]">
-            Apparel Artwork, AOP Layouts &amp; Seamless Patterns
-          </h3>
-          <p class="mt-1.5 font-sans text-sm text-[#333333]">
-            Cut-and-sew textile repeats, sublimation panels, and 22-inch DTF gang sheets.
-          </p>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== SECTION 10 — FAQS ==================== -->
-  <section id="service-faqs" class="py-16 sm:py-24 bg-[#F4F4F4] border-t border-[#E5E7EB] scroll-mt-20">
+  <!-- ==================== SECTION 5 — FAQS ==================== -->
+  <section id="service-faqs" class="py-14 sm:py-20 bg-[#F4F4F4] border-t border-[#E5E7EB] scroll-mt-20">
     <div class="max-w-[780px] mx-auto px-4 sm:px-6">
       <div class="text-center mb-10">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">POD Prepress &amp; Vector Design FAQs</h2>
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+          Storefront FAQs
+        </span>
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
+          POD Prepress &amp; Vector Design FAQs
+        </h2>
+        <p class="mt-3.5 font-sans text-base text-[#333333] leading-relaxed max-w-xl mx-auto">
+          Essential answers on AI cleanup, multi-SKU sizing, dark/light variants, and commercial vector ownership.
+        </p>
       </div>
+
       <div class="border border-[#EFEFEF] bg-white rounded-2xl p-4 sm:p-6" data-faq-accordion>
 ${faqsHtml}
       </div>
     </div>
   </section>
 
-  <!-- ==================== SECTION 11 — FINAL CTA ==================== -->
-  <section class="py-16 sm:py-24 bg-[#F4F4F4] text-center border-t border-[#E5E7EB]">
+  <!-- ==================== SECTION 6 — FINAL CTA ==================== -->
+  <section class="py-16 sm:py-20 bg-[#F4F4F4] text-center border-t border-[#E5E7EB]">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-      <h2 class="font-display text-3xl sm:text-4xl font-bold text-[#111111] tracking-tight mb-4">
+      <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#B2ED96] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
+        Print-on-Demand Studio
+      </span>
+      <h2 class="mt-5 font-display text-3xl sm:text-4xl font-bold text-[#111111] tracking-tight">
         Ready for Fulfillment-Ready POD Files?
       </h2>
-      <p class="text-base text-[#333333] max-w-xl mx-auto mb-8 leading-relaxed">
-        ${escapeHtml(TRUST_TURNAROUND_LINE)}. Submit your artwork or start a monthly plan.
+      <p class="mt-4 text-base text-[#333333] max-w-xl mx-auto leading-relaxed">
+        ${escapeHtml(TRUST_TURNAROUND_LINE)}. Submit your artwork or start a monthly plan for ongoing prepress support.
       </p>
-      <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+      <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
         <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#1DBF73] hover:bg-[#65F1B0] text-white font-semibold text-sm transition-colors">
           <span>Submit Quick Brief</span>
           <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
@@ -2616,4 +2346,20 @@ ${faqsHtml}
     hasQuickBriefOnPage: false,
     extraHeadHtml: buildHreflangHeadHtml(config),
   });
+}
+
+export function renderServicePageHtml(config: ServicePageConfig): string {
+  if (config.slug === 'manual-vector-tracing') {
+    return renderManualVectorTracingPage(config);
+  }
+  if (config.slug === 'color-separations') {
+    return renderColorSeparationsPage(config);
+  }
+  if (config.slug === 'custom-packaging-dieline-design') {
+    return renderPackagingDielinesPage(config);
+  }
+  if (config.slug === 'apparel-artwork') {
+    return renderApparelArtworkPage(config);
+  }
+  return renderPodPrepressPage(config);
 }
