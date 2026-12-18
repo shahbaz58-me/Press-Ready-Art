@@ -75,3 +75,13 @@ h1{font-size:clamp(36px,5vw,58px);line-height:1.08;letter-spacing:-.045em;margin
 .article-content tr:nth-child(even) td{background:#fbfefc}
 .article-content ul ul,.article-content ol ol,.article-content ul ol,.article-content ol ul{margin-top:8px;margin-bottom:8px}
 @media(max-width:720px){.breadcrumbs{padding-top:16px}.article-content table{font-size:13px}}
+
+/* Additional editorial guidance on the blog index */
+.preflight-checklist{max-width:980px;padding:0 0 68px}
+.preflight-checklist h2{font-size:clamp(24px,3vw,32px);line-height:1.2;letter-spacing:-.03em;margin:0 0 14px;color:var(--heading)}
+.preflight-checklist>p{max-width:900px;color:var(--muted);font-size:15px;margin:0 0 20px}
+.preflight-checklist ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;padding-left:22px;margin:0 0 22px}
+.preflight-checklist li{padding-left:4px;color:var(--muted);font-size:14px}
+.preflight-checklist li strong{color:var(--heading)}
+.preflight-links a{color:var(--green);font-weight:700;text-underline-offset:3px}
+@media(max-width:720px){.preflight-checklist{padding-bottom:52px}.preflight-checklist ol{grid-template-columns:1fr;gap:10px}}
