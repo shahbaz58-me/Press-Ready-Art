@@ -63,10 +63,12 @@ jobs:
           required = {
               "https://pressreadyart.com/privacy-policy",
               "https://pressreadyart.com/terms-of-service",
+              "https://pressreadyart.com/about",
               "https://pressreadyart.com/services/manual-vector-tracing",
-              "https://pressreadyart.com/services/color-separation-prepress",
+              "https://pressreadyart.com/services/color-separations",
               "https://pressreadyart.com/services/custom-packaging-dieline-design",
               "https://pressreadyart.com/services/apparel-artwork",
+              "https://pressreadyart.com/services/pod-prepress-vector-design",
               "https://pressreadyart.com/de/",
               "https://pressreadyart.com/de/services/verpackungsdruckvorstufe",
               "https://pressreadyart.com/de/services/manuelle-vektorisierung",
@@ -157,11 +159,15 @@ jobs:
 
           check_direct_200 "https://pressreadyart.com/"
           check_direct_200 "https://pressreadyart.com/blog"
+          check_direct_200 "https://pressreadyart.com/about"
+          check_direct_200 "https://pressreadyart.com/your-order"
           check_direct_200 "https://pressreadyart.com/services/manual-vector-tracing"
-          check_direct_200 "https://pressreadyart.com/services/color-separation-prepress"
+          check_direct_200 "https://pressreadyart.com/services/color-separations"
+          check_one_hop_alias "https://pressreadyart.com/services/color-separation-prepress" "https://pressreadyart.com/services/color-separations"
           check_direct_200 "https://pressreadyart.com/services/custom-packaging-dieline-design"
           check_one_hop_alias "https://pressreadyart.com/services/packaging-dielines" "https://pressreadyart.com/services/custom-packaging-dieline-design"
           check_direct_200 "https://pressreadyart.com/services/apparel-artwork"
+          check_direct_200 "https://pressreadyart.com/services/pod-prepress-vector-design"
           check_direct_200 "https://pressreadyart.com/de/"
           check_direct_200 "https://pressreadyart.com/de/services/verpackungsdruckvorstufe"
           check_direct_200 "https://pressreadyart.com/de/services/manuelle-vektorisierung"
@@ -175,6 +181,10 @@ jobs:
           check_one_hop_alias "https://pressreadyart.com/terms-of-service.html" "https://pressreadyart.com/terms-of-service"
 
           check_one_hop_alias "https://pressreadyart.com/privacy" "https://pressreadyart.com/privacy-policy"
+          check_one_hop_alias "https://pressreadyart.com/authority-catalog" "https://pressreadyart.com/about"
+          check_one_hop_alias "https://pressreadyart.com/authority-catalog/" "https://pressreadyart.com/about"
+          check_one_hop_alias "https://pressreadyart.com/authority-catalog.html" "https://pressreadyart.com/about"
+          check_one_hop_alias "https://pressreadyart.com/your-order/" "https://pressreadyart.com/your-order"
           check_one_hop_alias "https://pressreadyart.com/HTML" "https://pressreadyart.com/brief"
           check_one_hop_alias "https://pressreadyart.com/html" "https://pressreadyart.com/brief"
 
