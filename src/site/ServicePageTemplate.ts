@@ -338,7 +338,7 @@ function renderManualVectorTracingPage(config: ServicePageConfig): string {
 
     <div class="relative z-10 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 w-full text-left">
       <div class="max-w-2xl space-y-4">
-        <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#88d8b2] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#B2ED96] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
           ${escapeHtml(config.eyebrow)}
         </span>
         <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight leading-[1.12] text-[#111111]">
@@ -755,7 +755,7 @@ function renderColorSeparationsPage(config: ServicePageConfig): string {
 
     <div class="relative z-10 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 w-full text-left">
       <div class="max-w-2xl space-y-4">
-        <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#88d8b2] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#B2ED96] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
           ${escapeHtml(config.eyebrow)}
         </span>
         <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight leading-[1.12] text-[#111111]">
@@ -1141,7 +1141,7 @@ ${renderPackagingItemPicture(item)}
 
     <div class="relative z-10 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 w-full text-left">
       <div class="max-w-2xl space-y-4">
-        <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#88d8b2] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#B2ED96] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
           ${escapeHtml(config.eyebrow)}
         </span>
         <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight leading-[1.12] text-[#111111]">
@@ -1167,7 +1167,7 @@ ${renderPackagingItemPicture(item)}
   <!-- ==================== SECTION 1 — PACKAGING DIELINE DESIGN ==================== -->
   <section class="py-16 sm:py-24 bg-white text-center">
     <div class="max-w-4xl mx-auto px-4 sm:px-6">
-      <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#88d8b2] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+      <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
         Structural Engineering
       </span>
       <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
@@ -1190,7 +1190,7 @@ ${renderPackagingItemPicture(item)}
   <section class="py-16 sm:py-24 bg-[#e4fef1] text-center border-t border-b border-[#CFE3D4]">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#88d8b2] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Supported Box Styles
         </span>
         <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
@@ -1211,7 +1211,7 @@ ${packagingServicesHtml}
   <section class="py-16 sm:py-24 bg-white text-center">
     <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#88d8b2] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Problem Solved
         </span>
         <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
@@ -1260,7 +1260,7 @@ ${packagingServicesHtml}
   <section class="py-16 sm:py-24 bg-[#e4fef1] text-center border-t border-[#CFE3D4]">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#88d8b2] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Visual Proof
         </span>
         <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
@@ -1305,7 +1305,7 @@ ${packagingServicesHtml}
   <section class="py-16 sm:py-24 bg-white text-center">
     <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-14">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#88d8b2] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Workflow
         </span>
         <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
@@ -1344,7 +1344,7 @@ ${packagingServicesHtml}
   <section class="py-16 sm:py-24 bg-[#e4fef1] text-center border-t border-[#CFE3D4]">
     <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#88d8b2] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Deliverables
         </span>
         <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
@@ -1395,7 +1395,7 @@ ${packagingServicesHtml}
   <section class="py-16 sm:py-24 bg-white text-center">
     <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#88d8b2] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Resources
         </span>
         <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
@@ -1436,7 +1436,7 @@ ${packagingServicesHtml}
   <section id="service-faqs" class="py-16 sm:py-24 bg-[#e4fef1] border-t border-[#CFE3D4] scroll-mt-20">
     <div class="max-w-[780px] mx-auto px-4 sm:px-6">
       <div class="text-center mb-12">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#88d8b2] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           FAQ
         </span>
         <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
@@ -1454,7 +1454,7 @@ ${faqsHtml}
   <!-- ==================== SECTION 9 — FINAL CTA ==================== -->
   <section class="py-16 sm:py-24 bg-[#e4fef1] text-center">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-      <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#88d8b2] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
+      <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#B2ED96] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
         Get Started Today
       </span>
       <h2 class="mt-5 font-display text-3xl sm:text-4xl font-bold text-[#111111] tracking-tight">
@@ -1565,7 +1565,7 @@ function renderApparelArtworkPage(config: ServicePageConfig): string {
 
     <div class="relative z-10 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 w-full text-left">
       <div class="max-w-2xl space-y-4">
-        <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#88d8b2] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#B2ED96] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
           ${escapeHtml(config.eyebrow)}
         </span>
         <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight leading-[1.12] text-[#111111]">
@@ -1595,7 +1595,7 @@ ${renderEditorialProseBlock(config.editorialOverview, 'Apparel & Textile Enginee
   <section class="py-14 sm:py-20 bg-white text-center border-t border-[#E5EFE7]">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12 text-center">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#88d8b2] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Apparel &amp; Textile Production Scope
         </span>
         <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
@@ -1619,7 +1619,7 @@ ${renderProblemsAndWorkflowSection(config)}
   <section class="py-14 sm:py-20 bg-white text-center">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12 text-center">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#88d8b2] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Print Zones &amp; Sheet Optimization
         </span>
         <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
@@ -1702,7 +1702,7 @@ ${renderProblemsAndWorkflowSection(config)}
   <section id="proof" class="py-14 sm:py-20 bg-[#e4fef1] text-center scroll-mt-20">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12 text-center">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#88d8b2] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           400% Alpha Channel Inspection
         </span>
         <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
@@ -1778,7 +1778,7 @@ ${renderApplicationsDeliverablesAndLinks(config)}
   <section id="service-faqs" class="py-14 sm:py-20 bg-white border-t border-[#E5EFE7] scroll-mt-20">
     <div class="max-w-[780px] mx-auto px-4 sm:px-6">
       <div class="text-center mb-10">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#88d8b2] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Apparel &amp; Textile FAQs
         </span>
         <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
@@ -1795,7 +1795,7 @@ ${faqsHtml}
   <!-- ==================== BOTTOM DUAL-CTA BANNER ==================== -->
   <section class="py-16 sm:py-20 bg-[#e4fef1] text-center">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-      <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#88d8b2] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
+      <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#B2ED96] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
         Apparel &amp; Textile Prepress Studio
       </span>
       <h2 class="mt-5 font-display text-3xl sm:text-4xl font-bold text-[#111111] tracking-tight">
@@ -1865,7 +1865,7 @@ export function renderServicePageHtml(config: ServicePageConfig): string {
 
     <div class="relative z-10 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 w-full text-left">
       <div class="max-w-2xl space-y-4">
-        <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#88d8b2] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#B2ED96] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
           ${escapeHtml(config.eyebrow)}
         </span>
         <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight leading-[1.12] text-[#111111]">
@@ -1959,7 +1959,7 @@ export function renderServicePageHtml(config: ServicePageConfig): string {
               <rect width="480" height="360" fill="#e4fef1" />
               <path d="M58 76 L100 60 C114 78, 146 78, 160 60 L202 76 L224 128 L194 140 L194 294 L66 294 L66 140 L36 128 Z" fill="#1E3A2F" />
               <circle cx="130" cy="164" r="36" fill="none" stroke="#FFFFFF" stroke-width="4" />
-              <text x="130" y="169" text-anchor="middle" font-size="13" font-weight="800" fill="#88d8b2" font-family="sans-serif">LIGHT INK</text>
+              <text x="130" y="169" text-anchor="middle" font-size="13" font-weight="800" fill="#B2ED96" font-family="sans-serif">LIGHT INK</text>
               <text x="130" y="324" text-anchor="middle" font-size="12" font-weight="700" fill="#111111" font-family="sans-serif">Dark Garment Variant</text>
               <path d="M278 76 L320 60 C334 78, 366 78, 380 60 L422 76 L444 128 L414 140 L414 294 L286 294 L286 140 L256 128 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
               <circle cx="350" cy="164" r="36" fill="none" stroke="#334155" stroke-width="4" />
