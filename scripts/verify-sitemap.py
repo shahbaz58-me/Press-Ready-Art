@@ -173,7 +173,7 @@ def main():
             return fail(f"non-canonical host or scheme in sitemap: {loc}")
         if parsed.query or parsed.fragment:
             return fail(f"query string or fragment in sitemap URL: {loc}")
-        if any(parsed.path == prefix or parsed.path.startswith(prefix + "/") for prefix in EXCLUDED_PREFIXES):
+        if any(parsed.path == prefix.rstrip("/") or parsed.path.startswith(prefix.rstrip("/") + "/") for prefix in EXCLUDED_PREFIXES):
             return fail(f"private or excluded route found in sitemap: {loc}")
         paths.add(parsed.path or "/")
 
