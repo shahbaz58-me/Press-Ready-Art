@@ -395,17 +395,32 @@ function renderBlogIndex(posts) {
     '<h2>Explore print production topics</h2>' +
     '<p>Use these practical resources to prepare artwork for real production requirements. Each guide focuses on common prepress checks that help reduce file rejections, avoid preventable print defects, and deliver artwork in the formats suppliers need.</p>' +
     '<div class="resource-topics">' +
-    '<article class="resource-topic"><h3>Vector tracing and artwork preparation</h3><p>Learn how to rebuild low-resolution logos and AI artwork, create clean vector paths, set final print dimensions, and prepare editable AI, EPS, SVG, and print-ready PDF files.</p></article>' +
-    '<article class="resource-topic"><h3>CMYK, Pantone, and color separation</h3><p>Understand RGB-to-CMYK conversion, Pantone spot colors, screen-print separations, DTF artwork requirements, and practical color checks for commercial printing.</p></article>' +
-    '<article class="resource-topic"><h3>Packaging dielines, bleed, and finishing</h3><p>Explore cut and fold lines, bleed, trim, safe areas, and finishing specifications so labels, cartons, boxes, and stickers match the printer’s approved production template.</p></article>' +
+    '<article class="resource-topic"><h3>Vector tracing and artwork preparation</h3><p>Learn how to rebuild low-resolution logos and AI artwork, create clean vector paths, set final print dimensions, and prepare editable AI, EPS, SVG, and print-ready PDF files.</p><a class="read-more" href="/services/manual-vector-tracing">Explore manual vector tracing →</a></article>' +
+    '<article class="resource-topic"><h3>CMYK, Pantone, and color separation</h3><p>Understand RGB-to-CMYK conversion, Pantone spot colors, screen-print separations, DTF artwork requirements, and practical color checks for commercial printing.</p><a class="read-more" href="/services/color-separation-prepress">Explore color separation services →</a></article>' +
+    '<article class="resource-topic"><h3>Packaging dielines, bleed, and finishing</h3><p>Explore cut and fold lines, bleed, trim, safe areas, and finishing specifications so labels, cartons, boxes, and stickers match the printer’s approved production template.</p><a class="read-more" href="/services/packaging-dielines">Explore packaging prepress →</a></article>' +
     '</div></section>';
+
+  const preflightChecklist = '<section class="preflight-checklist" id="preflight-checklist" aria-labelledby="preflight-checklist-heading">' +
+    '<h2 id="preflight-checklist-heading">A practical preflight checklist before print</h2>' +
+    '<p>Start with the receiving printer’s specifications rather than a generic export preset. A file prepared for offset packaging may need different settings from a screen-print separation, DTF transfer, or sublimation layout.</p>' +
+    '<ol>' +
+    '<li><strong>Confirm the print process.</strong> Record the method, substrate, ink system, and any RIP or supplier requirements before preparing the final file.</li>' +
+    '<li><strong>Check final dimensions.</strong> Match the artwork or artboard to the finished size, placement, garment panel, or supplied packaging template.</li>' +
+    '<li><strong>Review artwork structure.</strong> Inspect vector paths, fonts, linked images, transparency, and layers. Outline fonts only when the printer’s workflow requires it and keep an editable source copy.</li>' +
+    '<li><strong>Set the correct color plan.</strong> Use CMYK process colors or named spot inks as specified. Do not convert every file to CMYK automatically; some digital workflows require a different hand-off.</li>' +
+    '<li><strong>Check production allowances.</strong> Confirm bleed, safe areas, cut and fold lines, trapping, underbase, and registration details where the process calls for them.</li>' +
+    '<li><strong>Inspect the exported file.</strong> Reopen the final PDF or image, confirm its dimensions and separations, and check that the export matches the agreed deliverables.</li>' +
+    '</ol>' +
+    '<p class="preflight-links">Need a production file prepared by a specialist? See our <a href="/services/apparel-artwork">apparel artwork and seamless pattern service</a>, <a href="/services/manual-vector-tracing">manual vector tracing</a>, <a href="/services/color-separation-prepress">color separation and print prepress</a>, or <a href="/services/packaging-dielines">packaging dieline preparation</a>.</p>' +
+    '</section>';
 
   const body = '<main id="main-content" class="container">' +
     '<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Blog</span></nav>' +
     '<section class="hero"><div class="eyebrow">Press Ready Art · Resource Library</div>' +
     '<h1>Print-Ready Artwork &amp; Prepress Guides</h1>' +
-    '<p>Practical guides to print-ready artwork, manual vector tracing, CMYK and Pantone color separation, DTF printing, and packaging dielines—written for apparel brands, print shops, and packaging teams.</p></section>' +
+    '<p>Practical guides to print-ready artwork, manual vector tracing, CMYK and Pantone color separation, DTF printing, and packaging dielines—written for apparel brands, print shops, and packaging teams. Use the library to understand file requirements, review production checks, and prepare a clear hand-off to your printer.</p></section>' +
     resourceIntro +
+    preflightChecklist +
     (posts.length
       ? '<section class="article-grid" aria-label="Published print production articles"><h2 class="visually-hidden">Latest print production articles</h2>' + cards + '</section>'
       : '<section class="empty-state"><strong>New articles are on the way.</strong><br>Our print production resource library is being prepared. Please check back soon.</section>') +
