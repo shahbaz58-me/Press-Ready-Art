@@ -470,22 +470,6 @@ html[data-pra-client="true"] :is(
 }
 
 
-/* Reference palette aliases shared by all generated public pages. */
-:root {
-  --pra-primary: #1DBF73;
-  --pra-primary-hover: #19A866;
-  --pra-primary-pressed: #15945A;
-  --pra-canvas: #F4F4F4;
-  --pra-surface: #FFFFFF;
-  --pra-surface-soft: #E8FBEF;
-  --pra-border: #B9E9C9;
-  --pra-ink: #111111;
-  --pra-body: #222222;
-  --pra-muted: #555555;
-  --pra-offer: #B6ED8C;
-}
-html[data-pra-client="true"] body { background: var(--pra-canvas); color: var(--pra-ink); }
-
 /* ==================== Reference image final cascade ==================== */
 html[data-pra-client="true"] body,
 html[data-pra-client="true"] #top {
