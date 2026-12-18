@@ -1497,3 +1497,78 @@ html[data-pra-client="true"] :is(.image-placeholder, [data-image-placeholder]) {
     .proof-card, .resource-topic, [data-hover-card]
   ):hover { transform: none; }
 }
+
+/* ==================== Reference image final cascade ==================== */
+html[data-pra-client="true"] body,
+html[data-pra-client="true"] #top {
+  background-color: #F4F4F4 !important;
+  color: #111111;
+}
+html[data-pra-client="true"] :is(
+  article:not(.article-content):not([class*="border-t-2"]):not(.border-2),
+  .card, .pra-deliverable-card, .pra-calc-card, .sidebar-card,
+  .resource-topic, .faq-item:not(.border-b), .service-cta-callout,
+  .service-card, .pra-card, .feature-card, .process-card, .proof-card,
+  [data-hover-card]
+) {
+  background-color: #FFFFFF !important;
+  border-color: #DDEDE3 !important;
+  box-shadow: none !important;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  html[data-pra-client="true"] :is(
+    article:not(.article-content), .card, .pra-deliverable-card, .pra-calc-card,
+    .sidebar-card, .resource-topic, .faq-item:not(.border-b),
+    .service-cta-callout, .service-card, .pra-card, .feature-card,
+    .process-card, .proof-card, [data-hover-card]
+  ):hover {
+    transform: translateY(-3px);
+    border-color: #1DBF73 !important;
+    box-shadow: 0 8px 22px rgba(17,17,17,.08) !important;
+  }
+}
+/* Image areas are flush, flat and 4:3; no artificial frame-shadow or inset margin. */
+html[data-pra-client="true"] :is(
+  .aspect-\\[4\\/3\\], .aspect-\\[16\\/10\\], .aspect-\\[16\\/9\\],
+  .pra-before-after, .pra-compare-slider, .pra-image-placeholder,
+  .hero-media-frame, .blog-media, .card-media-link, .cover-image,
+  .article-content img, #proofPreviewStage, #blogPreviewModalImgWrap
+) {
+  background-color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+html[data-pra-client="true"] :is(
+  .pra-image-placeholder, .image-placeholder, [data-image-placeholder]
+) {
+  aspect-ratio: 4 / 3 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+html[data-pra-client="true"] :is(.pra-image-placeholder img, .image-placeholder img, [data-placeholder]) {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3 !important;
+  object-fit: cover;
+  box-shadow: none !important;
+}
+/* Only explicit offer/discount chips get pale-green fill with black lettering. */
+html[data-pra-client="true"] :is(.offer-chip, .discount-chip, [data-offer-chip]) {
+  background: #B6ED8C !important;
+  color: #111111 !important;
+  box-shadow: none !important;
+}
+html[data-pra-client="true"] :is(.offer-chip, .discount-chip, [data-offer-chip]) * {
+  color: #111111 !important;
+}
+/* Secondary CTA hierarchy applies only when marked; status badges retain meaning. */
+html[data-pra-client="true"] :is([data-secondary-cta], .pra-secondary-cta) {
+  color: #111111 !important;
+  border: 1.5px solid #1DBF73 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html[data-pra-client="true"] :is([data-secondary-cta], .pra-secondary-cta) :is(i,svg) {
+  color: #1DBF73 !important;
+}
