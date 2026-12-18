@@ -399,7 +399,7 @@ ${subRowsHtml}
   <link rel="alternate" hreflang="x-default" href="https://pressreadyart.com/" />`;
 
   const mainHtml = `  <!-- ==================== 01. HERO SECTION WITH BEFORE/AFTER SLIDER ==================== -->
-  <section id="home" class="relative py-16 sm:py-24 overflow-hidden z-10 bg-[#F4F4F4]">
+  <section id="home" class="relative py-16 sm:py-24 overflow-hidden z-10 bg-white">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
 
