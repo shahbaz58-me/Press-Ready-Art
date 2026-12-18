@@ -106,7 +106,13 @@ def validate_page(loc: str, preview_origin: str):
     if canonical_href != loc:
         return loc, f"canonical mismatch: expected {loc}, found {canonical_href}"
 
-    robots_values = parser.robots + [headers.get("X-Robots-Tag", "").lower()]
+    # Cloudflare Pages intentionally sends X-Robots-Tag: noindex on *.pages.dev
+    # preview hosts to prevent duplicate indexing. Preview HTML meta robots still
+    # must be indexable; the production host must pass both meta and HTTP-header checks.
+    robots_values = list(parser.robots)
+    preview_hostname = urllib.parse.urlsplit(preview_origin).hostname or ""
+    if not preview_hostname.endswith(".pages.dev"):
+        robots_values.append(headers.get("X-Robots-Tag", "").lower())
     if any("noindex" in value for value in robots_values):
         return loc, "page is marked noindex"
 
