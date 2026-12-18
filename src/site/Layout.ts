@@ -297,7 +297,7 @@ export function renderLayoutDocument(props: LayoutPageProps): string {
   <script type="module" src="/src/publicEntry.ts"></script>`;
 
   return `<!DOCTYPE html>
-<html lang="en-US" class="scroll-smooth" data-pra-client="true">
+<html lang="en-US" class="scroll-smooth" data-pra-client="true" data-pra-public="true">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
