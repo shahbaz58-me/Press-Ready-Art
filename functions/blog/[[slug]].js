@@ -407,7 +407,7 @@ function renderBlogIndex(posts) {
     '<li><strong>Confirm the print process.</strong> Record the method, substrate, ink system, and any RIP or supplier requirements before preparing the final file.</li>' +
     '<li><strong>Check final dimensions.</strong> Match the artwork or artboard to the finished size, placement, garment panel, or supplied packaging template.</li>' +
     '<li><strong>Review artwork structure.</strong> Inspect vector paths, fonts, linked images, transparency, and layers. Outline fonts only when the printer’s workflow requires it and keep an editable source copy.</li>' +
-    '<li><strong>Set the correct colour plan.</strong> Use CMYK process colours or named spot inks as specified. Do not convert every file to CMYK automatically; some digital workflows require a different hand-off.</li>' +
+    '<li><strong>Set the correct color plan.</strong> Use CMYK process colours or named spot inks as specified. Do not convert every file to CMYK automatically; some digital workflows require a different hand-off.</li>' +
     '<li><strong>Check production allowances.</strong> Confirm bleed, safe areas, cut and fold lines, trapping, underbase, and registration details where the process calls for them.</li>' +
     '<li><strong>Inspect the exported file.</strong> Reopen the final PDF or image, confirm its dimensions and separations, and check that the export matches the agreed deliverables.</li>' +
     '</ol>' +
