@@ -22,28 +22,50 @@ function isValidBlogSlug(value) {
   return typeof value === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
 }
 
+const SUPABASE_PAGE_SIZE = 1000;
+const MAX_SITEMAP_BLOG_POSTS = 50000;
+
 async function fetchPublishedPosts(env) {
-  const configuredUrl = String((env && (env.SUPABASE_URL || env.VITE_SUPABASE_URL)) || DEFAULT_SUPABASE_URL).replace(/\/+$/, '');
+  const configuredUrl = String((env && (env.SUPABASE_URL || env.VITE_SUPABASE_URL)) || DEFAULT_SUPABASE_URL).replace(/\\/+$/, '');
   const configuredKey = env && (env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY);
   const key = configuredKey || (configuredUrl === DEFAULT_SUPABASE_URL ? DEFAULT_SUPABASE_ANON_KEY : '');
   if (!key) throw new Error('Blog sitemap data source is not configured.');
 
-  const url = new URL(configuredUrl + '/rest/v1/blog_posts');
-  url.searchParams.set('select', 'slug,updated_at,published_at');
-  url.searchParams.set('status', 'eq.published');
-  url.searchParams.set('order', 'published_at.desc');
-  url.searchParams.set('limit', '1000');
+  const posts = [];
+  for (let offset = 0; offset <= MAX_SITEMAP_BLOG_POSTS; offset += SUPABASE_PAGE_SIZE) {
+    // PostgREST deployments commonly cap responses at 1,000 rows. Fetch stable
+    // pages so no published article silently disappears after the first batch.
+    // A one-row overflow probe ensures we fail rather than publish an invalid,
+    // silently truncated sitemap beyond the protocol's 50,000-URL ceiling.
+    const pageLimit = offset === MAX_SITEMAP_BLOG_POSTS ? 1 : SUPABASE_PAGE_SIZE;
+    const url = new URL(configuredUrl + '/rest/v1/blog_posts');
+    url.searchParams.set('select', 'slug,updated_at,published_at');
+    url.searchParams.set('status', 'eq.published');
+    url.searchParams.set('order', 'published_at.desc,slug.asc');
+    url.searchParams.set('limit', String(pageLimit));
+    url.searchParams.set('offset', String(offset));
 
-  const response = await fetch(url.toString(), {
-    headers: {
-      apikey: key,
-      Authorization: 'Bearer ' + key,
-      Accept: 'application/json'
+    const response = await fetch(url.toString(), {
+      headers: {
+        apikey: key,
+        Authorization: 'Bearer ' + key,
+        Accept: 'application/json'
+      }
+    });
+    if (!response.ok) throw new Error('Could not load blog sitemap entries.');
+
+    const rows = await response.json();
+    if (!Array.isArray(rows)) throw new Error('Blog sitemap data source returned an invalid response.');
+    if (offset === MAX_SITEMAP_BLOG_POSTS) {
+      if (rows.length) throw new Error('Published blog count exceeds the single-sitemap URL limit.');
+      return posts;
     }
-  });
-  if (!response.ok) throw new Error('Could not load blog sitemap entries.');
-  const rows = await response.json();
-  return Array.isArray(rows) ? rows : [];
+
+    posts.push(...rows);
+    if (rows.length < pageLimit) return posts;
+  }
+
+  throw new Error('Could not complete published blog sitemap pagination.');
 }
 
 function buildUrlEntry(item) {
