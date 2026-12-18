@@ -100,7 +100,6 @@ export async function onRequest(context) {
     ];
 
     const posts = await fetchPublishedPosts(context.env, SITEMAP_MAX_URLS - fixedUrls.length);
-    const POD_SERVICE_SLUG = 'prepress-and-vector-design-service-for-pod-sellers';
     const seen = new Set();
     const entries = [];
 
@@ -113,7 +112,7 @@ export async function onRequest(context) {
 
     for (const post of posts) {
       const slug = post && typeof post.slug === 'string' ? post.slug.trim() : '';
-      if (!isValidBlogSlug(slug) || slug === POD_SERVICE_SLUG) continue;
+      if (!isValidBlogSlug(slug)) continue;
 
       const loc = SITE_ORIGIN + '/blog/' + slug;
       if (seen.has(loc)) continue;

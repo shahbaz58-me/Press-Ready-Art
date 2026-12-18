@@ -965,9 +965,6 @@ export async function onRequest(context) {
     const canonicalUrl = SITE_ORIGIN + pathname.replace(/\/+$/, '') + requestUrl.search;
     return Response.redirect(canonicalUrl, 301);
   }
-  if (slug === 'prepress-and-vector-design-service-for-pod-sellers') {
-    return Response.redirect('https://pressreadyart.com/services/pod-prepress-vector-design', 301);
-  }
   if (slug && (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.includes('/'))) {
     return htmlResponse(errorPage('Article not found', 'The requested article is not available.'), 404, request.method);
   }
@@ -975,10 +972,7 @@ export async function onRequest(context) {
   try {
     const posts = await fetchPublishedPosts(context.env, slug || undefined);
     if (!slug) {
-      const activePosts = posts.filter(function (post) {
-        return post && post.slug !== 'prepress-and-vector-design-service-for-pod-sellers';
-      });
-      return htmlResponse(renderBlogIndex(activePosts, requestUrl), 200, request.method);
+      return htmlResponse(renderBlogIndex(posts, requestUrl), 200, request.method);
     }
     if (!posts.length) {
       return htmlResponse(errorPage('Article not found', 'The requested article is not available.'), 404, request.method);

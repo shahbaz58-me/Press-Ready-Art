@@ -2958,10 +2958,10 @@ test('subtest 52: Single Global <Layout /> 6-item navigation, 24h turnaround & p
   assert.doesNotMatch(sitemapXml, /\/services\/packaging-dielines/);
   assert.match(redirectsSrc, /\/services\/color-separation-prepress \/services\/color-separations 301/);
   assert.match(redirectsSrc, /\/services\/packaging-dielines \/services\/custom-packaging-dieline-design 301/);
-  assert.match(redirectsSrc, /\/blog\/prepress-and-vector-design-service-for-pod-sellers \/services\/pod-prepress-vector-design 301/);
+  assert.doesNotMatch(redirectsSrc, /\/blog\/prepress-and-vector-design-service-for-pod-sellers/);
   assert.match(serverSrc, /\/services\/color-separation-prepress/);
   assert.match(serverSrc, /\/services\/packaging-dielines/);
-  assert.match(serverSrc, /\/blog\/prepress-and-vector-design-service-for-pod-sellers/);
+  assert.doesNotMatch(serverSrc, /\/blog\/prepress-and-vector-design-service-for-pod-sellers/);
   assert.match(serverSrc, /\/your-order/);
   assert.match(robotsTxt, /Disallow: \/your-order/);
 

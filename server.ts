@@ -44,13 +44,6 @@ export function createApp() {
     res.redirect(301, '/services/custom-packaging-dieline-design');
   });
 
-  app.get(
-    '/blog/prepress-and-vector-design-service-for-pod-sellers',
-    (_req: Request, res: Response) => {
-      res.redirect(301, '/services/pod-prepress-vector-design');
-    }
-  );
-
   app.all(['/blog', '/blog/*'], async (req: Request, res: Response, next) => {
     try {
       // @ts-ignore

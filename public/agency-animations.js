@@ -2289,7 +2289,6 @@ function initDynamicRelatedBlogs() {
         const relevant = posts
           .filter((post) => {
             if (!post || !post.slug || !post.title || !post.featured_image_url) return false;
-            if (post.slug === 'prepress-and-vector-design-service-for-pod-sellers') return false;
             const tagsText = Array.isArray(post.tags) ? post.tags.join(' ') : '';
             const haystack = [post.title, post.slug, post.category || '', tagsText]
               .join(' ')

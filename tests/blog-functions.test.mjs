@@ -197,7 +197,7 @@ test('404 blog errors are noindex and do not declare the blog index as canonical
   });
 });
 
-test('POD commercial post 301 redirects to /services/pod-prepress-vector-design and stays excluded from blog index and sitemap', async () => {
+test('all published posts including POD commercial post render on blog index, article route, and sitemap', async () => {
   const podPost = {
     ...publishedPost,
     id: 'post-pod',
@@ -207,13 +207,16 @@ test('POD commercial post 301 redirects to /services/pod-prepress-vector-design 
     tags: ['pod', 'print-on-demand']
   };
 
-  const redirectResp = await blogRequest({
-    request: new Request('https://pressreadyart.com/blog/prepress-and-vector-design-service-for-pod-sellers'),
-    params: { slug: 'prepress-and-vector-design-service-for-pod-sellers' },
-    env: {}
+  await withMockedSupabase([podPost], async () => {
+    const articleResp = await blogRequest({
+      request: new Request('https://pressreadyart.com/blog/prepress-and-vector-design-service-for-pod-sellers'),
+      params: { slug: 'prepress-and-vector-design-service-for-pod-sellers' },
+      env: {}
+    });
+    assert.equal(articleResp.status, 200);
+    const articleHtml = await articleResp.text();
+    assert.match(articleHtml, /Prepress and Vector Design Service for POD Sellers/);
   });
-  assert.equal(redirectResp.status, 301);
-  assert.equal(redirectResp.headers.get('location'), 'https://pressreadyart.com/services/pod-prepress-vector-design');
 
   await withMockedSupabase([publishedPost, podPost], async () => {
     const blogResp = await blogRequest({
@@ -222,7 +225,7 @@ test('POD commercial post 301 redirects to /services/pod-prepress-vector-design 
       env: {}
     });
     const blogHtml = await blogResp.text();
-    assert.doesNotMatch(blogHtml, /prepress-and-vector-design-service-for-pod-sellers/);
+    assert.match(blogHtml, /prepress-and-vector-design-service-for-pod-sellers/);
     assert.match(blogHtml, /href="\/about"/);
     assert.match(blogHtml, /href="\/services\/color-separations"/);
     assert.match(blogHtml, /Quotes in 4 Business Hours · Standard 24-Hour Turnaround/);
@@ -233,7 +236,7 @@ test('POD commercial post 301 redirects to /services/pod-prepress-vector-design 
       env: {}
     });
     const xml = await sitemapResp.text();
-    assert.doesNotMatch(xml, /\/blog\/prepress-and-vector-design-service-for-pod-sellers/);
+    assert.match(xml, /\/blog\/prepress-and-vector-design-service-for-pod-sellers/);
     assert.match(xml, /https:\/\/pressreadyart\.com\/services\/pod-prepress-vector-design/);
     assert.match(xml, /https:\/\/pressreadyart\.com\/services\/color-separations/);
     assert.match(xml, /https:\/\/pressreadyart\.com\/about/);
@@ -330,8 +333,9 @@ test('sitemap never fabricates lastmod dates for fixed pages and uses real blog 
     assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/blog\/updated-guide<\/loc><lastmod>2026-12-12<\/lastmod>/);
     assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/blog\/published-only-guide<\/loc><changefreq>/);
     assert.doesNotMatch(xml, /<loc>https:\/\/pressreadyart\.com\/<\/loc><lastmod>/);
-    assert.doesNotMatch(xml, /bad%20slug|\.\.\/admin|prepress-and-vector-design-service-for-pod-sellers/);
-    assert.equal((xml.match(/<loc>/g) || []).length, 17);
+    assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/blog\/prepress-and-vector-design-service-for-pod-sellers<\/loc>/);
+    assert.doesNotMatch(xml, /bad%20slug|\.\.\/admin/);
+    assert.equal((xml.match(/<loc>/g) || []).length, 18);
   });
 });
 
