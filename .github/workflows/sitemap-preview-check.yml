@@ -29,6 +29,7 @@ jobs:
         shell: bash
         run: |
           branch="${PREVIEW_BRANCH//\//-}"
+          branch="$(printf "%s" "$branch" | tr "[:upper:]" "[:lower:]" | cut -c1-28)"
           origin="https://${branch}.press-ready-art.pages.dev"
           echo "PREVIEW_ORIGIN=$origin" >> "$GITHUB_ENV"
           echo "Checking preview: $origin"
