@@ -26,7 +26,7 @@ const SUPABASE_PAGE_SIZE = 1000;
 const SITEMAP_MAX_URLS = 50000;
 
 async function fetchPublishedPosts(env, maxBlogPosts) {
-  const configuredUrl = String((env && (env.SUPABASE_URL || env.VITE_SUPABASE_URL)) || DEFAULT_SUPABASE_URL).replace(/\\/+$/, '');
+  const configuredUrl = String((env && (env.SUPABASE_URL || env.VITE_SUPABASE_URL)) || DEFAULT_SUPABASE_URL).replace(/\/+$/, '');
   const configuredKey = env && (env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY);
   const key = configuredKey || (configuredUrl === DEFAULT_SUPABASE_URL ? DEFAULT_SUPABASE_ANON_KEY : '');
   if (!key) throw new Error('Blog sitemap data source is not configured.');
