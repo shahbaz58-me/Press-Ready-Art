@@ -119,8 +119,8 @@ export async function onRequest(context) {
       if (seen.has(loc)) continue;
       seen.add(loc);
 
-      // Prefer the actual edit timestamp; use publication time only when the
-      // record has no valid updated_at. Omit lastmod if neither date is valid.
+      // lastmod is supplied only from the actual edit timestamp. If updated_at
+      // is missing or invalid, omit lastmod rather than substituting published_at.
       const lastmod = toDateOnly(post.updated_at);
       entries.push(buildUrlEntry({
         loc: loc,
