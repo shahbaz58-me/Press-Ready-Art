@@ -418,13 +418,12 @@ test('sitemap fails closed if published blog entries exceed the sitemap protocol
     const url = new URL(typeof input === 'string' ? input : input.url);
     const offset = Number(url.searchParams.get('offset'));
     const limit = Number(url.searchParams.get('limit'));
-    const rows = offset === 49000
-      ? [{ slug: 'overflow-guide', updated_at: null, published_at: null }]
-      : Array.from({ length: limit }, (_, index) => ({
-        slug: 'bulk-guide-' + String(offset + index + 1).padStart(5, '0'),
-        updated_at: null,
-        published_at: null
-      }));
+    const rows = Array.from({ length: limit }, (_, index) => ({
+      slug: (offset === 49000 ? 'overflow-guide-' : 'bulk-guide-') +
+        String(offset + index + 1).padStart(5, '0'),
+      updated_at: null,
+      published_at: null
+    }));
     return new Response(JSON.stringify(rows), { status: 200 });
   };
 
