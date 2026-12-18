@@ -39,7 +39,7 @@ async function fetchPublishedPosts(env, maxBlogPosts) {
     // instead of silently generating an invalid or incomplete sitemap.
     const pageLimit = Math.min(SUPABASE_PAGE_SIZE, remaining + 1);
     const url = new URL(configuredUrl + '/rest/v1/blog_posts');
-    url.searchParams.set('select', 'slug,updated_at,published_at');
+    url.searchParams.set('select', 'slug,updated_at');
     url.searchParams.set('status', 'eq.published');
     url.searchParams.set('order', 'published_at.desc,slug.asc');
     url.searchParams.set('limit', String(pageLimit));
@@ -121,7 +121,7 @@ export async function onRequest(context) {
 
       // Prefer the actual edit timestamp; use publication time only when the
       // record has no valid updated_at. Omit lastmod if neither date is valid.
-      const lastmod = toDateOnly(post.updated_at) || toDateOnly(post.published_at);
+      const lastmod = toDateOnly(post.updated_at);
       entries.push(buildUrlEntry({
         loc: loc,
         lastmod: lastmod,
