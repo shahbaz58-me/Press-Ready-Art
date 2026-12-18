@@ -30,8 +30,8 @@ REQUIRED_PATHS = {
     "/terms-of-service",
 }
 EXCLUDED_PREFIXES = (
-    "/admin", "/brief", "/login", "/signin", "/account", "/portal",
-    "/your-order", "/api/", "/cdn-cgi/",
+    "/admin", "/admin.html", "/brief", "/brief.html", "/login", "/login.html",
+    "/signin", "/account", "/portal", "/your-order", "/api/", "/cdn-cgi/",
 )
 
 
