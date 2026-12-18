@@ -1,6 +1,6 @@
 const SITE_ORIGIN = 'https://pressreadyart.com';
 const DEFAULT_SUPABASE_URL = 'https://gjafmjbsnkkoofxhybky.supabase.co';
-const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdWIiLCJyZWYiOiJnamFmbWpic25ra29vZnhoeWJreSIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzk2MTI3MzI4LCJleHAiOjIxMTE3MDMzMjh9.PCGIqdRXkyy85nAjLCBy1RKQ371fs2Nap-d24wLQPNg';
+const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdqYWZtamJzbmtrb29meGh5Ymt5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMjczMjgsImV4cCI6MjExMTcwMzMyOH0.PCGIqdRXkyy85nAjLCBy1RKQ371fs2Nap-d24wLQPNg';
 
 function xmlEscape(value) {
   return String(value == null ? '' : value)
