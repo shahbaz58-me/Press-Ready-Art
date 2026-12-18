@@ -1239,7 +1239,7 @@ h6 {
 
 
 /* Public blog color theme only. */
-:root { --canvas:#FFFFFF; --accent:#1DBF73; --accent-hover:#19A866; --surface-soft:#E8FBEF; --line:#B9E9C9; --offer:#B6ED8C; }
+:root { --canvas:#FFFFFF; --accent:#1DBF73; --accent-hover:#19A866; --surface-soft:#E8FBEF; --line:#B9E9C9; --offer:#B2ED96; }
 body { background:#FFFFFF; color:#222222; }
 .footer-action { background:#1DBF73; }
 .footer-action:hover { background:#19A866; }
@@ -1252,4 +1252,4 @@ body { background:#FFFFFF; color:#222222; }
   border-color:#1DBF73; box-shadow:0 8px 22px rgba(17,17,17,.08);
  }
 }
-.offer-chip,.discount-chip,[data-offer-chip] { color:#111111; background:#B6ED8C; box-shadow:none; }
+.offer-chip,.discount-chip,[data-offer-chip] { color:#111111; background:#B2ED96; box-shadow:none; }
