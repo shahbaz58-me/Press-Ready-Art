@@ -497,14 +497,18 @@ html[data-pra-public="true"] main {
   background-color: #F4F4F4 !important;
 }
 
-html[data-pra-public="true"] main > section:not(:has(> .absolute > picture)),
-html[data-pra-public="true"] main > section.band-white,
-html[data-pra-public="true"] main > section.band-soft,
-html[data-pra-public="true"] main > section.hero-band,
+html[data-pra-public="true"] main > section:not(#home):not(:has(> .absolute > picture)),
+html[data-pra-public="true"] main > section.band-white:not(#home),
+html[data-pra-public="true"] main > section.band-soft:not(#home),
+html[data-pra-public="true"] main > section.hero-band:not(#home),
 html[data-pra-public="true"] main > section.cta-band,
 html[data-pra-public="true"] main > section.blog-section,
 html[data-pra-public="true"] .pra-calc-section {
   background-color: #F4F4F4 !important;
+}
+
+html[data-pra-public="true"] main > section#home {
+  background-color: #FFFFFF !important;
 }
 
 html[data-pra-public="true"] main :is(.bg-\[\#e4fef1\], .bg-\[\#E4FEF1\], .bg-\[\#F3F9F4\]):not(#quick-brief form *):not([class*="rounded-full"]) {
