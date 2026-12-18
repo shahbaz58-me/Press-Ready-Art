@@ -328,7 +328,7 @@ test('sitemap never fabricates lastmod dates for fixed pages and uses real blog 
     const xml = await response.text();
     assert.equal(response.status, 200);
     assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/blog\/updated-guide<\/loc><lastmod>2026-12-12<\/lastmod>/);
-    assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/blog\/published-only-guide<\/loc><lastmod>2026-12-11<\/lastmod>/);
+    assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/blog\/published-only-guide<\/loc><changefreq>/);
     assert.doesNotMatch(xml, /<loc>https:\/\/pressreadyart\.com\/<\/loc><lastmod>/);
     assert.doesNotMatch(xml, /bad%20slug|\.\.\/admin|prepress-and-vector-design-service-for-pod-sellers/);
     assert.equal((xml.match(/<loc>/g) || []).length, 17);
