@@ -31,24 +31,3 @@
   }
 }
 
-
-
-:root {
-  --color-primary: #1DBF73;
-  --color-primary-hover: #19A866;
-  --color-surface-soft: #E8FBEF;
-  --color-card-soft: #FFFFFF;
-  --color-cta-secondary: transparent;
-  --color-border-soft: #B9E9C9;
-  --color-text-main: #111111;
-  --color-text-muted: #555555;
-}
-
-@theme {
-  --color-primary: #1DBF73;
-  --color-primary-hover: #19A866;
-  --color-surface-soft: #E8FBEF;
-  --color-card-soft: #FFFFFF;
-  --color-border-soft: #B9E9C9;
-  --color-text-main: #111111;
-}
