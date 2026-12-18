@@ -308,3 +308,62 @@ test('blog index renders fixed Services dropdown, 4 editorial topics, search/fil
     assert.match(filterHtml, /rel="canonical" href="https:\/\/pressreadyart\.com\/blog"/);
   });
 });
+
+
+test('sitemap never fabricates lastmod dates for fixed pages and uses real blog timestamps', async () => {
+  const rows = [
+    { slug: 'updated-guide', updated_at: '2026-12-12T09:30:00.000Z', published_at: '2026-12-10T09:30:00.000Z' },
+    { slug: 'published-only-guide', updated_at: null, published_at: '2026-12-11T18:00:00.000Z' },
+    { slug: 'bad slug', updated_at: '2026-12-12T00:00:00.000Z', published_at: null },
+    { slug: '../admin', updated_at: '2026-12-12T00:00:00.000Z', published_at: null },
+    { slug: 'prepress-and-vector-design-service-for-pod-sellers', updated_at: '2026-12-12T00:00:00.000Z', published_at: null },
+    { slug: 'updated-guide', updated_at: '2026-12-13T00:00:00.000Z', published_at: '2026-12-10T00:00:00.000Z' }
+  ];
+
+  await withMockedSupabase(rows, async () => {
+    const response = await sitemapRequest({
+      request: new Request('https://pressreadyart.com/sitemap.xml'),
+      env: {}
+    });
+    const xml = await response.text();
+    assert.equal(response.status, 200);
+    assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/blog\/updated-guide<\/loc><lastmod>2026-12-12<\/lastmod>/);
+    assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/blog\/published-only-guide<\/loc><lastmod>2026-12-11<\/lastmod>/);
+    assert.doesNotMatch(xml, /<loc>https:\/\/pressreadyart\.com\/<\/loc><lastmod>/);
+    assert.doesNotMatch(xml, /bad%20slug|\.\.\/admin|prepress-and-vector-design-service-for-pod-sellers/);
+    assert.equal((xml.match(/<loc>/g) || []).length, 17);
+  });
+});
+
+test('sitemap supports HEAD and rejects unsupported methods', async () => {
+  await withMockedSupabase([], async () => {
+    const headResponse = await sitemapRequest({
+      request: new Request('https://pressreadyart.com/sitemap.xml', { method: 'HEAD' }),
+      env: {}
+    });
+    assert.equal(headResponse.status, 200);
+    assert.equal(await headResponse.text(), '');
+
+    const postResponse = await sitemapRequest({
+      request: new Request('https://pressreadyart.com/sitemap.xml', { method: 'POST' }),
+      env: {}
+    });
+    assert.equal(postResponse.status, 405);
+    assert.equal(postResponse.headers.get('allow'), 'GET, HEAD');
+  });
+});
+
+test('sitemap returns 503 when published blog data cannot be fetched', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response('unavailable', { status: 500 });
+  try {
+    const response = await sitemapRequest({
+      request: new Request('https://pressreadyart.com/sitemap.xml'),
+      env: {}
+    });
+    assert.equal(response.status, 503);
+    assert.match(await response.text(), /Sitemap temporarily unavailable/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
