@@ -1235,3 +1235,16 @@ h6 {
     font-size: 13px;
   }
 }
+
+
+/* Blog pages follow the same Press Ready Art reference palette. */
+:root {
+  --canvas: #F4F4F4;
+  --accent: #1DBF73;
+  --accent-hover: #19A866;
+  --surface-soft: #E8FBEF;
+  --line: #B9E9C9;
+  --offer: #B6ED8C;
+}
+body { background: var(--canvas); color: #222222; }
+.site-header { background: rgba(244,244,244,.96); }
