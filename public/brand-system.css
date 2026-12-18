@@ -475,7 +475,7 @@ html[data-pra-client="true"] :is(
 html[data-pra-public="true"] {
   --pra-canvas:#FFFFFF; --pra-primary:#1DBF73; --pra-primary-hover:#19A866;
   --pra-surface:#FFFFFF; --pra-surface-soft:#E8FBEF; --pra-border:#B9E9C9;
-  --pra-ink:#111111; --pra-body:#222222; --pra-muted:#555555; --pra-offer:#B6ED8C;
+  --pra-ink:#111111; --pra-body:#222222; --pra-muted:#555555; --pra-offer:#B2ED96;
 }
 html[data-pra-public="true"] body { background:#FFFFFF !important; color:#222222; }
 html[data-pra-public="true"] :is(.bg-\\[\\#e4fef1\\],.bg-\\[\\#E4FEF1\\]) { background-color:#E8FBEF !important; }
@@ -503,7 +503,7 @@ html[data-pra-public="true"] :is(
 html[data-pra-public="true"] :is(
  .offer-chip,.discount-chip,[data-offer-chip],.pra-calc-tag,.pra-billing-btn-save,
  [class~="bg-[#88d8b2]"]
-) { background:#B6ED8C !important; color:#111111 !important; box-shadow:none !important; }
+) { background:#B2ED96 !important; color:#111111 !important; box-shadow:none !important; }
 html[data-pra-public="true"] :is(
  .offer-chip,.discount-chip,[data-offer-chip],.pra-calc-tag,.pra-billing-btn-save,
  [class~="bg-[#88d8b2]"]
@@ -521,4 +521,46 @@ html[data-pra-public="true"] :is(.pra-image-placeholder,.image-placeholder,[data
 }
 html[data-pra-public="true"] :is(.pra-image-placeholder img,.image-placeholder img,[data-placeholder]) {
  width:100%; aspect-ratio:4/3; object-fit:cover; box-shadow:none !important;
+}
+
+
+/* Approved pale-green offer/eyebrow chips — public marketing pages only. */
+html[data-pra-public="true"] {
+  --pra-offer: #B2ED96;
+}
+html[data-pra-public="true"] :is(
+  .offer-chip, .discount-chip, [data-offer-chip],
+  .pra-calc-tag, .pra-billing-btn-save, .pra-card-discount-badge,
+  .trust-badge, [class~="bg-[#B2ED96]"]
+) {
+  background: #B2ED96 !important;
+  background-color: #B2ED96 !important;
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  border-color: #B2ED96 !important;
+}
+html[data-pra-public="true"] :is(
+  .offer-chip, .discount-chip, [data-offer-chip],
+  .pra-calc-tag, .pra-billing-btn-save, .pra-card-discount-badge,
+  .trust-badge, [class~="bg-[#B2ED96]"]
+) * {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+}
+/* Match legacy high-specificity calculator selectors without affecting shared portal/admin screens. */
+html[data-pra-public="true"] body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-tag,
+html[data-pra-public="true"] body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-card-discount-badge {
+  background: #B2ED96 !important;
+  background-color: #B2ED96 !important;
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  border-color: #B2ED96 !important;
+}
+html[data-pra-public="true"] body #billingCycleToggle .pra-billing-btn .pra-billing-btn-save,
+html[data-pra-public="true"] body #billingCycleToggle .pra-billing-btn.is-active .pra-billing-btn-save {
+  background: #B2ED96 !important;
+  background-color: #B2ED96 !important;
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  border-color: #B2ED96 !important;
 }
