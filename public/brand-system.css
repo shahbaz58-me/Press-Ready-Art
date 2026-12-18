@@ -535,8 +535,8 @@ html[data-pra-public="true"] :is(
 ) {
   background: #B2ED96 !important;
   background-color: #B2ED96 !important;
-  color: #111111 !important;
-  -webkit-text-fill-color: #111111 !important;
+  color: #1DBF73 !important;
+  -webkit-text-fill-color: #1DBF73 !important;
   border-color: #B2ED96 !important;
 }
 html[data-pra-public="true"] :is(
@@ -544,23 +544,23 @@ html[data-pra-public="true"] :is(
   .pra-calc-tag, .pra-billing-btn-save, .pra-card-discount-badge,
   .trust-badge, [class~="bg-[#B2ED96]"]
 ) * {
-  color: #111111 !important;
-  -webkit-text-fill-color: #111111 !important;
+  color: #1DBF73 !important;
+  -webkit-text-fill-color: #1DBF73 !important;
 }
 /* Match legacy high-specificity calculator selectors without affecting shared portal/admin screens. */
 html[data-pra-public="true"] body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-tag,
 html[data-pra-public="true"] body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-card-discount-badge {
   background: #B2ED96 !important;
   background-color: #B2ED96 !important;
-  color: #111111 !important;
-  -webkit-text-fill-color: #111111 !important;
+  color: #1DBF73 !important;
+  -webkit-text-fill-color: #1DBF73 !important;
   border-color: #B2ED96 !important;
 }
 html[data-pra-public="true"] body #billingCycleToggle .pra-billing-btn .pra-billing-btn-save,
 html[data-pra-public="true"] body #billingCycleToggle .pra-billing-btn.is-active .pra-billing-btn-save {
   background: #B2ED96 !important;
   background-color: #B2ED96 !important;
-  color: #111111 !important;
-  -webkit-text-fill-color: #111111 !important;
+  color: #1DBF73 !important;
+  -webkit-text-fill-color: #1DBF73 !important;
   border-color: #B2ED96 !important;
 }

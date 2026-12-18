@@ -1252,4 +1252,4 @@ body { background:#FFFFFF; color:#222222; }
   border-color:#1DBF73; box-shadow:0 8px 22px rgba(17,17,17,.08);
  }
 }
-.offer-chip,.discount-chip,[data-offer-chip] { color:#111111; background:#B2ED96; box-shadow:none; }
+.offer-chip,.discount-chip,[data-offer-chip] { color:#1DBF73; background:#B2ED96; box-shadow:none; }
