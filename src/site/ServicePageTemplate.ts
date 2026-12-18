@@ -612,6 +612,14 @@ ${vectorServicesHtml}
           <p class="mt-1 font-sans text-[11px] text-[#333333] leading-relaxed">Ultra high-resolution transparent preview for client review.</p>
         </div>
       </div>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#333333]">
+        <span class="font-semibold text-[#111111]">Related Workflows:</span>
+        <a href="/services/color-separations" class="underline hover:text-[#1DBF73]">Color Separations</a>
+        <a href="/services/apparel-artwork" class="underline hover:text-[#1DBF73]">Apparel Artwork</a>
+        <a href="/services/custom-packaging-dieline-design" class="underline hover:text-[#1DBF73]">Packaging Prepress</a>
+        <a href="/about" class="underline hover:text-[#1DBF73]">Studio Standards</a>
+      </div>
     </div>
   </section>
 
@@ -922,6 +930,13 @@ ${separationMethodsHtml}
           </div>
         </div>
       </div>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#333333]">
+        <span class="font-semibold text-[#111111]">Related Workflows:</span>
+        <a href="/services/apparel-artwork" class="underline hover:text-[#1DBF73]">Apparel Artwork</a>
+        <a href="/blog/dtf-file-setup-guide" class="underline hover:text-[#1DBF73]">DTF Setup Guide</a>
+        <a href="/about" class="underline hover:text-[#1DBF73]">Studio Standards</a>
+      </div>
     </div>
   </section>
 
@@ -1023,7 +1038,7 @@ function renderPackagingDielinesPage(config: ServicePageConfig): string {
           <div class="relative aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
 ${renderPackagingItemPicture(item)}
             <div class="absolute inset-0 bg-transparent opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto transition-opacity duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] flex flex-col items-center justify-end p-3.5 gap-2">
-              <a href="${escapeHtml(briefHref)}" class="w-full max-w-[196px] inline-flex items-center justify-center gap-1.5 py-2 px-3.5 rounded-full bg-[#1DBF73] hover:bg-[#65F1B0] text-white font-sans font-semibold text-xs tracking-tight whitespace-nowrap focus-visible:outline-2 focus-visible:outline-white">
+              <a href="${escapeHtml(briefHref)}" aria-label="Get a free quote for ${escapeHtml(item.title)}" class="w-full max-w-[196px] inline-flex items-center justify-center gap-1.5 py-2 px-3.5 rounded-full bg-[#1DBF73] hover:bg-[#65F1B0] text-white font-sans font-semibold text-xs tracking-tight whitespace-nowrap focus-visible:outline-2 focus-visible:outline-white">
                 <span>Get a Free Quote</span>
                 <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
               </a>
@@ -1350,6 +1365,13 @@ ${packagingServicesHtml}
             <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#111111]">Read Guide <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
           </div>
         </a>
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#333333]">
+        <span class="font-semibold text-[#111111]">Related Workflows:</span>
+        <a href="/services/manual-vector-tracing" class="underline hover:text-[#1DBF73]">Manual Vector Tracing</a>
+        <a href="/services/color-separations" class="underline hover:text-[#1DBF73]">Color Separations</a>
+        <a href="/about" class="underline hover:text-[#1DBF73]">Studio Standards</a>
       </div>
     </div>
   </section>

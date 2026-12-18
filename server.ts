@@ -44,6 +44,43 @@ export function createApp() {
     res.redirect(301, '/services/custom-packaging-dieline-design');
   });
 
+  app.get(['/privacy', '/privacy.html', '/privacy-policy.html'], (_req: Request, res: Response) => {
+    res.redirect(301, '/privacy-policy');
+  });
+
+  app.get('/terms-of-service.html', (_req: Request, res: Response) => {
+    res.redirect(301, '/terms-of-service');
+  });
+
+  app.get(['/authority-catalog', '/authority-catalog/', '/authority-catalog.html'], (_req: Request, res: Response) => {
+    res.redirect(301, '/about');
+  });
+
+  app.get(['/de', '/germany', '/prepress-services-germany'], (_req: Request, res: Response) => {
+    res.redirect(301, '/de/');
+  });
+
+  app.all('/sitemap.xml', async (req: Request, res: Response, next) => {
+    try {
+      // @ts-ignore
+      const { onRequest } = await import('./functions/sitemap.xml.js');
+      const fullUrl = `http://localhost:${PORT}${req.originalUrl}`;
+      const request = new Request(fullUrl, {
+        method: req.method,
+        headers: req.headers as any,
+      });
+      const response = await onRequest({ request, env: {} });
+      res.status(response.status);
+      response.headers.forEach((val: string, key: string) => {
+        res.setHeader(key, val);
+      });
+      const body = await response.text();
+      res.send(body);
+    } catch (err) {
+      next(err);
+    }
+  });
+
   app.all(['/blog', '/blog/*'], async (req: Request, res: Response, next) => {
     try {
       // @ts-ignore
@@ -77,17 +114,13 @@ export function createApp() {
     '/your-order': 'brief.html',
     '/brief': 'brief.html',
     '/privacy-policy': 'privacy-policy.html',
-    '/privacy': 'privacy-policy.html',
     '/terms-of-service': 'terms-of-service.html',
     '/services/manual-vector-tracing': 'services/manual-vector-tracing.html',
     '/services/color-separations': 'services/color-separations.html',
     '/services/custom-packaging-dieline-design': 'services/custom-packaging-dieline-design.html',
     '/services/apparel-artwork': 'services/apparel-artwork.html',
     '/services/pod-prepress-vector-design': 'services/pod-prepress-vector-design.html',
-    '/de': 'de/index.html',
     '/de/': 'de/index.html',
-    '/germany': 'de/index.html',
-    '/prepress-services-germany': 'de/index.html',
     '/de/services/verpackungsdruckvorstufe': 'de/services/verpackungsdruckvorstufe.html',
     '/de/services/manuelle-vektorisierung': 'de/services/manuelle-vektorisierung.html',
     '/de/services/farbseparation-druckvorstufe': 'de/services/farbseparation-druckvorstufe.html',

@@ -444,7 +444,6 @@ function pageShell(meta, body, jsonLd, extraScripts) {
     '<li><a href="/#packages">Monthly Packages</a></li>',
     '<li><a href="/blog">Prepress Blog</a></li>',
     '<li><a href="/#faqs">FAQs</a></li>',
-    '<li><a href="/authority-catalog">Authority Catalog</a></li>',
     '</ul></div>',
     '<div><h2>Turnaround &amp; Billing</h2><ul>',
     '<li>Quotes in 4 Business Hours · Standard 24-Hour Turnaround</li>',
@@ -496,6 +495,11 @@ function pageShell(meta, body, jsonLd, extraScripts) {
     '</script>'
   ].join('');
 
+  const imageAlt = escapeHtml(meta.imageAlt || 'Press Ready Art print-ready artwork and prepress resources');
+  const articleMeta = type === 'article'
+    ? (meta.publishedTime ? '<meta property="article:published_time" content="' + escapeHtml(meta.publishedTime) + '">' : '') +
+      (meta.modifiedTime ? '<meta property="article:modified_time" content="' + escapeHtml(meta.modifiedTime) + '">' : '')
+    : '';
   return [
     '<!doctype html><html lang="en" data-pra-public="true"><head><meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -505,9 +509,10 @@ function pageShell(meta, body, jsonLd, extraScripts) {
     canonicalTag,
     '<meta property="og:site_name" content="Press Ready Art"><meta property="og:type" content="' + type + '"><meta property="og:locale" content="en_US">',
     '<meta property="og:title" content="' + title + '"><meta property="og:description" content="' + description + '">',
-    '<meta property="og:url" content="' + escapeHtml(canonical) + '"><meta property="og:image" content="' + escapeHtml(image) + '"><meta property="og:image:alt" content="Press Ready Art print-ready artwork and prepress resources">',
+    '<meta property="og:url" content="' + escapeHtml(canonical) + '"><meta property="og:image" content="' + escapeHtml(image) + '"><meta property="og:image:alt" content="' + imageAlt + '">',
+    articleMeta,
     '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="' + escapeHtml(canonical) + '"><meta name="twitter:title" content="' + title + '">',
-    '<meta name="twitter:description" content="' + description + '"><meta name="twitter:image" content="' + escapeHtml(image) + '"><meta name="twitter:image:alt" content="Press Ready Art print-ready artwork and prepress resources">',
+    '<meta name="twitter:description" content="' + description + '"><meta name="twitter:image" content="' + escapeHtml(image) + '"><meta name="twitter:image:alt" content="' + imageAlt + '">',
     '<meta name="theme-color" content="#F4F4F4"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">',
     '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
     '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">',
@@ -853,7 +858,11 @@ function renderArticle(post) {
   const tagsStr = tags.join(' ').toLowerCase();
   let serviceRoute = '/services/manual-vector-tracing';
   let serviceLabel = 'Manual Vector Tracing';
-  if (catLower.includes('packag') || tagsStr.includes('dieline') || tagsStr.includes('box')) {
+  const slugLower = String(post.slug || '').toLowerCase();
+  if (catLower.includes('pod') || slugLower.includes('pod')) {
+    serviceRoute = '/services/pod-prepress-vector-design';
+    serviceLabel = 'POD Prepress & Vector Design';
+  } else if (catLower.includes('packag') || tagsStr.includes('dieline') || tagsStr.includes('box')) {
     serviceRoute = '/services/custom-packaging-dieline-design';
     serviceLabel = 'Packaging Design';
   } else if (catLower.includes('separat') || tagsStr.includes('pantone') || tagsStr.includes('screen')) {
@@ -862,7 +871,7 @@ function renderArticle(post) {
   } else if (catLower.includes('apparel') || tagsStr.includes('dtf') || tagsStr.includes('tshirt') || tagsStr.includes('pattern')) {
     serviceRoute = '/services/apparel-artwork';
     serviceLabel = 'Apparel & Merch Artwork';
-  } else if (catLower.includes('pod') || tagsStr.includes('pod')) {
+  } else if (tagsStr.includes('pod')) {
     serviceRoute = '/services/pod-prepress-vector-design';
     serviceLabel = 'POD Prepress & Vector Design';
   }
@@ -879,7 +888,7 @@ function renderArticle(post) {
     cover +
     '<div class="article-layout"><article class="article-content">' + renderMarkdown(cleanMarkdown) + calloutMarkup + '</article>' +
     '<aside class="sidebar-card"><h2>Prepare your files before they reach the press.</h2>' +
-    '<p>Get specialist help with vector reconstruction, color separations, packaging dielines and print production setup.</p><a class="sidebar-service-link" href="' + serviceRoute + '">Explore ' + escapeHtml(serviceLabel) + '</a><a href="/brief.html">Tell us about your project</a></aside></div>' +
+    '<p>Get specialist help with vector reconstruction, color separations, packaging dielines and print production setup.</p><a class="sidebar-service-link" href="' + serviceRoute + '">Explore ' + escapeHtml(serviceLabel) + '</a><a href="/#submit-brief">Tell us about your project</a></aside></div>' +
     '</main>';
 
   const articleUrl = SITE_ORIGIN + path;
@@ -916,12 +925,16 @@ function renderArticle(post) {
     ]
   };
 
+  const fullTitle = title.length + ' | Press Ready Art'.length <= 60 ? title + ' | Press Ready Art' : title;
   return pageShell({
-    title: title + ' | Press Ready Art',
+    title: fullTitle,
     description: description,
     path: path,
     image: image,
-    type: 'article'
+    imageAlt: post.title,
+    type: 'article',
+    publishedTime: post.published_at || '',
+    modifiedTime: post.updated_at || post.published_at || ''
   }, body, jsonLd);
 }
 

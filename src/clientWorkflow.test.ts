@@ -2917,9 +2917,10 @@ test('subtest 52: Single Global <Layout /> 6-item navigation, 24h turnaround & p
   assert.match(vectorServiceHtml, /max-w-\[780px\]/);
   const vectorMainHtml = (vectorServiceHtml.match(/<main[\s\S]*?<\/main>/) || [''])[0];
   assert.doesNotMatch(vectorServiceHtml, /paper-bag-dieline-setup-print-ready-guide/);
-  assert.doesNotMatch(vectorMainHtml, /screen printing/i);
-  assert.doesNotMatch(vectorMainHtml, /\bDTF\b/);
-  assert.doesNotMatch(vectorMainHtml, /dieline/i);
+  const vectorMainTextOnly = vectorMainHtml.replace(/\shref="[^"]*"/g, '');
+  assert.doesNotMatch(vectorMainTextOnly, /screen printing/i);
+  assert.doesNotMatch(vectorMainTextOnly, /\bDTF\b/);
+  assert.doesNotMatch(vectorMainTextOnly, /dieline/i);
   assert.doesNotMatch(vectorServiceHtml, /<hr[\s>]/i);
 
   const colorSepHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'services/color-separations.html'), 'utf8');

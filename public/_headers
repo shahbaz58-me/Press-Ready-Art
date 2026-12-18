@@ -35,5 +35,14 @@
 /portal/*
   X-Robots-Tag: noindex, nofollow
 
+/your-order
+  X-Robots-Tag: noindex, nofollow
+
+/your-order/
+  X-Robots-Tag: noindex, nofollow
+
+/your-order/*
+  X-Robots-Tag: noindex, nofollow
+
 /api/*
   X-Robots-Tag: noindex, nofollow
