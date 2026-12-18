@@ -88,7 +88,7 @@ export function renderAboutPageHtml(): string {
     .map(
       (stage) => `        <div class="py-6 sm:py-7 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 items-baseline">
           <div class="md:col-span-4 flex items-baseline gap-4">
-            <span class="font-mono text-xs font-semibold tracking-wider text-[#1dbf73] tabular-nums shrink-0">${escapeHtml(stage.step)}</span>
+            <span class="font-mono text-xs font-semibold tracking-wider text-[#111111] tabular-nums shrink-0">${escapeHtml(stage.step)}</span>
             <h3 class="font-display text-lg font-bold text-[#111111] leading-snug">${escapeHtml(stage.title)}</h3>
           </div>
           <p class="md:col-span-8 text-sm sm:text-[15px] text-[#333333] leading-relaxed">${escapeHtml(stage.detail)}</p>
@@ -136,15 +136,15 @@ export function renderAboutPageHtml(): string {
     .join('\n');
 
   const expertiseLinksHtml = SERVICE_DROPDOWN_ITEMS.map(
-    (item, idx) => `        <a href="${escapeHtml(item.href)}" class="group py-6 sm:py-7 border-b border-[#CFE3D4] flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors">
+    (item, idx) => `        <a href="${escapeHtml(item.href)}" class="group py-6 sm:py-7 border-b border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors">
           <div class="flex items-baseline gap-4 sm:gap-6 min-w-0">
-            <span class="font-mono text-xs font-semibold text-[#1dbf73] tabular-nums shrink-0">0${idx + 1}</span>
+            <span class="font-mono text-xs font-semibold text-[#111111] tabular-nums shrink-0">0${idx + 1}</span>
             <div class="min-w-0">
-              <h3 class="font-display text-lg sm:text-xl font-bold text-[#111111] group-hover:text-[#1dbf73] transition-colors">${escapeHtml(item.label)}</h3>
+              <h3 class="font-display text-lg sm:text-xl font-bold text-[#111111] group-hover:text-[#1DBF73] transition-colors">${escapeHtml(item.label)}</h3>
               <p class="text-sm text-[#333333] leading-relaxed mt-1">${escapeHtml(item.description)}</p>
             </div>
           </div>
-          <span class="text-xs sm:text-sm font-semibold text-[#1dbf73] inline-flex items-center gap-2 shrink-0 whitespace-nowrap group-hover:translate-x-0.5 transition-transform">
+          <span class="text-xs sm:text-sm font-semibold text-[#111111] group-hover:text-[#1DBF73] inline-flex items-center gap-2 shrink-0 whitespace-nowrap transition-colors">
             <span>View Service Specs</span>
             <span aria-hidden="true">&rarr;</span>
           </span>
@@ -152,7 +152,7 @@ export function renderAboutPageHtml(): string {
   ).join('\n');
 
   const mainHtml = `  <!-- ==================== 1. BRAND-FOCUSED HERO ==================== -->
-  <section class="bg-white border-b border-[#CFE3D4]">
+  <section class="bg-[#F4F4F4] border-b border-[#E5E7EB]">
     <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         <div class="lg:col-span-7 space-y-6">
@@ -164,23 +164,24 @@ export function renderAboutPageHtml(): string {
             Press Ready Art is an outsourced prepress and vector art department established in 2022 for commercial print shops, screen printers, packaging converters, promotional distributors, and fast-moving apparel brands that cannot afford press downtime caused by broken source files. We operate as your invisible backend production team under strict NDA.
           </p>
 
-          <div class="pt-2 flex flex-wrap items-center gap-6">
-            <a href="/#submit-brief" class="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 min-h-[46px] rounded-full bg-[#1dbf73] hover:bg-[#179e5e] text-white font-semibold text-sm transition-colors">
+          <div class="pt-2 flex flex-wrap items-center gap-4">
+            <a href="/#submit-brief" class="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 min-h-[46px] rounded-full bg-[#1dbf73] hover:bg-[#65F1B0] text-white font-semibold text-sm transition-colors">
               <span>Submit Quick Brief</span>
               <span aria-hidden="true">&rarr;</span>
             </a>
-            <a href="/#packages" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#111111] hover:text-[#1dbf73] border-b border-[#CFE3D4] pb-0.5 transition-colors">
+            <a href="/#packages" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-7 py-3.5 min-h-[46px] rounded-full bg-transparent border-[1.5px] border-[#1DBF73] hover:border-[#B2ED96] text-sm font-semibold text-[#111111] transition-colors">
               <span>Start a Monthly Plan</span>
+              <i class="fa-solid fa-box-archive text-xs text-[#1DBF73]" aria-hidden="true"></i>
             </a>
           </div>
         </div>
 
         <aside class="lg:col-span-5 lg:pt-2" aria-label="Studio Profile Overview">
-          <div class="border-t border-[#CFE3D4] pt-6">
+          <div class="border-t border-[#E5E7EB] pt-6">
             <h2 class="font-display text-lg font-bold text-[#111111] mb-4">
               Studio Profile &amp; Operating Standards
             </h2>
-            <dl class="divide-y divide-[#CFE3D4] border-b border-[#CFE3D4] text-sm">
+            <dl class="divide-y divide-[#E5E7EB] border-b border-[#E5E7EB] text-sm">
               <div class="py-3.5 flex items-baseline justify-between gap-4">
                 <dt class="text-[#333333] font-medium shrink-0">Established</dt>
                 <dd class="text-[#111111] font-semibold text-right">2022 &middot; Global Remote Studio</dd>
@@ -213,7 +214,7 @@ export function renderAboutPageHtml(): string {
   </section>
 
   <!-- ==================== 2. BRAND STORY & IDENTITY ==================== -->
-  <section class="bg-[#e4fef1] border-b border-[#CFE3D4]">
+  <section class="bg-[#F4F4F4] border-b border-[#E5E7EB]">
     <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
         <div class="lg:col-span-4 space-y-3">
@@ -230,7 +231,7 @@ export function renderAboutPageHtml(): string {
             Rather than operating as a generalist creative agency, we function as an outsourced prepress and vector engineering department for commercial printers, packaging converters, promotional distributors, and apparel brands. Every brief is reviewed against physical substrate and press requirements before a single anchor point is plotted.
           </p>
 
-          <div class="pt-8 mt-8 border-t border-[#CFE3D4] grid grid-cols-1 sm:grid-cols-3 gap-8">
+          <div class="pt-8 mt-8 border-t border-[#E5E7EB] grid grid-cols-1 sm:grid-cols-3 gap-8">
             <div>
               <h3 class="font-display text-sm font-bold text-[#111111] mb-2">Commercial Print &amp; Packaging</h3>
               <p class="text-sm text-[#333333] leading-relaxed">
@@ -256,7 +257,7 @@ export function renderAboutPageHtml(): string {
   </section>
 
   <!-- ==================== 3. PRODUCTION PHILOSOPHY & STANDARDS ==================== -->
-  <section class="bg-white border-b border-[#CFE3D4]">
+  <section class="bg-[#F4F4F4] border-b border-[#E5E7EB]">
     <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
       <div class="max-w-3xl space-y-3 mb-14">
         <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight leading-[1.15] text-[#111111]">
@@ -267,20 +268,20 @@ export function renderAboutPageHtml(): string {
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-14 border-b border-[#CFE3D4]">
-        <div class="border-t border-[#CFE3D4] pt-5">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-14 border-b border-[#E5E7EB]">
+        <div class="border-t border-[#E5E7EB] pt-5">
           <h3 class="font-display text-base font-bold text-[#111111] mb-2.5">Manual Artwork Construction</h3>
           <p class="text-sm text-[#333333] leading-relaxed">
             Every vector curve is plotted manually in Adobe Illustrator with clean tangent anchors and closed welded paths. We maintain a strict Zero Auto-Trace policy so artwork scales cleanly for plotters, CNC, signage, and offset plates.
           </p>
         </div>
-        <div class="border-t border-[#CFE3D4] pt-5">
+        <div class="border-t border-[#E5E7EB] pt-5">
           <h3 class="font-display text-base font-bold text-[#111111] mb-2.5">Illustrator, Photoshop &amp; Color Accuracy</h3>
           <p class="text-sm text-[#333333] leading-relaxed">
             Native Adobe Creative Cloud workflows built around Pantone Solid Coated PMS books, choked white underbases, halftone LPI screen angles, and calibrated CMYK ink densities tailored to your press hardware.
           </p>
         </div>
-        <div class="border-t border-[#CFE3D4] pt-5">
+        <div class="border-t border-[#E5E7EB] pt-5">
           <h3 class="font-display text-base font-bold text-[#111111] mb-2.5">Technical Verification &amp; 5-Format Delivery</h3>
           <p class="text-sm text-[#333333] leading-relaxed">
             Every master passes independent Outline View, Acrobat Output Preview, and 400% alpha-edge inspection before delivering production-ready .AI, .EPS, .SVG, .PDF, and .PNG files.
@@ -295,7 +296,7 @@ export function renderAboutPageHtml(): string {
           </h3>
         </div>
 
-        <div class="divide-y divide-[#CFE3D4] border-t border-b border-[#CFE3D4]">
+        <div class="divide-y divide-[#E5E7EB] border-t border-b border-[#E5E7EB]">
 ${productionStagesHtml}
         </div>
       </div>
@@ -303,7 +304,7 @@ ${productionStagesHtml}
   </section>
 
   <!-- ==================== 4. QUALITY CONTROL & CONFIDENTIALITY ==================== -->
-  <section class="bg-[#e4fef1] border-b border-[#CFE3D4]">
+  <section class="bg-[#F4F4F4] border-b border-[#E5E7EB]">
     <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         <div class="lg:col-span-7">
@@ -314,13 +315,13 @@ ${productionStagesHtml}
             We test every vector master in native Adobe Illustrator Outline View and Acrobat Output Preview so your prepress team or overseas factory can send plates directly to RIP without cleanup delays:
           </p>
 
-          <ul class="divide-y divide-[#CFE3D4] border-t border-b border-[#CFE3D4]">
+          <ul class="divide-y divide-[#E5E7EB] border-t border-b border-[#E5E7EB]">
 ${qcChecklistHtml}
           </ul>
         </div>
 
         <div class="lg:col-span-5 space-y-10">
-          <div class="border-t border-[#CFE3D4] pt-6">
+          <div class="border-t border-[#E5E7EB] pt-6">
             <h2 class="font-display text-xl sm:text-2xl font-bold text-[#111111] mb-3">
               NDA &amp; White-Label Confidentiality Policy
             </h2>
@@ -329,14 +330,14 @@ ${qcChecklistHtml}
             </p>
           </div>
 
-          <div class="border-t border-[#CFE3D4] pt-6">
+          <div class="border-t border-[#E5E7EB] pt-6">
             <h2 class="font-display text-xl sm:text-2xl font-bold text-[#111111] mb-3">
               EST / PST Overlap &amp; Post-Quote Billing
             </h2>
             <p class="text-sm sm:text-[15px] text-[#333333] leading-relaxed mb-4">
               Our production desk staffs overlapping EST and PST business hours to keep North American and European print shops moving without overnight lag.
             </p>
-            <div class="space-y-2 text-sm text-[#111111] font-medium border-t border-[#CFE3D4] pt-4">
+            <div class="space-y-2 text-sm text-[#111111] font-medium border-t border-[#E5E7EB] pt-4">
               <p>${escapeHtml(TRUST_TURNAROUND_LINE)}.</p>
               <p class="text-[#333333] font-normal">${escapeHtml(TRUST_PAYMENT_LINE)}</p>
             </div>
@@ -347,7 +348,7 @@ ${qcChecklistHtml}
   </section>
 
   <!-- ==================== 5. OUR EXPERTISE ==================== -->
-  <section class="bg-white">
+  <section class="bg-[#F4F4F4]">
     <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
         <div class="lg:col-span-4 space-y-4">
@@ -358,14 +359,14 @@ ${qcChecklistHtml}
             Explore technical tolerances, before-and-after proof blocks, and print-ready deliverables across our four core prepress disciplines.
           </p>
           <div class="pt-3">
-            <a href="/#submit-brief" class="inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-full bg-[#1dbf73] hover:bg-[#179e5e] text-white font-semibold text-sm transition-colors">
+            <a href="/#submit-brief" class="inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-full bg-[#1dbf73] hover:bg-[#65F1B0] text-white font-semibold text-sm transition-colors">
               <span>Submit Quick Brief</span>
               <span aria-hidden="true">&rarr;</span>
             </a>
           </div>
         </div>
 
-        <div class="lg:col-span-8 border-t border-[#CFE3D4]">
+        <div class="lg:col-span-8 border-t border-[#E5E7EB]">
 ${expertiseLinksHtml}
         </div>
       </div>

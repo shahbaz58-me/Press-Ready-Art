@@ -497,7 +497,7 @@ function pageShell(meta, body, jsonLd, extraScripts) {
   ].join('');
 
   return [
-    '<!doctype html><html lang="en"><head><meta charset="utf-8">',
+    '<!doctype html><html lang="en" data-pra-public="true"><head><meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<title>' + title + '</title>',
     '<meta name="description" content="' + description + '">',
@@ -508,7 +508,7 @@ function pageShell(meta, body, jsonLd, extraScripts) {
     '<meta property="og:url" content="' + escapeHtml(canonical) + '"><meta property="og:image" content="' + escapeHtml(image) + '"><meta property="og:image:alt" content="Press Ready Art print-ready artwork and prepress resources">',
     '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="' + escapeHtml(canonical) + '"><meta name="twitter:title" content="' + title + '">',
     '<meta name="twitter:description" content="' + description + '"><meta name="twitter:image" content="' + escapeHtml(image) + '"><meta name="twitter:image:alt" content="Press Ready Art print-ready artwork and prepress resources">',
-    '<meta name="theme-color" content="#e4fef1"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">',
+    '<meta name="theme-color" content="#F4F4F4"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">',
     '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
     '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">',
     ld, '<link rel="stylesheet" href="/blog.css">', '<link rel="stylesheet" href="/brand-system.css">', '</head><body id="top">',

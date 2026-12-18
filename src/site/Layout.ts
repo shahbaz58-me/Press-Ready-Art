@@ -233,10 +233,10 @@ export function renderSiteFooter(opts: { hasQuickBriefOnPage?: boolean } = {}): 
         <div>
           <h2 class="font-display text-base font-semibold text-white mb-3.5">Turnaround &amp; Billing</h2>
           <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
-            <li class="flex items-start gap-2"><i class="fa-solid fa-clock text-[#1dbf73] mt-1 shrink-0" aria-hidden="true"></i><span>${escapeHtml(TRUST_TURNAROUND_LINE)}</span></li>
-            <li class="flex items-start gap-2"><i class="fa-solid fa-file-invoice-dollar text-[#1dbf73] mt-1 shrink-0" aria-hidden="true"></i><span>${escapeHtml(TRUST_PAYMENT_LINE)}</span></li>
-            <li class="flex items-start gap-2"><i class="fa-solid fa-shield-halved text-[#1dbf73] mt-1 shrink-0" aria-hidden="true"></i><span>Strict NDA &amp; White-Label Confidentiality</span></li>
-            <li class="flex items-start gap-2"><i class="fa-solid fa-check-double text-[#1dbf73] mt-1 shrink-0" aria-hidden="true"></i><span>5 Production Formats Included</span></li>
+            <li class="flex items-start gap-2"><i class="fa-solid fa-clock text-[#B2ED96] mt-1 shrink-0" aria-hidden="true"></i><span>${escapeHtml(TRUST_TURNAROUND_LINE)}</span></li>
+            <li class="flex items-start gap-2"><i class="fa-solid fa-file-invoice-dollar text-[#B2ED96] mt-1 shrink-0" aria-hidden="true"></i><span>${escapeHtml(TRUST_PAYMENT_LINE)}</span></li>
+            <li class="flex items-start gap-2"><i class="fa-solid fa-shield-halved text-[#B2ED96] mt-1 shrink-0" aria-hidden="true"></i><span>Strict NDA &amp; White-Label Confidentiality</span></li>
+            <li class="flex items-start gap-2"><i class="fa-solid fa-check-double text-[#B2ED96] mt-1 shrink-0" aria-hidden="true"></i><span>5 Production Formats Included</span></li>
           </ul>
         </div>
 
@@ -246,7 +246,7 @@ export function renderSiteFooter(opts: { hasQuickBriefOnPage?: boolean } = {}): 
           <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
             Submit specs, approve proofs, and download deliverables inside <a href="/your-order" class="text-[#1dbf73] hover:underline font-semibold">Your Order</a>.
           </p>
-          <a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="footer-action inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#1dbf73] hover:bg-[#179e5e] text-white text-xs font-semibold transition-colors">
+          <a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="footer-action inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#1dbf73] hover:bg-[#65F1B0] text-white text-xs font-semibold transition-colors">
             Submit Brief
           </a>
         </div>
@@ -318,7 +318,7 @@ export function renderLayoutDocument(props: LayoutPageProps): string {
   <meta name="twitter:title" content="${escapeHtml(props.seoTitle)}" />
   <meta name="twitter:description" content="${escapeHtml(props.seoDescription)}" />
   <meta name="twitter:image" content="${escapeHtml(ogImage)}" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#F4F4F4" />
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
   <link rel="shortcut icon" href="/favicon.ico" />
@@ -341,7 +341,7 @@ export function renderLayoutDocument(props: LayoutPageProps): string {
   <link rel="stylesheet" href="/brand-system.css" />
   ${props.extraHeadHtml || ''}
 </head>
-<body id="top" class="bg-white text-[#222222] font-sans antialiased selection:bg-[#1dbf73] selection:text-white overflow-x-clip min-h-screen flex flex-col">
+<body id="top" class="bg-[#F4F4F4] text-[#222222] font-sans antialiased selection:bg-[#1dbf73] selection:text-white overflow-x-clip min-h-screen flex flex-col">
 
   <!-- Slim Top Scroll Progress Indicator Bar -->
   <div id="scrollProgressBar" class="fixed top-0 left-0 h-[3px] w-0 z-[999999] pointer-events-none bg-[#1dbf73]" aria-hidden="true"></div>

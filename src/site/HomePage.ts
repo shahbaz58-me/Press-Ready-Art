@@ -300,8 +300,8 @@ export function renderHomePageHtml(): string {
 
 
   const serviceSpokesHtml = HOME_SERVICE_SPOKES.map(
-    (card) => `        <a href="${escapeHtml(card.href)}" class="group pra-service-spoke-card rounded-2xl bg-white border border-[#CFE3D4] overflow-hidden flex flex-col items-center text-center h-full shadow-xs hover:shadow-[0_12px_28px_-4px_rgba(0,0,0,0.20),0_4px_12px_-2px_rgba(0,0,0,0.12)] transition-shadow duration-300 focus-visible:outline-2 focus-visible:outline-[#1dbf73]">
-          <div class="relative aspect-[4/3] w-full overflow-hidden shrink-0 bg-white">
+    (card) => `        <a href="${escapeHtml(card.href)}" class="group pra-service-spoke-card rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col items-center text-center h-full transition-colors focus-visible:outline-2 focus-visible:outline-[#1dbf73]">
+          <div class="relative aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
             <picture class="block w-full h-full">
               ${card.avif ? `<source srcset="${escapeHtml(card.avif)}" type="image/avif" />` : ''}
               ${card.webp ? `<source srcset="${escapeHtml(card.webp)}" type="image/webp" />` : ''}
@@ -310,14 +310,14 @@ export function renderHomePageHtml(): string {
           </div>
           <div class="p-6 flex-1 flex flex-col items-center text-center justify-between w-full">
             <div>
-              <h3 class="font-display text-lg font-bold text-[#111111] leading-snug group-hover:text-[#1dbf73] transition-colors">
+              <h3 class="font-display text-lg font-bold text-[#111111] leading-snug">
                 ${escapeHtml(card.title)}
               </h3>
               <p class="mt-2.5 font-sans text-sm text-[#333333] leading-relaxed">
                 ${escapeHtml(card.summary)}
               </p>
             </div>
-            <span class="mt-5 inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-[#1dbf73] group-hover:text-[#179e5e] transition-colors">
+            <span class="mt-5 inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-[#1dbf73] transition-colors">
               <span>Explore Service</span>
               <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
             </span>
@@ -335,7 +335,7 @@ export function renderHomePageHtml(): string {
       )
       .join('\n');
 
-    return `        <article class="pra-calc-card bg-white border border-[#CFE3D4] rounded-[1.125rem] p-6 flex flex-col justify-between" data-package-name="${escapeHtml(pkg.name)}" data-base-min="${pkg.baseMin}" data-base-max="${pkg.baseMax}" data-min-monthly="${pkg.minMonthly}">
+    return `        <article class="pra-calc-card bg-white border border-[#EFEFEF] rounded-[1.125rem] p-6 flex flex-col justify-between" data-package-name="${escapeHtml(pkg.name)}" data-base-min="${pkg.baseMin}" data-base-max="${pkg.baseMax}" data-min-monthly="${pkg.minMonthly}">
           <div>
             <div class="mb-3.5 text-left">
               <span class="pra-calc-tag inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold">
@@ -375,11 +375,11 @@ ${subRowsHtml}
 
   const faqsHtml = HOME_FAQS.map(
     (faq, idx) => `        <!-- FAQ 0${idx + 1} -->
-        <div class="faq-item border-b border-[#CFE3D4] last:border-b-0 bg-transparent">
+        <div class="faq-item border-b border-[#E5E7EB] last:border-b-0 bg-transparent">
           <h3 class="m-0">
             <button type="button" class="faq-trigger w-full py-5 px-2 sm:px-3 rounded-lg flex items-center justify-between gap-4 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1dbf73]" aria-expanded="false" aria-controls="faq-panel-${idx + 1}">
               <span class="font-display text-[15px] sm:text-lg font-bold text-[#111111]">${escapeHtml(faq.question)}</span>
-              <span class="faq-icon w-8 h-8 rounded-lg bg-[#1dbf73] text-white flex items-center justify-center shrink-0 transition-transform duration-200" aria-hidden="true">
+              <span class="faq-icon w-8 h-8 rounded-lg bg-[#B2ED96] text-white flex items-center justify-center shrink-0" aria-hidden="true">
                 <i class="fa-solid fa-plus text-xs"></i>
               </span>
             </button>
@@ -399,7 +399,7 @@ ${subRowsHtml}
   <link rel="alternate" hreflang="x-default" href="https://pressreadyart.com/" />`;
 
   const mainHtml = `  <!-- ==================== 01. HERO SECTION WITH BEFORE/AFTER SLIDER ==================== -->
-  <section id="home" class="relative py-16 sm:py-24 overflow-hidden z-10 bg-[#e4fef1]">
+  <section id="home" class="relative py-16 sm:py-24 overflow-hidden z-10 bg-[#F4F4F4]">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
 
@@ -415,15 +415,15 @@ ${subRowsHtml}
 
           <!-- Action Row -->
           <div class="mt-8 flex flex-wrap items-center gap-3.5">
-            <a href="#submit-brief" data-submit-brief-cta class="px-7 py-3.5 rounded-full font-sans font-semibold text-sm bg-[#1dbf73] hover:bg-[#179e5e] text-white inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 shadow-sm">
+            <a href="#submit-brief" data-submit-brief-cta class="px-7 py-3.5 rounded-full font-sans font-semibold text-sm bg-[#1dbf73] hover:bg-[#65F1B0] text-white inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0">
               <span>Submit Quick Brief</span>
               <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
             </a>
-            <a href="#packages" class="px-7 py-3.5 rounded-full font-sans font-semibold text-sm text-[#111111] bg-[#e4fef1] border border-[#CFE3D4] inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0">
+            <a href="#packages" data-secondary-cta class="px-7 py-3.5 rounded-full font-sans font-semibold text-sm text-[#111111] bg-transparent border-[1.5px] border-[#1DBF73] hover:border-[#B2ED96] inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0">
               <span>Start a Monthly Plan</span>
               <i class="fa-solid fa-arrow-down text-xs text-[#1dbf73]" aria-hidden="true"></i>
             </a>
-            <a href="#services" class="px-2 py-2 font-sans font-semibold text-xs sm:text-sm text-[#1dbf73] hover:text-[#179e5e] inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0">
+            <a href="#services" class="px-2 py-2 font-sans font-semibold text-xs sm:text-sm text-[#1dbf73] hover:text-[#65F1B0] inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0">
               <span>Explore Our Services</span>
               <i class="fa-solid fa-arrow-right text-[11px]" aria-hidden="true"></i>
             </a>
@@ -459,11 +459,11 @@ ${subRowsHtml}
   </section>
 
   <!-- ==================== 02. 4 SPECIALIZED SERVICE SPOKES ==================== -->
-  <section id="services" class="py-16 sm:py-24 bg-white relative z-20 scroll-mt-20">
+  <section id="services" class="py-16 sm:py-24 bg-[#F4F4F4] relative z-20 scroll-mt-20">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
 
       <div class="max-w-3xl mx-auto text-center mb-16 reveal-on-scroll">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#1DBF73] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Specialized Service Spokes
         </span>
         <h2 class="mt-4 font-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight leading-[1.15] text-[#111111]">
@@ -484,7 +484,7 @@ ${serviceSpokesHtml}
 ${renderQuickBriefSection()}
 
   <!-- ==================== 04. HOW IT WORKS ==================== -->
-  <section id="how-it-works" class="py-16 sm:py-24 bg-white relative z-20 scroll-mt-20">
+  <section id="how-it-works" class="py-16 sm:py-24 bg-[#F4F4F4] relative z-20 scroll-mt-20">
     <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 reveal-on-scroll">
 
       <div class="max-w-3xl mx-auto text-center mb-14">
@@ -497,11 +497,11 @@ ${renderQuickBriefSection()}
       </div>
 
       <div class="relative grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-8 md:gap-5">
-        <div class="hidden md:block absolute top-[22px] left-[10%] right-[10%] h-px bg-[#CFE3D4] z-0" aria-hidden="true"></div>
+        <div class="hidden md:block absolute top-[22px] left-[10%] right-[10%] h-px bg-[#E5E7EB] z-0" aria-hidden="true"></div>
 
         <!-- Step 01 -->
         <div class="text-center flex flex-col items-center relative z-10">
-          <div class="w-11 h-11 rounded-full bg-[#e4fef1] border-[1.5px] border-[#1dbf73] text-[#1dbf73] font-display font-bold text-sm flex items-center justify-center shrink-0">
+          <div class="w-11 h-11 rounded-full bg-[#B2ED96] text-[#111111] font-display font-bold text-sm flex items-center justify-center shrink-0">
             01
           </div>
           <h3 class="mt-5 font-display text-base font-bold text-[#111111] leading-snug">
@@ -514,7 +514,7 @@ ${renderQuickBriefSection()}
 
         <!-- Step 02 -->
         <div class="text-center flex flex-col items-center relative z-10">
-          <div class="w-11 h-11 rounded-full bg-[#e4fef1] border-[1.5px] border-[#1dbf73] text-[#1dbf73] font-display font-bold text-sm flex items-center justify-center shrink-0">
+          <div class="w-11 h-11 rounded-full bg-[#B2ED96] text-[#111111] font-display font-bold text-sm flex items-center justify-center shrink-0">
             02
           </div>
           <h3 class="mt-5 font-display text-base font-bold text-[#111111] leading-snug">
@@ -527,7 +527,7 @@ ${renderQuickBriefSection()}
 
         <!-- Step 03 -->
         <div class="text-center flex flex-col items-center relative z-10">
-          <div class="w-11 h-11 rounded-full bg-[#e4fef1] border-[1.5px] border-[#1dbf73] text-[#1dbf73] font-display font-bold text-sm flex items-center justify-center shrink-0">
+          <div class="w-11 h-11 rounded-full bg-[#B2ED96] text-[#111111] font-display font-bold text-sm flex items-center justify-center shrink-0">
             03
           </div>
           <h3 class="mt-5 font-display text-base font-bold text-[#111111] leading-snug">
@@ -540,7 +540,7 @@ ${renderQuickBriefSection()}
 
         <!-- Step 04 -->
         <div class="text-center flex flex-col items-center relative z-10">
-          <div class="w-11 h-11 rounded-full bg-[#e4fef1] border-[1.5px] border-[#1dbf73] text-[#1dbf73] font-display font-bold text-sm flex items-center justify-center shrink-0">
+          <div class="w-11 h-11 rounded-full bg-[#B2ED96] text-[#111111] font-display font-bold text-sm flex items-center justify-center shrink-0">
             04
           </div>
           <h3 class="mt-5 font-display text-base font-bold text-[#111111] leading-snug">
@@ -553,7 +553,7 @@ ${renderQuickBriefSection()}
 
         <!-- Step 05 -->
         <div class="text-center flex flex-col items-center relative z-10">
-          <div class="w-11 h-11 rounded-full bg-[#1dbf73] border-[1.5px] border-[#1dbf73] text-white font-display font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
+          <div class="w-11 h-11 rounded-full bg-[#B2ED96] text-[#111111] font-display font-bold text-sm flex items-center justify-center shrink-0">
             05
           </div>
           <h3 class="mt-5 font-display text-base font-bold text-[#111111] leading-snug">
@@ -569,7 +569,7 @@ ${renderQuickBriefSection()}
   </section>
 
   <!-- ==================== 05. MONTHLY PACKAGES / SERVICE CALCULATOR ==================== -->
-  <section id="packages" class="pra-calc-section py-16 sm:py-24 bg-white relative z-20 scroll-mt-20">
+  <section id="packages" class="pra-calc-section py-16 sm:py-24 bg-[#F4F4F4] relative z-20 scroll-mt-20">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
 
       <div class="max-w-3xl mx-auto text-center mb-10 reveal-on-scroll">
@@ -582,7 +582,7 @@ ${renderQuickBriefSection()}
 
         <!-- Billing Toggle -->
         <div class="mt-6 flex justify-center">
-          <div id="billingCycleToggle" class="pra-billing-toggle inline-flex items-center gap-1 p-1 rounded-full bg-white border border-[#CFE3D4]" role="group" aria-label="Billing cycle">
+          <div id="billingCycleToggle" class="pra-billing-toggle inline-flex items-center gap-1 p-1 rounded-full bg-white border border-[#EFEFEF]" role="group" aria-label="Billing cycle">
             <button type="button" class="pra-billing-btn is-active" data-billing-btn="monthly" aria-pressed="true">
               Monthly
             </button>
@@ -600,16 +600,16 @@ ${calculatorCardsHtml}
       </div>
 
       <!-- Floating Bottom Bar for Calculator -->
-      <div id="calcFloatingBar" class="pra-calc-floating-bar hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-4xl bg-white/95 backdrop-blur-md border border-[#CFE3D4] shadow-xl rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div id="calcFloatingBar" class="pra-calc-floating-bar hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-4xl bg-white/95 backdrop-blur-md border border-[#EFEFEF] shadow-xl rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div class="text-center sm:text-left">
           <p id="calcFloatingSummary" class="font-display text-base font-bold text-[#111111]"></p>
           <p id="calcFloatingSublabel" class="font-sans text-xs text-[#333333] mt-0.5"></p>
         </div>
         <div class="flex items-center gap-2.5 w-full sm:w-auto">
-          <button type="button" id="calcFloatingClearBtn" class="px-4 py-2.5 rounded-full border border-[#CFE3D4] text-xs font-semibold text-[#111111] transition-colors cursor-pointer">
+          <button type="button" id="calcFloatingClearBtn" class="px-4 py-2.5 rounded-full border border-[#EFEFEF] text-xs font-semibold text-[#111111] transition-colors cursor-pointer">
             Clear
           </button>
-          <a id="calcFloatingWhatsAppBtn" href="https://api.whatsapp.com/send?phone=923100666795" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none px-6 py-2.5 rounded-full bg-[#1dbf73] hover:bg-[#179e5e] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors shadow-sm">
+          <a id="calcFloatingWhatsAppBtn" href="https://api.whatsapp.com/send?phone=923100666795" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none px-6 py-2.5 rounded-full bg-[#1dbf73] hover:bg-[#65F1B0] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors">
             <i class="fa-brands fa-whatsapp text-sm" aria-hidden="true"></i>
             <span>Discuss on WhatsApp</span>
           </a>
@@ -619,7 +619,7 @@ ${calculatorCardsHtml}
       <!-- Shared Scope & WhatsApp CTA Below Grid -->
       <div class="mt-10 text-center reveal-on-scroll">
         <p id="calcSharedScopeNote" class="hidden font-sans font-normal text-[15px] text-[#333333] leading-relaxed mb-4"></p>
-        <a id="calcSharedWhatsAppBtn" href="https://api.whatsapp.com/send?phone=923100666795" target="_blank" rel="noopener noreferrer" class="pra-calc-cta-btn inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-[#1dbf73] hover:bg-[#179e5e] text-white text-sm font-semibold shadow-sm transition-all">
+        <a id="calcSharedWhatsAppBtn" href="https://api.whatsapp.com/send?phone=923100666795" target="_blank" rel="noopener noreferrer" class="pra-calc-cta-btn inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-[#1dbf73] hover:bg-[#65F1B0] text-white text-sm font-semibold transition-all">
           <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
           <span>Discuss Selected Monthly Plan on WhatsApp</span>
         </a>
@@ -629,7 +629,7 @@ ${calculatorCardsHtml}
   </section>
 
   <!-- ==================== 07. FAQS ==================== -->
-  <section id="faqs" class="py-16 sm:py-24 bg-white relative z-20 scroll-mt-20">
+  <section id="faqs" class="py-16 sm:py-24 bg-[#F4F4F4] relative z-20 scroll-mt-20">
     <div id="faq" class="scroll-mt-24"></div>
     <script id="faqJsonLd" type="application/ld+json">
 ${safeJsonLd(faqJsonLd)}
@@ -637,7 +637,7 @@ ${safeJsonLd(faqJsonLd)}
     <div class="max-w-[840px] mx-auto px-4 sm:px-6">
 
       <div class="text-center mb-16 reveal-on-scroll">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#1DBF73] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Got Questions?
         </span>
         <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight leading-[1.15] text-[#111111]">
@@ -645,7 +645,7 @@ ${safeJsonLd(faqJsonLd)}
         </h2>
       </div>
 
-      <div class="border-t border-b border-[#CFE3D4] reveal-on-scroll" data-faq-accordion>
+      <div class="border-t border-b border-[#E5E7EB] reveal-on-scroll" data-faq-accordion>
 ${faqsHtml}
       </div>
 
@@ -653,10 +653,10 @@ ${faqsHtml}
   </section>
 
   <!-- ==================== 08. TRUSTPILOT SECTION ==================== -->
-  <section id="trustpilot" class="py-16 bg-[#e4fef1] border-t border-b border-[#CFE3D4]">
+  <section id="trustpilot" class="py-16 bg-[#F4F4F4] border-t border-b border-[#E5E7EB]">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#B2ED96] text-[#1DBF73] font-display text-xs font-bold uppercase mb-4">
-        <i class="fa-solid fa-star text-[#1DBF73]"></i>
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#B2ED96] text-[#111111] font-display text-xs font-bold uppercase mb-4">
+        <i class="fa-solid fa-star text-[#111111]"></i>
         <span>Verified B2B Client Reviews</span>
       </div>
       <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#111111]">

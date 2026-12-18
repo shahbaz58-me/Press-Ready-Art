@@ -473,94 +473,356 @@ html[data-pra-client="true"] :is(
 
 /* Public pages only. Portal/admin pages intentionally omit data-pra-public. */
 html[data-pra-public="true"] {
-  --pra-canvas:#FFFFFF; --pra-primary:#1DBF73; --pra-primary-hover:#19A866;
-  --pra-surface:#FFFFFF; --pra-surface-soft:#E8FBEF; --pra-border:#B9E9C9;
-  --pra-ink:#111111; --pra-body:#222222; --pra-muted:#555555; --pra-offer:#B2ED96;
-}
-html[data-pra-public="true"] body { background:#FFFFFF !important; color:#222222; }
-html[data-pra-public="true"] :is(.bg-\\[\\#e4fef1\\],.bg-\\[\\#E4FEF1\\]) { background-color:#E8FBEF !important; }
-html[data-pra-public="true"] :is(.border-\\[\\#CFE3D4\\],.border-\\[\\#cfe3d4\\]) { border-color:#B9E9C9 !important; }
-html[data-pra-public="true"] :is(
- [data-submit-brief-cta],.btn-emerald-gradient,.nav-cta,.cta,.quick-cta,.footer-action
-) {
- background-color:#1DBF73 !important; border-color:#1DBF73 !important;
- color:#FFFFFF !important; box-shadow:none;
-}
-html[data-pra-public="true"] :is(
- [data-submit-brief-cta],.btn-emerald-gradient,.nav-cta,.cta,.quick-cta,.footer-action
-):hover { background-color:#19A866 !important; border-color:#19A866 !important; color:#FFFFFF !important; }
-html[data-pra-public="true"] :is(
- [data-secondary-cta],.pra-secondary-cta,.secondary-cta,.closing-secondary-cta,
- a[href="#packages"],a[href="/#packages"]
-) {
- background:transparent !important; border:1.5px solid #1DBF73 !important;
- color:#111111 !important; box-shadow:none !important;
-}
-html[data-pra-public="true"] :is(
- [data-secondary-cta],.pra-secondary-cta,.secondary-cta,.closing-secondary-cta,
- a[href="#packages"],a[href="/#packages"]
-) :is(i,svg,.icon) { color:#1DBF73 !important; }
-html[data-pra-public="true"] :is(
- .offer-chip,.discount-chip,[data-offer-chip],.pra-calc-tag,.pra-billing-btn-save,
- [class~="bg-[#88d8b2]"]
-) { background:#B2ED96 !important; color:#111111 !important; box-shadow:none !important; }
-html[data-pra-public="true"] :is(
- .offer-chip,.discount-chip,[data-offer-chip],.pra-calc-tag,.pra-billing-btn-save,
- [class~="bg-[#88d8b2]"]
-) * { color:#111111 !important; }
-html[data-pra-public="true"] :is(
- .pra-service-spoke-card,.pra-calc-card,.card,.panel,.service-card,.feature-card,.resource-topic,[data-hover-card]
-) { box-shadow:none !important; transition:border-color .18s ease,box-shadow .18s ease; }
-@media(hover:hover) and (prefers-reduced-motion:no-preference) {
- html[data-pra-public="true"] :is(
- .pra-service-spoke-card,.pra-calc-card,.card,.panel,.service-card,.feature-card,.resource-topic,[data-hover-card]
- ):hover { border-color:#1DBF73 !important; box-shadow:0 8px 22px rgba(17,17,17,.08) !important; }
-}
-html[data-pra-public="true"] :is(.pra-image-placeholder,.image-placeholder,[data-image-placeholder]) {
- aspect-ratio:4/3; box-shadow:none !important; margin:0;
-}
-html[data-pra-public="true"] :is(.pra-image-placeholder img,.image-placeholder img,[data-placeholder]) {
- width:100%; aspect-ratio:4/3; object-fit:cover; box-shadow:none !important;
-}
-
-
-/* Approved pale-green offer/eyebrow chips — public marketing pages only. */
-html[data-pra-public="true"] {
+  --pra-canvas: #F4F4F4;
+  --pra-primary: #1DBF73;
+  --pra-primary-hover: #65F1B0;
+  --pra-surface: #FFFFFF;
+  --pra-surface-soft: #F4F4F4;
+  --pra-border: #EFEFEF;
+  --pra-hover-border: #B2ED96;
+  --pra-ink: #111111;
+  --pra-body: #222222;
+  --pra-muted: #555555;
   --pra-offer: #B2ED96;
 }
-html[data-pra-public="true"] :is(
-  .offer-chip, .discount-chip, [data-offer-chip],
-  .pra-calc-tag, .pra-billing-btn-save, .pra-card-discount-badge,
-  .trust-badge, [class~="bg-[#B2ED96]"]
-) {
+
+/* 1. Uniform Website Background: #F4F4F4 */
+html[data-pra-public="true"],
+html[data-pra-public="true"] body {
+  background-color: #F4F4F4 !important;
+  color: #222222;
+}
+
+html[data-pra-public="true"] main {
+  background-color: #F4F4F4 !important;
+}
+
+html[data-pra-public="true"] main > section:not(:has(> .absolute > picture)),
+html[data-pra-public="true"] main > section.band-white,
+html[data-pra-public="true"] main > section.band-soft,
+html[data-pra-public="true"] main > section.hero-band,
+html[data-pra-public="true"] main > section.cta-band,
+html[data-pra-public="true"] main > section.blog-section,
+html[data-pra-public="true"] .pra-calc-section {
+  background-color: #F4F4F4 !important;
+}
+
+html[data-pra-public="true"] main :is(.bg-\[\#e4fef1\], .bg-\[\#E4FEF1\], .bg-\[\#F3F9F4\]):not(#quick-brief form *):not([class*="rounded-full"]) {
+  background-color: #F4F4F4 !important;
+}
+
+html[lang="de-DE"][data-pra-public="true"] body .hero {
+  background: #FFFFFF !important;
+  border: 1px solid #EFEFEF !important;
+}
+
+html[lang="de-DE"][data-pra-public="true"] body .closing {
+  background: #0F172A !important;
+  border-color: #1E293B !important;
+}
+
+/* 2. Cards & Content Shape Boxes: #FFFFFF default + #B2ED96 border & soft glow on hover */
+html[data-pra-public="true"] main :is(
+  .pra-service-spoke-card,
+  .pra-calc-card,
+  .pra-deliverable-card,
+  .pra-step-card,
+  article:not(.article-content),
+  .card,
+  .panel,
+  .service-card,
+  .feature-card,
+  .resource-topic,
+  .sidebar-card,
+  .filter-panel,
+  .search-panel,
+  .de-service-card,
+  .de-partner-card,
+  .step,
+  [data-hover-card],
+  section.rounded-3xl,
+  div[class*="rounded-2xl"][class*="border"]:not(#quick-brief *):not([class*="aspect-"])
+):not(#quick-brief form):not(#quick-brief .bg-white) {
+  background-color: #FFFFFF !important;
+  border: 1px solid #EFEFEF !important;
+  box-shadow: none !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-pra-public="true"] main :is(
+    .pra-service-spoke-card,
+    .pra-calc-card,
+    .pra-deliverable-card,
+    .pra-step-card,
+    article:not(.article-content),
+    .card,
+    .panel,
+    .service-card,
+    .feature-card,
+    .resource-topic,
+    .sidebar-card,
+    .de-service-card,
+    .de-partner-card,
+    .step,
+    [data-hover-card],
+    section.rounded-3xl,
+    div[class*="rounded-2xl"][class*="border"]:not(#quick-brief *):not([class*="aspect-"])
+  ):not(#quick-brief form):not(#quick-brief .bg-white):hover {
+    background-color: #FFFFFF !important;
+    border-color: #B2ED96 !important;
+    box-shadow: 0 0 20px 3px rgba(177, 237, 150, 0.20) !important;
+    transform: none !important;
+  }
+}
+
+/* Keep card-internal boxes crisp without double-tinted greens */
+html[data-pra-public="true"] main .de-deliverables-box {
+  background-color: #F4F4F4 !important;
+  border-color: #EFEFEF !important;
+}
+
+/* 3. Primary CTA: #1DBF73 default, #65F1B0 hover, White text (Header & Brief Form excluded) */
+html[data-pra-public="true"] :is(main, footer) :is(
+  [data-submit-brief-cta],
+  [data-primary-cta],
+  .btn-emerald-gradient,
+  .cta,
+  .pra-calc-cta-btn,
+  .footer-action,
+  a[class*="bg-[#1dbf73]"],
+  button[class*="bg-[#1dbf73]"]
+):not(#quick-brief form *) {
+  background-color: #1DBF73 !important;
+  background-image: none !important;
+  border: 1px solid #1DBF73 !important;
+  border-radius: 9999px !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+  transition: background-color 0.18s ease, border-color 0.18s ease !important;
+}
+
+html[data-pra-public="true"] :is(main, footer) :is(
+  [data-submit-brief-cta],
+  [data-primary-cta],
+  .btn-emerald-gradient,
+  .cta,
+  .pra-calc-cta-btn,
+  .footer-action,
+  a[class*="bg-[#1dbf73]"],
+  button[class*="bg-[#1dbf73]"]
+):not(#quick-brief form *) :is(span, i, svg) {
+  color: #FFFFFF !important;
+}
+
+html[data-pra-public="true"] :is(main, footer) :is(
+  [data-submit-brief-cta],
+  [data-primary-cta],
+  .btn-emerald-gradient,
+  .cta,
+  .pra-calc-cta-btn,
+  .footer-action,
+  a[class*="bg-[#1dbf73]"],
+  button[class*="bg-[#1dbf73]"]
+):not(#quick-brief form *):is(:hover, :focus-visible) {
+  background-color: #65F1B0 !important;
+  border-color: #65F1B0 !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+/* 4. Secondary CTA: Transparent bg, #1DBF73 border, #111111 text, #1DBF73 icon; #B2ED96 border on hover */
+html[data-pra-public="true"] main :is(
+  [data-secondary-cta],
+  .pra-secondary-cta,
+  .secondary-cta,
+  a[class*="rounded-full"][href="#packages"],
+  a[class*="rounded-full"][href="/#packages"]
+):not(#quick-brief *) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 1.5px solid #1DBF73 !important;
+  border-radius: 9999px !important;
+  color: #111111 !important;
+  box-shadow: none !important;
+  transition: border-color 0.18s ease !important;
+}
+
+html[data-pra-public="true"] main :is(
+  [data-secondary-cta],
+  .pra-secondary-cta,
+  .secondary-cta,
+  a[class*="rounded-full"][href="#packages"],
+  a[class*="rounded-full"][href="/#packages"]
+):not(#quick-brief *) :is(i, svg, .icon) {
+  color: #1DBF73 !important;
+}
+
+html[data-pra-public="true"] main :is(
+  [data-secondary-cta],
+  .pra-secondary-cta,
+  .secondary-cta,
+  a[class*="rounded-full"][href="#packages"],
+  a[class*="rounded-full"][href="/#packages"]
+):not(#quick-brief *):is(:hover, :focus-visible) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-color: #B2ED96 !important;
+  color: #111111 !important;
+  box-shadow: none !important;
+}
+
+/* 5. Offer / Discount / Eyebrow Pills: #B2ED96 bg, Black #111111 text, zero hover effect */
+html[data-pra-public="true"] main :is(
+  .offer-chip,
+  .discount-chip,
+  [data-offer-chip],
+  .pra-calc-tag,
+  .pra-billing-btn-save,
+  .pra-card-discount-badge,
+  .trust-badge,
+  [class~="bg-[#B2ED96]"],
+  [class~="bg-[#88d8b2]"],
+  [class~="bg-[#EEF6F0]"]
+):not(#quick-brief *) {
   background: #B2ED96 !important;
   background-color: #B2ED96 !important;
-  color: #1DBF73 !important;
-  -webkit-text-fill-color: #1DBF73 !important;
   border-color: #B2ED96 !important;
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  box-shadow: none !important;
+  transition: none !important;
 }
-html[data-pra-public="true"] :is(
-  .offer-chip, .discount-chip, [data-offer-chip],
-  .pra-calc-tag, .pra-billing-btn-save, .pra-card-discount-badge,
-  .trust-badge, [class~="bg-[#B2ED96]"]
-) * {
-  color: #1DBF73 !important;
-  -webkit-text-fill-color: #1DBF73 !important;
+
+html[data-pra-public="true"] main :is(
+  .offer-chip,
+  .discount-chip,
+  [data-offer-chip],
+  .pra-calc-tag,
+  .pra-billing-btn-save,
+  .pra-card-discount-badge,
+  .trust-badge,
+  [class~="bg-[#B2ED96]"],
+  [class~="bg-[#88d8b2]"],
+  [class~="bg-[#EEF6F0]"]
+):not(#quick-brief *) * {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
 }
-/* Match legacy high-specificity calculator selectors without affecting shared portal/admin screens. */
+
 html[data-pra-public="true"] body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-tag,
-html[data-pra-public="true"] body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-card-discount-badge {
-  background: #B2ED96 !important;
-  background-color: #B2ED96 !important;
-  color: #1DBF73 !important;
-  -webkit-text-fill-color: #1DBF73 !important;
-  border-color: #B2ED96 !important;
-}
+html[data-pra-public="true"] body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-card-discount-badge,
 html[data-pra-public="true"] body #billingCycleToggle .pra-billing-btn .pra-billing-btn-save,
 html[data-pra-public="true"] body #billingCycleToggle .pra-billing-btn.is-active .pra-billing-btn-save {
   background: #B2ED96 !important;
   background-color: #B2ED96 !important;
-  color: #1DBF73 !important;
-  -webkit-text-fill-color: #1DBF73 !important;
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
   border-color: #B2ED96 !important;
 }
+
+/* 6. Icon Containers: #B2ED96 bg + White #FFFFFF icon, NO hover effect */
+html[data-pra-public="true"] main :is(
+  .pra-format-icon,
+  .de-partner-icon,
+  .faq-icon,
+  .pra-step-card__icon,
+  span.rounded-xl.flex.items-center,
+  div.rounded-xl.flex.items-center:is(.w-8, .w-9, .w-10, .w-11, .w-12)
+):not(#quick-brief *) {
+  background: #B2ED96 !important;
+  background-color: #B2ED96 !important;
+  border: 1px solid #B2ED96 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+html[data-pra-public="true"] main :is(
+  .pra-format-icon,
+  .de-partner-icon,
+  .faq-icon,
+  .pra-step-card__icon,
+  span.rounded-xl.flex.items-center,
+  div.rounded-xl.flex.items-center:is(.w-8, .w-9, .w-10, .w-11, .w-12)
+):not(#quick-brief *) :is(i, svg) {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+/* Footer icons: #B2ED96 */
+html[data-pra-public="true"] :is(footer, .site-footer) i:not(.footer-action i),
+html[data-pra-public="true"] .footer-icon {
+  color: #B2ED96 !important;
+}
+
+/* 7. Image Placeholders: #FFFFFF bg, 4:3, NO shadow/stroke/margin; hover glow #B1ED96 blur 20 spread 3 @ 20% */
+html[data-pra-public="true"] main :is(
+  .pra-image-placeholder,
+  .image-placeholder,
+  [data-image-placeholder],
+  .hero-media-frame,
+  .blog-media,
+  .card-media-link,
+  figure > div[class*="aspect-"],
+  .pra-service-spoke-card > div:first-child,
+  article > div[class*="aspect-"]
+):not(#quick-brief *):not(.pra-pod-format-tile) {
+  background-color: #FFFFFF !important;
+  aspect-ratio: 4 / 3;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  transition: box-shadow 0.2s ease !important;
+}
+
+html[data-pra-public="true"] main :is(
+  .pra-before-after,
+  .pra-compare-slider
+) {
+  background-color: #FFFFFF !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transition: box-shadow 0.2s ease !important;
+}
+
+html[data-pra-public="true"] main :is(
+  .pra-image-placeholder,
+  .image-placeholder,
+  [data-image-placeholder],
+  .hero-media-frame,
+  .blog-media,
+  .card-media-link,
+  figure > div[class*="aspect-"],
+  article > div[class*="aspect-"]
+):not(#quick-brief *):not(.pra-pod-format-tile) img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-pra-public="true"] main :is(
+    .pra-image-placeholder,
+    .image-placeholder,
+    [data-image-placeholder],
+    .hero-media-frame,
+    .blog-media,
+    .card-media-link,
+    figure > div[class*="aspect-"],
+    .pra-before-after,
+    .pra-compare-slider
+  ):not(#quick-brief *):not(.pra-pod-format-tile):hover {
+    border: none !important;
+    box-shadow: 0 0 20px 3px rgba(177, 237, 150, 0.20) !important;
+  }
+}
+
