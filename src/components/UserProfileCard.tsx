@@ -42,10 +42,10 @@ export function UserProfileCard({ user, briefsCount }: UserProfileCardProps) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-      className="rounded-2xl border border-[#d4e6dc] bg-[#f7fbf9] p-4 sm:p-5 space-y-4"
+      className="rounded-2xl border border-[#d4e6dc] bg-[#e4fef1] p-4 sm:p-5 space-y-4"
     >
       <div className="flex items-center gap-3.5">
-        <div className="w-12 h-12 rounded-full overflow-hidden bg-[#eefaf3] border border-[#a7dfc0] text-[#0b7a4b] font-bold text-base flex items-center justify-center shrink-0">
+        <div className="w-12 h-12 rounded-full overflow-hidden bg-[#e4fef1] border border-[#a7dfc0] text-[#0b7a4b] font-bold text-base flex items-center justify-center shrink-0">
           {user.photoURL && !avatarFailed ? (
             <img
               src={user.photoURL}

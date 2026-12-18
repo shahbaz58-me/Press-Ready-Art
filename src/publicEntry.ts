@@ -59,7 +59,7 @@ function renderSignedOutHeaderAuthSlot(): void {
     const signInBtn = document.createElement('button');
     signInBtn.type = 'button';
     signInBtn.className =
-      'inline-flex items-center gap-2 px-4 h-10 rounded-full bg-white hover:bg-[#f3faf6] border border-[#cde3d7] hover:border-[#17b978] text-xs font-semibold text-[#0f3325] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#17b978]';
+      'inline-flex items-center gap-2 px-4 h-10 rounded-full bg-white hover:bg-[#e4fef1] border border-[#cde3d7] text-xs font-semibold text-[#0f3325] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#1dbf73]';
     signInBtn.innerHTML =
       '<i class="fa-solid fa-right-to-bracket text-[#0b7a4b]" aria-hidden="true"></i><span>Sign in</span>';
     signInBtn.addEventListener('click', () => {
@@ -93,10 +93,10 @@ function bindLightweightComplexityButtons(): void {
       btn.setAttribute('aria-checked', String(isSelected));
       btn.dataset.complexityValue = level;
       btn.textContent = level;
-      btn.className = `w-full px-2 sm:px-2.5 py-2.5 min-h-[44px] rounded-lg border text-xs sm:text-sm text-center whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1DBF73] ${
+      btn.className = `w-full px-2 sm:px-2.5 py-2.5 min-h-[44px] rounded-lg border text-xs sm:text-sm text-center whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1dbf73] ${
         isSelected
-          ? 'bg-[#eefaf3] border-[#1DBF73] text-[#004F0C] font-semibold'
-          : 'bg-white border-[#cde3d7] text-[#3d5a4c] hover:bg-[#f4fbf7] hover:border-[#8ccaa9] hover:text-[#0f3325] font-medium'
+          ? 'bg-[#e4fef1] border-[#1dbf73] text-[#111111] font-semibold'
+          : 'bg-white border-[#CFE3D4] text-[#333333] hover:bg-[#e4fef1] hover:text-[#111111] font-medium'
       }`;
       btn.addEventListener('click', () => {
         complexitySelect.value = level;

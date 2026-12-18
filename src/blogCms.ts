@@ -401,7 +401,7 @@ function renderInlineMarkdown(rawText: string): string {
   let text = String(rawText || '').replace(/`([^`\n]+)`/g, (_match, code) => {
     const token = `\u0000CODE${codeTokens.length}\u0000`;
     codeTokens.push(
-      `<code class="px-1.5 py-0.5 rounded bg-[#e6f7ee] text-[#095d39] font-mono text-[0.875em]">${escapeHtml(code)}</code>`
+      `<code class="px-1.5 py-0.5 rounded bg-[#e4fef1] text-[#1dbf73] font-mono text-[0.875em]">${escapeHtml(code)}</code>`
     );
     return token;
   });
@@ -418,13 +418,13 @@ function renderInlineMarkdown(rawText: string): string {
     const isExternal = /^https?:\/\//i.test(safeHref);
     const attrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
     linkTokens.push(
-      `<a href="${escapeHtml(safeHref)}"${attrs} class="text-[#095d39] underline decoration-[#17b978] underline-offset-2 font-semibold hover:text-[#07472b]">${escapedLabel}</a>`
+      `<a href="${escapeHtml(safeHref)}"${attrs} class="text-[#1dbf73] underline decoration-[#1dbf73] underline-offset-2 font-semibold hover:text-[#179e5e]">${escapedLabel}</a>`
     );
     return token;
   });
 
   text = escapeHtml(text);
-  text = text.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-[#0f3325]">$1</strong>');
+  text = text.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-[#111111]">$1</strong>');
   text = text.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em class="italic">$2</em>');
 
   text = text.replace(/\u0000LINK(\d+)\u0000/g, (_m, idx) => linkTokens[Number(idx)] || '');
@@ -459,7 +459,7 @@ export function renderSafeBlogMarkdown(markdown: string): string {
       }
       if (i < lines.length) i += 1;
       html.push(
-        `<pre class="my-4 p-4 rounded-xl bg-[#032215] text-[#e6f7ee] font-mono text-xs overflow-x-auto leading-relaxed"><code>${escapeHtml(
+        `<pre class="my-4 p-4 rounded-xl bg-[#032215] text-[#e4fef1] font-mono text-xs overflow-x-auto leading-relaxed"><code>${escapeHtml(
           codeLines.join('\n')
         )}</code></pre>`
       );
@@ -472,19 +472,19 @@ export function renderSafeBlogMarkdown(markdown: string): string {
       const content = renderInlineMarkdown(headingMatch[2]);
       const cls =
         level === 1
-          ? 'text-2xl font-extrabold text-[#0f3325] mt-6 mb-3'
+          ? 'text-2xl font-extrabold text-[#111111] mt-6 mb-3'
           : level === 2
-          ? 'text-xl font-bold text-[#0f3325] mt-6 mb-2.5 pb-1.5 border-b border-[#e2eee7]'
+          ? 'text-xl font-bold text-[#111111] mt-6 mb-2.5 pb-1.5 border-b border-[#CFE3D4]'
           : level === 3
-          ? 'text-base font-bold text-[#095d39] mt-5 mb-2'
-          : 'text-sm font-bold text-[#0f3325] mt-4 mb-1.5';
+          ? 'text-base font-bold text-[#1dbf73] mt-5 mb-2'
+          : 'text-sm font-bold text-[#111111] mt-4 mb-1.5';
       html.push(`<h${level} class="${cls}">${content}</h${level}>`);
       i += 1;
       continue;
     }
 
     if (/^(-{3,}|\*{3,})$/.test(trimmed)) {
-      html.push('<hr class="my-5 border-[#d4e6dc]" />');
+      html.push('<hr class="my-5 border-[#CFE3D4]" />');
       i += 1;
       continue;
     }
@@ -496,7 +496,7 @@ export function renderSafeBlogMarkdown(markdown: string): string {
         i += 1;
       }
       html.push(
-        `<blockquote class="my-4 pl-4 py-2 pr-3 border-l-4 border-[#17b978] bg-[#f4fbf7] rounded-r-xl text-[#3d5a4c] italic">${quoteLines
+        `<blockquote class="my-4 pl-4 py-2 pr-3 border-l-4 border-[#1dbf73] bg-[#e4fef1] rounded-r-xl text-[#333333] italic">${quoteLines
           .map(renderInlineMarkdown)
           .join('<br />')}</blockquote>`
       );
@@ -513,7 +513,7 @@ export function renderSafeBlogMarkdown(markdown: string): string {
         );
         i += 1;
       }
-      html.push(`<ul class="my-3 pl-5 list-disc space-y-1.5 text-[#224435]">${items.join('')}</ul>`);
+      html.push(`<ul class="my-3 pl-5 list-disc space-y-1.5 text-[#333333]">${items.join('')}</ul>`);
       continue;
     }
 
@@ -527,7 +527,7 @@ export function renderSafeBlogMarkdown(markdown: string): string {
         );
         i += 1;
       }
-      html.push(`<ol class="my-3 pl-5 list-decimal space-y-1.5 text-[#224435]">${items.join('')}</ol>`);
+      html.push(`<ol class="my-3 pl-5 list-decimal space-y-1.5 text-[#333333]">${items.join('')}</ol>`);
       continue;
     }
 
@@ -549,7 +549,7 @@ export function renderSafeBlogMarkdown(markdown: string): string {
       i += 1;
     }
     html.push(
-      `<p class="my-3 text-sm leading-7 text-[#224435]">${renderInlineMarkdown(
+      `<p class="my-3 text-sm leading-7 text-[#333333]">${renderInlineMarkdown(
         paragraphLines.join(' ')
       )}</p>`
     );

@@ -5,6 +5,7 @@ import { transform } from 'esbuild';
 const assets = [
   { source: 'public/agency-animations.js', output: 'dist/agency-animations.js', loader: 'js' },
   { source: 'public/agency-styles.css', output: 'dist/agency-styles.css', loader: 'css' },
+  { source: 'public/brand-system.css', output: 'dist/brand-system.css', loader: 'css' },
   { source: 'public/blog.css', output: 'dist/blog.css', loader: 'css' },
 ];
 
@@ -65,10 +66,22 @@ export function minifyHtml(source) {
   return out.trim() + '\n';
 }
 
-const distEntries = await readdir('dist', { withFileTypes: true });
-for (const entry of distEntries) {
-  if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
-  const target = path.join('dist', entry.name);
+async function collectHtmlFiles(dir) {
+  const results = [];
+  const entries = await readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...(await collectHtmlFiles(full)));
+    } else if (entry.isFile() && entry.name.endsWith('.html')) {
+      results.push(full);
+    }
+  }
+  return results;
+}
+
+const htmlFiles = await collectHtmlFiles('dist');
+for (const target of htmlFiles) {
   const raw = await readFile(target, 'utf8');
   const minified = minifyHtml(raw);
   await writeFile(target, minified, 'utf8');

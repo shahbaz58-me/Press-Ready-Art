@@ -8,14 +8,16 @@
 
 const STUDIO_SERVICES = [
   'Manual Vector Tracing',
+  'Color Separation & Prepress',
+  'Packaging Design',
+  'Apparel & Merch Artwork',
+  'POD Prepress & Vector Design',
   'Sublimation for Print',
   'AI generated to DTF',
   'Merchandise Design',
   'Custom Artwork',
   'Print Production Ready',
   'Seamless Pattern Design',
-  'Color Separation',
-  'Textile Artwork',
   'Artwork Cleanup',
   'Pending Confirmation'
 ];
@@ -38,16 +40,20 @@ function runStudioMotionBootstrap() {
   initTilt3D();
   initScrollAnimations();
   initMobileNav();
+  initHeaderServicesDropdown();
   initFaqAccordion();
   initScrollProgressBar();
   initBlurUpImages();
   initBeforeAfterSlider();
   initStartDiscussionActions();
+  initSubmitBriefCtaScroll();
   initServiceDropdown();
   initLegalRevealObserver();
   initLegalQuickModal();
   initTrustpilotWidget();
   initServicePriceCalculator();
+  initRetainerPackages();
+  initDynamicRelatedBlogs();
   // initGlobalLegalHider();
 }
 
@@ -119,7 +125,7 @@ function initBackgroundCanvas() {
 
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(44, 212, 139, ${p.baseAlpha})`;
+      ctx.fillStyle = `rgba(29, 191, 115, ${p.baseAlpha * 0.7})`;
       ctx.fill();
 
       for (let j = i + 1; j < particles.length; j++) {
@@ -127,7 +133,7 @@ function initBackgroundCanvas() {
         const d = Math.hypot(p.x - p2.x, p.y - p2.y);
         if (d < 105) {
           ctx.beginPath();
-          ctx.strokeStyle = `rgba(92, 235, 169, ${0.09 * (1 - d / 105)})`;
+          ctx.strokeStyle = `rgba(29, 191, 115, ${0.07 * (1 - d / 105)})`;
           ctx.lineWidth = 0.7;
           ctx.moveTo(p.x, p.y);
           ctx.lineTo(p2.x, p2.y);
@@ -282,7 +288,7 @@ function initTilt3D() {
     if (!glare) {
       glare = document.createElement('div');
       glare.className = 'tilt-glare pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300';
-      glare.style.background = 'radial-gradient(circle 240px at 50% 50%, rgba(44, 212, 139, 0.14), transparent 70%)';
+      glare.style.background = 'radial-gradient(circle 240px at 50% 50%, rgba(29, 191, 115, 0.14), transparent 70%)';
       card.appendChild(glare);
     }
 
@@ -419,6 +425,79 @@ function initMobileNav() {
 }
 
 /* ==========================================================================
+   5B. HEADER SERVICES DROPDOWN (DESKTOP & MOBILE SUBMENU)
+   ========================================================================== */
+function initHeaderServicesDropdown() {
+  const wrapper = document.querySelector('[data-header-services-dropdown]');
+  const trigger = document.getElementById('headerServicesBtn');
+  const menu = document.getElementById('headerServicesMenu');
+  if (wrapper && trigger && menu) {
+    const chevron = trigger.querySelector('[data-nav-dropdown-chevron]');
+    let hoverCloseTimer = null;
+
+    function setOpen(open) {
+      menu.classList.toggle('hidden', !open);
+      trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (chevron) {
+        chevron.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+    }
+
+    trigger.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(menu.classList.contains('hidden'));
+    });
+
+    wrapper.addEventListener('mouseenter', () => {
+      if (hoverCloseTimer) {
+        clearTimeout(hoverCloseTimer);
+        hoverCloseTimer = null;
+      }
+      setOpen(true);
+    });
+
+    wrapper.addEventListener('mouseleave', () => {
+      if (hoverCloseTimer) clearTimeout(hoverCloseTimer);
+      hoverCloseTimer = setTimeout(() => {
+        setOpen(false);
+      }, 140);
+    });
+
+    menu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!wrapper.contains(e.target)) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
+        setOpen(false);
+        trigger.focus();
+      }
+    });
+  }
+
+  const mobileBtn = document.getElementById('mobileServicesBtn');
+  const mobileSubmenu = document.getElementById('mobileServicesSubmenu');
+  const mobileChevron = document.getElementById('mobileServicesChevron');
+  if (mobileBtn && mobileSubmenu) {
+    mobileBtn.addEventListener('click', () => {
+      const willOpen = mobileSubmenu.classList.contains('hidden');
+      mobileSubmenu.classList.toggle('hidden', !willOpen);
+      mobileBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      if (mobileChevron) {
+        mobileChevron.style.transform = willOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+    });
+  }
+}
+
+/* ==========================================================================
    6. MINIMAL PRINT-PRODUCTION FAQ ACCORDION
    ========================================================================== */
 function initFaqAccordion() {
@@ -437,19 +516,19 @@ function initFaqAccordion() {
     panel.setAttribute('aria-hidden', open ? 'false' : 'true');
 
     if (open) {
-      item.classList.add('border-[#2cd48b]');
-      item.classList.remove('border-[#145b3f]');
+      item.classList.add('border-[#1dbf73]', 'shadow-sm');
+      item.classList.remove('border-[#E2E8F0]', 'border-[#CFE3D4]');
       panel.classList.add('grid-rows-[1fr]');
       panel.classList.remove('grid-rows-[0fr]');
-      if (icon) icon.classList.add('rotate-45', 'text-[#032215]', 'bg-[#2cd48b]', 'border-[#2cd48b]');
-      if (icon) icon.classList.remove('text-[#5ceba9]', 'bg-[#063824]', 'border-[#145b3f]');
+      if (icon) icon.classList.add('rotate-45', 'text-white', 'bg-[#1dbf73]', 'border-[#1dbf73]');
+      if (icon) icon.classList.remove('text-[#1dbf73]', 'bg-[#e4fef1]', 'border-[#CFE3D4]');
     } else {
-      item.classList.remove('border-[#2cd48b]');
-      item.classList.add('border-[#145b3f]');
+      item.classList.remove('border-[#1dbf73]', 'shadow-sm');
+      item.classList.add('border-[#CFE3D4]');
       panel.classList.remove('grid-rows-[1fr]');
       panel.classList.add('grid-rows-[0fr]');
-      if (icon) icon.classList.remove('rotate-45', 'text-[#032215]', 'bg-[#2cd48b]', 'border-[#2cd48b]');
-      if (icon) icon.classList.add('text-[#5ceba9]', 'bg-[#063824]', 'border-[#145b3f]');
+      if (icon) icon.classList.remove('rotate-45');
+      if (icon) icon.classList.add('text-white', 'bg-[#1dbf73]', 'border-[#1dbf73]');
     }
   }
 
@@ -507,6 +586,11 @@ function initFaqAccordion() {
  */
 function syncFaqSchemaFromDOM() {
   if (typeof document === 'undefined') return null;
+
+  // Preserve static per-route @graph JSON-LD on dedicated service/about pages unless #faqJsonLd is explicitly present
+  if (document.querySelector('script[data-page-jsonld]') && !document.getElementById('faqJsonLd')) {
+    return null;
+  }
 
   const accordion = document.querySelector('[data-faq-accordion]');
   if (!accordion) return null;
@@ -683,29 +767,211 @@ function initBlurUpImages() {
 /* ==========================================================================
    8. START DISCUSSION CTA SCROLL & FOCUS HANDLER
    ========================================================================== */
+function scrollToQuickBriefSection() {
+  const target =
+    document.getElementById('quick-brief') ||
+    document.getElementById('submit-brief') ||
+    document.getElementById('contact');
+  if (!target) return false;
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  window.setTimeout(() => {
+    const titleInput = document.getElementById('briefTitleInput');
+    const nameInput = document.getElementById('clientNameInput');
+    const descInput = document.getElementById('projectScopeDesc');
+    if (titleInput && !titleInput.value.trim()) {
+      titleInput.focus({ preventScroll: true });
+    } else if (nameInput && !nameInput.value.trim()) {
+      nameInput.focus({ preventScroll: true });
+    } else if (descInput) {
+      descInput.focus({ preventScroll: true });
+    }
+  }, 420);
+  return true;
+}
+
 function initStartDiscussionActions() {
   const triggers = document.querySelectorAll('[data-start-discussion]');
   if (!triggers.length) return;
 
   triggers.forEach((trigger) => {
     trigger.addEventListener('click', (e) => {
-      const contactSection = document.getElementById('contact');
-      const nameInput = document.getElementById('clientNameInput');
-      const descInput = document.getElementById('projectScopeDesc');
-      if (!contactSection) return;
-
-      e.preventDefault();
-      contactSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-      window.setTimeout(() => {
-        if (nameInput && !nameInput.value.trim()) {
-          nameInput.focus({ preventScroll: true });
-        } else if (descInput) {
-          descInput.focus({ preventScroll: true });
-        }
-      }, 450);
+      if (scrollToQuickBriefSection()) {
+        e.preventDefault();
+      }
     });
   });
+}
+
+function applyServiceParamPreselection() {
+  if (typeof window === 'undefined' || !window.location) return;
+  let serviceParam = null;
+  try {
+    const search = window.location.search || '';
+    const match = search.match(/[?&]service=([^&#]+)/);
+    if (match) {
+      serviceParam = decodeURIComponent(match[1]);
+    } else {
+      const hash = window.location.hash || '';
+      const hashMatch = hash.match(/[?&]service=([^&#]+)/);
+      if (hashMatch) {
+        serviceParam = decodeURIComponent(hashMatch[1]);
+      }
+    }
+  } catch (e) {
+    // ignore
+  }
+  if (!serviceParam) return;
+
+  const SLUG_TO_NAME = {
+    'manual-vector-tracing': 'Manual Vector Tracing',
+    'color-separations': 'Color Separation & Prepress',
+    'color-separation-prepress': 'Color Separation & Prepress',
+    'custom-packaging-dieline-design': 'Packaging Design',
+    'packaging-dielines': 'Packaging Design',
+    'apparel-artwork': 'Apparel & Merch Artwork',
+    'pod-prepress-vector-design': 'POD Prepress & Vector Design',
+  };
+  const targetServiceName = SLUG_TO_NAME[serviceParam] || serviceParam;
+
+  const select = document.getElementById('briefProduct') || document.querySelector('select[name="service"]');
+  if (select) {
+    let matched = false;
+    for (let i = 0; i < select.options.length; i++) {
+      if (select.options[i].value.toLowerCase() === targetServiceName.toLowerCase() ||
+          select.options[i].value.toLowerCase().includes(targetServiceName.toLowerCase())) {
+        select.selectedIndex = i;
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) {
+      const opt = document.createElement('option');
+      opt.value = targetServiceName;
+      opt.textContent = targetServiceName;
+      select.appendChild(opt);
+      select.value = targetServiceName;
+    }
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    const label = document.querySelector('[data-service-label]');
+    if (label) {
+      label.textContent = select.value;
+      label.classList.remove('text-[#64748B]', 'text-[#333333]');
+      label.classList.add('text-[#111111]', 'font-semibold');
+    }
+  }
+}
+
+function selectRetainerPackageInBrief(packageKey, billingCycle) {
+  if (typeof document === 'undefined') return;
+  const PACKAGE_NAMES = {
+    'starter-production': 'Starter Production',
+    'growth-studio': 'Growth Studio',
+    'agency-scale': 'Agency & Print-Shop Scale',
+  };
+  const cleanKey = String(packageKey || '').trim().toLowerCase();
+  const packageName = PACKAGE_NAMES[cleanKey] || String(packageKey || '').trim();
+  if (!packageName) return;
+
+  const billingText = billingCycle === 'quarterly' ? 'Quarterly (Save 15%)' : 'Monthly';
+  const fullPackageLabel = `${packageName} (${billingText})`;
+
+  const hiddenInput = document.getElementById('briefSelectedPackageInput');
+  if (hiddenInput) {
+    hiddenInput.value = fullPackageLabel;
+    hiddenInput.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  const banner = document.getElementById('selectedPackageBanner');
+  const labelEl = document.getElementById('selectedPackageLabel');
+  if (labelEl) {
+    labelEl.textContent = fullPackageLabel;
+  }
+  if (banner) {
+    banner.classList.remove('hidden');
+  }
+
+  const turnaroundSelect = document.getElementById('briefTurnaround');
+  if (turnaroundSelect) {
+    turnaroundSelect.value = 'Monthly Retainer Queue';
+    turnaroundSelect.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  const titleInput = document.getElementById('briefTitleInput');
+  if (titleInput && (!titleInput.value.trim() || titleInput.value.startsWith('Monthly Retainer Inquiry — '))) {
+    titleInput.value = `Monthly Retainer Inquiry — ${packageName}`;
+    titleInput.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+}
+
+function applyPackageParamPreselection() {
+  if (typeof window === 'undefined' || !window.location) return;
+  let packageParam = null;
+  try {
+    const search = window.location.search || '';
+    const match = search.match(/[?&]package=([^&#]+)/);
+    if (match) {
+      packageParam = decodeURIComponent(match[1]);
+    } else {
+      const hash = window.location.hash || '';
+      const hashMatch = hash.match(/[?&]package=([^&#]+)/);
+      if (hashMatch) {
+        packageParam = decodeURIComponent(hashMatch[1]);
+      }
+    }
+  } catch (e) {
+    // ignore
+  }
+  if (!packageParam) return;
+  selectRetainerPackageInBrief(packageParam, 'monthly');
+}
+
+function initSubmitBriefCtaScroll() {
+  const triggers = document.querySelectorAll('[data-submit-brief-cta]');
+  triggers.forEach((trigger) => {
+    trigger.addEventListener('click', (e) => {
+      const href = trigger.getAttribute('href') || '';
+      if (href.startsWith('#') || href.startsWith('/#')) {
+        if (scrollToQuickBriefSection()) {
+          e.preventDefault();
+        }
+      }
+    });
+  });
+
+  const clearPkgBtn = document.getElementById('clearSelectedPackageBtn');
+  if (clearPkgBtn) {
+    clearPkgBtn.addEventListener('click', () => {
+      const hiddenInput = document.getElementById('briefSelectedPackageInput');
+      if (hiddenInput) {
+        hiddenInput.value = '';
+        hiddenInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      const banner = document.getElementById('selectedPackageBanner');
+      if (banner) banner.classList.add('hidden');
+      const turnaroundSelect = document.getElementById('briefTurnaround');
+      if (turnaroundSelect) {
+        turnaroundSelect.value = 'Standard (24 Hours)';
+        turnaroundSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+  }
+
+  applyServiceParamPreselection();
+  applyPackageParamPreselection();
+
+  const hash = (typeof window !== 'undefined' && window.location && window.location.hash) || '';
+  const search = (typeof window !== 'undefined' && window.location && window.location.search) || '';
+  const isBriefHash = hash.startsWith('#submit-brief') || hash.startsWith('#quick-brief');
+  const hasServiceParam = search.includes('service=') || hash.includes('service=');
+  const hasPackageParam = search.includes('package=') || hash.includes('package=');
+
+  if (isBriefHash || hasServiceParam || hasPackageParam) {
+    window.setTimeout(() => {
+      applyServiceParamPreselection();
+      applyPackageParamPreselection();
+      scrollToQuickBriefSection();
+    }, 120);
+  }
 }
 
 /* ==========================================================================
@@ -726,6 +992,8 @@ function initServiceDropdown() {
     const select = wrapper.querySelector('select');
     if (!trigger || !menu || !label || !select) return;
 
+    const defaultService = (select.dataset.defaultService || '').trim();
+
     // Ensure native select has the required options
     select.innerHTML = '';
     const defaultOpt = document.createElement('option');
@@ -740,6 +1008,28 @@ function initServiceDropdown() {
       select.appendChild(opt);
     });
 
+    if (defaultService) {
+      if (!STUDIO_SERVICES.includes(defaultService)) {
+        const customOpt = document.createElement('option');
+        customOpt.value = defaultService;
+        customOpt.textContent = defaultService;
+        select.appendChild(customOpt);
+      }
+      select.value = defaultService;
+    }
+
+    function syncLabelUI(val) {
+      if (val) {
+        label.textContent = val;
+        label.classList.remove('text-[#64748B]', 'text-[#6b8779]', 'text-[#4B5563]');
+        label.classList.add('text-[#111827]', 'font-medium');
+      } else {
+        label.textContent = 'Select a service (optional)';
+        label.classList.remove('text-[#111827]', 'text-[#0f3325]', 'font-medium');
+        label.classList.add('text-[#64748B]');
+      }
+    }
+
     // Populate the custom dropdown menu
     function renderMenu() {
       menu.innerHTML = '';
@@ -751,8 +1041,8 @@ function initServiceDropdown() {
       defaultLi.setAttribute('aria-selected', select.value === '' ? 'true' : 'false');
       defaultLi.className = `px-4 py-2.5 text-xs font-medium cursor-pointer transition-colors ${
         select.value === ''
-          ? 'bg-[#eefaf3] text-[#0b7a4b] font-semibold'
-          : 'text-[#567365] hover:bg-[#f4fbf7] hover:text-[#0f3325]'
+          ? 'bg-[#e4fef1] text-[#148f55] font-semibold'
+          : 'text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#111827]'
       }`;
       defaultLi.textContent = 'Select a service (optional)';
       defaultLi.addEventListener('click', () => {
@@ -774,8 +1064,8 @@ function initServiceDropdown() {
         li.setAttribute('aria-selected', isSelected ? 'true' : 'false');
         li.className = `px-4 py-2.5 text-xs font-medium cursor-pointer transition-colors flex items-center justify-between gap-2 ${
           isSelected
-            ? 'bg-[#eefaf3] text-[#0b7a4b] font-semibold'
-            : 'text-[#0f3325] hover:bg-[#eefaf3] hover:text-[#0b7a4b]'
+            ? 'bg-[#e4fef1] text-[#148f55] font-semibold'
+            : 'text-[#333333] hover:bg-[#e4fef1] hover:text-[#148f55]'
         }`;
 
         const textSpan = document.createElement('span');
@@ -785,7 +1075,7 @@ function initServiceDropdown() {
 
         if (isSelected) {
           const checkIcon = document.createElement('i');
-          checkIcon.className = 'fa-solid fa-check text-[11px] text-[#0b7a4b] shrink-0';
+          checkIcon.className = 'fa-solid fa-check text-[11px] text-[#148f55] shrink-0';
           checkIcon.setAttribute('aria-hidden', 'true');
           li.appendChild(checkIcon);
         }
@@ -805,15 +1095,7 @@ function initServiceDropdown() {
 
     function selectService(val) {
       select.value = val;
-      if (val) {
-        label.textContent = val;
-        label.classList.remove('text-[#4B5563]');
-        label.classList.add('text-[#0f3325]');
-      } else {
-        label.textContent = 'Select a service (optional)';
-        label.classList.remove('text-[#0f3325]');
-        label.classList.add('text-[#6b8779]');
-      }
+      syncLabelUI(val);
       closeMenu();
       renderMenu();
       select.dispatchEvent(new Event('change', { bubbles: true }));
@@ -856,16 +1138,7 @@ function initServiceDropdown() {
     });
 
     select.addEventListener('change', () => {
-      const val = select.value;
-      if (val) {
-        label.textContent = val;
-        label.classList.remove('text-[#6b8779]');
-        label.classList.add('text-[#0f3325]');
-      } else {
-        label.textContent = 'Select a service (optional)';
-        label.classList.remove('text-[#0f3325]');
-        label.classList.add('text-[#6b8779]');
-      }
+      syncLabelUI(select.value);
       renderMenu();
     });
 
@@ -873,15 +1146,14 @@ function initServiceDropdown() {
     if (parentForm) {
       parentForm.addEventListener('reset', () => {
         setTimeout(() => {
-          select.value = '';
-          label.textContent = 'Select a service (optional)';
-          label.classList.remove('text-[#0f3325]');
-          label.classList.add('text-[#6b8779]');
+          select.value = defaultService;
+          syncLabelUI(defaultService);
           renderMenu();
         }, 30);
       });
     }
 
+    syncLabelUI(select.value || defaultService);
     renderMenu();
   });
 }
@@ -1006,7 +1278,7 @@ function initInteractiveFeedback() {
     } else if (el.className.includes('border-[#fecdd3]') || el.className.includes('text-[#9b2828]')) {
       wave.style.background = 'radial-gradient(circle, rgba(225, 29, 72, 0.16) 0%, rgba(225, 29, 72, 0) 70%)';
     } else {
-      wave.style.background = 'radial-gradient(circle, rgba(44, 212, 139, 0.24) 0%, rgba(44, 212, 139, 0) 70%)';
+      wave.style.background = 'radial-gradient(circle, rgba(29, 191, 115, 0.22) 0%, rgba(29, 191, 115, 0) 70%)';
     }
 
     layer.appendChild(wave);
@@ -1109,11 +1381,18 @@ function initInteractiveFeedback() {
   });
 
   // Highlight active primary nav page link with aria-current="page" for underline indicator
-  const navLinks = document.querySelectorAll('header nav[aria-label="Primary Navigation"] a');
-  const currentPath = (window.location.pathname || '/').toLowerCase();
+  const navLinks = document.querySelectorAll('header nav[aria-label="Primary Navigation"] a, header a[href="/your-order"]');
+  const currentPath = (window.location.pathname || '/').replace(/\/+$/, '').toLowerCase() || '/';
   navLinks.forEach((link) => {
-    const href = (link.getAttribute('href') || '').toLowerCase();
-    if (currentPath.endsWith('brief.html') && href.includes('brief.html')) {
+    const href = (link.getAttribute('href') || '').replace(/\/+$/, '').toLowerCase();
+    if (!href) return;
+    if ((currentPath === '/brief.html' || currentPath === '/brief' || currentPath === '/your-order') && (href.includes('your-order') || href.includes('brief.html'))) {
+      link.setAttribute('aria-current', 'page');
+    } else if (currentPath.startsWith('/about') && href === '/about') {
+      link.setAttribute('aria-current', 'page');
+    } else if (currentPath.startsWith('/blog') && href === '/blog') {
+      link.setAttribute('aria-current', 'page');
+    } else if (currentPath.startsWith('/services/') && href === currentPath) {
       link.setAttribute('aria-current', 'page');
     } else if (currentPath.includes('privacy') && href.includes('privacy')) {
       link.setAttribute('aria-current', 'page');
@@ -1304,71 +1583,71 @@ function initLegalQuickModal() {
     legalModal.setAttribute('aria-modal', 'true');
     legalModal.setAttribute('aria-labelledby', 'praLegalModalTitle');
     legalModal.className =
-      'fixed inset-0 z-[999999] flex items-center justify-center p-3 sm:p-4 bg-[#dff0e7]/80 backdrop-blur-sm';
+      'fixed inset-0 z-[999999] flex items-center justify-center p-3 sm:p-4 bg-[#0F172A]/60 backdrop-blur-sm';
 
     legalModal.innerHTML = `
-      <div class="pra-legal-modal-card relative w-full max-w-2xl max-h-[88dvh] overflow-hidden bg-white border border-[#d4e6dc] rounded-3xl shadow-2xl flex flex-col text-[#0f3325]">
-        <div class="px-5 sm:px-7 py-4 bg-[#f7fbf9] border-b border-[#d4e6dc] flex items-center justify-between gap-3 shrink-0">
+      <div class="pra-legal-modal-card relative w-full max-w-2xl max-h-[88dvh] overflow-hidden bg-white border border-[#E2E8F0] rounded-3xl shadow-2xl flex flex-col text-[#111827]">
+        <div class="px-5 sm:px-7 py-4 bg-[#F8FAFC] border-b border-[#E2E8F0] flex items-center justify-between gap-3 shrink-0">
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] text-[#0b7a4b] flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-shield-halved text-sm" aria-hidden="true"></i>
+            <span class="w-9 h-9 rounded-xl bg-[#1dbf73] text-white flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-shield-halved text-sm text-white" aria-hidden="true"></i>
             </span>
             <div class="min-w-0">
-              <h3 id="praLegalModalTitle" class="font-display text-base sm:text-lg font-bold truncate"><span class="text-[#111111]">Studio Legal &amp;</span> <span class="text-[#15803D]">Data Protection</span></h3>
-              <p class="text-[11px] text-[#567365] truncate">Press Ready Art · Privacy Policy &amp; Terms of Service</p>
+              <h3 id="praLegalModalTitle" class="font-display text-base sm:text-lg font-bold truncate text-[#111827]">Studio Legal &amp; Data Protection</h3>
+              <p class="text-[11px] text-[#64748B] truncate">Press Ready Art &middot; Privacy Policy &amp; Terms of Service</p>
             </div>
           </div>
-          <button type="button" id="praCloseLegalModalBtn" class="w-9 h-9 rounded-xl bg-white hover:bg-[#eefaf3] border border-[#d4e6dc] text-[#0f3325] flex items-center justify-center cursor-pointer transition-colors shrink-0" aria-label="Close legal summary">
+          <button type="button" id="praCloseLegalModalBtn" class="w-9 h-9 rounded-xl bg-white hover:bg-[#e4fef1] border border-[#E2E8F0] text-[#111827] flex items-center justify-center cursor-pointer transition-colors shrink-0" aria-label="Close legal summary">
             <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
           </button>
         </div>
 
-        <div class="px-5 sm:px-7 pt-3.5 pb-2 border-b border-[#e3efe8] flex items-center gap-2 shrink-0 bg-white" role="tablist">
-          <button type="button" role="tab" data-legal-tab="privacy" aria-selected="true" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#1DBF73] text-white">
+        <div class="px-5 sm:px-7 pt-3.5 pb-2 border-b border-[#E2E8F0] flex items-center gap-2 shrink-0 bg-white" role="tablist">
+          <button type="button" role="tab" data-legal-tab="privacy" aria-selected="true" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#1dbf73] text-white">
             Privacy Policy
           </button>
-          <button type="button" role="tab" data-legal-tab="terms" aria-selected="false" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#f3faf6] text-[#3d5a4c] border border-[#d4e6dc]">
+          <button type="button" role="tab" data-legal-tab="terms" aria-selected="false" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0]">
             Terms of Service
           </button>
         </div>
 
-        <div class="p-5 sm:p-7 overflow-y-auto overscroll-contain space-y-4 font-sans font-normal text-[15px] text-[#4B5563] leading-relaxed">
+        <div class="p-5 sm:p-7 overflow-y-auto overscroll-contain space-y-4 font-sans font-normal text-[15px] text-[#333333] leading-relaxed">
           <div data-legal-panel="privacy" class="space-y-3">
-            <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] space-y-1.5">
-              <p class="font-bold"><span class="text-[#111111]">1. Strict Account &amp;</span> <span class="text-[#15803D]">Storage Isolation</span></p>
+            <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
+              <p class="font-bold text-[#111827]">1. Strict Account &amp; Storage Isolation</p>
               <p>Project briefs, artwork references, and messages are stored in Supabase PostgreSQL with Row Level Security (<code>client_id = auth.uid()</code>) and private storage buckets accessible only via short-lived signed URLs.</p>
             </div>
-            <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] space-y-1.5">
-              <p class="font-bold"><span class="text-[#111111]">2. Artwork</span> <span class="text-[#15803D]">Confidentiality</span></p>
-              <p>Your source graphics, vector files, and dielines are never sold, published, or used to train public AI models. Files are handled solely to fulfill your order.</p>
+            <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
+              <p class="font-bold text-[#111827]">2. Artwork Confidentiality &amp; NDA</p>
+              <p>Your source graphics, vector files, and dielines are protected under strict confidentiality and are never sold, published, or used to train public AI models. Files are handled solely to fulfill your order.</p>
             </div>
-            <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] space-y-1.5">
-              <p class="font-bold"><span class="text-[#111111]">3. Secure Payment &amp;</span> <span class="text-[#15803D]">Deletion Control</span></p>
-              <p>This website does not process payments or collect card or banking credentials directly. You can delete recent briefs within the portal or request permanent data removal via <a href="mailto:txrespect6@gmail.com" class="text-[#0b7a4b] font-semibold hover:underline">txrespect6@gmail.com</a>.</p>
+            <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
+              <p class="font-bold text-[#111827]">3. Billing &amp; Deletion Control</p>
+              <p>Invoices &amp; Secure Payment Links (Payoneer / Stripe / PayPal) are sent after quote approval. You can delete recent briefs within the portal or request permanent data removal via <a href="mailto:txrespect6@gmail.com" class="text-[#148f55] font-semibold hover:underline">txrespect6@gmail.com</a>.</p>
             </div>
           </div>
 
           <div data-legal-panel="terms" class="hidden space-y-3">
-            <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] space-y-1.5">
-              <p class="font-bold"><span class="text-[#111111]">1. Quote-to-Pay</span> <span class="text-[#15803D]">Production Workflow</span></p>
-              <p>Every brief is reviewed manually against your production specs with a confirmed fixed-price quote and delivery schedule shared before production starts, and Payoneer payment links verified manually inside Your Order.</p>
+            <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
+              <p class="font-bold text-[#111827]">1. Quote-to-Pay Production Workflow</p>
+              <p>Quotes in 4 Business Hours &middot; Standard 24-Hour Turnaround. Invoices &amp; Secure Payment Links (Payoneer / Stripe / PayPal) are sent after quote approval before production begins.</p>
             </div>
-            <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] space-y-1.5">
-              <p class="font-bold"><span class="text-[#111111]">2. Proof Preview &amp;</span> <span class="text-[#15803D]">Revisions</span></p>
-              <p>Watermarked proofs are shared for inspection. Approving delivery unlocks final print-ready masters (.AI, .SVG, .EPS, .PDF, .DST/.PES), and included revision rounds cover scope refinements.</p>
+            <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
+              <p class="font-bold text-[#111827]">2. Proof Preview &amp; Revisions</p>
+              <p>Watermarked proofs are shared for inspection. Approving delivery unlocks final print-ready masters (.AI, .EPS, .SVG, .PDF, .PNG), and included revision rounds cover scope refinements.</p>
             </div>
-            <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] space-y-1.5">
-              <p class="font-bold"><span class="text-[#111111]">3. 100% Commercial</span> <span class="text-[#15803D]">Ownership</span></p>
+            <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
+              <p class="font-bold text-[#111827]">3. 100% Commercial Ownership</p>
               <p>Upon verified payment and delivery acceptance, you retain full commercial ownership of your completed deliverables with zero ongoing royalties.</p>
             </div>
           </div>
         </div>
 
-        <div class="px-5 sm:px-7 py-3.5 bg-[#f7fbf9] border-t border-[#d4e6dc] flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div class="px-5 sm:px-7 py-3.5 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div class="flex items-center gap-3 text-xs">
-            <a href="/privacy-policy" class="text-[#0b7a4b] font-semibold hover:underline">Full Privacy Policy</a>
-            <span class="text-[#cde3d7]">&middot;</span>
-            <a href="/terms-of-service" class="text-[#0b7a4b] font-semibold hover:underline">Full Terms of Service</a>
+            <a href="/privacy-policy" class="text-[#148f55] font-semibold hover:underline">Full Privacy Policy</a>
+            <span class="text-[#CBD5E1]">&middot;</span>
+            <a href="/terms-of-service" class="text-[#148f55] font-semibold hover:underline">Full Terms of Service</a>
           </div>
           <button type="button" id="praDismissLegalModalBtn" class="px-4 py-2 rounded-full btn-emerald-gradient text-xs font-semibold cursor-pointer">
             Done
@@ -1392,8 +1671,8 @@ function initLegalQuickModal() {
         const active = btn.getAttribute('data-legal-tab') === targetTab;
         btn.setAttribute('aria-selected', active ? 'true' : 'false');
         btn.className = active
-          ? 'px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#1DBF73] text-white'
-          : 'px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#f3faf6] text-[#3d5a4c] border border-[#d4e6dc]';
+          ? 'px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#1dbf73] text-white'
+          : 'px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0]';
       });
 
       panels.forEach((panel) => {
@@ -1781,9 +2060,9 @@ function initServicePriceCalculator() {
       } else {
         const countLabel = selectedItems.length === 1 ? '1 service selected' : `${selectedItems.length} services selected`;
         if (isBimonthly) {
-          sharedScopeNote.innerHTML = `<span class="text-[#111111] font-bold">${countLabel}</span> &middot; 2-Month Plan (20% Off): <span class="text-[#15803D] font-bold">$${billedRange.min} &ndash; $${billedRange.max} / 2 mos</span> ($${billedRange.monthlyEqMin}&ndash;$${billedRange.monthlyEqMax}/mo equiv.) &middot; Price confirmed based on workload &amp; requirements.`;
+          sharedScopeNote.innerHTML = `<span class="text-[#111827] font-bold">${countLabel}</span> &middot; 2-Month Plan (20% Off): <span class="text-[#148f55] font-bold">$${billedRange.min} &ndash; $${billedRange.max} / 2 mos</span> ($${billedRange.monthlyEqMin}&ndash;$${billedRange.monthlyEqMax}/mo equiv.) &middot; Price confirmed based on workload &amp; requirements.`;
         } else {
-          sharedScopeNote.innerHTML = `<span class="text-[#111111] font-bold">${countLabel}</span> &middot; Estimated Monthly Price: <span class="text-[#15803D] font-bold">$${billedRange.min} &ndash; $${billedRange.max} / mo</span> &middot; Price confirmed based on workload &amp; requirements.`;
+          sharedScopeNote.innerHTML = `<span class="text-[#111827] font-bold">${countLabel}</span> &middot; Estimated Monthly Price: <span class="text-[#148f55] font-bold">$${billedRange.min} &ndash; $${billedRange.max} / mo</span> &middot; Price confirmed based on workload &amp; requirements.`;
         }
         sharedScopeNote.className = 'font-sans font-normal text-[15px] text-[#4B5563] leading-relaxed mb-4';
       }
@@ -1792,7 +2071,7 @@ function initServicePriceCalculator() {
     if (floatingSummary) {
       if (selectedItems.length > 0) {
         const countLabel = selectedItems.length === 1 ? '1 selected' : `${selectedItems.length} selected`;
-        floatingSummary.innerHTML = `${countLabel} &middot; <span class="text-[#15803D]">$${billedRange.min} &ndash; $${billedRange.max} ${billedRange.unit}</span>`;
+        floatingSummary.innerHTML = `${countLabel} &middot; <span class="text-[#148f55]">$${billedRange.min} &ndash; $${billedRange.max} ${billedRange.unit}</span>`;
       } else {
         floatingSummary.textContent = '';
       }
@@ -1900,6 +2179,68 @@ function initServicePriceCalculator() {
   calculate();
 }
 
+function initRetainerPackages() {
+  const grid = document.getElementById('retainerPackagesGrid');
+  const container = document.getElementById('packages');
+  if (!grid || !container) return;
+
+  const billingBtns = container.querySelectorAll('[data-billing-btn]');
+  const packageCards = grid.querySelectorAll('.pra-package-card');
+  const selectBtns = grid.querySelectorAll('[data-select-package]');
+  let activeBilling = 'monthly';
+
+  function renderPackagesBillingState() {
+    const isQuarterly = activeBilling === 'quarterly';
+
+    billingBtns.forEach((btn) => {
+      const isMatch = btn.dataset.billingBtn === activeBilling;
+      btn.classList.toggle('is-active', isMatch);
+      btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+    });
+
+    packageCards.forEach((card) => {
+      const monthlyPrice = Number(card.dataset.monthlyPrice || '0');
+      const quarterlyMonthlyPrice = Number(card.dataset.quarterlyMonthlyPrice || '0');
+      const quarterlyTotal = Number(card.dataset.quarterlyTotal || '0');
+      const priceEl = card.querySelector('.pra-pkg-price');
+      const noteEl = card.querySelector('.pra-pkg-billing-note');
+      const savingsBadge = card.querySelector('.pra-pkg-savings-badge');
+
+      if (priceEl) {
+        priceEl.textContent = '$' + (isQuarterly ? quarterlyMonthlyPrice : monthlyPrice).toLocaleString('en-US');
+      }
+      if (noteEl) {
+        noteEl.textContent = isQuarterly
+          ? `Billed $${quarterlyTotal.toLocaleString('en-US')} quarterly · Save 15%`
+          : 'Billed monthly · Cancel or scale anytime';
+      }
+      if (savingsBadge) {
+        savingsBadge.classList.toggle('hidden', !isQuarterly);
+      }
+    });
+  }
+
+  billingBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.billingBtn === 'quarterly' ? 'quarterly' : 'monthly';
+      if (next === activeBilling) return;
+      activeBilling = next;
+      renderPackagesBillingState();
+    });
+  });
+
+  selectBtns.forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const slug = btn.dataset.selectPackage || '';
+      selectRetainerPackageInBrief(slug, activeBilling);
+      scrollToQuickBriefSection();
+    });
+  });
+
+  renderPackagesBillingState();
+}
+
 /* ==========================================================================
    TRUSTPILOT TRUSTBOX WIDGET INITIALIZATION
    ========================================================================== */
@@ -1911,6 +2252,89 @@ function initTrustpilotWidget() {
       window.Trustpilot.loadFromElement(widgetEl);
     } catch (_e) {}
   }
+}
+
+function initDynamicRelatedBlogs() {
+  const containers = document.querySelectorAll('[data-dynamic-related-blogs]');
+  if (!containers.length || typeof window.fetch !== 'function') return;
+
+  const SUPABASE_URL = 'https://gjafmjbsnkkoofxhybky.supabase.co';
+  const SUPABASE_ANON_KEY =
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdqYWZtamJzbmtrb29meGh5Ymt5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMjczMjgsImV4cCI6MjExMTcwMzMyOH0.PCGIqdRXkyy85nAjLCBy1RKQ371fs2Nap-d24wLQPNg';
+
+  const endpoint =
+    SUPABASE_URL +
+    '/rest/v1/blog_posts?select=title,slug,featured_image_url,category,tags&status=eq.published&order=published_at.desc&limit=30';
+
+  fetch(endpoint, {
+    method: 'GET',
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
+      Accept: 'application/json',
+    },
+  })
+    .then((res) => (res.ok ? res.json() : []))
+    .then((posts) => {
+      if (!Array.isArray(posts) || !posts.length) return;
+      containers.forEach((container) => {
+        const topic = (container.getAttribute('data-dynamic-related-blogs') || '').toLowerCase();
+        const topicTerms =
+          topic === 'packaging'
+            ? ['packaging', 'dieline', 'paper bag', 'paper-bag', 'box', 'carton', 'bleed', 'prepress']
+            : topic === 'apparel' || topic === 'apparel-artwork' || topic === 'dtf'
+            ? ['dtf', 'transparent png', 'png', 'halo', 'seamless', 'pattern', 'sublimation', 'apparel', 'textile', 'print-ready', 'merch', 'garment', 't shirt']
+            : [topic];
+
+        const relevant = posts
+          .filter((post) => {
+            if (!post || !post.slug || !post.title || !post.featured_image_url) return false;
+            if (post.slug === 'prepress-and-vector-design-service-for-pod-sellers') return false;
+            const tagsText = Array.isArray(post.tags) ? post.tags.join(' ') : '';
+            const haystack = [post.title, post.slug, post.category || '', tagsText]
+              .join(' ')
+              .toLowerCase();
+            return topicTerms.some((term) => term && haystack.includes(term));
+          })
+          .slice(0, 3);
+
+        if (!relevant.length) return;
+
+        container.replaceChildren();
+        relevant.forEach((post) => {
+          const link = document.createElement('a');
+          link.href = '/blog/' + encodeURIComponent(post.slug);
+          link.className = 'group block';
+
+          const mediaWrap = document.createElement('div');
+          mediaWrap.className =
+            'rounded-xl overflow-hidden bg-[#e4fef1] border border-[#CFE3D4] aspect-[16/10] mb-3 pra-image-placeholder';
+
+          const img = document.createElement('img');
+          img.src = post.featured_image_url;
+          img.alt = post.title;
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          img.width = 600;
+          img.height = 375;
+          img.className =
+            'w-full h-full object-cover';
+          mediaWrap.appendChild(img);
+
+          const titleEl = document.createElement('h3');
+          titleEl.className =
+            'font-display text-base font-bold text-[#111827] group-hover:text-[#1dbf73] transition-colors leading-snug';
+          titleEl.textContent = post.title;
+
+          link.appendChild(mediaWrap);
+          link.appendChild(titleEl);
+          container.appendChild(link);
+        });
+      });
+    })
+    .catch(() => {
+      // Retain server-rendered links if network fetch fails
+    });
 }
 
 if (document.readyState === 'loading') {

@@ -45,7 +45,7 @@
   <link rel="stylesheet" href="/agency-styles.css" />
   <link rel="stylesheet" href="/brand-system.css" />
 </head>
-<body class="bg-[#f4fbf7] text-[#0f3325] font-sans antialiased selection:bg-[#2cd48b] selection:text-[#032215] min-h-screen flex flex-col">
+<body class="bg-[#e4fef1] text-[#0f3325] font-sans antialiased selection:bg-[#2cd48b] selection:text-[#032215] min-h-screen flex flex-col">
 
   <!-- ==================== TOP NAVIGATION BAR ==================== -->
   <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#d4e6dc] shadow-xs">
@@ -57,7 +57,7 @@
           <a href="index.html" class="flex items-center gap-2.5 group cursor-pointer" aria-label="Press Ready Art Home">
             <img src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" class="h-9 sm:h-11 w-auto object-contain" />
           </a>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#e6f7ee] border border-[#a7dfc0] text-[11px] font-bold tracking-wide text-[#095d39] uppercase">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#e4fef1] border border-[#a7dfc0] text-[11px] font-bold tracking-wide text-[#095d39] uppercase">
             <i class="fa-solid fa-shield-halved text-[10px] text-[#17b978]" aria-hidden="true"></i>
             Studio Admin
           </span>
@@ -65,11 +65,11 @@
 
         <!-- Zone 2: Navigation Links -->
         <nav class="hidden md:flex items-center gap-5 text-xs font-semibold text-[#3d5a4c]">
-          <div id="adminSectionNav" class="hidden items-center gap-1 p-1 rounded-xl bg-[#f4fbf7] border border-[#d4e6dc]" role="tablist" aria-label="Admin sections">
+          <div id="adminSectionNav" class="hidden items-center gap-1 p-1 rounded-xl bg-[#e4fef1] border border-[#d4e6dc]" role="tablist" aria-label="Admin sections">
             <button id="adminNavOrdersBtn" type="button" data-admin-section="orders" role="tab" aria-selected="true" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#095d39] text-white shadow-xs transition-colors cursor-pointer whitespace-nowrap">
               <i class="fa-solid fa-clipboard-list mr-1.5" aria-hidden="true"></i>Orders &amp; Briefs
             </button>
-            <button id="adminNavBlogBtn" type="button" data-admin-section="blog" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#e6f7ee] hover:text-[#095d39] transition-colors cursor-pointer whitespace-nowrap">
+            <button id="adminNavBlogBtn" type="button" data-admin-section="blog" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#e4fef1] hover:text-[#095d39] transition-colors cursor-pointer whitespace-nowrap">
               <i class="fa-regular fa-newspaper mr-1.5" aria-hidden="true"></i>Blog Management
             </button>
           </div>
@@ -103,7 +103,7 @@
     <!-- Auth Guard View 1: Not Signed In -->
     <div id="viewUnauthenticated" class="hidden flex-1 flex items-center justify-center py-12">
       <div class="max-w-md w-full bg-white rounded-2xl border border-[#d4e6dc] shadow-sm p-6 sm:p-8 text-center">
-        <div class="w-14 h-14 rounded-2xl bg-[#e6f7ee] text-[#17b978] flex items-center justify-center mx-auto mb-5 text-2xl">
+        <div class="w-14 h-14 rounded-2xl bg-[#e4fef1] text-[#17b978] flex items-center justify-center mx-auto mb-5 text-2xl">
           <i class="fa-solid fa-lock" aria-hidden="true"></i>
         </div>
         <h1 class="text-xl font-bold text-[#0f3325] mb-2">Studio Admin Access</h1>
@@ -124,7 +124,7 @@
               maxlength="64"
               required
               placeholder="pressadmin"
-              class="w-full px-4 py-3 rounded-xl bg-[#f7fbf9] border border-[#cde3d7] focus:border-[#17b978] focus:outline-none focus:ring-2 focus:ring-[#17b978]/15 text-sm text-[#0f3325]"
+              class="w-full px-4 py-3 rounded-xl bg-[#e4fef1] border border-[#cde3d7] focus:border-[#17b978] focus:outline-none focus:ring-2 focus:ring-[#17b978]/15 text-sm text-[#0f3325]"
             />
           </div>
           <div>
@@ -136,7 +136,7 @@
               autocomplete="current-password"
               required
               placeholder="Enter admin password"
-              class="w-full px-4 py-3 rounded-xl bg-[#f7fbf9] border border-[#cde3d7] focus:border-[#17b978] focus:outline-none focus:ring-2 focus:ring-[#17b978]/15 text-sm text-[#0f3325]"
+              class="w-full px-4 py-3 rounded-xl bg-[#e4fef1] border border-[#cde3d7] focus:border-[#17b978] focus:outline-none focus:ring-2 focus:ring-[#17b978]/15 text-sm text-[#0f3325]"
             />
           </div>
           <p id="adminLoginError" class="hidden rounded-xl border border-[#fecaca] bg-[#fff5f5] px-3 py-2.5 text-xs leading-relaxed text-[#991b1b]" role="alert" aria-live="polite"></p>
@@ -159,7 +159,7 @@
         <p class="text-xs sm:text-sm text-[#567365] mb-6 leading-relaxed">
           This account does not have active Studio Admin access. Sign in with the assigned admin username and password.
         </p>
-        <a href="brief.html" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#f4fbf7] border border-[#d4e6dc] text-xs font-semibold text-[#0f3325] transition-colors">
+        <a href="brief.html" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#e4fef1] border border-[#d4e6dc] text-xs font-semibold text-[#0f3325] transition-colors">
           <span>Client Order List</span>
         </a>
       </div>
@@ -173,7 +173,7 @@
         <button id="adminMobileOrdersBtn" type="button" data-admin-section="orders" role="tab" aria-selected="true" class="flex-1 px-3 py-2 rounded-lg text-xs font-semibold bg-[#095d39] text-white transition-colors cursor-pointer">
           <i class="fa-solid fa-clipboard-list mr-1.5" aria-hidden="true"></i>Orders &amp; Briefs
         </button>
-        <button id="adminMobileBlogBtn" type="button" data-admin-section="blog" role="tab" aria-selected="false" class="flex-1 px-3 py-2 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#e6f7ee] transition-colors cursor-pointer">
+        <button id="adminMobileBlogBtn" type="button" data-admin-section="blog" role="tab" aria-selected="false" class="flex-1 px-3 py-2 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#e4fef1] transition-colors cursor-pointer">
           <i class="fa-regular fa-newspaper mr-1.5" aria-hidden="true"></i>Blog Management
         </button>
       </div>
@@ -241,7 +241,7 @@
         <!-- Search Input -->
         <div class="relative flex-1 min-w-[240px] max-w-md">
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-[#719280]" aria-hidden="true"></i>
-          <input id="adminSearchInput" type="text" placeholder="Search order #, brief title, client email..." class="w-full pl-9 pr-3 py-2 rounded-lg bg-[#f4fbf7] border border-[#d4e6dc] focus:border-[#17b978] focus:bg-white text-xs text-[#0f3325] placeholder:text-[#719280] outline-none transition-colors" />
+          <input id="adminSearchInput" type="text" placeholder="Search order #, brief title, client email..." class="w-full pl-9 pr-3 py-2 rounded-lg bg-[#e4fef1] border border-[#d4e6dc] focus:border-[#17b978] focus:bg-white text-xs text-[#0f3325] placeholder:text-[#719280] outline-none transition-colors" />
         </div>
 
         <!-- Status Filter Tabs -->
@@ -249,25 +249,25 @@
           <button type="button" data-filter="all" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-[#095d39] text-white whitespace-nowrap cursor-pointer">
             All (<span id="filterCountAll" class="font-mono">0</span>)
           </button>
-          <button type="button" data-filter="Brief Submitted" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#eefaf3] whitespace-nowrap cursor-pointer">
+          <button type="button" data-filter="Brief Submitted" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#e4fef1] whitespace-nowrap cursor-pointer">
             New (<span id="filterCountNew" class="font-mono">0</span>)
           </button>
-          <button type="button" data-filter="Payment Pending" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#eefaf3] whitespace-nowrap cursor-pointer">
+          <button type="button" data-filter="Payment Pending" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#e4fef1] whitespace-nowrap cursor-pointer">
             Unpaid (<span id="filterCountPaymentPending" class="font-mono">0</span>)
           </button>
-          <button type="button" data-filter="Order In Progress" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#eefaf3] whitespace-nowrap cursor-pointer">
+          <button type="button" data-filter="Order In Progress" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#e4fef1] whitespace-nowrap cursor-pointer">
             In Progress (<span id="filterCountInProgress" class="font-mono">0</span>)
           </button>
-          <button type="button" data-filter="Ready for Review" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#eefaf3] whitespace-nowrap cursor-pointer">
+          <button type="button" data-filter="Ready for Review" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#e4fef1] whitespace-nowrap cursor-pointer">
             Ready for Review (<span id="filterCountReadyForReview" class="font-mono">0</span>)
           </button>
-          <button type="button" data-filter="Order Delivered" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#eefaf3] whitespace-nowrap cursor-pointer">
+          <button type="button" data-filter="Order Delivered" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#e4fef1] whitespace-nowrap cursor-pointer">
             Delivered (<span id="filterCountDelivered" class="font-mono">0</span>)
           </button>
-          <button type="button" data-filter="Revision" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#eefaf3] whitespace-nowrap cursor-pointer">
+          <button type="button" data-filter="Revision" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#e4fef1] whitespace-nowrap cursor-pointer">
             Revisions (<span id="filterCountRevision" class="font-mono">0</span>)
           </button>
-          <button type="button" data-filter="Order Completed" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#eefaf3] whitespace-nowrap cursor-pointer">
+          <button type="button" data-filter="Order Completed" class="admin-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#e4fef1] whitespace-nowrap cursor-pointer">
             Completed (<span id="filterCountCompleted" class="font-mono">0</span>)
           </button>
         </div>
@@ -284,10 +284,10 @@
 
         <!-- Left Column: Briefs List (4 Cols) -->
         <aside class="lg:col-span-4 bg-white rounded-2xl border border-[#d4e6dc] shadow-xs flex flex-col overflow-hidden max-h-[820px] sticky top-24">
-          <div class="p-3.5 border-b border-[#d4e6dc] flex items-center justify-between bg-[#fcfdfc]">
+          <div class="p-3.5 border-b border-[#d4e6dc] flex items-center justify-between bg-[#e4fef1]">
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold text-[#0f3325]">Client Briefs</span>
-              <span id="listVisibleCount" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-[#e6f7ee] text-[#095d39]">0 briefs</span>
+              <span id="listVisibleCount" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-[#e4fef1] text-[#095d39]">0 briefs</span>
             </div>
             <select id="adminSortSelect" class="text-xs bg-white border border-[#d4e6dc] rounded-md px-2 py-1 text-[#3d5a4c] outline-none">
               <option value="newest">Newest First</option>
@@ -300,9 +300,9 @@
           <div id="briefsListContainer" class="p-3 flex-1 overflow-y-auto space-y-2.5 divide-y-0">
             <!-- Loading Skeleton -->
             <div class="p-4 rounded-xl border border-[#d4e6dc] animate-pulse space-y-3">
-              <div class="h-3 bg-[#e6f7ee] rounded w-24"></div>
-              <div class="h-4 bg-[#e6f7ee] rounded w-48"></div>
-              <div class="h-3 bg-[#e6f7ee] rounded w-32"></div>
+              <div class="h-3 bg-[#e4fef1] rounded w-24"></div>
+              <div class="h-4 bg-[#e4fef1] rounded w-48"></div>
+              <div class="h-3 bg-[#e4fef1] rounded w-32"></div>
             </div>
           </div>
         </aside>
@@ -312,7 +312,7 @@
 
           <!-- Empty State when no brief selected -->
           <div id="workbenchEmptyState" class="p-12 text-center my-auto flex flex-col items-center justify-center">
-            <div class="w-16 h-16 rounded-2xl bg-[#e6f7ee] text-[#17b978] flex items-center justify-center mb-4 text-3xl">
+            <div class="w-16 h-16 rounded-2xl bg-[#e4fef1] text-[#17b978] flex items-center justify-center mb-4 text-3xl">
               <i class="fa-regular fa-clipboard" aria-hidden="true"></i>
             </div>
             <h2 class="text-lg font-bold text-[#0f3325] mb-2">No Brief Selected</h2>
@@ -325,12 +325,12 @@
           <div id="workbenchContent" class="hidden flex flex-col divide-y divide-[#d4e6dc]">
 
             <!-- Section 1: Order Header & Core Meta -->
-            <div class="p-5 sm:p-6 bg-[#fcfdfc]">
+            <div class="p-5 sm:p-6 bg-[#e4fef1]">
               <div class="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <div class="flex items-center gap-2.5 mb-1.5 flex-wrap">
                     <span id="wbOrderNumber" class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-[#095d39] text-white">PRA-0000</span>
-                    <span id="wbStatusBadge" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-[#e6f7ee] text-[#095d39] border border-[#a7dfc0]">Brief Submitted</span>
+                    <span id="wbStatusBadge" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-[#e4fef1] text-[#095d39] border border-[#a7dfc0]">Brief Submitted</span>
                     <span id="wbPaidBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#fef3c7] text-[#92400e] border border-[#fde68a]">Unpaid</span>
                     <span id="wbProofBadge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#e0f2fe] text-[#0369a1] border border-[#bae6fd]">Proof Approved</span>
                     <span id="wbTurnaroundBadge" class="hidden"></span>
@@ -358,30 +358,30 @@
 
               <!-- Technical Specs Summary Badges -->
               <div class="mt-4 pt-4 border-t border-[#d4e6dc] flex flex-wrap items-center gap-3 text-xs text-[#3d5a4c]">
-                <div class="flex items-center gap-1.5 bg-[#f4fbf7] border border-[#d4e6dc] rounded-lg px-2.5 py-1">
+                <div class="flex items-center gap-1.5 bg-[#e4fef1] border border-[#d4e6dc] rounded-lg px-2.5 py-1">
                   <span class="text-[#719280]">Service:</span>
                   <strong id="wbServiceCategory" class="text-[#0f3325]">Vector Tracing</strong>
                 </div>
-                <div class="flex items-center gap-1.5 bg-[#f4fbf7] border border-[#d4e6dc] rounded-lg px-2.5 py-1">
+                <div class="flex items-center gap-1.5 bg-[#e4fef1] border border-[#d4e6dc] rounded-lg px-2.5 py-1">
                   <span class="text-[#719280]">Print Method:</span>
                   <strong id="wbPrintMethod" class="text-[#0f3325]">Screen Print</strong>
                 </div>
-                <div class="flex items-center gap-1.5 bg-[#f4fbf7] border border-[#d4e6dc] rounded-lg px-2.5 py-1">
+                <div class="flex items-center gap-1.5 bg-[#e4fef1] border border-[#d4e6dc] rounded-lg px-2.5 py-1">
                   <span class="text-[#719280]">Items:</span>
                   <strong id="wbItemsCount" class="text-[#0f3325] font-mono">1 item</strong>
                 </div>
-                <div class="flex items-center gap-1.5 bg-[#f4fbf7] border border-[#d4e6dc] rounded-lg px-2.5 py-1">
+                <div class="flex items-center gap-1.5 bg-[#e4fef1] border border-[#d4e6dc] rounded-lg px-2.5 py-1">
                   <span class="text-[#719280]">Complexity:</span>
                   <strong id="wbComplexity" class="text-[#0f3325]">Basic</strong>
                 </div>
-                <div class="flex items-center gap-1.5 bg-[#f4fbf7] border border-[#d4e6dc] rounded-lg px-2.5 py-1">
+                <div class="flex items-center gap-1.5 bg-[#e4fef1] border border-[#d4e6dc] rounded-lg px-2.5 py-1">
                   <span class="text-[#719280]">Dimensions/Specs:</span>
                   <span id="wbSpecs" class="text-[#0f3325] truncate max-w-[200px]">None</span>
                 </div>
               </div>
 
               <!-- Project Scope Description Text -->
-              <div class="mt-4 p-3.5 rounded-xl bg-[#f8fcf9] border border-[#d4e6dc]">
+              <div class="mt-4 p-3.5 rounded-xl bg-[#e4fef1] border border-[#d4e6dc]">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#719280] block mb-1">Project Scope &amp; Instructions</span>
                 <p id="wbDescription" class="text-xs sm:text-sm text-[#0f3325] leading-relaxed whitespace-pre-wrap">Scope description will appear here.</p>
               </div>
@@ -407,15 +407,15 @@
               </div>
 
               <!-- Preserved Payment Record & Verification History (Always retained in Admin Panel) -->
-              <div id="adminPaymentRecordBox" class="hidden p-4 rounded-xl bg-[#f4fbf7] border border-[#cde3d7] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div id="adminPaymentRecordBox" class="hidden p-4 rounded-xl bg-[#e4fef1] border border-[#cde3d7] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-start gap-3 min-w-0">
-                  <div class="w-9 h-9 rounded-lg bg-[#e6f7ee] text-[#095d39] border border-[#b9e6cc] flex items-center justify-center shrink-0 text-sm">
+                  <div class="w-9 h-9 rounded-lg bg-[#e4fef1] text-[#095d39] border border-[#b9e6cc] flex items-center justify-center shrink-0 text-sm">
                     <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i>
                   </div>
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
                       <h4 class="text-xs sm:text-sm font-bold text-[#0f3325]">Payment Record</h4>
-                      <span id="wbPaymentStateLabel" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#dcfce7] text-[#15803d] border border-[#bbf7d0]">Paid &amp; Verified</span>
+                      <span id="wbPaymentStateLabel" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#e4fef1] text-[#15803d] border border-[#bbf7d0]">Paid &amp; Verified</span>
                     </div>
                     <p id="wbPaymentHistoryText" class="text-xs text-[#3d5a4c] mt-0.5 leading-relaxed">Payment verification history recorded.</p>
                   </div>
@@ -451,7 +451,7 @@
                   <!-- Status Transition Radio / Dropdown -->
                   <div>
                     <label for="statusSelect" class="block text-xs font-bold text-[#3d5a4c] mb-1">Target Status *</label>
-                    <select id="statusSelect" class="w-full px-3 py-2 rounded-lg bg-[#f4fbf7] border border-[#d4e6dc] focus:border-[#17b978] text-xs font-semibold text-[#0f3325] outline-none">
+                    <select id="statusSelect" class="w-full px-3 py-2 rounded-lg bg-[#e4fef1] border border-[#d4e6dc] focus:border-[#17b978] text-xs font-semibold text-[#0f3325] outline-none">
                       <option value="Brief Submitted">Brief Submitted (New)</option>
                       <option value="Brief Reviewed">Brief Reviewed</option>
                       <option value="Quote Ready">Quote Ready (Pricing Sent)</option>
@@ -468,19 +468,19 @@
                   <!-- Order Number -->
                   <div>
                     <label for="adminOrderNumberInput" class="block text-xs font-bold text-[#3d5a4c] mb-1">Order # Reference</label>
-                    <input id="adminOrderNumberInput" type="text" placeholder="e.g. PRA-1042" class="w-full px-3 py-2 rounded-lg bg-[#f4fbf7] border border-[#d4e6dc] focus:border-[#17b978] font-mono text-xs text-[#0f3325] outline-none" />
+                    <input id="adminOrderNumberInput" type="text" placeholder="e.g. PRA-1042" class="w-full px-3 py-2 rounded-lg bg-[#e4fef1] border border-[#d4e6dc] focus:border-[#17b978] font-mono text-xs text-[#0f3325] outline-none" />
                   </div>
 
                   <!-- Turnaround Time -->
                   <div>
                     <label for="adminDeliveryTimeInput" class="block text-xs font-bold text-[#3d5a4c] mb-1">Estimated Turnaround</label>
-                    <input id="adminDeliveryTimeInput" type="text" placeholder="e.g. 24-48 Hours" class="w-full px-3 py-2 rounded-lg bg-[#f4fbf7] border border-[#d4e6dc] focus:border-[#17b978] text-xs text-[#0f3325] outline-none" />
+                    <input id="adminDeliveryTimeInput" type="text" placeholder="e.g. 24-48 Hours" class="w-full px-3 py-2 rounded-lg bg-[#e4fef1] border border-[#d4e6dc] focus:border-[#17b978] text-xs text-[#0f3325] outline-none" />
                   </div>
 
                   <!-- Revisions Included -->
                   <div>
                     <label for="adminRevisionsInput" class="block text-xs font-bold text-[#3d5a4c] mb-1">Revisions Included</label>
-                    <input id="adminRevisionsInput" type="text" placeholder="e.g. Unlimited" class="w-full px-3 py-2 rounded-lg bg-[#f4fbf7] border border-[#d4e6dc] focus:border-[#17b978] text-xs text-[#0f3325] outline-none" />
+                    <input id="adminRevisionsInput" type="text" placeholder="e.g. Unlimited" class="w-full px-3 py-2 rounded-lg bg-[#e4fef1] border border-[#d4e6dc] focus:border-[#17b978] text-xs text-[#0f3325] outline-none" />
                   </div>
                 </div>
 
@@ -493,7 +493,7 @@
                 </div>
 
                 <!-- Proof & Payment Release Controls -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 p-3.5 rounded-xl bg-[#f8fcf9] border border-[#d4e6dc]">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 p-3.5 rounded-xl bg-[#e4fef1] border border-[#d4e6dc]">
                   <div>
                     <label for="adminProofUrlInput" class="block text-xs font-bold text-[#3d5a4c] mb-1">
                       Watermarked Proof Preview URL <span class="font-normal text-[#719280]">(https://...)</span>
@@ -514,7 +514,7 @@
                 <!-- Status Update Summary Note -->
                 <div>
                   <label for="adminSummaryInput" class="block text-xs font-bold text-[#3d5a4c] mb-1">Status Note / Summary (Sent to Client)</label>
-                  <input id="adminSummaryInput" type="text" placeholder="e.g. Brief approved. Production initiated." class="w-full px-3 py-2 rounded-lg bg-[#f4fbf7] border border-[#d4e6dc] focus:border-[#17b978] text-xs text-[#0f3325] outline-none" />
+                  <input id="adminSummaryInput" type="text" placeholder="e.g. Brief approved. Production initiated." class="w-full px-3 py-2 rounded-lg bg-[#e4fef1] border border-[#d4e6dc] focus:border-[#17b978] text-xs text-[#0f3325] outline-none" />
                 </div>
 
                 <div class="flex items-center justify-between pt-1">
@@ -528,7 +528,7 @@
             </div>
 
             <!-- Section 3: Files & Deliverables Hub -->
-            <div class="p-5 sm:p-6 bg-[#fcfdfc] space-y-4">
+            <div class="p-5 sm:p-6 bg-[#e4fef1] space-y-4">
               <div class="flex items-center justify-between">
                 <h3 class="text-sm font-bold text-[#0f3325] flex items-center gap-2">
                   <i class="fa-solid fa-paperclip text-[#17b978]" aria-hidden="true"></i>
@@ -542,7 +542,7 @@
                 <div class="bg-white rounded-xl border border-[#d4e6dc] p-4 flex flex-col">
                   <div class="flex items-center justify-between mb-3">
                     <span class="text-xs font-bold text-[#3d5a4c]">Client Reference Files</span>
-                    <span id="refFilesCount" class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#f4fbf7] text-[#567365]">0 files</span>
+                    <span id="refFilesCount" class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#e4fef1] text-[#567365]">0 files</span>
                   </div>
                   <div id="clientReferenceFilesList" class="flex-1 space-y-2 overflow-y-auto max-h-48 text-xs text-[#567365]">
                     <p class="text-xs text-[#719280] italic">No reference files uploaded by client.</p>
@@ -553,7 +553,7 @@
                 <div class="bg-white rounded-xl border border-[#d4e6dc] p-4 flex flex-col">
                   <div class="flex items-center justify-between mb-3">
                     <span class="text-xs font-bold text-[#095d39]">Production Deliverables</span>
-                    <span id="delivFilesCount" class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#e6f7ee] text-[#095d39]">0 files</span>
+                    <span id="delivFilesCount" class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#e4fef1] text-[#095d39]">0 files</span>
                   </div>
                   <div id="studioDeliverablesList" class="flex-1 space-y-2 overflow-y-auto max-h-48 text-xs text-[#567365]">
                     <p class="text-xs text-[#719280] italic">No deliverables uploaded yet.</p>
@@ -590,7 +590,7 @@
               <div class="bg-white rounded-xl border border-[#d4e6dc] p-4">
                 <span class="text-xs font-bold text-[#0f3325] block mb-2">Upload Print-Ready Deliverable (AI, PDF, EPS, SVG, PNG, PSD, ZIP up to 50MB)</span>
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                  <input id="adminDeliverableInput" type="file" class="text-xs text-[#3d5a4c] file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#e6f7ee] file:text-[#095d39] hover:file:bg-[#d1fae5] cursor-pointer flex-1" />
+                  <input id="adminDeliverableInput" type="file" class="text-xs text-[#3d5a4c] file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#e4fef1] file:text-[#095d39] cursor-pointer flex-1" />
                   <label class="flex items-center gap-2 text-xs text-[#3d5a4c] cursor-pointer shrink-0">
                     <input id="markDeliveredCheckbox" type="checkbox" checked class="rounded accent-[#17b978]" />
                     <span>Auto-update status to "Order Delivered"</span>
@@ -615,15 +615,15 @@
               </div>
 
               <!-- Message History Scrollbox -->
-              <div id="adminMessageHistory" class="p-4 rounded-xl bg-[#f8fcf9] border border-[#d4e6dc] min-h-[220px] max-h-[360px] overflow-y-auto space-y-3">
+              <div id="adminMessageHistory" class="p-4 rounded-xl bg-[#e4fef1] border border-[#d4e6dc] min-h-[220px] max-h-[360px] overflow-y-auto space-y-3">
                 <p class="text-xs text-[#719280] italic text-center">Loading conversation...</p>
               </div>
 
               <!-- Admin Reply Box -->
               <form id="adminMessageForm" class="space-y-2" novalidate>
                 <div class="flex items-center gap-2.5">
-                  <input id="adminMessageInput" type="text" placeholder="Type a message or delivery update to the client..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#f4fbf7] border border-[#d4e6dc] focus:border-[#17b978] focus:bg-white text-xs text-[#0f3325] outline-none transition-colors" />
-                  <label for="adminMessageAttachment" class="px-3 py-2.5 rounded-xl bg-[#f4fbf7] hover:bg-[#e6f7ee] border border-[#d4e6dc] text-xs font-semibold text-[#0f3325] cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition-colors" title="Attach file to message">
+                  <input id="adminMessageInput" type="text" placeholder="Type a message or delivery update to the client..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#e4fef1] border border-[#d4e6dc] focus:border-[#17b978] focus:bg-white text-xs text-[#0f3325] outline-none transition-colors" />
+                  <label for="adminMessageAttachment" class="px-3 py-2.5 rounded-xl bg-[#e4fef1] border border-[#d4e6dc] text-xs font-semibold text-[#0f3325] cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition-colors" title="Attach file to message">
                     <i class="fa-solid fa-paperclip text-[#0b7a4b]" aria-hidden="true"></i>
                     <span id="adminMessageAttachmentLabel" class="max-w-[90px] truncate">Attach</span>
                   </label>
@@ -638,7 +638,7 @@
             </div>
 
             <!-- Section 5: Client Review (if completed) -->
-            <div id="clientReviewSection" class="hidden p-5 sm:p-6 bg-[#fcfdfc]">
+            <div id="clientReviewSection" class="hidden p-5 sm:p-6 bg-[#e4fef1]">
               <h3 class="text-sm font-bold text-[#0f3325] mb-2 flex items-center gap-2">
                 <i class="fa-solid fa-star text-amber-500" aria-hidden="true"></i>
                 <span>Client Rating &amp; Review</span>
@@ -663,7 +663,7 @@
         <div class="bg-white rounded-2xl border border-[#d4e6dc] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
           <div>
             <div class="flex items-center gap-2">
-              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-[#e6f7ee] border border-[#a7dfc0] text-[#095d39]">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-[#e4fef1] border border-[#a7dfc0] text-[#095d39]">
                 <i class="fa-regular fa-newspaper text-sm" aria-hidden="true"></i>
               </span>
               <h1 class="text-lg sm:text-xl font-bold text-[#0f3325]">Blog Management</h1>
@@ -673,7 +673,7 @@
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
-            <a href="/blog" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-[#f4fbf7] border border-[#d4e6dc] text-xs font-semibold text-[#0f3325] transition-colors">
+            <a href="/blog" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-[#e4fef1] border border-[#d4e6dc] text-xs font-semibold text-[#0f3325] transition-colors">
               <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-[#17b978]" aria-hidden="true"></i>
               <span>View Public Blog</span>
             </a>
@@ -735,18 +735,18 @@
           <div class="bg-white rounded-xl border border-[#d4e6dc] p-3.5 sm:p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
             <div class="relative flex-1 min-w-[220px]">
               <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-[#719280]" aria-hidden="true"></i>
-              <input id="blogSearchInput" type="search" placeholder="Search title, slug, excerpt, or tags..." class="w-full pl-9 pr-3 py-2 rounded-lg bg-[#f4fbf7] border border-[#d4e6dc] focus:border-[#17b978] focus:bg-white text-xs text-[#0f3325] placeholder:text-[#719280] outline-none transition-colors" />
+              <input id="blogSearchInput" type="search" placeholder="Search title, slug, excerpt, or tags..." class="w-full pl-9 pr-3 py-2 rounded-lg bg-[#e4fef1] border border-[#d4e6dc] focus:border-[#17b978] focus:bg-white text-xs text-[#0f3325] placeholder:text-[#719280] outline-none transition-colors" />
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
-              <select id="blogStatusFilter" aria-label="Filter by publication status" class="px-3 py-2 rounded-lg bg-[#f4fbf7] border border-[#d4e6dc] focus:border-[#17b978] text-xs font-semibold text-[#0f3325] outline-none">
+              <select id="blogStatusFilter" aria-label="Filter by publication status" class="px-3 py-2 rounded-lg bg-[#e4fef1] border border-[#d4e6dc] focus:border-[#17b978] text-xs font-semibold text-[#0f3325] outline-none">
                 <option value="all">All Statuses</option>
                 <option value="published">Published</option>
                 <option value="draft">Draft</option>
               </select>
-              <select id="blogCategoryFilter" aria-label="Filter by category" class="px-3 py-2 rounded-lg bg-[#f4fbf7] border border-[#d4e6dc] focus:border-[#17b978] text-xs font-semibold text-[#0f3325] outline-none">
+              <select id="blogCategoryFilter" aria-label="Filter by category" class="px-3 py-2 rounded-lg bg-[#e4fef1] border border-[#d4e6dc] focus:border-[#17b978] text-xs font-semibold text-[#0f3325] outline-none">
                 <option value="all">All Categories</option>
               </select>
-              <button id="blogRefreshBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-[#f4fbf7] border border-[#d4e6dc] text-xs font-semibold text-[#3d5a4c] transition-colors cursor-pointer">
+              <button id="blogRefreshBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-[#e4fef1] border border-[#d4e6dc] text-xs font-semibold text-[#3d5a4c] transition-colors cursor-pointer">
                 <i class="fa-solid fa-rotate text-[11px] text-[#17b978]" aria-hidden="true"></i>
                 <span>Refresh</span>
               </button>
@@ -762,7 +762,7 @@
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
-                  <tr class="bg-[#fcfdfc] border-b border-[#d4e6dc] text-[11px] font-bold uppercase tracking-wider text-[#567365]">
+                  <tr class="bg-[#e4fef1] border-b border-[#d4e6dc] text-[11px] font-bold uppercase tracking-wider text-[#567365]">
                     <th class="py-3 px-4 w-20">Image</th>
                     <th class="py-3 px-4 min-w-[220px]">Article Title</th>
                     <th class="py-3 px-4 min-w-[160px]">URL Slug</th>
@@ -772,13 +772,13 @@
                     <th class="py-3 px-4 text-right min-w-[230px]">Actions</th>
                   </tr>
                 </thead>
-                <tbody id="blogTableBody" class="divide-y divide-[#eef4f0] text-xs"></tbody>
+                <tbody id="blogTableBody" class="divide-y divide-[#CFE3D4] text-xs"></tbody>
               </table>
             </div>
 
             <!-- Empty State -->
             <div id="blogTableEmpty" class="hidden p-10 text-center space-y-3">
-              <div class="w-12 h-12 rounded-2xl bg-[#e6f7ee] text-[#17b978] flex items-center justify-center mx-auto text-lg">
+              <div class="w-12 h-12 rounded-2xl bg-[#e4fef1] text-[#17b978] flex items-center justify-center mx-auto text-lg">
                 <i class="fa-regular fa-newspaper" aria-hidden="true"></i>
               </div>
               <p id="blogTableEmptyTitle" class="text-sm font-bold text-[#0f3325]">No articles found</p>
@@ -792,14 +792,14 @@
             </div>
 
             <!-- Pagination Footer -->
-            <div id="blogPaginationWrap" class="hidden px-4 py-3 bg-[#fcfdfc] border-t border-[#d4e6dc] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#567365]">
+            <div id="blogPaginationWrap" class="hidden px-4 py-3 bg-[#e4fef1] border-t border-[#d4e6dc] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#567365]">
               <span id="blogPaginationSummary">Showing 0 of 0 articles</span>
               <div class="flex items-center gap-2">
-                <button id="blogPrevPageBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[#d4e6dc] bg-white hover:bg-[#f4fbf7] disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-[#0f3325] cursor-pointer">
+                <button id="blogPrevPageBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[#d4e6dc] bg-white hover:bg-[#e4fef1] disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-[#0f3325] cursor-pointer">
                   Previous
                 </button>
                 <span id="blogPageIndicator" class="font-mono text-xs font-semibold text-[#095d39] px-2">1 / 1</span>
-                <button id="blogNextPageBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[#d4e6dc] bg-white hover:bg-[#f4fbf7] disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-[#0f3325] cursor-pointer">
+                <button id="blogNextPageBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[#d4e6dc] bg-white hover:bg-[#e4fef1] disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-[#0f3325] cursor-pointer">
                   Next
                 </button>
               </div>
@@ -813,7 +813,7 @@
           <!-- Editor Action Toolbar -->
           <div class="bg-white rounded-2xl border border-[#d4e6dc] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-xs">
             <div class="flex items-center gap-3 flex-wrap">
-              <button id="blogBackToListBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d4e6dc] bg-white hover:bg-[#f4fbf7] text-xs font-semibold text-[#0f3325] cursor-pointer transition-colors">
+              <button id="blogBackToListBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d4e6dc] bg-white hover:bg-[#e4fef1] text-xs font-semibold text-[#0f3325] cursor-pointer transition-colors">
                 <i class="fa-solid fa-arrow-left text-[11px]" aria-hidden="true"></i>
                 <span>Back to Articles</span>
               </button>
@@ -822,11 +822,11 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <button id="blogEditorPreviewBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#d4e6dc] bg-white hover:bg-[#f4fbf7] text-xs font-semibold text-[#0f3325] cursor-pointer transition-colors">
+              <button id="blogEditorPreviewBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#d4e6dc] bg-white hover:bg-[#e4fef1] text-xs font-semibold text-[#0f3325] cursor-pointer transition-colors">
                 <i class="fa-regular fa-eye text-[11px] text-[#17b978]" aria-hidden="true"></i>
                 <span>Preview Article</span>
               </button>
-              <button id="blogSaveDraftBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#a7dfc0] bg-[#e6f7ee] hover:bg-[#d1fae5] text-xs font-semibold text-[#095d39] cursor-pointer transition-colors">
+              <button id="blogSaveDraftBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#a7dfc0] bg-[#e4fef1] text-xs font-semibold text-[#095d39] cursor-pointer transition-colors">
                 <i class="fa-regular fa-floppy-disk text-[11px]" aria-hidden="true"></i>
                 <span>Save as Draft</span>
               </button>
@@ -859,7 +859,7 @@
 
                 <div>
                   <label for="blogTitleInput" class="block text-xs font-bold text-[#3d5a4c] mb-1.5">Article Title *</label>
-                  <input id="blogTitleInput" type="text" maxlength="180" placeholder="e.g. How to Prepare Packaging Dielines for Commercial Offset Printing" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f7fbf9] border border-[#cde3d7] focus:border-[#17b978] focus:bg-white text-sm font-semibold text-[#0f3325] outline-none transition-colors" />
+                  <input id="blogTitleInput" type="text" maxlength="180" placeholder="e.g. How to Prepare Packaging Dielines for Commercial Offset Printing" class="w-full px-3.5 py-2.5 rounded-xl bg-[#e4fef1] border border-[#cde3d7] focus:border-[#17b978] focus:bg-white text-sm font-semibold text-[#0f3325] outline-none transition-colors" />
                 </div>
 
                 <div>
@@ -869,8 +869,8 @@
                       Auto-generate from title
                     </button>
                   </div>
-                  <div class="flex items-center rounded-xl bg-[#f7fbf9] border border-[#cde3d7] focus-within:border-[#17b978] focus-within:bg-white overflow-hidden">
-                    <span class="px-3 py-2.5 text-xs font-mono text-[#719280] bg-[#eef7f2] border-r border-[#d4e6dc] shrink-0">/blog/</span>
+                  <div class="flex items-center rounded-xl bg-[#e4fef1] border border-[#cde3d7] focus-within:border-[#17b978] focus-within:bg-white overflow-hidden">
+                    <span class="px-3 py-2.5 text-xs font-mono text-[#719280] bg-[#e4fef1] border-r border-[#d4e6dc] shrink-0">/blog/</span>
                     <input id="blogSlugInput" type="text" maxlength="120" placeholder="packaging-dieline-preparation-guide" class="w-full px-3 py-2.5 bg-transparent font-mono text-xs text-[#0f3325] outline-none" />
                   </div>
                   <p id="blogSlugPreviewUrl" class="mt-1 text-[11px] font-mono text-[#719280] truncate">https://pressreadyart.com/blog/article-slug</p>
@@ -878,7 +878,7 @@
 
                 <div>
                   <label for="blogExcerptInput" class="block text-xs font-bold text-[#3d5a4c] mb-1.5">Short Excerpt</label>
-                  <textarea id="blogExcerptInput" rows="3" maxlength="400" placeholder="Concise summary displayed on the blog index card and article header..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#f7fbf9] border border-[#cde3d7] focus:border-[#17b978] focus:bg-white text-xs text-[#0f3325] outline-none transition-colors resize-y"></textarea>
+                  <textarea id="blogExcerptInput" rows="3" maxlength="400" placeholder="Concise summary displayed on the blog index card and article header..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#e4fef1] border border-[#cde3d7] focus:border-[#17b978] focus:bg-white text-xs text-[#0f3325] outline-none transition-colors resize-y"></textarea>
                 </div>
               </div>
 
@@ -889,48 +889,48 @@
                     <i class="fa-solid fa-pen-nib text-[#17b978] text-xs" aria-hidden="true"></i>
                     <span>Article Content (Markdown) *</span>
                   </h2>
-                  <div class="inline-flex items-center gap-1 p-1 rounded-lg bg-[#f4fbf7] border border-[#d4e6dc]">
+                  <div class="inline-flex items-center gap-1 p-1 rounded-lg bg-[#e4fef1] border border-[#d4e6dc]">
                     <button id="blogModeWriteBtn" type="button" data-md-mode="write" class="px-2.5 py-1 rounded text-[11px] font-semibold bg-[#095d39] text-white cursor-pointer">Write</button>
-                    <button id="blogModeSplitBtn" type="button" data-md-mode="split" class="px-2.5 py-1 rounded text-[11px] font-medium text-[#3d5a4c] hover:bg-[#e6f7ee] cursor-pointer">Split</button>
-                    <button id="blogModePreviewBtn" type="button" data-md-mode="preview" class="px-2.5 py-1 rounded text-[11px] font-medium text-[#3d5a4c] hover:bg-[#e6f7ee] cursor-pointer">Preview</button>
+                    <button id="blogModeSplitBtn" type="button" data-md-mode="split" class="px-2.5 py-1 rounded text-[11px] font-medium text-[#3d5a4c] hover:bg-[#e4fef1] cursor-pointer">Split</button>
+                    <button id="blogModePreviewBtn" type="button" data-md-mode="preview" class="px-2.5 py-1 rounded text-[11px] font-medium text-[#3d5a4c] hover:bg-[#e4fef1] cursor-pointer">Preview</button>
                   </div>
                 </div>
 
                 <!-- Formatting Toolbar -->
-                <div class="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-[#f8fcf9] border border-[#d4e6dc]" role="toolbar" aria-label="Markdown formatting">
-                  <button type="button" data-md-action="bold" title="Bold" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#e6f7ee] border border-[#d4e6dc] text-xs font-bold text-[#0f3325] cursor-pointer">
+                <div class="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-[#e4fef1] border border-[#d4e6dc]" role="toolbar" aria-label="Markdown formatting">
+                  <button type="button" data-md-action="bold" title="Bold" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#e4fef1] border border-[#d4e6dc] text-xs font-bold text-[#0f3325] cursor-pointer">
                     <i class="fa-solid fa-bold text-[11px]" aria-hidden="true"></i>
                   </button>
-                  <button type="button" data-md-action="italic" title="Italic" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#e6f7ee] border border-[#d4e6dc] text-xs text-[#0f3325] cursor-pointer">
+                  <button type="button" data-md-action="italic" title="Italic" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#e4fef1] border border-[#d4e6dc] text-xs text-[#0f3325] cursor-pointer">
                     <i class="fa-solid fa-italic text-[11px]" aria-hidden="true"></i>
                   </button>
                   <div class="h-4 w-px bg-[#d4e6dc] mx-0.5"></div>
-                  <button type="button" data-md-action="h2" title="Heading 2" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#e6f7ee] border border-[#d4e6dc] text-[11px] font-bold text-[#0f3325] cursor-pointer">
+                  <button type="button" data-md-action="h2" title="Heading 2" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#e4fef1] border border-[#d4e6dc] text-[11px] font-bold text-[#0f3325] cursor-pointer">
                     H2
                   </button>
-                  <button type="button" data-md-action="h3" title="Heading 3" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#e6f7ee] border border-[#d4e6dc] text-[11px] font-bold text-[#0f3325] cursor-pointer">
+                  <button type="button" data-md-action="h3" title="Heading 3" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#e4fef1] border border-[#d4e6dc] text-[11px] font-bold text-[#0f3325] cursor-pointer">
                     H3
                   </button>
                   <div class="h-4 w-px bg-[#d4e6dc] mx-0.5"></div>
-                  <button type="button" data-md-action="link" title="Insert Link" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#e6f7ee] border border-[#d4e6dc] text-xs text-[#0f3325] cursor-pointer">
+                  <button type="button" data-md-action="link" title="Insert Link" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#e4fef1] border border-[#d4e6dc] text-xs text-[#0f3325] cursor-pointer">
                     <i class="fa-solid fa-link text-[11px]" aria-hidden="true"></i>
                   </button>
-                  <button type="button" data-md-action="ul" title="Bulleted List" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#e6f7ee] border border-[#d4e6dc] text-xs text-[#0f3325] cursor-pointer">
+                  <button type="button" data-md-action="ul" title="Bulleted List" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#e4fef1] border border-[#d4e6dc] text-xs text-[#0f3325] cursor-pointer">
                     <i class="fa-solid fa-list-ul text-[11px]" aria-hidden="true"></i>
                   </button>
-                  <button type="button" data-md-action="ol" title="Numbered List" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#e6f7ee] border border-[#d4e6dc] text-xs text-[#0f3325] cursor-pointer">
+                  <button type="button" data-md-action="ol" title="Numbered List" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#e4fef1] border border-[#d4e6dc] text-xs text-[#0f3325] cursor-pointer">
                     <i class="fa-solid fa-list-ol text-[11px]" aria-hidden="true"></i>
                   </button>
-                  <button type="button" data-md-action="blockquote" title="Blockquote" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#e6f7ee] border border-[#d4e6dc] text-xs text-[#0f3325] cursor-pointer">
+                  <button type="button" data-md-action="blockquote" title="Blockquote" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#e4fef1] border border-[#d4e6dc] text-xs text-[#0f3325] cursor-pointer">
                     <i class="fa-solid fa-quote-left text-[11px]" aria-hidden="true"></i>
                   </button>
-                  <button type="button" data-md-action="code" title="Inline Code" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#e6f7ee] border border-[#d4e6dc] text-xs font-mono text-[#0f3325] cursor-pointer">
+                  <button type="button" data-md-action="code" title="Inline Code" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#e4fef1] border border-[#d4e6dc] text-xs font-mono text-[#0f3325] cursor-pointer">
                     <i class="fa-solid fa-code text-[11px]" aria-hidden="true"></i>
                   </button>
                 </div>
 
                 <!-- Inline Link Popover -->
-                <div id="blogLinkPopover" class="hidden p-3 rounded-xl bg-[#f4fbf7] border border-[#a7dfc0] grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+                <div id="blogLinkPopover" class="hidden p-3 rounded-xl bg-[#e4fef1] border border-[#a7dfc0] grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
                   <div class="sm:col-span-4">
                     <label for="blogLinkLabelInput" class="block text-[11px] font-semibold text-[#3d5a4c] mb-1">Link Text</label>
                     <input id="blogLinkLabelInput" type="text" placeholder="e.g. Prepress Guide" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#cde3d7] text-xs text-[#0f3325] outline-none" />
@@ -948,10 +948,10 @@
                 <!-- Write / Split / Preview Container -->
                 <div id="blogEditorSplitWrap" class="grid grid-cols-1 gap-4">
                   <div id="blogWritePane">
-                    <textarea id="blogContentInput" rows="18" placeholder="Write your article in Markdown... Use ## headings, **bold**, *italic*, lists, blockquotes, and links." class="w-full px-4 py-3 rounded-xl bg-[#fcfdfc] border border-[#cde3d7] focus:border-[#17b978] focus:bg-white font-mono text-xs sm:text-[13px] leading-6 text-[#0f3325] outline-none transition-colors resize-y min-h-[380px]"></textarea>
+                    <textarea id="blogContentInput" rows="18" placeholder="Write your article in Markdown... Use ## headings, **bold**, *italic*, lists, blockquotes, and links." class="w-full px-4 py-3 rounded-xl bg-[#e4fef1] border border-[#cde3d7] focus:border-[#17b978] focus:bg-white font-mono text-xs sm:text-[13px] leading-6 text-[#0f3325] outline-none transition-colors resize-y min-h-[380px]"></textarea>
                   </div>
                   <div id="blogPreviewPane" class="hidden rounded-xl border border-[#d4e6dc] bg-white p-5 min-h-[380px] max-h-[640px] overflow-y-auto">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#719280] mb-3 pb-2 border-b border-[#eef4f0]">Live Safe Preview</div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-[#719280] mb-3 pb-2 border-b border-[#CFE3D4]">Live Safe Preview</div>
                     <div id="blogMarkdownPreview" class="text-sm text-[#224435]"></div>
                   </div>
                 </div>
@@ -970,7 +970,7 @@
 
                 <div>
                   <label for="blogCategoryInput" class="block text-xs font-bold text-[#3d5a4c] mb-1.5">Category *</label>
-                  <input id="blogCategoryInput" type="text" list="blogCategorySuggestions" maxlength="60" placeholder="e.g. Prepress" class="w-full px-3.5 py-2 rounded-xl bg-[#f7fbf9] border border-[#cde3d7] focus:border-[#17b978] focus:bg-white text-xs text-[#0f3325] outline-none transition-colors" />
+                  <input id="blogCategoryInput" type="text" list="blogCategorySuggestions" maxlength="60" placeholder="e.g. Prepress" class="w-full px-3.5 py-2 rounded-xl bg-[#e4fef1] border border-[#cde3d7] focus:border-[#17b978] focus:bg-white text-xs text-[#0f3325] outline-none transition-colors" />
                   <datalist id="blogCategorySuggestions">
                     <option value="Prepress"></option>
                     <option value="Vector Art"></option>
@@ -983,10 +983,10 @@
 
                 <div>
                   <label for="blogTagsInput" class="block text-xs font-bold text-[#3d5a4c] mb-1.5">Tags <span class="font-normal text-[#719280]">(comma-separated)</span></label>
-                  <input id="blogTagsInput" type="text" placeholder="e.g. dieline, offset, cmyk, vector" class="w-full px-3.5 py-2 rounded-xl bg-[#f7fbf9] border border-[#cde3d7] focus:border-[#17b978] focus:bg-white text-xs text-[#0f3325] outline-none transition-colors" />
+                  <input id="blogTagsInput" type="text" placeholder="e.g. dieline, offset, cmyk, vector" class="w-full px-3.5 py-2 rounded-xl bg-[#e4fef1] border border-[#cde3d7] focus:border-[#17b978] focus:bg-white text-xs text-[#0f3325] outline-none transition-colors" />
                 </div>
 
-                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-[#f4fbf7] border border-[#d4e6dc] text-xs text-[#0f3325] cursor-pointer select-none">
+                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-[#e4fef1] border border-[#d4e6dc] text-xs text-[#0f3325] cursor-pointer select-none">
                   <input id="blogFeaturedCheckbox" type="checkbox" class="mt-0.5 rounded accent-[#17b978] w-4 h-4 shrink-0" />
                   <span>
                     <strong class="block text-[#095d39]">Mark as Featured Article</strong>
@@ -1006,7 +1006,7 @@
                 </div>
 
                 <!-- Image Preview Box -->
-                <div class="rounded-xl border border-dashed border-[#b9d7c7] bg-[#f8fcf9] overflow-hidden aspect-[16/10] flex items-center justify-center relative">
+                <div class="rounded-xl border border-dashed border-[#CFE3D4] bg-[#e4fef1] overflow-hidden aspect-[16/10] flex items-center justify-center relative pra-image-placeholder">
                   <img id="blogImagePreviewImg" src="" alt="Featured image preview" class="hidden w-full h-full object-cover" />
                   <div id="blogImageEmptyState" class="p-4 text-center space-y-1.5">
                     <i class="fa-regular fa-image text-2xl text-[#8ccaa9]" aria-hidden="true"></i>
@@ -1023,13 +1023,13 @@
                     <span id="blogImageProgressLabel">Uploading image...</span>
                     <span id="blogImageProgressPercent" class="font-mono">0%</span>
                   </div>
-                  <div class="w-full h-1.5 rounded-full bg-[#e6f7ee] overflow-hidden">
+                  <div class="w-full h-1.5 rounded-full bg-[#e4fef1] overflow-hidden">
                     <div id="blogImageProgressBar" class="h-full bg-[#17b978] transition-all duration-200 w-0"></div>
                   </div>
                 </div>
 
                 <div class="flex items-center gap-2">
-                  <button id="blogImageUploadBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#e6f7ee] hover:bg-[#d1fae5] border border-[#a7dfc0] text-xs font-semibold text-[#095d39] cursor-pointer transition-colors">
+                  <button id="blogImageUploadBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#e4fef1] border border-[#a7dfc0] text-xs font-semibold text-[#095d39] cursor-pointer transition-colors">
                     <i class="fa-solid fa-cloud-arrow-up text-[11px]" aria-hidden="true"></i>
                     <span id="blogImageUploadBtnLabel">Upload Image</span>
                   </button>
@@ -1054,7 +1054,7 @@
                     <label for="blogSeoTitleInput" class="block text-xs font-bold text-[#3d5a4c]">SEO Title</label>
                     <span id="blogSeoTitleCount" class="font-mono text-[10px] text-[#719280]">0 / 60</span>
                   </div>
-                  <input id="blogSeoTitleInput" type="text" maxlength="120" placeholder="Leave blank to use Article Title" class="w-full px-3 py-2 rounded-xl bg-[#f7fbf9] border border-[#cde3d7] focus:border-[#17b978] focus:bg-white text-xs text-[#0f3325] outline-none transition-colors" />
+                  <input id="blogSeoTitleInput" type="text" maxlength="120" placeholder="Leave blank to use Article Title" class="w-full px-3 py-2 rounded-xl bg-[#e4fef1] border border-[#cde3d7] focus:border-[#17b978] focus:bg-white text-xs text-[#0f3325] outline-none transition-colors" />
                 </div>
 
                 <div>
@@ -1062,13 +1062,13 @@
                     <label for="blogSeoDescInput" class="block text-xs font-bold text-[#3d5a4c]">Meta Description</label>
                     <span id="blogSeoDescCount" class="font-mono text-[10px] text-[#719280]">0 / 160</span>
                   </div>
-                  <textarea id="blogSeoDescInput" rows="3" maxlength="320" placeholder="Leave blank to use Short Excerpt" class="w-full px-3 py-2 rounded-xl bg-[#f7fbf9] border border-[#cde3d7] focus:border-[#17b978] focus:bg-white text-xs text-[#0f3325] outline-none transition-colors resize-y"></textarea>
+                  <textarea id="blogSeoDescInput" rows="3" maxlength="320" placeholder="Leave blank to use Short Excerpt" class="w-full px-3 py-2 rounded-xl bg-[#e4fef1] border border-[#cde3d7] focus:border-[#17b978] focus:bg-white text-xs text-[#0f3325] outline-none transition-colors resize-y"></textarea>
                 </div>
 
                 <!-- Search Engine Preview -->
                 <div class="pt-3 border-t border-[#e2eee7] space-y-1.5">
                   <span class="block text-[10px] font-bold uppercase tracking-wider text-[#719280]">Search Engine Preview</span>
-                  <div class="p-3.5 rounded-xl bg-[#fcfdfc] border border-[#d4e6dc] space-y-1">
+                  <div class="p-3.5 rounded-xl bg-[#e4fef1] border border-[#d4e6dc] space-y-1">
                     <p id="blogSerpUrl" class="text-[11px] text-[#095d39] truncate">pressreadyart.com &rsaquo; blog &rsaquo; article-slug</p>
                     <p id="blogSerpTitle" class="text-sm font-bold text-[#1a0dab] leading-snug line-clamp-2">Article Title | Press Ready Art</p>
                     <p id="blogSerpDesc" class="text-xs text-[#4b5563] leading-relaxed line-clamp-3">
@@ -1087,9 +1087,9 @@
   <!-- ==================== ADMIN FILE PREVIEW MODAL ==================== -->
   <div id="adminFilePreviewModal" class="hidden fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 bg-[#095d39]/25 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="adminPreviewModalTitle">
     <div class="relative w-full max-w-4xl max-h-[90dvh] bg-white border border-[#d4e6dc] rounded-2xl overflow-hidden shadow-2xl flex flex-col text-[#0f3325]">
-      <div class="px-4 sm:px-6 py-3.5 bg-[#f8fcf9] border-b border-[#d4e6dc] flex items-center justify-between gap-3 shrink-0">
+      <div class="px-4 sm:px-6 py-3.5 bg-[#e4fef1] border-b border-[#d4e6dc] flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
-          <span class="w-9 h-9 rounded-xl bg-[#e6f7ee] border border-[#a7dfc0] text-[#095d39] flex items-center justify-center shrink-0">
+          <span class="w-9 h-9 rounded-xl bg-[#e4fef1] border border-[#a7dfc0] text-[#095d39] flex items-center justify-center shrink-0">
             <i class="fa-solid fa-eye text-xs" aria-hidden="true"></i>
           </span>
           <div class="min-w-0">
@@ -1107,16 +1107,16 @@
           </button>
         </div>
       </div>
-      <div id="adminPreviewModalBody" class="p-4 sm:p-6 overflow-auto flex-1 flex items-center justify-center bg-[#f4fbf7] min-h-[240px]"></div>
+      <div id="adminPreviewModalBody" class="p-4 sm:p-6 overflow-auto flex-1 flex items-center justify-center bg-[#e4fef1] min-h-[240px]"></div>
     </div>
   </div>
 
   <!-- ==================== BLOG ARTICLE PREVIEW MODAL ==================== -->
   <div id="blogArticlePreviewModal" class="hidden fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 bg-[#095d39]/25 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="blogPreviewModalTitle">
     <div class="relative w-full max-w-3xl max-h-[90dvh] bg-white border border-[#d4e6dc] rounded-2xl overflow-hidden shadow-2xl flex flex-col text-[#0f3325]">
-      <div class="px-5 py-3.5 bg-[#f8fcf9] border-b border-[#d4e6dc] flex items-center justify-between gap-3 shrink-0">
+      <div class="px-5 py-3.5 bg-[#e4fef1] border-b border-[#d4e6dc] flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
-          <span class="px-2 py-0.5 rounded bg-[#e6f7ee] text-[#095d39] border border-[#a7dfc0] text-[11px] font-bold" id="blogPreviewModalCategory">Category</span>
+          <span class="px-2 py-0.5 rounded bg-[#e4fef1] text-[#095d39] border border-[#a7dfc0] text-[11px] font-bold" id="blogPreviewModalCategory">Category</span>
           <span class="px-2 py-0.5 rounded bg-[#fef3c7] text-[#92400e] border border-[#fde68a] text-[11px] font-semibold" id="blogPreviewModalStatus">Draft</span>
           <span id="blogPreviewModalSlug" class="hidden sm:inline font-mono text-[11px] text-[#719280] truncate">/blog/slug</span>
         </div>
@@ -1131,7 +1131,7 @@
         </div>
       </div>
       <div class="p-5 sm:p-8 overflow-y-auto flex-1 space-y-5 bg-white">
-        <div id="blogPreviewModalImgWrap" class="hidden rounded-2xl overflow-hidden border border-[#d4e6dc] bg-[#f4fbf7] max-h-72">
+        <div id="blogPreviewModalImgWrap" class="hidden rounded-2xl overflow-hidden border border-[#CFE3D4] bg-[#e4fef1] max-h-72 pra-image-placeholder">
           <img id="blogPreviewModalImg" src="" alt="" class="w-full h-full object-cover" />
         </div>
         <div class="space-y-2">
@@ -1160,7 +1160,7 @@
         </div>
       </div>
       <div class="flex items-center justify-end gap-2.5 pt-2">
-        <button id="blogDeleteCancelBtn" type="button" class="px-4 py-2 rounded-xl border border-[#d4e6dc] bg-white hover:bg-[#f4fbf7] text-xs font-semibold text-[#3d5a4c] cursor-pointer transition-colors">
+        <button id="blogDeleteCancelBtn" type="button" class="px-4 py-2 rounded-xl border border-[#d4e6dc] bg-white hover:bg-[#e4fef1] text-xs font-semibold text-[#3d5a4c] cursor-pointer transition-colors">
           Cancel
         </button>
         <button id="blogDeleteConfirmBtn" type="button" class="px-4 py-2 rounded-xl bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs font-semibold cursor-pointer transition-colors">

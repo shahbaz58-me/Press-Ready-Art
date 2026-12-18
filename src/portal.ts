@@ -309,13 +309,13 @@ export function getStatusAppearance(status: BriefStatus): {
   switch (status) {
     case 'Brief Submitted':
       return {
-        badgeClass: 'bg-[#eef9f3] border-[#a7dfc0] text-[#0b7a4b]',
+        badgeClass: 'bg-[#e4fef1] border-[#a7dfc0] text-[#0b7a4b]',
         dotClass: 'bg-[#17b978]',
       };
     case 'Brief Reviewed':
     case 'Quote Ready':
       return {
-        badgeClass: 'bg-[#f0fbf5] border-[#b9e6cc] text-[#0e633d]',
+        badgeClass: 'bg-[#e4fef1] border-[#b9e6cc] text-[#0e633d]',
         dotClass: 'bg-[#2cd48b]',
       };
     case 'Payment Pending':
@@ -342,7 +342,7 @@ export function getStatusAppearance(status: BriefStatus): {
     case 'Files Delivered':
     case 'Order Completed':
       return {
-        badgeClass: 'bg-[#eefaf3] border-[#86d5ab] text-[#0f603d] font-bold',
+        badgeClass: 'bg-[#e4fef1] border-[#86d5ab] text-[#0f603d] font-bold',
         dotClass: 'bg-[#17b978]',
       };
   }
@@ -1344,12 +1344,12 @@ export function showAuthModal(): void {
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
   modal.setAttribute('aria-labelledby', 'studioAuthModalTitle');
-  modal.className = 'fixed inset-0 z-[999999] flex items-center justify-center p-3 sm:p-4 bg-[#dff0e7]/80 backdrop-blur-sm animate-fadeIn';
+  modal.className = 'fixed inset-0 z-[999999] flex items-center justify-center p-3 sm:p-4 bg-[#e4fef1] backdrop-blur-sm animate-fadeIn';
   modal.innerHTML = `
     <div class="relative w-full max-w-[36.5rem] max-h-[92dvh] overflow-y-auto overscroll-contain bg-white border border-[#d4e6dc] rounded-3xl p-4 sm:p-6 lg:p-8 shadow-2xl space-y-4 sm:space-y-5 text-[#0f3325]">
       <div class="flex items-center justify-between gap-3 pb-4 border-b border-[#e3efe8]">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-2xl bg-[#eef9f3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
+          <div class="w-10 h-10 rounded-2xl bg-[#e4fef1] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
             <i class="fa-solid fa-lock text-sm"></i>
           </div>
           <div class="min-w-0">
@@ -1384,7 +1384,7 @@ export function showAuthModal(): void {
           </button>
         </form>
 
-        <div id="modalEmailOtpSuccess" class="hidden p-4 rounded-2xl bg-[#eefaf3] border border-[#a7dfc0] text-xs text-[#095d39] space-y-3" role="status">
+        <div id="modalEmailOtpSuccess" class="hidden p-4 rounded-2xl bg-[#e4fef1] border border-[#a7dfc0] text-xs text-[#095d39] space-y-3" role="status">
           <div class="space-y-1.5">
             <p class="font-semibold flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-[#17b978]" aria-hidden="true"></i><span>6-digit OTP sent!</span></p>
             <p class="text-[#3d5a4c] leading-relaxed">Enter the 6-digit OTP sent to <strong id="modalOtpEmailTarget" class="text-[#0f3325]"></strong> below:</p>
@@ -1400,7 +1400,7 @@ export function showAuthModal(): void {
                 <i class="fa-solid fa-shield-check text-[11px]" aria-hidden="true"></i>
                 <span>Verify OTP</span>
               </button>
-              <button type="button" id="modalOtpResetBtn" class="px-3 py-2.5 min-h-[42px] rounded-xl bg-white hover:bg-[#f3faf6] border border-[#b9d7c7] text-xs font-medium text-[#3d5a4c] cursor-pointer transition-colors">
+              <button type="button" id="modalOtpResetBtn" class="px-3 py-2.5 min-h-[42px] rounded-xl bg-white hover:bg-[#e4fef1] border border-[#b9d7c7] text-xs font-medium text-[#3d5a4c] cursor-pointer transition-colors">
                 Resend OTP
               </button>
             </div>
@@ -1418,12 +1418,12 @@ export function showAuthModal(): void {
 
       <!-- (3) Below: Google & LinkedIn OAuth -->
       <div class="space-y-2.5">
-        <button type="button" id="modalGoogleSignInBtn" class="w-full py-3 px-5 rounded-2xl bg-white hover:bg-[#f3faf6] border border-[#b9d7c7] hover:border-[#17b978] text-sm font-semibold text-[#0f3325] flex items-center justify-center gap-3 transition-colors cursor-pointer shadow-xs focus-visible:outline-2 focus-visible:outline-[#17b978]">
+        <button type="button" id="modalGoogleSignInBtn" class="w-full py-3 px-5 rounded-2xl bg-white hover:bg-[#e4fef1] border border-[#b9d7c7] text-sm font-semibold text-[#0f3325] flex items-center justify-center gap-3 transition-colors cursor-pointer shadow-xs focus-visible:outline-2 focus-visible:outline-[#17b978]">
           <i class="fa-brands fa-google text-[#0b7a4b] text-base" aria-hidden="true"></i>
           <span>Continue with Google</span>
         </button>
 
-        <button type="button" id="modalLinkedInSignInBtn" class="w-full py-3 px-5 rounded-2xl bg-white hover:bg-[#f3faf6] border border-[#b9d7c7] hover:border-[#17b978] text-sm font-semibold text-[#0f3325] flex items-center justify-center gap-3 transition-colors cursor-pointer shadow-xs focus-visible:outline-2 focus-visible:outline-[#17b978]">
+        <button type="button" id="modalLinkedInSignInBtn" class="w-full py-3 px-5 rounded-2xl bg-white hover:bg-[#e4fef1] border border-[#b9d7c7] text-sm font-semibold text-[#0f3325] flex items-center justify-center gap-3 transition-colors cursor-pointer shadow-xs focus-visible:outline-2 focus-visible:outline-[#17b978]">
           <i class="fa-brands fa-linkedin text-[#0a66c2] text-base" aria-hidden="true"></i>
           <span>Continue with LinkedIn</span>
         </button>
@@ -1614,7 +1614,7 @@ function renderHeaderAuthControls(): void {
       const signInBtn = document.createElement('button');
       signInBtn.type = 'button';
       signInBtn.className =
-        'inline-flex items-center gap-2 px-4 h-10 rounded-full bg-white hover:bg-[#f3faf6] border border-[#cde3d7] hover:border-[#17b978] text-xs font-semibold text-[#0f3325] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#17b978]';
+        'inline-flex items-center gap-2 px-4 h-10 rounded-full bg-white hover:bg-[#e4fef1] border border-[#cde3d7] text-xs font-semibold text-[#0f3325] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#17b978]';
       signInBtn.innerHTML =
         '<i class="fa-solid fa-right-to-bracket text-[#0b7a4b]" aria-hidden="true"></i><span>Sign in</span>';
       signInBtn.addEventListener('click', () => {
@@ -1635,14 +1635,14 @@ function renderHeaderAuthControls(): void {
     const triggerBtn = document.createElement('button');
     triggerBtn.type = 'button';
     triggerBtn.className =
-      'inline-flex items-center gap-2 pl-1.5 pr-3 h-10 rounded-full bg-white hover:bg-[#f3faf6] border border-[#cde3d7] hover:border-[#17b978] text-xs font-semibold text-[#0f3325] transition-colors cursor-pointer whitespace-nowrap max-w-full shadow-2xs focus-visible:outline-2 focus-visible:outline-[#17b978]';
+      'inline-flex items-center gap-2 pl-1.5 pr-3 h-10 rounded-full bg-white hover:bg-[#e4fef1] border border-[#cde3d7] text-xs font-semibold text-[#0f3325] transition-colors cursor-pointer whitespace-nowrap max-w-full shadow-2xs focus-visible:outline-2 focus-visible:outline-[#17b978]';
     triggerBtn.setAttribute('aria-haspopup', 'menu');
     triggerBtn.setAttribute('aria-expanded', 'false');
     triggerBtn.setAttribute('aria-label', `${displayName} profile menu`);
 
     const avatarCircle = document.createElement('span');
     avatarCircle.className =
-      'w-7 h-7 rounded-full overflow-hidden bg-[#eefaf3] border border-[#b9e6cc] text-[#0b7a4b] text-[11px] font-bold inline-flex items-center justify-center shrink-0';
+      'w-7 h-7 rounded-full overflow-hidden bg-[#e4fef1] border border-[#b9e6cc] text-[#0b7a4b] text-[11px] font-bold inline-flex items-center justify-center shrink-0';
 
     if (photoUrl) {
       const avatarImg = document.createElement('img');
@@ -1683,10 +1683,10 @@ function renderHeaderAuthControls(): void {
     } top-12 z-[110] w-52 rounded-2xl bg-white border border-[#d4e6dc] shadow-xl py-1.5`;
 
     const orderListLink = document.createElement('a');
-    orderListLink.href = 'brief.html';
+    orderListLink.href = '/your-order';
     orderListLink.setAttribute('role', 'menuitem');
     orderListLink.className =
-      'flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#0f3325] hover:bg-[#eefaf3] hover:text-[#0b7a4b] transition-colors';
+      'flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#0f3325] hover:bg-[#e4fef1] hover:text-[#0b7a4b] transition-colors';
     orderListLink.innerHTML =
       '<i class="fa-regular fa-folder-open text-xs text-[#0b7a4b]" aria-hidden="true"></i><span>Your Order List</span>';
 
@@ -1774,7 +1774,7 @@ function navigateToBriefOrder(briefId: string, focusChat = false): void {
   if (briefId) params.set('brief', briefId);
   if (focusChat) params.set('chat', '1');
   const queryStr = params.toString();
-  window.location.assign(queryStr ? `brief.html?${queryStr}` : 'brief.html');
+  window.location.assign(queryStr ? `/your-order?${queryStr}` : '/your-order');
 }
 
 async function markBriefMessageNotificationsRead(briefId: string): Promise<void> {
@@ -1839,7 +1839,7 @@ function showPortalToastNotification(params: {
     title: params.title,
     body: params.body,
     read: false,
-    link: params.briefId ? `brief.html?brief=${params.briefId}` : 'brief.html',
+    link: params.briefId ? `/your-order?brief=${params.briefId}` : '/your-order',
     createdAt: null,
   };
   const meta = getNotificationMeta(fakeRecord);
@@ -1896,7 +1896,7 @@ function showPortalToastNotification(params: {
   closeBtn.type = 'button';
   closeBtn.setAttribute('aria-label', 'Dismiss notification');
   closeBtn.className =
-    'w-6 h-6 rounded-lg text-[#567365] hover:text-[#0f3325] hover:bg-[#f3faf6] flex items-center justify-center shrink-0 cursor-pointer transition-colors';
+    'w-6 h-6 rounded-lg text-[#567365] hover:text-[#0f3325] hover:bg-[#e4fef1] flex items-center justify-center shrink-0 cursor-pointer transition-colors';
   closeBtn.innerHTML = '<i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>';
   closeBtn.addEventListener('click', () => toast.remove());
 
@@ -1986,7 +1986,7 @@ export function showOutstandingPaymentModal(unpaidBrief: OutstandingBriefInfo): 
   const backdrop = document.createElement('div');
   backdrop.id = 'outstandingPaymentModal';
   backdrop.className =
-    'fixed inset-0 z-[999999] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 transition-opacity duration-200';
+    'fixed inset-0 z-[999999] bg-[#0F172A]/45 backdrop-blur-xs flex items-center justify-center p-4 transition-opacity duration-200';
 
   const card = document.createElement('div');
   card.className =
@@ -1995,7 +1995,7 @@ export function showOutstandingPaymentModal(unpaidBrief: OutstandingBriefInfo): 
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.className =
-    'absolute top-4 right-4 text-[#719280] hover:text-[#0f3325] p-1.5 rounded-lg hover:bg-[#f4fbf7] transition-colors cursor-pointer';
+    'absolute top-4 right-4 text-[#719280] hover:text-[#0f3325] p-1.5 rounded-lg hover:bg-[#e4fef1] transition-colors cursor-pointer';
   closeBtn.setAttribute('aria-label', 'Close modal');
   closeBtn.innerHTML = '<i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>';
   closeBtn.addEventListener('click', () => backdrop.remove());
@@ -2054,9 +2054,9 @@ export function showOutstandingPaymentModal(unpaidBrief: OutstandingBriefInfo): 
   }
 
   const viewOrderBtn = document.createElement('a');
-  viewOrderBtn.href = `brief.html?brief=${unpaidBrief.id}`;
+  viewOrderBtn.href = `/your-order?brief=${unpaidBrief.id}`;
   viewOrderBtn.className =
-    'w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#f4fbf7] border border-[#d4e6dc] text-xs font-semibold text-[#0f3325] transition-colors';
+    'w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#e4fef1] border border-[#d4e6dc] text-xs font-semibold text-[#0f3325] transition-colors';
   viewOrderBtn.textContent = 'View Pending Order';
   viewOrderBtn.addEventListener('click', () => backdrop.remove());
   actionsDiv.appendChild(viewOrderBtn);
@@ -2125,7 +2125,7 @@ function mapSupabaseNotificationRow(
     title: row.title,
     body: row.body,
     read: Boolean(row.read_at),
-    link: row.brief_id ? `brief.html?brief=${row.brief_id}` : 'brief.html',
+    link: row.brief_id ? `/your-order?brief=${row.brief_id}` : '/your-order',
     createdAt: row.created_at,
   };
 }
@@ -2185,7 +2185,7 @@ function renderHeaderNotifications(user: PortalUser | null): void {
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className =
-      'relative w-10 h-10 rounded-full bg-white border border-[#cde3d7] hover:border-[#17b978] text-[#0f3325] hover:bg-[#f3faf6] flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]';
+      'relative w-10 h-10 rounded-full bg-white border border-[#cde3d7] text-[#0f3325] hover:bg-[#e4fef1] flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]';
     toggle.setAttribute('aria-label', 'Message notifications');
     toggle.setAttribute('aria-expanded', 'false');
     toggle.innerHTML = '<i class="fa-regular fa-bell" aria-hidden="true"></i>';
@@ -2201,7 +2201,7 @@ function renderHeaderNotifications(user: PortalUser | null): void {
 
     const heading = document.createElement('div');
     heading.className =
-      'px-4 py-3 border-b border-[#e3efe8] flex items-center justify-between gap-2 bg-[#f7fbf9] sticky top-0 z-10';
+      'px-4 py-3 border-b border-[#e3efe8] flex items-center justify-between gap-2 bg-[#e4fef1] sticky top-0 z-10';
     const headingTitle = document.createElement('span');
     headingTitle.className = 'text-xs font-bold text-[#0f3325]';
     headingTitle.textContent = 'Messages';
@@ -2209,7 +2209,7 @@ function renderHeaderNotifications(user: PortalUser | null): void {
     const markAllBtn = document.createElement('button');
     markAllBtn.type = 'button';
     markAllBtn.className =
-      'hidden px-2.5 py-1 rounded-full text-[10px] font-semibold text-[#0b7a4b] hover:bg-[#eefaf3] cursor-pointer transition-colors';
+      'hidden px-2.5 py-1 rounded-full text-[10px] font-semibold text-[#0b7a4b] hover:bg-[#e4fef1] cursor-pointer transition-colors';
     markAllBtn.textContent = 'Mark all read';
     markAllBtn.addEventListener('click', () => {
       void markAllNotificationsRead();
@@ -2218,7 +2218,7 @@ function renderHeaderNotifications(user: PortalUser | null): void {
     heading.append(headingTitle, markAllBtn);
 
     const list = document.createElement('div');
-    list.className = 'divide-y divide-[#eef4f0]';
+    list.className = 'divide-y divide-[#CFE3D4]';
     panel.append(heading, list);
 
     toggle.addEventListener('click', (e) => {
@@ -2313,13 +2313,13 @@ function renderHeaderNotifications(user: PortalUser | null): void {
 
           const row = document.createElement('button');
           row.type = 'button';
-          row.className = `w-full text-left px-4 py-3 hover:bg-[#f4fbf7] flex items-start gap-3 transition-colors cursor-pointer ${
-            isUnread ? 'bg-[#f4fbf7]' : 'bg-white'
+          row.className = `w-full text-left px-4 py-3 hover:bg-[#e4fef1] flex items-start gap-3 transition-colors cursor-pointer ${
+            isUnread ? 'bg-[#e4fef1]' : 'bg-white'
           }`;
 
           const brandBadge = document.createElement('span');
           brandBadge.className =
-            'w-8 h-8 rounded-xl bg-[#eefaf3] border border-[#b9e6cc] text-[#0b7a4b] text-[10px] font-extrabold tracking-tight flex items-center justify-center shrink-0 mt-0.5';
+            'w-8 h-8 rounded-xl bg-[#e4fef1] border border-[#b9e6cc] text-[#0b7a4b] text-[10px] font-extrabold tracking-tight flex items-center justify-center shrink-0 mt-0.5';
           brandBadge.textContent = compact.brandLabel;
 
           const textWrap = document.createElement('div');
@@ -2374,9 +2374,9 @@ function renderHeaderNotifications(user: PortalUser | null): void {
                 } else {
                   const destination =
                     typeof item.link === 'string' &&
-                    /^brief\.html\?brief=[A-Za-z0-9_-]{1,128}$/.test(item.link)
+                    /^(?:\/?brief\.html|\/your-order)\?brief=[A-Za-z0-9_-]{1,128}$/.test(item.link)
                       ? `${item.link}&chat=1`
-                      : 'brief.html';
+                      : '/your-order';
                   window.location.assign(destination);
                 }
               });
@@ -2540,6 +2540,8 @@ function initBriefSubmissionForm(): void {
   const complexityButtonsEl = document.getElementById('briefComplexityButtons');
   const methodInput = document.getElementById('briefPrintMethod') as HTMLInputElement | null;
   const specsInput = document.getElementById('briefDimensions') as HTMLInputElement | null;
+  const turnaroundSelect = document.getElementById('briefTurnaround') as HTMLSelectElement | null;
+  const selectedPackageInput = document.getElementById('briefSelectedPackageInput') as HTMLInputElement | null;
 
   const fileInput = document.getElementById('briefFileAttachment') as HTMLInputElement | null;
   const fileDropzone = document.getElementById('briefFileDropzone');
@@ -2712,6 +2714,8 @@ function initBriefSubmissionForm(): void {
         artworkComplexity: complexitySelect?.value || '',
         printMethod: methodInput?.value || '',
         specs: specsInput?.value || '',
+        turnaround: turnaroundSelect?.value || '',
+        selectedPackage: selectedPackageInput?.value || '',
         savedAt: Date.now(),
       };
       localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(draft));
@@ -2736,7 +2740,8 @@ function initBriefSubmissionForm(): void {
       if (descInput && !descInput.value.trim() && draft.description) {
         descInput.value = draft.description;
       }
-      if (serviceInput && !serviceInput.value && draft.service) {
+      const hasDefaultServiceAttr = Boolean(serviceInput?.dataset?.defaultService?.trim());
+      if (serviceInput && !hasDefaultServiceAttr && !serviceInput.value && draft.service) {
         serviceInput.value = draft.service;
         serviceInput.dispatchEvent(new Event('change', { bubbles: true }));
       }
@@ -2753,10 +2758,16 @@ function initBriefSubmissionForm(): void {
       if (specsInput && !specsInput.value.trim() && draft.specs) {
         specsInput.value = draft.specs;
       }
+      if (turnaroundSelect && draft.turnaround) {
+        turnaroundSelect.value = draft.turnaround;
+      }
+      if (selectedPackageInput && !selectedPackageInput.value.trim() && draft.selectedPackage) {
+        selectedPackageInput.value = draft.selectedPackage;
+      }
 
       if (feedback && (draft.title || draft.description)) {
         feedback.className =
-          'mb-6 p-3.5 rounded-2xl text-xs font-medium bg-[#eefaf3] text-[#0b7a4b] border border-[#a7dfc0] flex items-center justify-between gap-2';
+          'mb-6 p-3.5 rounded-2xl text-xs font-medium bg-[#e4fef1] text-[#0b7a4b] border border-[#a7dfc0] flex items-center justify-between gap-2';
         feedback.innerHTML = `
           <div class="flex items-center gap-2">
             <i class="fa-solid fa-cloud-arrow-down text-sm text-[#17b978]" aria-hidden="true"></i>
@@ -2785,6 +2796,8 @@ function initBriefSubmissionForm(): void {
     complexitySelect,
     methodInput,
     specsInput,
+    turnaroundSelect,
+    selectedPackageInput,
   ];
   autoSaveInputs.forEach((el) => {
     if (!el) return;
@@ -2803,14 +2816,14 @@ function initBriefSubmissionForm(): void {
 
     if (!authReady) {
       authGateBanner.className =
-        'mb-5 p-4 rounded-2xl bg-[#f4fbf7] border border-[#d4e6dc] text-xs text-[#3d5a4c]';
+        'mb-5 p-4 rounded-2xl bg-[#e4fef1] border border-[#d4e6dc] text-xs text-[#3d5a4c]';
       authGateBanner.textContent = 'Checking authentication status...';
       return;
     }
 
     if (!user) {
       authGateBanner.className =
-        'mb-5 p-4 rounded-2xl bg-[#eefaf3] border border-[#8ccaa9] flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        'mb-5 p-4 rounded-2xl bg-[#e4fef1] border border-[#8ccaa9] flex flex-col sm:flex-row sm:items-center justify-between gap-3';
       const infoDiv = document.createElement('div');
       infoDiv.innerHTML = `
         <p class="text-xs font-semibold text-[#0f3325]">Sign in required to submit a brief</p>
@@ -2846,7 +2859,7 @@ function initBriefSubmissionForm(): void {
       const googleBtn = document.createElement('button');
       googleBtn.type = 'button';
       googleBtn.className =
-        'px-4 py-2.5 rounded-full bg-white hover:bg-[#f4fbf7] border border-[#b9d7c7] hover:border-[#17b978] text-[#0f3325] text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]';
+        'px-4 py-2.5 rounded-full bg-white hover:bg-[#e4fef1] border border-[#b9d7c7] text-[#0f3325] text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]';
       googleBtn.innerHTML = '<i class="fa-brands fa-google text-[#0b7a4b]"></i><span>Google</span>';
       googleBtn.addEventListener('click', async () => {
         showBannerNotice(null);
@@ -2859,7 +2872,7 @@ function initBriefSubmissionForm(): void {
       const linkedInBtn = document.createElement('button');
       linkedInBtn.type = 'button';
       linkedInBtn.className =
-        'px-4 py-2.5 rounded-full bg-white hover:bg-[#f4fbf7] border border-[#b9d7c7] hover:border-[#17b978] text-[#0f3325] text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]';
+        'px-4 py-2.5 rounded-full bg-white hover:bg-[#e4fef1] border border-[#b9d7c7] text-[#0f3325] text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]';
       linkedInBtn.innerHTML = '<i class="fa-brands fa-linkedin text-[#0a66c2]"></i><span>LinkedIn</span>';
       linkedInBtn.addEventListener('click', async () => {
         showBannerNotice(null);
@@ -2886,7 +2899,7 @@ function initBriefSubmissionForm(): void {
         '<p class="font-semibold">Verified email required before submitting a brief</p><p class="text-[11px] text-[#6d5a2d]">Please sign in with a verified Email code/email OTP, Google, or LinkedIn account matching your email address.</p>';
     } else {
       authGateBanner.className =
-        'mb-5 px-4 py-3 rounded-2xl bg-[#eefaf3] border border-[#b9e6cc] flex flex-wrap items-center justify-between gap-2 text-xs';
+        'mb-5 px-4 py-3 rounded-2xl bg-[#e4fef1] border border-[#b9e6cc] flex flex-wrap items-center justify-between gap-2 text-xs';
       const left = document.createElement('div');
       left.className = 'flex items-center gap-2 text-[#3d5a4c]';
       left.innerHTML = `<i class="fa-solid fa-circle-check text-[#0b7a4b]"></i><span>Submitting as <strong class="text-[#0f3325]"></strong></span>`;
@@ -2895,8 +2908,8 @@ function initBriefSubmissionForm(): void {
         strong.textContent = `${user.displayName || 'Client'} (${user.email || ''})`;
       }
       const portalLink = document.createElement('a');
-      portalLink.href = 'brief.html';
-      portalLink.className = 'text-[#0b7a4b] hover:underline font-semibold text-xs';
+      portalLink.href = '/your-order';
+      portalLink.className = 'text-[#009FE3] hover:underline font-semibold text-xs';
       portalLink.textContent = 'View My Briefs →';
       authGateBanner.appendChild(left);
       authGateBanner.appendChild(portalLink);
@@ -2992,7 +3005,7 @@ function initBriefSubmissionForm(): void {
     selectedFiles.forEach((item, idx) => {
       const card = document.createElement('div');
       card.className =
-        'group relative flex items-center gap-3 p-2.5 rounded-xl bg-[#f4fbf7] border border-[#b9d7c7] hover:border-[#17b978] transition-all';
+        'group relative flex items-center gap-3 p-2.5 rounded-xl bg-[#e4fef1] border border-[#b9d7c7]';
 
       const thumbContainer = document.createElement('div');
       thumbContainer.className =
@@ -3021,7 +3034,7 @@ function initBriefSubmissionForm(): void {
 
         const badge = document.createElement('span');
         badge.className =
-          'absolute bottom-0.5 right-0.5 px-1 rounded bg-[#eefaf3] border border-[#a7dfc0] text-[8px] font-mono font-bold text-[#0b7a4b] uppercase';
+          'absolute bottom-0.5 right-0.5 px-1 rounded bg-[#e4fef1] border border-[#a7dfc0] text-[8px] font-mono font-bold text-[#0b7a4b] uppercase';
         badge.textContent = item.ext;
         thumbContainer.appendChild(badge);
       } else {
@@ -3051,7 +3064,7 @@ function initBriefSubmissionForm(): void {
       const removeBtn = document.createElement('button');
       removeBtn.type = 'button';
       removeBtn.className =
-        'w-7 h-7 rounded-lg bg-white hover:bg-[#fef2f2] border border-[#d4e6dc] hover:border-[#ef4444] text-[#567365] hover:text-[#dc2626] flex items-center justify-center shrink-0 cursor-pointer transition-colors';
+        'w-7 h-7 rounded-lg bg-white hover:bg-[#fef2f2] border border-[#d4e6dc] text-[#567365] hover:text-[#dc2626] flex items-center justify-center shrink-0 cursor-pointer transition-colors';
       removeBtn.setAttribute('aria-label', `Remove ${item.name}`);
       removeBtn.innerHTML = '<i class="fa-solid fa-xmark text-xs"></i>';
       removeBtn.addEventListener('click', () => {
@@ -3147,14 +3160,14 @@ function initBriefSubmissionForm(): void {
       fileDropzone.addEventListener(evtName, (e) => {
         e.preventDefault();
         e.stopPropagation();
-        fileDropzone.classList.add('border-[#17b978]', 'bg-[#eefaf3]');
+        fileDropzone.classList.add('border-[#17b978]', 'bg-[#e4fef1]');
       });
     });
     ['dragleave', 'drop'].forEach((evtName) => {
       fileDropzone.addEventListener(evtName, (e) => {
         e.preventDefault();
         e.stopPropagation();
-        fileDropzone.classList.remove('border-[#17b978]', 'bg-[#eefaf3]');
+        fileDropzone.classList.remove('border-[#17b978]', 'bg-[#e4fef1]');
       });
     });
     fileDropzone.addEventListener('drop', (e) => {
@@ -3190,7 +3203,7 @@ function initBriefSubmissionForm(): void {
       }
       if (feedback) {
         feedback.className =
-          'mb-6 p-4 rounded-2xl text-xs font-medium bg-[#eefaf3] text-[#0f3325] border border-[#2cd48b] flex items-center gap-2.5';
+          'mb-6 p-4 rounded-2xl text-xs font-medium bg-[#e4fef1] text-[#0f3325] border border-[#2cd48b] flex items-center gap-2.5';
         feedback.textContent = currentUser
           ? 'A verified email account is required to submit a project brief.'
           : 'Please sign in with Email, Google, or LinkedIn to submit your project brief.';
@@ -3231,8 +3244,14 @@ function initBriefSubmissionForm(): void {
     const rawTitle = titleInput?.value.trim() || '';
     const title = (rawTitle || deriveTitleFromDescription('', description)).slice(0, 160);
     const serviceCategory = (serviceInput?.value.trim() || '').slice(0, 120);
-    const printMethod = (methodInput?.value.trim() || '').slice(0, 120);
-    const specs = (specsInput?.value.trim() || '').slice(0, 500);
+    const turnaroundVal = (turnaroundSelect?.value.trim() || '').slice(0, 120);
+    const selectedPkgVal = (selectedPackageInput?.value.trim() || '').slice(0, 120);
+    const printMethod = (methodInput?.value.trim() || turnaroundVal || '').slice(0, 120);
+    const specs = (
+      specsInput?.value.trim() ||
+      (selectedPkgVal ? `Package: ${selectedPkgVal}` : '') ||
+      ''
+    ).slice(0, 500);
 
     const typedName = clientNameInput?.value.trim() || '';
     const clientName = (
@@ -3381,15 +3400,23 @@ function initBriefSubmissionForm(): void {
       renderSelectedFiles();
 
       const dlLabel = form.querySelector('[data-service-label]');
+      const defaultSvc = (serviceInput?.dataset?.defaultService || '').trim();
       if (dlLabel) {
-        dlLabel.textContent = 'Select a service (optional)';
-        dlLabel.classList.remove('text-[#0f3325]');
-        dlLabel.classList.add('text-[#6b8779]');
+        if (defaultSvc && serviceInput) {
+          serviceInput.value = defaultSvc;
+          dlLabel.textContent = defaultSvc;
+          dlLabel.classList.remove('text-[#64748B]', 'text-[#6b8779]');
+          dlLabel.classList.add('text-[#111827]');
+        } else {
+          dlLabel.textContent = 'Select a service (optional)';
+          dlLabel.classList.remove('text-[#111827]', 'text-[#0f3325]');
+          dlLabel.classList.add('text-[#64748B]');
+        }
       }
 
       if (feedback) {
         feedback.className =
-          'mb-6 p-5 rounded-2xl text-xs font-medium bg-[#eefaf3] text-[#0f3325] border border-[#2cd48b] block';
+          'mb-6 p-5 rounded-2xl text-xs font-medium bg-[#e4fef1] text-[#0f3325] border border-[#2cd48b] block';
         feedback.innerHTML = '';
 
         const titleP = document.createElement('p');
@@ -3405,7 +3432,7 @@ function initBriefSubmissionForm(): void {
         actionsDiv.className = 'mt-3 flex flex-wrap items-center gap-2.5';
 
         const openLink = document.createElement('a');
-        openLink.href = `brief.html?brief=${encodeURIComponent(briefId)}`;
+        openLink.href = `/your-order?brief=${encodeURIComponent(briefId)}`;
         openLink.className =
           'inline-flex items-center gap-2 px-4 py-2 rounded-full btn-emerald-gradient font-semibold text-xs';
         openLink.innerHTML =
@@ -3435,13 +3462,13 @@ function initBriefSubmissionForm(): void {
         durationMs: 7000,
         action: {
           label: 'Open Brief & Conversation',
-          href: `brief.html?brief=${encodeURIComponent(briefId)}`,
+          href: `/your-order?brief=${encodeURIComponent(briefId)}`,
         },
       });
     } finally {
       isSubmittingBrief = false;
       if (submitBtn) submitBtn.disabled = false;
-      if (submitBtnText) submitBtnText.textContent = 'Submit Brief';
+      if (submitBtnText) submitBtnText.textContent = 'Submit Quick Brief';
       if (submitBtnIcon) submitBtnIcon.className = 'fa-solid fa-paper-plane text-xs';
     }
   });
@@ -4198,10 +4225,10 @@ function initClientPortalDashboard(): void {
 
       const itemBtn = document.createElement('button');
       itemBtn.type = 'button';
-      itemBtn.className = `w-full text-left p-4 rounded-2xl border transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978] ${
+      itemBtn.className = `w-full text-left p-4 rounded-2xl border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978] ${
         isSelected
-          ? 'bg-[#f3faf6] border-[#17b978] shadow-sm ring-1 ring-[#17b978]'
-          : 'bg-[#ffffff] hover:bg-[#f3faf6] border-[#d4e6dc] hover:border-[#8ccaa9]'
+          ? 'bg-[#e4fef1] border-[#17b978] shadow-sm ring-1 ring-[#17b978]'
+          : 'bg-[#ffffff] hover:bg-[#e4fef1] border-[#d4e6dc]'
       }`;
 
       const topRow = document.createElement('div');
@@ -4241,7 +4268,7 @@ function initClientPortalDashboard(): void {
 
       if (isActiveTurnaroundOrderStatus(brief.status) && !brief.clientDeletedAt) {
         const slaRow = document.createElement('div');
-        slaRow.className = 'mt-2.5 pt-2 border-t border-[#e8f2ec] flex items-center justify-between gap-2';
+        slaRow.className = 'mt-2.5 pt-2 border-t border-[#CFE3D4] flex items-center justify-between gap-2';
 
         const orderCodeEl = document.createElement('span');
         orderCodeEl.className = 'font-mono text-[11px] font-semibold text-[#567365]';
@@ -4841,7 +4868,7 @@ function initClientPortalDashboard(): void {
       if (stageBadge) {
         stageBadge.textContent = 'Verified & Unlocked';
         stageBadge.className =
-          'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#eefaf3] text-[#0b7a4b] border border-[#b9e6cc]';
+          'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#e4fef1] text-[#0b7a4b] border border-[#b9e6cc]';
       }
       if (downloadAllWrap) {
         downloadAllWrap.classList.toggle('hidden', verifiedFiles.length === 0);
@@ -5338,7 +5365,7 @@ function initClientPortalDashboard(): void {
       const briefObj = briefs.find((b) => b.id === f.briefId) || f.briefId || 'Reference';
       const row = document.createElement('div');
       row.className =
-        'p-2.5 sm:p-3 rounded-xl bg-[#f4fbf7] hover:bg-[#eefaf3] border border-[#d4e6dc] hover:border-[#17b978] flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 text-xs transition-colors';
+        'p-2.5 sm:p-3 rounded-xl bg-[#e4fef1] border border-[#d4e6dc] flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 text-xs transition-colors';
 
       const left = document.createElement('div');
       left.className = 'flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer';
@@ -5365,7 +5392,7 @@ function initClientPortalDashboard(): void {
       const viewBtn = document.createElement('button');
       viewBtn.type = 'button';
       viewBtn.className =
-        'px-2.5 py-1.5 rounded-full bg-white hover:bg-[#eefaf3] border border-[#b9d7c7] hover:border-[#17b978] text-[#0f3325] text-[11px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer';
+        'px-2.5 py-1.5 rounded-full bg-white hover:bg-[#e4fef1] border border-[#b9d7c7] text-[#0f3325] text-[11px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer';
       viewBtn.innerHTML = '<i class="fa-solid fa-eye text-[10px] text-[#0b7a4b]" aria-hidden="true"></i><span>View</span>';
       viewBtn.addEventListener('click', () => {
         openFilePreviewModal(f, briefObj);
@@ -5374,7 +5401,7 @@ function initClientPortalDashboard(): void {
       const dlBtn = document.createElement('button');
       dlBtn.type = 'button';
       dlBtn.className =
-        'px-2.5 py-1.5 rounded-full bg-[#eefaf3] hover:bg-[#dff5e8] border border-[#8ccaa9] text-[#095d39] text-[11px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer';
+        'px-2.5 py-1.5 rounded-full bg-[#e4fef1] border border-[#8ccaa9] text-[#095d39] text-[11px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer';
       dlBtn.innerHTML = '<i class="fa-solid fa-download text-[10px]" aria-hidden="true"></i><span>Download</span>';
       dlBtn.addEventListener('click', () => {
         void triggerAuthorizedBackendDownload(
@@ -5424,14 +5451,14 @@ function initClientPortalDashboard(): void {
     files.forEach((f) => {
       const card = document.createElement('div');
       card.className =
-        'p-3 rounded-2xl bg-[#ffffff] border border-[#d4e6dc] hover:border-[#17b978] flex items-center justify-between gap-3 text-xs shadow-2xs transition-colors';
+        'p-3 rounded-2xl bg-[#ffffff] border border-[#d4e6dc] flex items-center justify-between gap-3 text-xs shadow-2xs transition-colors';
 
       const left = document.createElement('div');
       left.className = 'flex items-center gap-3 min-w-0 cursor-pointer flex-1';
 
       const iconWrap = document.createElement('div');
       iconWrap.className =
-        'w-10 h-10 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0';
+        'w-10 h-10 rounded-xl bg-[#e4fef1] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0';
       iconWrap.innerHTML = '<i class="fa-solid fa-box-archive text-sm"></i>';
 
       const infoWrap = document.createElement('div');
@@ -5460,7 +5487,7 @@ function initClientPortalDashboard(): void {
         const viewBtn = document.createElement('button');
         viewBtn.type = 'button';
         viewBtn.className =
-          'px-3 py-1.5 rounded-full bg-[#f4fbf7] hover:bg-[#eefaf3] border border-[#b9d7c7] text-[#0f3325] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer';
+          'px-3 py-1.5 rounded-full bg-[#e4fef1] border border-[#b9d7c7] text-[#0f3325] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer';
         viewBtn.innerHTML = '<i class="fa-solid fa-eye text-[11px] text-[#0b7a4b]"></i><span>View</span>';
         viewBtn.addEventListener('click', () => {
           openFilePreviewModal(f, briefObj || status);
@@ -5481,7 +5508,7 @@ function initClientPortalDashboard(): void {
         const viewBtn = document.createElement('button');
         viewBtn.type = 'button';
         viewBtn.className =
-          'px-3.5 py-1.5 rounded-full bg-[#ffffff] hover:bg-[#eefaf3] border border-[#8ccaa9] hover:border-[#17b978] text-[#0f3325] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978]';
+          'px-3.5 py-1.5 rounded-full bg-[#ffffff] hover:bg-[#e4fef1] border border-[#8ccaa9] text-[#0f3325] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#17b978]';
         viewBtn.innerHTML = '<i class="fa-solid fa-eye text-[11px] text-[#0b7a4b]"></i><span>View Proof</span>';
         viewBtn.addEventListener('click', () => {
           openFilePreviewModal(f, briefObj || status);
@@ -5521,7 +5548,7 @@ function initClientPortalDashboard(): void {
 
     const bubble = document.createElement('div');
     let bubbleStyle = isMe
-      ? 'bg-[#eefaf3] border-[#a7dfc0] text-[#0f3325]'
+      ? 'bg-[#e4fef1] border-[#a7dfc0] text-[#0f3325]'
       : 'bg-[#ffffff] border-[#d4e6dc] text-[#0f3325]';
 
     if (m.kind === 'revision_request') {
@@ -5529,7 +5556,7 @@ function initClientPortalDashboard(): void {
     } else if (m.kind === 'delivery_note') {
       bubbleStyle = 'bg-[#fefce8] border-[#fef08a] text-[#854d0e]';
     } else if (m.senderRole === 'admin') {
-      bubbleStyle = 'bg-[#f4fbf7] border-[#b9d7c7] text-[#0f3325]';
+      bubbleStyle = 'bg-[#e4fef1] border-[#b9d7c7] text-[#0f3325]';
     }
 
     bubble.className = `max-w-[90%] sm:max-w-[80%] min-w-0 p-3 sm:p-4 rounded-2xl border font-sans text-sm sm:text-[15px] font-normal leading-relaxed shadow-2xs ${bubbleStyle}`;
@@ -5597,7 +5624,7 @@ function initClientPortalDashboard(): void {
       attLink.target = '_blank';
       attLink.rel = 'noopener noreferrer';
       attLink.className =
-        'mt-2 px-3 py-2 min-h-[38px] max-w-full min-w-0 rounded-lg bg-white border border-[#b9d7c7] hover:border-[#17b978] inline-flex items-center gap-2 text-xs text-[#0b7a4b] font-medium transition-colors';
+        'mt-2 px-3 py-2 min-h-[38px] max-w-full min-w-0 rounded-lg bg-white border border-[#b9d7c7] inline-flex items-center gap-2 text-xs text-[#0b7a4b] font-medium transition-colors';
       attLink.innerHTML = '<i class="fa-solid fa-paperclip shrink-0"></i><span class="truncate"></span>';
       const span = attLink.querySelector('span');
       if (span) span.textContent = att.name || 'View attachment';
@@ -5635,15 +5662,15 @@ function initClientPortalDashboard(): void {
           imgLink.href = resolvedUrl;
           imgLink.target = '_blank';
           imgLink.rel = 'noopener noreferrer';
-          imgLink.className = 'chat-att-img-wrap block mt-2.5';
+          imgLink.className =
+            'chat-att-img-wrap inline-block mt-2.5 rounded-xl overflow-hidden bg-[#e4fef1] border border-[#CFE3D4] pra-image-placeholder';
 
           const img = document.createElement('img');
           img.src = resolvedUrl;
           img.alt = att.name || 'Chat image attachment';
           img.loading = 'lazy';
           img.referrerPolicy = 'no-referrer';
-          img.className =
-            'max-h-52 w-auto max-w-full rounded-xl border border-[#cde3d7] bg-white object-contain shadow-2xs';
+          img.className = 'max-h-52 w-auto max-w-full object-contain block';
           img.addEventListener('error', () => {
             imgLink.remove();
           });
@@ -5833,7 +5860,7 @@ function initClientPortalDashboard(): void {
         }
         if (paymentBanner && paymentTitle && paymentDesc) {
           paymentBanner.className =
-            'p-4 rounded-2xl border border-[#86d5ab] bg-[#eefaf3] text-xs space-y-1.5';
+            'p-4 rounded-2xl border border-[#86d5ab] bg-[#e4fef1] text-xs space-y-1.5';
           paymentTitle.textContent = 'Final Print-Ready Files Unlocked';
           paymentDesc.textContent =
             'Payment has been verified by the admin and delivery has been accepted. Download your final files below.';
@@ -5926,7 +5953,7 @@ function initClientPortalDashboard(): void {
       card.className = 'p-8 text-center space-y-3';
       const iconBox = document.createElement('div');
       iconBox.className =
-        'w-16 h-16 rounded-2xl bg-[#eefaf3] border border-[#a7dfc0] text-[#0b7a4b] mx-auto flex items-center justify-center';
+        'w-16 h-16 rounded-2xl bg-[#e4fef1] border border-[#a7dfc0] text-[#0b7a4b] mx-auto flex items-center justify-center';
       iconBox.innerHTML = isReferenceFile
         ? '<i class="fa-solid fa-paperclip text-2xl"></i>'
         : '<i class="fa-solid fa-box-archive text-2xl"></i>';
@@ -5952,7 +5979,8 @@ function initClientPortalDashboard(): void {
       bodyEl.innerHTML = '';
       if (isImg) {
         const stage = document.createElement('div');
-        stage.className = 'relative inline-block max-w-full overflow-hidden rounded-xl select-none';
+        stage.className =
+          'relative inline-block max-w-full overflow-hidden rounded-xl bg-[#e4fef1] border border-[#CFE3D4] pra-image-placeholder select-none';
         const img = document.createElement('img');
         img.src = resolvedUrl;
         img.alt = file.name;
@@ -5961,9 +5989,9 @@ function initClientPortalDashboard(): void {
           img.draggable = false;
           img.oncontextmenu = () => false;
           img.className =
-            'max-h-[65vh] max-w-full object-contain rounded-xl shadow-md pointer-events-none select-none';
+            'max-h-[65vh] max-w-full object-contain block pointer-events-none select-none';
         } else {
-          img.className = 'max-h-[65vh] max-w-full object-contain rounded-xl shadow-md bg-white';
+          img.className = 'max-h-[65vh] max-w-full object-contain block';
         }
         img.addEventListener('error', renderFallbackPreviewCard);
         stage.appendChild(img);
@@ -7025,14 +7053,14 @@ function initClientPortalDashboard(): void {
         fileDropzone.addEventListener(evt, (e) => {
           e.preventDefault();
           e.stopPropagation();
-          fileDropzone.classList.add('border-[#17b978]', 'bg-[#eefaf3]');
+          fileDropzone.classList.add('border-[#17b978]', 'bg-[#e4fef1]');
         });
       });
       ['dragleave', 'drop'].forEach((evt) => {
         fileDropzone.addEventListener(evt, (e) => {
           e.preventDefault();
           e.stopPropagation();
-          fileDropzone.classList.remove('border-[#17b978]', 'bg-[#eefaf3]');
+          fileDropzone.classList.remove('border-[#17b978]', 'bg-[#e4fef1]');
         });
       });
       fileDropzone.addEventListener('drop', (e) => {
@@ -7248,7 +7276,7 @@ function initClientPortalDashboard(): void {
         }
 
         selectedBriefId = briefId;
-        window.history.replaceState({}, '', `brief.html?brief=${briefId}`);
+        window.history.replaceState({}, '', `${window.location.pathname}?brief=${briefId}`);
         closeModal();
         showToastNotification({
           id: `brief-submitted-${briefId}`,
@@ -7268,7 +7296,7 @@ function initClientPortalDashboard(): void {
       } finally {
         isSubmittingModalBrief = false;
         if (submitBtn) submitBtn.disabled = false;
-        if (submitText) submitText.textContent = 'Submit Brief';
+        if (submitText) submitText.textContent = 'Submit Quick Brief';
         if (submitIcon) submitIcon.className = 'fa-solid fa-paper-plane text-xs';
         if (progressWrap) progressWrap.classList.add('hidden');
       }
@@ -7379,8 +7407,8 @@ function initClientPortalDashboard(): void {
       btn.setAttribute('aria-checked', String(starVal === selectedRating));
       btn.className = `w-9 h-9 rounded-xl border flex items-center justify-center cursor-pointer transition-colors ${
         isFilled
-          ? 'border-[#17b978] bg-[#eefaf3] text-[#17b978]'
-          : 'border-[#d4e6dc] bg-[#f4fbf7] hover:border-[#17b978] text-[#94b2a2]'
+          ? 'border-[#17b978] bg-[#e4fef1] text-[#17b978]'
+          : 'border-[#d4e6dc] bg-[#e4fef1] text-[#94b2a2]'
       }`;
     });
     const labels: Record<number, string> = {

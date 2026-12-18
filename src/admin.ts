@@ -473,7 +473,7 @@ function renderAuthHeader(user: AdminUser | null, _isAdmin: boolean): void {
 
   const avatar = document.createElement('span');
   avatar.className =
-    'w-7 h-7 rounded-full bg-[#e6f7ee] border border-[#a7dfc0] text-[#095d39] text-xs font-bold flex items-center justify-center shrink-0';
+    'w-7 h-7 rounded-full bg-[#e4fef1] border border-[#a7dfc0] text-[#095d39] text-xs font-bold flex items-center justify-center shrink-0';
   avatar.textContent = (currentAdminUsername.charAt(0) || 'A').toUpperCase();
 
   const usernameText = document.createElement('span');
@@ -483,7 +483,7 @@ function renderAuthHeader(user: AdminUser | null, _isAdmin: boolean): void {
   const signOutBtn = document.createElement('button');
   signOutBtn.type = 'button';
   signOutBtn.className =
-    'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#d4e6dc] hover:bg-[#fee2e2] hover:text-[#991b1b] hover:border-[#fca5a5] text-xs text-[#567365] transition-colors cursor-pointer';
+    'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#d4e6dc] hover:bg-[#fee2e2] hover:text-[#991b1b] text-xs text-[#567365] transition-colors cursor-pointer';
   signOutBtn.innerHTML = '<i class="fa-solid fa-arrow-right-from-bracket text-xs"></i><span class="hidden sm:inline">Sign Out</span>';
   signOutBtn.addEventListener('click', () => void handleSignOut());
 
@@ -720,7 +720,7 @@ function initAdminNotifications(user: AdminUser): void {
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.className =
-    'relative w-9 h-9 rounded-full bg-white border border-[#d4e6dc] hover:border-[#17b978] text-[#0f3325] hover:bg-[#f4fbf7] flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]';
+    'relative w-9 h-9 rounded-full bg-white border border-[#d4e6dc] text-[#0f3325] hover:bg-[#e4fef1] flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]';
   toggle.setAttribute('aria-label', 'Message notifications');
   toggle.setAttribute('aria-expanded', 'false');
   toggle.innerHTML = '<i class="fa-regular fa-bell text-sm" aria-hidden="true"></i>';
@@ -737,7 +737,7 @@ function initAdminNotifications(user: AdminUser): void {
 
   const heading = document.createElement('div');
   heading.className =
-    'px-4 py-3 border-b border-[#e2eee7] flex items-center justify-between gap-2 bg-[#f7fbf9] sticky top-0 z-10';
+    'px-4 py-3 border-b border-[#e2eee7] flex items-center justify-between gap-2 bg-[#e4fef1] sticky top-0 z-10';
   const headingTitle = document.createElement('span');
   headingTitle.className = 'text-xs font-bold text-[#0f3325]';
   headingTitle.textContent = 'Client Messages';
@@ -745,7 +745,7 @@ function initAdminNotifications(user: AdminUser): void {
   const markAllBtn = document.createElement('button');
   markAllBtn.type = 'button';
   markAllBtn.className =
-    'hidden px-2.5 py-1 rounded-full text-[10px] font-semibold text-[#095d39] hover:bg-[#e6f7ee] cursor-pointer transition-colors';
+    'hidden px-2.5 py-1 rounded-full text-[10px] font-semibold text-[#095d39] hover:bg-[#e4fef1] cursor-pointer transition-colors';
   markAllBtn.textContent = 'Mark all read';
   markAllBtn.addEventListener('click', async () => {
     const unreadIds = latestAdminMessageNotifications
@@ -762,7 +762,7 @@ function initAdminNotifications(user: AdminUser): void {
   heading.append(headingTitle, markAllBtn);
 
   const list = document.createElement('div');
-  list.className = 'divide-y divide-[#eef4f0]';
+  list.className = 'divide-y divide-[#CFE3D4]';
   panel.append(heading, list);
 
   toggle.addEventListener('click', (e) => {
@@ -846,13 +846,13 @@ function initAdminNotifications(user: AdminUser): void {
 
         const row = document.createElement('button');
         row.type = 'button';
-        row.className = `w-full text-left px-4 py-3 hover:bg-[#f4fbf7] flex items-start gap-3 transition-colors cursor-pointer ${
-          isUnread ? 'bg-[#f4fbf7]' : 'bg-white'
+        row.className = `w-full text-left px-4 py-3 hover:bg-[#e4fef1] flex items-start gap-3 transition-colors cursor-pointer ${
+          isUnread ? 'bg-[#e4fef1]' : 'bg-white'
         }`;
 
         const brandBadge = document.createElement('span');
         brandBadge.className =
-          'w-8 h-8 rounded-xl bg-[#e6f7ee] border border-[#a7dfc0] text-[#095d39] text-[10px] font-extrabold tracking-tight flex items-center justify-center shrink-0 mt-0.5';
+          'w-8 h-8 rounded-xl bg-[#e4fef1] border border-[#a7dfc0] text-[#095d39] text-[10px] font-extrabold tracking-tight flex items-center justify-center shrink-0 mt-0.5';
         brandBadge.textContent = compact.brandLabel;
 
         const textWrap = document.createElement('div');
@@ -1286,8 +1286,8 @@ function renderBriefsList(): void {
     card.type = 'button';
     card.className = `w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer flex flex-col gap-1.5 focus-visible:outline-2 focus-visible:outline-[#17b978] ${
       isSelected
-        ? 'bg-[#e6f7ee] border-[#17b978] shadow-xs ring-1 ring-[#17b978]'
-        : 'bg-white border-[#d4e6dc] hover:border-[#a7dfc0] hover:bg-[#fcfdfc]'
+        ? 'bg-[#e4fef1] border-[#17b978] shadow-xs ring-1 ring-[#17b978]'
+        : 'bg-white border-[#d4e6dc] hover:bg-[#e4fef1]'
     }`;
 
     // Header row: orderNumber + status badge
@@ -1320,7 +1320,7 @@ function renderBriefsList(): void {
 
     metaRow.append(clientSpan, timeSpan);
 
-    // Footer info: items & complexity + live 24h turnaround timer on active cards
+    // Footer info: items & complexity + live 12h turnaround timer on active cards
     const footerRow = document.createElement('div');
     footerRow.className = 'flex items-center justify-between gap-2 text-[10px] text-[#719280] pt-1.5 border-t border-[#e2eee7]';
 
@@ -1358,7 +1358,7 @@ function applyStatusBadgeStyles(badge: HTMLElement, status: BriefWorkflowStatus,
 
   switch (status) {
     case 'Brief Submitted':
-      badge.className += ' bg-[#e6f7ee] text-[#095d39] border border-[#a7dfc0]';
+      badge.className += ' bg-[#e4fef1] text-[#095d39] border border-[#a7dfc0]';
       badge.textContent = 'New Brief';
       break;
     case 'Brief Reviewed':
@@ -1386,7 +1386,7 @@ function applyStatusBadgeStyles(badge: HTMLElement, status: BriefWorkflowStatus,
       badge.textContent = 'Delivered';
       break;
     case 'Files Delivered':
-      badge.className += ' bg-[#dcfce7] text-[#15803d] border border-[#bbf7d0]';
+      badge.className += ' bg-[#e4fef1] text-[#15803d] border border-[#bbf7d0]';
       badge.textContent = 'Files Delivered';
       break;
     case 'Revision':
@@ -1394,7 +1394,7 @@ function applyStatusBadgeStyles(badge: HTMLElement, status: BriefWorkflowStatus,
       badge.textContent = 'Revision';
       break;
     case 'Order Completed':
-      badge.className += ' bg-[#dcfce7] text-[#15803d] border border-[#bbf7d0]';
+      badge.className += ' bg-[#e4fef1] text-[#15803d] border border-[#bbf7d0]';
       badge.textContent = 'Completed';
       break;
     default:
@@ -1459,7 +1459,7 @@ function renderWorkbenchBrief(brief: AdminBrief): void {
     if (brief.paid) {
       wbPaidBadge.textContent = 'Paid';
       wbPaidBadge.className =
-        'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#dcfce7] text-[#15803d] border border-[#bbf7d0]';
+        'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#e4fef1] text-[#15803d] border border-[#bbf7d0]';
     } else {
       wbPaidBadge.textContent = 'Unpaid';
       wbPaidBadge.className =
@@ -1552,7 +1552,7 @@ function renderWorkbenchBrief(brief: AdminBrief): void {
       if (brief.paid) {
         wbPaymentStateLabel.textContent = 'Paid & Verified';
         wbPaymentStateLabel.className =
-          'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#dcfce7] text-[#15803d] border border-[#bbf7d0]';
+          'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#e4fef1] text-[#15803d] border border-[#bbf7d0]';
         const verifiedWhen = formatRelativeOrDate(brief.paymentVerifiedAt || brief.updatedAt);
         const verifiedBy = brief.paymentVerifiedBy || 'Studio Admin';
         wbPaymentHistoryText.textContent = `Verified by ${verifiedBy} (${verifiedWhen}). Client Payment Card is automatically hidden while full payment history stays preserved here.`;
@@ -1988,7 +1988,7 @@ function openAdminFilePreviewModal(
     card.className = 'p-8 text-center space-y-3 max-w-md';
     const iconBox = document.createElement('div');
     iconBox.className =
-      'w-14 h-14 rounded-2xl bg-[#e6f7ee] border border-[#a7dfc0] text-[#095d39] mx-auto flex items-center justify-center text-xl';
+      'w-14 h-14 rounded-2xl bg-[#e4fef1] border border-[#a7dfc0] text-[#095d39] mx-auto flex items-center justify-center text-xl';
     iconBox.innerHTML = '<i class="fa-regular fa-file-lines" aria-hidden="true"></i>';
     const nameEl = document.createElement('p');
     nameEl.className = 'text-sm font-bold text-[#0f3325] break-all';
@@ -2030,7 +2030,7 @@ function openAdminFilePreviewModal(
         img.src = signedUrl;
         img.alt = file.name || 'Attachment preview';
         img.referrerPolicy = 'no-referrer';
-        img.className = 'max-h-[65vh] max-w-full object-contain rounded-xl shadow-sm bg-white';
+        img.className = 'max-h-[65vh] max-w-full object-contain rounded-xl bg-[#e4fef1] border border-[#CFE3D4] pra-image-placeholder';
         img.addEventListener('error', () => {
           renderFallback('Preview image could not be displayed. Use Download above to inspect the file.');
         });
@@ -2072,7 +2072,7 @@ function renderFilesList(
   files.forEach((f) => {
     const row = document.createElement('div');
     row.className =
-      'p-2.5 rounded-lg border border-[#d4e6dc] bg-[#fcfdfc] flex items-center justify-between gap-2';
+      'p-2.5 rounded-lg border border-[#d4e6dc] bg-[#e4fef1] flex items-center justify-between gap-2';
 
     const infoDiv = document.createElement('div');
     infoDiv.className = 'flex items-center gap-2 min-w-0 flex-1 cursor-pointer';
@@ -2102,7 +2102,7 @@ function renderFilesList(
     const viewBtn = document.createElement('button');
     viewBtn.type = 'button';
     viewBtn.className =
-      'px-2 py-1 rounded bg-white hover:bg-[#f4fbf7] border border-[#cde3d7] text-[#0f3325] text-[11px] font-semibold transition-colors shrink-0 cursor-pointer';
+      'px-2 py-1 rounded bg-white hover:bg-[#e4fef1] border border-[#cde3d7] text-[#0f3325] text-[11px] font-semibold transition-colors shrink-0 cursor-pointer';
     viewBtn.innerHTML = '<i class="fa-solid fa-eye mr-1 text-[#17b978]" aria-hidden="true"></i>View';
     viewBtn.addEventListener('click', () => {
       openAdminFilePreviewModal(f, defaultBucket);
@@ -2111,7 +2111,7 @@ function renderFilesList(
     const downloadBtn = document.createElement('button');
     downloadBtn.type = 'button';
     downloadBtn.className =
-      'px-2 py-1 rounded bg-[#e6f7ee] hover:bg-[#d1fae5] text-[#095d39] text-[11px] font-semibold transition-colors shrink-0 cursor-pointer';
+      'px-2 py-1 rounded bg-[#e4fef1] text-[#095d39] text-[11px] font-semibold transition-colors shrink-0 cursor-pointer';
     downloadBtn.innerHTML = '<i class="fa-solid fa-download mr-1" aria-hidden="true"></i>Download';
     downloadBtn.addEventListener('click', async () => {
       try {
@@ -2453,7 +2453,7 @@ function renderMessageHistory(messages: BriefMessageRecord[]): void {
         const thumbBtn = document.createElement('button');
         thumbBtn.type = 'button';
         thumbBtn.className =
-          'block rounded-lg overflow-hidden border border-[#cde3d7] bg-white cursor-pointer hover:opacity-95 transition-opacity';
+          'block rounded-lg overflow-hidden border border-[#CFE3D4] bg-[#e4fef1] pra-image-placeholder cursor-pointer';
         thumbBtn.title = `Preview ${attMeta.name}`;
         const thumbImg = document.createElement('img');
         thumbImg.alt = attMeta.name;
@@ -2482,7 +2482,7 @@ function renderMessageHistory(messages: BriefMessageRecord[]): void {
       viewBtn.type = 'button';
       viewBtn.className = isAdmin
         ? 'px-2.5 py-1 rounded-md bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors'
-        : 'px-2.5 py-1 rounded-md bg-[#f4fbf7] hover:bg-[#e6f7ee] border border-[#b9d7c7] text-[#095d39] text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors';
+        : 'px-2.5 py-1 rounded-md bg-[#e4fef1] border border-[#b9d7c7] text-[#095d39] text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors';
       const iconEl = document.createElement('i');
       iconEl.className = 'fa-solid fa-eye text-[10px]';
       const labelEl = document.createElement('span');
@@ -2497,7 +2497,7 @@ function renderMessageHistory(messages: BriefMessageRecord[]): void {
       dlBtn.type = 'button';
       dlBtn.className = isAdmin
         ? 'px-2 py-1 rounded-md bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors'
-        : 'px-2 py-1 rounded-md bg-[#e6f7ee] hover:bg-[#d1fae5] text-[#095d39] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors';
+        : 'px-2 py-1 rounded-md bg-[#e4fef1] text-[#095d39] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors';
       dlBtn.innerHTML = '<i class="fa-solid fa-download text-[10px]" aria-hidden="true"></i><span>Download</span>';
       dlBtn.addEventListener('click', async () => {
         try {

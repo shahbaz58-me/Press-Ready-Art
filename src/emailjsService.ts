@@ -44,9 +44,9 @@ export function getEmailJsConfigurationStatus(): {
 
 function buildPortalBriefUrl(briefId: string): string {
   if (typeof window !== 'undefined' && window.location?.origin) {
-    return `${window.location.origin}/brief.html?brief=${encodeURIComponent(briefId)}`;
+    return `${window.location.origin}/your-order?brief=${encodeURIComponent(briefId)}`;
   }
-  return `brief.html?brief=${encodeURIComponent(briefId)}`;
+  return `/your-order?brief=${encodeURIComponent(briefId)}`;
 }
 
 function buildPlainSummary(input: BriefReceivedEmailInput, portalLink: string): string {

@@ -201,7 +201,7 @@ export function getNotificationMeta(n: NotificationRecord): NotificationVisualMe
     case 'brief_submitted':
       return {
         iconClass: 'fa-solid fa-paper-plane text-[#0b7a4b]',
-        iconWrapClass: 'bg-[#eef9f3] border-[#a7dfc0]',
+        iconWrapClass: 'bg-[#e4fef1] border-[#a7dfc0]',
         typeLabel: 'New Brief',
         filterBucket: 'status',
         isUrgent: false,
@@ -209,7 +209,7 @@ export function getNotificationMeta(n: NotificationRecord): NotificationVisualMe
     case 'deliverable':
       return {
         iconClass: 'fa-solid fa-box-open text-[#0b7a4b]',
-        iconWrapClass: 'bg-[#dcfce7] border-[#4ade80]',
+        iconWrapClass: 'bg-[#e4fef1] border-[#4ade80]',
         typeLabel: 'Deliverable',
         filterBucket: 'files',
         isUrgent: true,
@@ -217,7 +217,7 @@ export function getNotificationMeta(n: NotificationRecord): NotificationVisualMe
     case 'file_upload':
       return {
         iconClass: 'fa-solid fa-paperclip text-[#0b7a4b]',
-        iconWrapClass: 'bg-[#f3faf6] border-[#cde3d7]',
+        iconWrapClass: 'bg-[#e4fef1] border-[#cde3d7]',
         typeLabel: 'Attachment',
         filterBucket: 'files',
         isUrgent: false,
@@ -225,7 +225,7 @@ export function getNotificationMeta(n: NotificationRecord): NotificationVisualMe
     case 'revision_request':
       return {
         iconClass: 'fa-solid fa-rotate-left text-[#0f4c33]',
-        iconWrapClass: 'bg-[#eaf8f0] border-[#86d5ab]',
+        iconWrapClass: 'bg-[#e4fef1] border-[#86d5ab]',
         typeLabel: 'Revision',
         filterBucket: 'messages',
         isUrgent: true,
@@ -233,7 +233,7 @@ export function getNotificationMeta(n: NotificationRecord): NotificationVisualMe
     case 'message':
       return {
         iconClass: 'fa-solid fa-comment-dots text-[#0b7a4b]',
-        iconWrapClass: 'bg-[#eef9f3] border-[#a7dfc0]',
+        iconWrapClass: 'bg-[#e4fef1] border-[#a7dfc0]',
         typeLabel: 'Message',
         filterBucket: 'messages',
         isUrgent: false,
@@ -241,7 +241,7 @@ export function getNotificationMeta(n: NotificationRecord): NotificationVisualMe
     case 'delivery_accepted':
       return {
         iconClass: 'fa-solid fa-circle-check text-[#15803d]',
-        iconWrapClass: 'bg-[#dcfce7] border-[#2cd48b]',
+        iconWrapClass: 'bg-[#e4fef1] border-[#2cd48b]',
         typeLabel: 'Completed',
         filterBucket: 'status',
         isUrgent: false,
@@ -249,7 +249,7 @@ export function getNotificationMeta(n: NotificationRecord): NotificationVisualMe
     case 'client_review':
       return {
         iconClass: 'fa-solid fa-star text-[#0b7a4b]',
-        iconWrapClass: 'bg-[#eefaf3] border-[#a7dfc0]',
+        iconWrapClass: 'bg-[#e4fef1] border-[#a7dfc0]',
         typeLabel: 'Client Review',
         filterBucket: 'status',
         isUrgent: false,
@@ -266,8 +266,8 @@ export function getNotificationMeta(n: NotificationRecord): NotificationVisualMe
           ? 'fa-solid fa-box-open text-[#0b7a4b]'
           : 'fa-solid fa-signal text-[#0b7a4b]',
         iconWrapClass: isDeliveryStatus
-          ? 'bg-[#dcfce7] border-[#4ade80]'
-          : 'bg-[#f3faf6] border-[#cde3d7]',
+          ? 'bg-[#e4fef1] border-[#4ade80]'
+          : 'bg-[#e4fef1] border-[#cde3d7]',
         typeLabel: isDeliveryStatus ? 'Delivery Update' : 'Status Update',
         filterBucket: 'status',
         isUrgent: isDeliveryStatus,

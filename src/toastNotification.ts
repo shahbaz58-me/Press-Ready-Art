@@ -30,7 +30,7 @@ interface VariantStyle {
 const VARIANT_STYLES: Record<ToastVariant, VariantStyle> = {
   success: {
     borderClass: 'border-[#17b978]',
-    iconBgClass: 'bg-[#eefaf3] border-[#a7dfc0]',
+    iconBgClass: 'bg-[#e4fef1] border-[#a7dfc0]',
     iconClass: 'fa-solid fa-circle-check text-[#0b7a4b]',
     kickerText: 'Brief Submitted',
     kickerColorClass: 'text-[#0b7a4b]',
@@ -38,7 +38,7 @@ const VARIANT_STYLES: Record<ToastVariant, VariantStyle> = {
   },
   info: {
     borderClass: 'border-[#cde3d7]',
-    iconBgClass: 'bg-[#f3faf6] border-[#cde3d7]',
+    iconBgClass: 'bg-[#e4fef1] border-[#cde3d7]',
     iconClass: 'fa-solid fa-circle-info text-[#0b7a4b]',
     kickerText: 'Update',
     kickerColorClass: 'text-[#0b7a4b]',
@@ -162,14 +162,14 @@ export function showToastNotification(options: ToastOptions): { dismiss: () => v
   closeBtn.type = 'button';
   closeBtn.setAttribute('aria-label', 'Dismiss notification');
   closeBtn.className =
-    'w-7 h-7 rounded-lg text-[#567365] hover:text-[#0f3325] hover:bg-[#f3faf6] flex items-center justify-center shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]';
+    'w-7 h-7 rounded-lg text-[#567365] hover:text-[#0f3325] hover:bg-[#e4fef1] flex items-center justify-center shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#17b978]';
   closeBtn.innerHTML = '<i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>';
 
   inner.append(iconBox, bodyCol, closeBtn);
   toast.appendChild(inner);
 
   const progressTrack = document.createElement('div');
-  progressTrack.className = 'h-[3px] w-full bg-[#edf7f1] overflow-hidden';
+  progressTrack.className = 'h-[3px] w-full bg-[#e4fef1] overflow-hidden';
   const progressBar = document.createElement('div');
   progressBar.className = `h-full w-full origin-left ${style.progressBarClass}`;
   progressTrack.appendChild(progressBar);

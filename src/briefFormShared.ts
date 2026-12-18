@@ -247,10 +247,10 @@ export function bindSharedBriefOrderFields(params: {
       btn.setAttribute('aria-checked', String(isSelected));
       btn.dataset.complexityValue = level;
       btn.textContent = level;
-      btn.className = `w-full px-2 sm:px-2.5 py-2.5 min-h-[44px] rounded-lg border text-xs sm:text-sm text-center whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1DBF73] ${
+      btn.className = `w-full px-2 sm:px-2.5 py-2.5 min-h-[44px] rounded-lg border text-xs sm:text-sm text-center whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1dbf73] ${
         isSelected
-          ? 'bg-[#eefaf3] border-[#1DBF73] text-[#004F0C] font-semibold'
-          : 'bg-white border-[#cde3d7] text-[#3d5a4c] hover:bg-[#f4fbf7] hover:border-[#8ccaa9] hover:text-[#0f3325] font-medium'
+          ? 'bg-[#e4fef1] border-[#1dbf73] text-[#111111] font-semibold'
+          : 'bg-white border-[#CFE3D4] text-[#333333] hover:bg-[#e4fef1] hover:text-[#111111] font-medium'
       }`;
 
       btn.addEventListener('click', () => {
@@ -518,12 +518,12 @@ export function applyTurnaroundBadgeElement(
       'px-2 py-0.5 rounded-full border border-[#fde68a] bg-[#fffbeb] text-[#92400e] text-[10px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0';
     el.innerHTML =
       '<i class="fa-solid fa-shield-halved text-[9px] text-[#d97706]" aria-hidden="true"></i><span>In Final QA</span>';
-    el.title = '24-hour turnaround window exceeded — order is in Final QA';
+    el.title = '24-hour standard turnaround window exceeded — order is in Final QA';
   } else {
     el.className =
-      'px-2 py-0.5 rounded-full border border-[#86d5ab] bg-[#eefaf3] text-[#095d39] text-[10px] font-mono font-semibold tabular-nums inline-flex items-center gap-1 whitespace-nowrap shrink-0';
-    el.innerHTML = `<i class="fa-regular fa-clock text-[9px] text-[#17b978]" aria-hidden="true"></i><span>${state.badgeText}</span>`;
-    el.title = `24-hour turnaround timer: ${state.badgeText}`;
+      'px-2 py-0.5 rounded-full border border-[#BAE6FD] bg-[#F0F9FF] text-[#0369A1] text-[10px] font-mono font-semibold tabular-nums inline-flex items-center gap-1 whitespace-nowrap shrink-0';
+    el.innerHTML = `<i class="fa-regular fa-clock text-[9px] text-[#009FE3]" aria-hidden="true"></i><span>${state.badgeText}</span>`;
+    el.title = `24-hour standard turnaround timer: ${state.badgeText}`;
   }
 }
 

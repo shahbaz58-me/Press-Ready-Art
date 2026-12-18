@@ -12,6 +12,12 @@ export default defineConfig(() => {
         input: {
           main: path.resolve(__dirname, 'index.html'),
           brief: path.resolve(__dirname, 'brief.html'),
+          about: path.resolve(__dirname, 'about.html'),
+          serviceManualVector: path.resolve(__dirname, 'services/manual-vector-tracing.html'),
+          serviceColorSeparations: path.resolve(__dirname, 'services/color-separations.html'),
+          servicePackagingDielines: path.resolve(__dirname, 'services/custom-packaging-dieline-design.html'),
+          serviceApparelArtwork: path.resolve(__dirname, 'services/apparel-artwork.html'),
+          servicePodPrepress: path.resolve(__dirname, 'services/pod-prepress-vector-design.html'),
           privacy: path.resolve(__dirname, 'privacy.html'),
           privacyPolicy: path.resolve(__dirname, 'privacy-policy.html'),
           termsOfService: path.resolve(__dirname, 'terms-of-service.html'),

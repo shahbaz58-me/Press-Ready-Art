@@ -44,66 +44,80 @@
   <link rel="stylesheet" href="/agency-styles.css" />
 <link rel="stylesheet" href="/brand-system.css" />
 </head>
-<body class="bg-[#ffffff] text-[#0f3325] font-sans antialiased selection:bg-[#2cd48b] selection:text-[#032215] overflow-x-clip min-h-screen flex flex-col">
+<body class="bg-[#ffffff] text-[#333333] font-sans antialiased selection:bg-[#1dbf73] selection:text-white overflow-x-clip min-h-screen flex flex-col">
 
   <!-- Header -->
-  <header class="sticky top-0 z-50 backdrop-blur-xl bg-[#f7fbf9]/95 border-b border-[#d4e6dc]">
-    <div class="max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-8 h-16 lg:h-20 flex items-center justify-between gap-2 sm:gap-6">
-      <a href="/" class="flex items-center gap-2.5 group focus-visible:outline-2 focus-visible:outline-[#17b978] rounded-lg whitespace-nowrap shrink-0" aria-label="Press Ready Art Home">
-        <img src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" width="209" height="56" loading="eager" decoding="async" class="h-10 sm:h-12 lg:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]" />
-      </a>
-      <nav class="hidden lg:flex items-center gap-7 text-[15px] font-medium text-[#3d5a4c]" aria-label="Primary Navigation">
-        <a href="/" class="hover:text-[#0b7a4b] transition-colors py-2 whitespace-nowrap shrink-0">Home</a>
-        <a href="brief.html" class="hover:text-[#0b7a4b] transition-colors py-2 whitespace-nowrap shrink-0">Your Order</a>
-        <a href="/privacy-policy" class="hover:text-[#0b7a4b] transition-colors py-2 whitespace-nowrap shrink-0">Privacy Policy</a>
-        <a href="/terms-of-service" class="text-[#0f3325] font-semibold transition-colors py-2 whitespace-nowrap shrink-0" aria-current="page">Terms of Service</a>
-      </nav>
-      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-        <div data-portal-notif-slot class="relative flex items-center"></div>
-        <div data-portal-auth-slot class="hidden sm:flex items-center"></div>
-        <a href="brief.html" class="lg:hidden inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full bg-[#ffffff] hover:bg-[#f3faf6] border border-[#b6dcc8] hover:border-[#17b978] text-xs font-semibold text-[#0f3325] transition-colors whitespace-nowrap">
-          <span>Your Order</span>
+  <header class="sticky top-0 left-0 right-0 z-50 transition-all duration-300 backdrop-blur-xl bg-white/95 border-b border-[#CFE3D4]">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between gap-2 sm:gap-6 h-16 lg:h-20">
+        <a href="/" class="flex items-center gap-2.5 group cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1dbf73] rounded-lg whitespace-nowrap shrink-0" aria-label="Press Ready Art Home">
+          <img src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" width="224" height="60" loading="eager" decoding="async" class="h-11 sm:h-[3.4rem] lg:h-[3.75rem] w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]" />
         </a>
-        <a href="/" class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-full bg-[#ffffff] hover:bg-[#f3faf6] border border-[#b6dcc8] hover:border-[#17b978] text-xs font-semibold text-[#0f3325] transition-colors whitespace-nowrap">
-          <i class="fa-solid fa-arrow-left text-[10px]"></i>
-          <span class="hidden sm:inline">Back to Studio</span>
-          <span class="sm:hidden">Studio</span>
-        </a>
+        <nav class="hidden lg:flex items-center gap-6 xl:gap-7 text-sm xl:text-[15px] font-medium text-[#333333]" aria-label="Primary Navigation">
+          <a href="/" class="text-[#333333] hover:text-[#1dbf73] transition-colors py-2 whitespace-nowrap shrink-0">Home</a>
+          <div class="relative" data-header-services-dropdown>
+            <button type="button" id="headerServicesBtn" data-nav-dropdown-trigger aria-haspopup="true" aria-expanded="false" aria-controls="headerServicesMenu" class="inline-flex items-center gap-1.5 py-2 whitespace-nowrap shrink-0 cursor-pointer text-[#333333] hover:text-[#1dbf73]">
+              <span>Services</span>
+              <i data-nav-dropdown-chevron class="fa-solid fa-chevron-down text-[10px] transition-transform duration-150" aria-hidden="true"></i>
+            </button>
+            <div id="headerServicesMenu" role="menu" aria-labelledby="headerServicesBtn" class="hidden pra-nav-dropdown-menu absolute left-0 top-full mt-2 w-80 rounded-2xl bg-white border border-[#CFE3D4] shadow-xl py-2 z-50">
+              <a role="menuitem" href="/services/manual-vector-tracing" class="block px-4 py-2.5 text-sm font-semibold text-[#333333] hover:bg-[#F3F9F4] hover:text-[#1dbf73]">Manual Vector Tracing</a>
+              <a role="menuitem" href="/services/color-separations" class="block px-4 py-2.5 text-sm font-semibold text-[#333333] hover:bg-[#F3F9F4] hover:text-[#1dbf73]">Color Separations &amp; Prepress</a>
+              <a role="menuitem" href="/services/custom-packaging-dieline-design" class="block px-4 py-2.5 text-sm font-semibold text-[#333333] hover:bg-[#F3F9F4] hover:text-[#1dbf73]">Packaging Design</a>
+              <a role="menuitem" href="/services/apparel-artwork" class="block px-4 py-2.5 text-sm font-semibold text-[#333333] hover:bg-[#F3F9F4] hover:text-[#1dbf73]">Apparel &amp; Merch Artwork</a>
+            </div>
+          </div>
+          <a href="/#packages" class="text-[#333333] hover:text-[#1dbf73] transition-colors py-2 whitespace-nowrap shrink-0">Packages</a>
+          <a href="/about" class="text-[#333333] hover:text-[#1dbf73] transition-colors py-2 whitespace-nowrap shrink-0">About</a>
+          <a href="/blog" class="text-[#333333] hover:text-[#1dbf73] transition-colors py-2 whitespace-nowrap shrink-0">Blog</a>
+        </nav>
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <a href="/your-order" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs xl:text-sm font-semibold text-[#333333] hover:text-[#1dbf73] whitespace-nowrap shrink-0 transition-colors">
+            <i class="fa-regular fa-folder-open text-xs text-[#1dbf73]" aria-hidden="true"></i>
+            <span>Your Order</span>
+          </a>
+          <div data-portal-notif-slot class="relative flex items-center"></div>
+          <div class="hidden sm:flex items-center gap-2.5 shrink-0">
+            <div data-portal-auth-slot class="flex items-center"></div>
+            <a href="/#submit-brief" class="inline-flex items-center justify-center px-5 h-10 rounded-full font-sans font-semibold text-xs bg-[#1dbf73] hover:bg-[#16a060] text-white transition-colors whitespace-nowrap shrink-0">Submit Brief</a>
+          </div>
+          <a href="/your-order" class="sm:hidden inline-flex items-center px-3 py-2 rounded-full border border-[#CFE3D4] text-xs font-semibold text-[#111827] whitespace-nowrap">Your Order</a>
+        </div>
       </div>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 py-10 sm:py-20 bg-[#f7fbf9]">
+  <main class="flex-1 py-10 sm:py-20 bg-[#F3F9F4]">
     <div class="max-w-[960px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="mb-10 pb-8 border-b border-[#d4e6dc] pra-legal-reveal">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ffffff] border border-[#D1D5DB] text-[#4B5563] text-xs font-semibold mb-3">
+      <div class="mb-10 pb-8 border-b border-[#CFE3D4] pra-legal-reveal">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EEF6F0] border border-[#CFE3D4] text-[#148f55] text-xs font-semibold mb-3">
           <i class="fa-solid fa-scale-balanced text-[11px]" aria-hidden="true"></i>
           <span>Service Agreement &amp; Delivery Standards</span>
         </div>
         <h1 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight leading-[1.15]">
-          <span class="text-[#111111]">Terms of</span> <span class="text-[#15803D]">Service</span>
+          <span class="text-[#111111]">Terms of</span> <span class="text-[#148f55]">Service</span>
         </h1>
-        <p class="mt-3 font-sans font-normal text-[15px] text-[#4B5563] leading-relaxed">
+        <p class="mt-3 font-sans font-normal text-[15px] text-[#333333] leading-relaxed">
           Welcome to Press Ready Art (<strong>pressreadyart.com</strong>). These terms govern our professional art-to-print, vectorizing, color separation, and digitizing services provided to apparel brands, commercial printers, merchandise manufacturers, and design agencies worldwide.
         </p>
-        <p class="mt-2 text-xs text-[#567365]">Effective Date: December 2026</p>
+        <p class="mt-2 text-xs text-[#64748B]">Effective Date: December 2026</p>
       </div>
 
-      <div class="space-y-6 font-sans font-normal text-[15px] text-[#4B5563] leading-relaxed">
+      <div class="space-y-6 font-sans font-normal text-[15px] text-[#333333] leading-relaxed">
 
         <!-- 1. Scope of Prepress & Digitizing Services -->
-        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
+        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#CFE3D4] shadow-xs space-y-3 pra-legal-reveal">
           <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-[#EEF6F0] border border-[#CFE3D4] flex items-center justify-center text-[#148f55] shrink-0">
               <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
             </div>
-            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">1. Scope of</span> <span class="text-[#15803D]">Custom Artwork Services</span></h2>
+            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">1. Scope of</span> <span class="text-[#148f55]">Custom Artwork Services</span></h2>
           </div>
           <p>
             Press Ready Art specializes in technical artwork preparation for physical manufacturing. Our services include:
           </p>
-          <ul class="list-disc pl-5 space-y-1.5 text-[15px] text-[#4B5563]">
+          <ul class="list-disc pl-5 space-y-1.5 text-[15px] text-[#333333]">
             <li><strong>Vector Conversion &amp; Tracing:</strong> Rebuilding low-resolution bitmaps, raster sketches, and scans into clean, scalable vector curves with optimized anchor points.</li>
             <li><strong>Color Separation for Screen Printing:</strong> Spot color separations (Pantone Matching System), simulated process, CMYK index, and halftone generation with precise underbases and choke/spread traps.</li>
             <li><strong>Embroidery Digitizing:</strong> Machine embroidery file generation (.DST, .PES, .EXP) with custom stitch pathing, density management, push-pull compensation, and underlay construction.</li>
@@ -112,36 +126,36 @@
         </section>
 
         <!-- 2. Quote-to-Pay Workflow -->
-        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
+        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#CFE3D4] shadow-xs space-y-3 pra-legal-reveal">
           <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-[#EEF6F0] border border-[#CFE3D4] flex items-center justify-center text-[#148f55] shrink-0">
               <i class="fa-solid fa-receipt text-sm"></i>
             </div>
-            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">2. Quote-to-Pay</span> <span class="text-[#15803D]">Workflow</span></h2>
+            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">2. Quote-to-Pay</span> <span class="text-[#148f55]">Workflow</span></h2>
           </div>
           <p>
             We follow a quote-to-pay process. The payment method and instructions are confirmed directly after the client approves the project quote:
           </p>
-          <ol class="list-decimal pl-5 space-y-2 text-[15px] text-[#4B5563]">
+          <ol class="list-decimal pl-5 space-y-2 text-[15px] text-[#333333]">
             <li><strong>Brief Submission:</strong> The client submits artwork references, print method details, dimensions, and specifications through the project brief or client portal.</li>
-            <li><strong>Feasibility &amp; Quote:</strong> Our production team reviews the artwork and specifications, then confirms the project scope, price, turnaround, and revision terms.</li>
-            <li><strong>Payment Instructions:</strong> Payment instructions are added to Your Order after quote approval. Where an external payment link is issued, the current portal supports Payoneer links. Payment takes place outside this website; the site does not collect card or bank credentials.</li>
+            <li><strong>Feasibility &amp; Quote:</strong> Our production team reviews the artwork and specifications within 4 business hours, confirming project scope, fixed pricing, standard 24-hour turnaround (or confirmed schedule for complex custom scopes), and revision terms.</li>
+            <li><strong>Payment Instructions:</strong> Invoices &amp; secure payment links (Payoneer / Stripe / PayPal) are sent after quote approval through Your Order. Payment takes place via external checkout; this site does not store card or bank credentials.</li>
             <li><strong>Payment Verification &amp; Production:</strong> Clients can submit a transaction reference or payment proof in Your Order. Our team manually verifies payment before production proceeds and final files can be released.</li>
           </ol>
         </section>
 
         <!-- 3. Proof Preview & Delivery Acceptance -->
-        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
+        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#CFE3D4] shadow-xs space-y-3 pra-legal-reveal">
           <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-[#EEF6F0] border border-[#CFE3D4] flex items-center justify-center text-[#148f55] shrink-0">
               <i class="fa-solid fa-file-circle-check text-sm"></i>
             </div>
-            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">3. Proof Review &amp;</span> <span class="text-[#15803D]">Delivery Acceptance</span></h2>
+            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">3. Proof Review &amp;</span> <span class="text-[#148f55]">Delivery Acceptance</span></h2>
           </div>
           <p>
             To guarantee fidelity before press execution, we provide watermarked digital proof previews directly in the order portal:
           </p>
-          <ul class="list-disc pl-5 space-y-1.5 text-[15px] text-[#4B5563]">
+          <ul class="list-disc pl-5 space-y-1.5 text-[15px] text-[#333333]">
             <li>Clients review color separations, stroke thicknesses, and dimensions on the interactive proof preview.</li>
             <li>Clicking <strong>"Accept Delivery"</strong> formally approves the proof and immediately unlocks the final, print-ready digital package for download.</li>
             <li>If adjustments are needed prior to acceptance, the client may submit a revision request.</li>
@@ -149,17 +163,17 @@
         </section>
 
         <!-- 4. Revision Policy & Limits -->
-        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
+        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#CFE3D4] shadow-xs space-y-3 pra-legal-reveal">
           <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-[#EEF6F0] border border-[#CFE3D4] flex items-center justify-center text-[#148f55] shrink-0">
               <i class="fa-solid fa-arrows-rotate text-sm"></i>
             </div>
-            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">4. Revision</span> <span class="text-[#15803D]">Policy</span></h2>
+            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">4. Revision</span> <span class="text-[#148f55]">Policy</span></h2>
           </div>
           <p>
             We are committed to client satisfaction and accuracy:
           </p>
-          <ul class="list-disc pl-5 space-y-1.5 text-[15px] text-[#4B5563]">
+          <ul class="list-disc pl-5 space-y-1.5 text-[15px] text-[#333333]">
             <li><strong>Included Revisions:</strong> Unless otherwise specified in the quote, standard orders include revision allowances (e.g., 2 revision rounds or unlimited as designated in your order terms) to refine curve accuracy, pantone assignments, or alignment.</li>
             <li><strong>Scope Adjustments vs. Redesigns:</strong> Revisions cover adjustments within the scope of the original brief. Introducing fundamentally new artwork, altering the core design concept, or switching print methods requires a revised quote.</li>
             <li><strong>Turnaround on Revisions:</strong> Revision requests are typically turned around within 4 to 12 hours depending on complexity.</li>
@@ -167,17 +181,17 @@
         </section>
 
         <!-- 5. Digital File Delivery & Deliverable Ownership -->
-        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
+        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#CFE3D4] shadow-xs space-y-3 pra-legal-reveal">
           <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-[#EEF6F0] border border-[#CFE3D4] flex items-center justify-center text-[#148f55] shrink-0">
               <i class="fa-solid fa-box-archive text-sm"></i>
             </div>
-            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">5. Digital File Delivery &amp;</span> <span class="text-[#15803D]">Ownership</span></h2>
+            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">5. Digital File Delivery &amp;</span> <span class="text-[#148f55]">Ownership</span></h2>
           </div>
           <p>
             Upon acceptance and full payment verification:
           </p>
-          <ul class="list-disc pl-5 space-y-1.5 text-[15px] text-[#4B5563]">
+          <ul class="list-disc pl-5 space-y-1.5 text-[15px] text-[#333333]">
             <li><strong>100% Commercial Ownership:</strong> You retain complete commercial ownership of the final customized vector and digitizing deliverable files created for your order.</li>
             <li><strong>Industry-Standard Formats:</strong> Deliverables are supplied in standard master formats: Adobe Illustrator (.AI), Scalable Vector Graphics (.SVG), Encapsulated PostScript (.EPS), Print-Ready PDF (.PDF), and specialized embroidery formats (.DST/.PES) where ordered.</li>
             <li><strong>No Royalty or Licensing Claims:</strong> Press Ready Art claims no ongoing royalties, licensing restrictions, or reproduction limits on completed deliverables.</li>
@@ -185,12 +199,12 @@
         </section>
 
         <!-- 6. Client Warranties on Submitted Files -->
-        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
+        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#CFE3D4] shadow-xs space-y-3 pra-legal-reveal">
           <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-[#EEF6F0] border border-[#CFE3D4] flex items-center justify-center text-[#148f55] shrink-0">
               <i class="fa-solid fa-copyright text-sm"></i>
             </div>
-            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">6. Client Warranties &amp;</span> <span class="text-[#15803D]">Intellectual Property</span></h2>
+            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">6. Client Warranties &amp;</span> <span class="text-[#148f55]">Intellectual Property</span></h2>
           </div>
           <p>
             Clients represent and warrant that they hold the legal rights, licenses, or authorizations to reproduce any trademarks, logos, typography, and visual assets submitted for conversion. Press Ready Art assumes no liability for copyright or trademark infringement arising from client-supplied assets.
@@ -198,12 +212,12 @@
         </section>
 
         <!-- 7. Production Proofing & Limitation of Liability -->
-        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
+        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#CFE3D4] shadow-xs space-y-3 pra-legal-reveal">
           <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-[#EEF6F0] border border-[#CFE3D4] flex items-center justify-center text-[#148f55] shrink-0">
               <i class="fa-solid fa-triangle-exclamation text-sm"></i>
             </div>
-            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">7. Production Proofing &amp;</span> <span class="text-[#15803D]">Limitation of Liability</span></h2>
+            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">7. Production Proofing &amp;</span> <span class="text-[#148f55]">Limitation of Liability</span></h2>
           </div>
           <p>
             While our prepress engineers apply strict quality-assurance standards, physical printing environments vary across presses, screen meshes, inks, and garments. <strong>We strongly advise running a physical test sample or pre-production strike-off</strong> prior to large-scale mass manufacturing. Press Ready Art’s liability is strictly limited to the fee paid for the specific design service rendered.
@@ -211,21 +225,21 @@
         </section>
 
         <!-- 8. Contact & Legal Inquiries -->
-        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#d4e6dc] shadow-xs space-y-3 pra-legal-reveal">
+        <section class="p-5 sm:p-8 rounded-3xl bg-[#ffffff] border border-[#CFE3D4] shadow-xs space-y-3 pra-legal-reveal">
           <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-[#eefaf3] border border-[#a7dfc0] flex items-center justify-center text-[#0b7a4b] shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-[#EEF6F0] border border-[#CFE3D4] flex items-center justify-center text-[#148f55] shrink-0">
               <i class="fa-solid fa-envelope text-sm"></i>
             </div>
-            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">8. Contact &amp;</span> <span class="text-[#15803D]">Legal Inquiries</span></h2>
+            <h2 class="font-display text-lg sm:text-xl font-bold"><span class="text-[#111111]">8. Contact &amp;</span> <span class="text-[#148f55]">Legal Inquiries</span></h2>
           </div>
           <p>
             For questions regarding these service terms, custom enterprise contracts, or order specifications, reach out to our team:
           </p>
-          <div class="p-4 rounded-2xl bg-[#f7fbf9] border border-[#d4e6dc] flex items-center gap-3">
-            <i class="fa-solid fa-paper-plane text-[#0b7a4b]"></i>
+          <div class="p-4 rounded-2xl bg-[#F3F9F4] border border-[#CFE3D4] flex items-center gap-3">
+            <i class="fa-solid fa-paper-plane text-[#148f55]"></i>
             <div>
-              <p class="text-xs text-[#567365]">Studio Inquiries &amp; Customer Support</p>
-              <!--email_off--><a href="mailto:txrespect6@gmail.com" class="font-semibold text-sm text-[#0f3325] hover:text-[#0b7a4b] transition-colors">txrespect6@gmail.com</a><!--/email_off-->
+              <p class="text-xs text-[#64748B]">Studio Inquiries &amp; Customer Support</p>
+              <!--email_off--><a href="mailto:txrespect6@gmail.com" class="font-semibold text-sm text-[#111827] hover:text-[#148f55] transition-colors">txrespect6@gmail.com</a><!--/email_off-->
             </div>
           </div>
         </section>
@@ -235,20 +249,21 @@
   </main>
 
   <!-- Global Footer -->
-  <footer class="bg-[#1c3228] border-t border-[#2d4a3d] py-10 relative z-20 text-xs">
-    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[#e6e3d8]">
+  <footer class="site-footer bg-[#0F172A] border-t border-[#1E293B] py-10 relative z-20 text-xs text-white">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-300">
       <div class="flex items-center gap-3">
         <a href="/" class="flex items-center gap-2">
           <img src="/assets/Art_White%20text.svg" alt="Press Ready Art" width="239" height="64" loading="lazy" decoding="async" class="h-14 sm:h-16 w-auto object-contain" />
         </a>
-        <span>&copy; 2026 Press Ready Art. All rights reserved.</span>
+        <span>&copy; 2026 Press Ready Art &middot; Quotes in 4 Business Hours · Standard 24-Hour Turnaround.</span>
       </div>
-      <div class="flex flex-wrap items-center gap-5 text-[#f5f3ec]">
-        <a href="/" class="hover:text-[#5ceba9] transition-colors">Home</a>
-        <a href="brief.html" class="hover:text-[#5ceba9] transition-colors">Your Order</a>
-        <a href="/privacy-policy" class="hover:text-[#5ceba9] transition-colors font-semibold">Privacy Policy</a>
-        <a href="/terms-of-service" class="hover:text-[#5ceba9] transition-colors font-semibold">Terms of Service</a>
-        <button type="button" data-open-legal-modal="terms" class="hover:text-[#5ceba9] transition-colors cursor-pointer">Legal Summary</button>
+      <div class="flex flex-wrap items-center gap-5 text-slate-300">
+        <a href="/" class="hover:text-[#1dbf73] transition-colors">Home</a>
+        <a href="/about" class="hover:text-[#1dbf73] transition-colors">About</a>
+        <a href="/your-order" class="hover:text-[#1dbf73] transition-colors">Your Order</a>
+        <a href="/privacy-policy" class="hover:text-[#1dbf73] transition-colors font-semibold">Privacy Policy</a>
+        <a href="/terms-of-service" class="hover:text-[#1dbf73] transition-colors font-semibold">Terms of Service</a>
+        <button type="button" data-open-legal-modal="terms" class="hover:text-[#1dbf73] transition-colors cursor-pointer">Legal Summary</button>
       </div>
     </div>
   </footer>

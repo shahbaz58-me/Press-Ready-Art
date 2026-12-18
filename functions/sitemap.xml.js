@@ -45,12 +45,13 @@ export async function onRequest(context) {
     const today = new Date().toISOString().slice(0, 10);
     const fixedUrls = [
       { loc: SITE_ORIGIN + '/', lastmod: today, freq: 'weekly', priority: '1.0' },
+      { loc: SITE_ORIGIN + '/about', lastmod: today, freq: 'monthly', priority: '0.8' },
       { loc: SITE_ORIGIN + '/blog', lastmod: today, freq: 'daily', priority: '0.8' },
-      { loc: SITE_ORIGIN + '/authority-catalog', lastmod: today, freq: 'monthly', priority: '0.7' },
-      { loc: SITE_ORIGIN + '/services/manual-vector-tracing', lastmod: today, freq: 'monthly', priority: '0.7' },
-      { loc: SITE_ORIGIN + '/services/color-separation-prepress', lastmod: today, freq: 'monthly', priority: '0.7' },
-      { loc: SITE_ORIGIN + '/services/packaging-dielines', lastmod: today, freq: 'monthly', priority: '0.7' },
-      { loc: SITE_ORIGIN + '/services/apparel-artwork', lastmod: today, freq: 'monthly', priority: '0.7' },
+      { loc: SITE_ORIGIN + '/services/manual-vector-tracing', lastmod: today, freq: 'monthly', priority: '0.9' },
+      { loc: SITE_ORIGIN + '/services/color-separations', lastmod: today, freq: 'monthly', priority: '0.9' },
+      { loc: SITE_ORIGIN + '/services/custom-packaging-dieline-design', lastmod: today, freq: 'monthly', priority: '0.9' },
+      { loc: SITE_ORIGIN + '/services/apparel-artwork', lastmod: today, freq: 'monthly', priority: '0.9' },
+      { loc: SITE_ORIGIN + '/services/pod-prepress-vector-design', lastmod: today, freq: 'monthly', priority: '0.8' },
       { loc: SITE_ORIGIN + '/de/', lastmod: today, freq: 'monthly', priority: '0.8' },
       { loc: SITE_ORIGIN + '/de/services/verpackungsdruckvorstufe', lastmod: today, freq: 'monthly', priority: '0.7' },
       { loc: SITE_ORIGIN + '/de/services/manuelle-vektorisierung', lastmod: today, freq: 'monthly', priority: '0.7' },
@@ -59,14 +60,19 @@ export async function onRequest(context) {
       { loc: SITE_ORIGIN + '/privacy-policy', lastmod: today, freq: 'yearly', priority: '0.3' },
       { loc: SITE_ORIGIN + '/terms-of-service', lastmod: today, freq: 'yearly', priority: '0.3' }
     ];
-    const articleUrls = posts.map(function (post) {
-      return {
-        loc: SITE_ORIGIN + '/blog/' + encodeURIComponent(post.slug),
-        lastmod: String(post.updated_at || today).slice(0, 10),
-        freq: 'monthly',
-        priority: '0.7'
-      };
-    });
+    const POD_SERVICE_SLUG = 'prepress-and-vector-design-service-for-pod-sellers';
+    const articleUrls = posts
+      .filter(function (post) {
+        return post && post.slug !== POD_SERVICE_SLUG;
+      })
+      .map(function (post) {
+        return {
+          loc: SITE_ORIGIN + '/blog/' + encodeURIComponent(post.slug),
+          lastmod: String(post.updated_at || today).slice(0, 10),
+          freq: 'monthly',
+          priority: '0.7'
+        };
+      });
     const entries = fixedUrls.concat(articleUrls).map(function (item) {
       return '<url><loc>' + xmlEscape(item.loc) + '</loc><lastmod>' + xmlEscape(item.lastmod) +
         '</lastmod><changefreq>' + item.freq + '</changefreq><priority>' + item.priority + '</priority></url>';

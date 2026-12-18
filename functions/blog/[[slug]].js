@@ -338,7 +338,39 @@ async function fetchPublishedPosts(env, slug) {
 
 
 
-function pageShell(meta, body, jsonLd) {
+const BLOG_PAGE_SIZE = 9;
+const BLOG_TOPICS = [
+  {
+    id: 'vector-tracing',
+    label: 'Vector Tracing & Artwork Preparation',
+    serviceHref: '/services/manual-vector-tracing',
+    serviceLabel: 'Manual Vector Tracing',
+    terms: ['vector', 'tracing', 'artwork preparation', 'ai packaging', 'eps', 'svg']
+  },
+  {
+    id: 'color-separation',
+    label: 'Color Separation & Prepress',
+    serviceHref: '/services/color-separations',
+    serviceLabel: 'Color Separations & Prepress',
+    terms: ['color', 'cmyk', 'pantone', 'separation', 'overprint', 'spot', 'underbase', 'prepress']
+  },
+  {
+    id: 'packaging-dielines',
+    label: 'Packaging Design & Dieline Prepress',
+    serviceHref: '/services/custom-packaging-dieline-design',
+    serviceLabel: 'Packaging Design',
+    terms: ['packaging', 'dieline', 'paper bag', 'paper-bag', 'bleed', 'box', 'carton', 'gusset', 'glue']
+  },
+  {
+    id: 'apparel-dtf',
+    label: 'Apparel Graphics & DTF Printing',
+    serviceHref: '/services/apparel-artwork',
+    serviceLabel: 'Apparel & Merch Artwork',
+    terms: ['dtf', 'apparel', 't shirt', 't-shirt', 'transparent png', 'pattern', 'sublimation', 'transfer']
+  }
+];
+
+function pageShell(meta, body, jsonLd, extraScripts) {
   const title = escapeHtml(meta.title || 'Press Ready Art Blog');
   const description = escapeHtml(meta.description || 'Practical print production and prepress insights from Press Ready Art.');
   const canonical = SITE_ORIGIN + (meta.path || '/blog');
@@ -347,6 +379,123 @@ function pageShell(meta, body, jsonLd) {
   const robots = meta.robots || 'index,follow,max-image-preview:large';
   const canonicalTag = meta.noCanonical ? '' : '<link rel="canonical" href="' + escapeHtml(canonical) + '">';
   const ld = jsonLd ? '<script type="application/ld+json">' + safeJson(jsonLd) + '</script>' : '';
+  const isBlogIndex = meta.path === '/blog' || String(meta.path || '').startsWith('/blog?page=');
+  const currentYear = new Date().getUTCFullYear();
+
+  const navHeader = [
+    '<header class="site-header"><div class="container nav">',
+    '<a class="brand" href="/" aria-label="Press Ready Art home"><img src="/assets/Art%20Logo.svg" alt="Press Ready Art" width="210" height="50"></a>',
+    '<nav class="nav-links" aria-label="Main navigation">',
+    '<div class="nav-dropdown-wrap" data-blog-dropdown>',
+    '<button type="button" id="blogServicesBtn" class="nav-dropdown-btn" aria-haspopup="true" aria-expanded="false" aria-controls="blogServicesMenu">Services <span class="nav-dropdown-chevron" aria-hidden="true">▾</span></button>',
+    '<div id="blogServicesMenu" class="nav-dropdown-menu" role="menu" aria-labelledby="blogServicesBtn">',
+    '<a role="menuitem" href="/services/manual-vector-tracing"><span class="nav-dropdown-title">Manual Vector Tracing</span><span class="nav-dropdown-desc">Clean bezier paths &amp; crisp contours</span></a>',
+    '<a role="menuitem" href="/services/color-separations"><span class="nav-dropdown-title">Color Separations &amp; Prepress</span><span class="nav-dropdown-desc">Spot, simulated process &amp; halftones</span></a>',
+    '<a role="menuitem" href="/services/custom-packaging-dieline-design"><span class="nav-dropdown-title">Packaging Design</span><span class="nav-dropdown-desc">Boxes, labels, pouches &amp; CAD dielines</span></a>',
+    '<a role="menuitem" href="/services/apparel-artwork"><span class="nav-dropdown-title">Apparel &amp; Merch Artwork</span><span class="nav-dropdown-desc">300 DPI halo-free DTF &amp; AOP repeats</span></a>',
+    '</div></div>',
+    '<a href="/#packages">Packages</a>',
+    '<a href="/about">About</a>',
+    '<a href="/blog"' + (isBlogIndex ? ' aria-current="page"' : '') + '>Blog</a>',
+    '</nav>',
+    '<div class="header-actions">',
+    '<a class="nav-order-link" href="/your-order">Your Order</a>',
+    '<a class="nav-cta" href="/#submit-brief">Submit Brief</a>',
+    '<button type="button" id="blogMobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="blogMobileDrawer">☰</button>',
+    '</div>',
+    '</div>',
+    '<div id="blogMobileDrawer" class="mobile-drawer">',
+    '<nav class="mobile-drawer-nav" aria-label="Mobile navigation">',
+    '<button type="button" id="blogMobileServicesBtn" class="mobile-services-toggle" aria-expanded="false" aria-controls="blogMobileServicesMenu"><span>Services</span><span aria-hidden="true">▾</span></button>',
+    '<div id="blogMobileServicesMenu" class="mobile-services-submenu">',
+    '<a href="/services/manual-vector-tracing">Manual Vector Tracing</a>',
+    '<a href="/services/color-separations">Color Separations &amp; Prepress</a>',
+    '<a href="/services/custom-packaging-dieline-design">Packaging Design</a>',
+    '<a href="/services/apparel-artwork">Apparel &amp; Merch Artwork</a>',
+    '<a href="/services/pod-prepress-vector-design">POD Prepress &amp; Vector Design</a>',
+    '</div>',
+    '<a class="mobile-drawer-link" href="/#packages">Packages</a>',
+    '<a class="mobile-drawer-link" href="/about">About</a>',
+    '<a class="mobile-drawer-link" href="/blog">Blog</a>',
+    '<a class="mobile-drawer-link" href="/your-order">Your Order</a>',
+    '<a class="nav-cta mobile-drawer-cta" href="/#submit-brief">Submit Brief</a>',
+    '</nav></div>',
+    '</header>'
+  ].join('');
+
+  const footer = [
+    '<footer class="site-footer"><div class="container">',
+    '<div class="footer-grid">',
+    '<div class="footer-brand">',
+    '<a href="/" aria-label="Press Ready Art Home"><img src="/assets/Art_White%20text.svg" alt="Press Ready Art" loading="lazy" decoding="async" width="210" height="48"></a>',
+    '<p>Specialist B2B prepress &amp; vector art department · Est. 2022.</p>',
+    '<p class="footer-sub">Global Remote Studio · Overlapping EST / PST business hours.</p>',
+    '</div>',
+    '<div><h2>Services</h2><ul>',
+    '<li><a href="/services/manual-vector-tracing">Manual Vector Tracing</a></li>',
+    '<li><a href="/services/color-separations">Color Separations &amp; Prepress</a></li>',
+    '<li><a href="/services/custom-packaging-dieline-design">Packaging Design</a></li>',
+    '<li><a href="/services/apparel-artwork">Apparel &amp; Merch Artwork</a></li>',
+    '<li><a href="/services/pod-prepress-vector-design">POD Prepress &amp; Vector Design</a></li>',
+    '</ul></div>',
+    '<div><h2>Studio</h2><ul>',
+    '<li><a href="/about">About &amp; Standards</a></li>',
+    '<li><a href="/#how-it-works">How It Works</a></li>',
+    '<li><a href="/#packages">Monthly Packages</a></li>',
+    '<li><a href="/blog">Prepress Blog</a></li>',
+    '<li><a href="/#faqs">FAQs</a></li>',
+    '<li><a href="/authority-catalog">Authority Catalog</a></li>',
+    '</ul></div>',
+    '<div><h2>Turnaround &amp; Billing</h2><ul>',
+    '<li>Quotes in 4 Business Hours · Standard 24-Hour Turnaround</li>',
+    '<li>Invoices &amp; Secure Payment Links (Payoneer / Stripe / PayPal) sent after quote approval.</li>',
+    '<li>Strict NDA &amp; White-Label Confidentiality</li>',
+    '<li>5 Production Formats Included</li>',
+    '</ul></div>',
+    '<div><h2>Client Portal</h2>',
+    '<p class="footer-portal-text">Submit specs, approve proofs, and download deliverables inside <a href="/your-order">Your Order</a>.</p>',
+    '<a class="footer-action" href="/#submit-brief">Submit Brief</a>',
+    '</div>',
+    '</div>',
+    '<div class="footer-bottom">',
+    '<span>&copy; ' + currentYear + ' Press Ready Art. All rights reserved.</span>',
+    '<div class="footer-links">',
+    '<a href="/">Home</a>',
+    '<a href="/your-order">Your Order</a>',
+    '<a href="/privacy-policy">Privacy Policy</a>',
+    '<a href="/terms-of-service">Terms of Service</a>',
+    '<a href="#top">Back to top</a>',
+    '</div>',
+    '</div>',
+    '</div></footer>'
+  ].join('');
+
+  const navScript = [
+    '<script>',
+    '(function(){',
+    'var wrap=document.querySelector("[data-blog-dropdown]");',
+    'var btn=document.getElementById("blogServicesBtn");',
+    'var menu=document.getElementById("blogServicesMenu");',
+    'if(wrap&&btn&&menu){',
+    'function setOpen(o){menu.classList.toggle("is-open",o);btn.setAttribute("aria-expanded",o?"true":"false");}',
+    'btn.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();setOpen(!menu.classList.contains("is-open"));});',
+    'document.addEventListener("click",function(e){if(!wrap.contains(e.target))setOpen(false);});',
+    'document.addEventListener("keydown",function(e){if(e.key==="Escape"){setOpen(false);}});',
+    '}',
+    'var mBtn=document.getElementById("blogMobileMenuBtn");',
+    'var mDrawer=document.getElementById("blogMobileDrawer");',
+    'if(mBtn&&mDrawer){',
+    'mBtn.addEventListener("click",function(){var o=mDrawer.classList.toggle("is-open");mBtn.setAttribute("aria-expanded",o?"true":"false");});',
+    '}',
+    'var sBtn=document.getElementById("blogMobileServicesBtn");',
+    'var sMenu=document.getElementById("blogMobileServicesMenu");',
+    'if(sBtn&&sMenu){',
+    'sBtn.addEventListener("click",function(){var o=sMenu.classList.toggle("is-open");sBtn.setAttribute("aria-expanded",o?"true":"false");});',
+    '}',
+    '})();',
+    '</script>'
+  ].join('');
+
   return [
     '<!doctype html><html lang="en"><head><meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -359,57 +508,263 @@ function pageShell(meta, body, jsonLd) {
     '<meta property="og:url" content="' + escapeHtml(canonical) + '"><meta property="og:image" content="' + escapeHtml(image) + '"><meta property="og:image:alt" content="Press Ready Art print-ready artwork and prepress resources">',
     '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="' + escapeHtml(canonical) + '"><meta name="twitter:title" content="' + title + '">',
     '<meta name="twitter:description" content="' + description + '"><meta name="twitter:image" content="' + escapeHtml(image) + '"><meta name="twitter:image:alt" content="Press Ready Art print-ready artwork and prepress resources">',
-    '<meta name="theme-color" content="#f7fbf9"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">',
+    '<meta name="theme-color" content="#e4fef1"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">',
     '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
     '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">',
-    ld, '<link rel="stylesheet" href="/blog.css">', '<link rel="stylesheet" href="/brand-system.css">', '</head><body>',
-    '<header class="site-header"><div class="container nav">',
-    '<a class="brand" href="/" aria-label="Press Ready Art home"><img src="/assets/Art%20Logo.svg" alt="Press Ready Art"></a>',
-    '<nav class="nav-links" aria-label="Main navigation"><a href="/">Home</a><a href="/blog" aria-current="page">Blog</a><a class="nav-secondary" href="/#services">Services</a><a class="nav-cta" href="/brief.html">Submit a brief</a></nav>',
-    '</div></header>',
+    ld, '<link rel="stylesheet" href="/blog.css">', '<link rel="stylesheet" href="/brand-system.css">', '</head><body id="top">',
+    navHeader,
     body,
-    '<footer class="site-footer"><div class="container footer-inner"><span>© ' + new Date().getUTCFullYear() + ' Press Ready Art. Print-ready work, prepared with precision.</span>',
-    '<div class="footer-links"><a href="/blog">Blog</a><a href="/#services">Services</a><a href="/brief.html">Submit a brief</a><a href="/privacy-policy">Privacy</a></div></div></footer>',
+    footer,
+    navScript,
+    extraScripts || '',
     '</body></html>'
   ].join('');
 }
 
-function renderBlogIndex(posts) {
-  const cards = posts.map(function (post) {
-    const url = '/blog/' + encodeURIComponent(post.slug);
-    const image = safeImageUrl(post.featured_image_url);
-    const media = image
-      ? '<img class="card-image" src="' + escapeHtml(image) + '" alt="' + escapeHtml(post.title) + '" loading="lazy" decoding="async">'
-      : '<div class="card-placeholder" aria-hidden="true"></div>';
-    const timeMarkup = formatTimeElement(post.published_at);
-    const dateMarkup = timeMarkup ? ' · ' + timeMarkup : '';
-    return '<article class="card">' + media + '<div class="card-content">' +
-      '<div class="meta">' + escapeHtml(post.category || 'Prepress') + dateMarkup + '</div>' +
-      '<h2><a href="' + escapeHtml(url) + '">' + escapeHtml(post.title) + '</a></h2>' +
-      '<p>' + escapeHtml(post.excerpt || post.seo_description || '') + '</p>' +
-      '<a class="read-more" href="' + escapeHtml(url) + '">Read article →</a>' +
-      '</div></article>';
+function postMatchesTopic(post, topicId) {
+  if (!topicId) return true;
+  const topic = BLOG_TOPICS.find(function (t) { return t.id === topicId; });
+  if (!topic) return true;
+  const tagsText = Array.isArray(post.tags) ? post.tags.join(' ') : '';
+  const haystack = [post.title, post.slug, post.category || '', post.excerpt || '', post.seo_description || '', tagsText].join(' ').toLowerCase();
+  return topic.terms.some(function (term) { return haystack.includes(term); });
+}
+
+function buildBlogFilterHref(opts) {
+  const params = new URLSearchParams();
+  if (opts.q) params.set('q', opts.q);
+  if (opts.category) params.set('category', opts.category);
+  if (opts.topic) params.set('topic', opts.topic);
+  if (opts.page && opts.page > 1) params.set('page', String(opts.page));
+  const qs = params.toString();
+  return '/blog' + (qs ? '?' + qs : '');
+}
+
+function renderBlogCard(post, index) {
+  const url = '/blog/' + encodeURIComponent(post.slug);
+  const image = safeImageUrl(post.featured_image_url);
+  const loadingAttr = index < 3 ? 'eager' : 'lazy';
+  const media = image
+    ? '<a class="card-media-link" href="' + escapeHtml(url) + '" tabindex="-1" aria-hidden="true"><img class="card-image" src="' + escapeHtml(image) + '" alt="' + escapeHtml(post.title) + '" loading="' + loadingAttr + '" decoding="async" width="640" height="400"></a>'
+    : '<a class="card-media-link" href="' + escapeHtml(url) + '" tabindex="-1" aria-hidden="true"><div class="card-placeholder"></div></a>';
+  const timeMarkup = formatTimeElement(post.published_at);
+  const dateMarkup = timeMarkup ? '<span aria-hidden="true">·</span>' + timeMarkup : '';
+  const excerptText = post.excerpt || post.seo_description || '';
+  return '<article class="card">' + media + '<div class="card-content">' +
+    '<div class="meta"><span class="meta-category">' + escapeHtml(post.category || 'Prepress') + '</span>' + dateMarkup + '</div>' +
+    '<h3><a href="' + escapeHtml(url) + '">' + escapeHtml(post.title) + '</a></h3>' +
+    '<p>' + escapeHtml(excerptText) + '</p>' +
+    '<a class="read-more" href="' + escapeHtml(url) + '">Read Article <span aria-hidden="true">→</span></a>' +
+    '</div></article>';
+}
+
+function renderBlogIndex(posts, requestUrl) {
+  const searchParams = requestUrl ? requestUrl.searchParams : new URLSearchParams();
+  const activeQuery = String(searchParams.get('q') || '').trim();
+  const activeCategory = String(searchParams.get('category') || '').trim();
+  const activeTopic = String(searchParams.get('topic') || '').trim();
+  const parsedPage = parseInt(String(searchParams.get('page') || '1'), 10);
+
+  const categories = Array.from(new Set(
+    posts.map(function (p) { return String(p.category || '').trim(); }).filter(Boolean)
+  )).sort();
+
+  const filteredPosts = posts.filter(function (post) {
+    if (activeCategory && String(post.category || '').trim().toLowerCase() !== activeCategory.toLowerCase()) {
+      return false;
+    }
+    if (activeTopic && !postMatchesTopic(post, activeTopic)) {
+      return false;
+    }
+    if (activeQuery) {
+      const qLower = activeQuery.toLowerCase();
+      const tagsText = Array.isArray(post.tags) ? post.tags.join(' ') : '';
+      const haystack = [post.title, post.category || '', post.excerpt || '', post.seo_description || '', tagsText].join(' ').toLowerCase();
+      if (!haystack.includes(qLower)) return false;
+    }
+    return true;
+  });
+
+  const totalFiltered = filteredPosts.length;
+  const totalPages = Math.max(1, Math.ceil(totalFiltered / BLOG_PAGE_SIZE));
+  const currentPage = Number.isFinite(parsedPage) && parsedPage > 0 ? Math.min(parsedPage, totalPages) : 1;
+  const startIdx = (currentPage - 1) * BLOG_PAGE_SIZE;
+  const endIdx = Math.min(startIdx + BLOG_PAGE_SIZE, totalFiltered);
+  const pagedPosts = filteredPosts.slice(startIdx, endIdx);
+
+  const cardsHtml = pagedPosts.map(renderBlogCard).join('');
+
+  const topicNavItems = BLOG_TOPICS.map(function (topic) {
+    const isActive = activeTopic === topic.id;
+    const href = isActive ? '/blog' : buildBlogFilterHref({ topic: topic.id, q: activeQuery, category: activeCategory, page: 1 });
+    return '<div class="topic-nav-item' + (isActive ? ' is-active' : '') + '">' +
+      '<a class="topic-link" href="' + escapeHtml(href) + '" data-topic-filter="' + escapeHtml(topic.id) + '"' + (isActive ? ' aria-current="true"' : '') + '>' + escapeHtml(topic.label) + '</a>' +
+      '<a class="topic-service-link" href="' + escapeHtml(topic.serviceHref) + '">' + escapeHtml(topic.serviceLabel) + ' →</a>' +
+      '</div>';
   }).join('');
 
-  const resourceIntro = '<section class="resource-intro" aria-label="Print production topics covered by Press Ready Art">' +
-    '<h2>Explore print production topics</h2>' +
-    '<p>Use these practical resources to prepare artwork for real production requirements. Each guide focuses on common prepress checks that help reduce file rejections, avoid preventable print defects, and deliver artwork in the formats suppliers need.</p>' +
-    '<div class="resource-topics">' +
-    '<article class="resource-topic"><h3>Vector tracing and artwork preparation</h3><p>Learn how to rebuild low-resolution logos and AI artwork, create clean vector paths, set final print dimensions, and prepare editable AI, EPS, SVG, and print-ready PDF files.</p></article>' +
-    '<article class="resource-topic"><h3>CMYK, Pantone, and color separation</h3><p>Understand RGB-to-CMYK conversion, Pantone spot colors, screen-print separations, DTF artwork requirements, and practical color checks for commercial printing.</p></article>' +
-    '<article class="resource-topic"><h3>Packaging dielines, bleed, and finishing</h3><p>Explore cut and fold lines, bleed, trim, safe areas, and finishing specifications so labels, cartons, boxes, and stickers match the printer’s approved production template.</p></article>' +
-    '</div></section>';
+  const categoryOptions = ['<option value="">All Categories</option>'].concat(
+    categories.map(function (cat) {
+      const selected = activeCategory.toLowerCase() === cat.toLowerCase() ? ' selected' : '';
+      return '<option value="' + escapeHtml(cat) + '"' + selected + '>' + escapeHtml(cat) + '</option>';
+    })
+  ).join('');
+
+  const hasActiveFilter = Boolean(activeQuery || activeCategory || activeTopic);
+
+  const paginationLinks = [];
+  if (totalPages > 1) {
+    paginationLinks.push(
+      '<a class="page-link' + (currentPage <= 1 ? ' is-disabled' : '') + '" href="' + escapeHtml(buildBlogFilterHref({ q: activeQuery, category: activeCategory, topic: activeTopic, page: Math.max(1, currentPage - 1) })) + '" data-page-link="' + Math.max(1, currentPage - 1) + '"' + (currentPage <= 1 ? ' aria-disabled="true" tabindex="-1"' : '') + '>Previous</a>'
+    );
+    for (let p = 1; p <= totalPages; p += 1) {
+      const isCur = p === currentPage;
+      paginationLinks.push(
+        '<a class="page-link' + (isCur ? ' is-active' : '') + '" href="' + escapeHtml(buildBlogFilterHref({ q: activeQuery, category: activeCategory, topic: activeTopic, page: p })) + '" data-page-link="' + p + '"' + (isCur ? ' aria-current="page"' : '') + '>' + p + '</a>'
+      );
+    }
+    paginationLinks.push(
+      '<a class="page-link' + (currentPage >= totalPages ? ' is-disabled' : '') + '" href="' + escapeHtml(buildBlogFilterHref({ q: activeQuery, category: activeCategory, topic: activeTopic, page: Math.min(totalPages, currentPage + 1) })) + '" data-page-link="' + Math.min(totalPages, currentPage + 1) + '"' + (currentPage >= totalPages ? ' aria-disabled="true" tabindex="-1"' : '') + '>Next</a>'
+    );
+  }
+
+  const summaryText = totalFiltered === 0
+    ? 'Showing 0 guides'
+    : 'Showing ' + (startIdx + 1) + '–' + endIdx + ' of ' + totalFiltered + ' published ' + (totalFiltered === 1 ? 'guide' : 'guides');
+
+  const lightweightPosts = posts.map(function (post) {
+    return {
+      title: post.title || '',
+      slug: post.slug || '',
+      excerpt: post.excerpt || post.seo_description || '',
+      category: post.category || 'Prepress',
+      tags: Array.isArray(post.tags) ? post.tags : [],
+      featured_image_url: safeImageUrl(post.featured_image_url),
+      published_at: post.published_at || ''
+    };
+  });
 
   const body = '<main id="main-content" class="container">' +
-    '<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Blog</span></nav>' +
-    '<section class="hero"><div class="eyebrow">Press Ready Art · Resource Library</div>' +
+
+    '<!-- SECTION 01 – BLOG HERO -->' +
+    '<section class="hero">' +
     '<h1>Print-Ready Artwork &amp; Prepress Guides</h1>' +
-    '<p>Practical guides to print-ready artwork, manual vector tracing, CMYK and Pantone color separation, DTF printing, and packaging dielines—written for apparel brands, print shops, and packaging teams.</p></section>' +
-    resourceIntro +
-    (posts.length
-      ? '<section class="article-grid" aria-label="Published print production articles"><h2 class="visually-hidden">Latest print production articles</h2>' + cards + '</section>'
-      : '<section class="empty-state"><strong>New articles are on the way.</strong><br>Our print production resource library is being prepared. Please check back soon.</section>') +
+    '<p>Practical guides to print-ready artwork, manual vector tracing, color separations, DTF printing, and packaging dielines.</p>' +
+    '</section>' +
+
+    '<!-- SECTION 02 – BLOG CARDS (TOP IMMEDIATELY AFTER TITLE) -->' +
+    '<section class="guides-section" aria-label="Published print production articles">' +
+    '<div id="blogArticleGrid" class="article-grid"' + (pagedPosts.length ? '' : ' hidden') + '>' + cardsHtml + '</div>' +
+    '<div id="blogEmptyState" class="empty-state"' + (pagedPosts.length ? ' hidden' : '') + '>' +
+    '<strong>' + (posts.length ? 'No matching guides found.' : 'New articles are on the way.') + '</strong>' +
+    '<p>' + (posts.length ? 'Try a different prepress keyword or clear your active topic and category filters.' : 'Our print production resource library is being prepared. Please check back soon.') + '</p>' +
+    (posts.length ? '<a href="/blog" id="blogEmptyResetBtn" class="filter-reset-btn">View all published guides</a>' : '') +
+    '</div>' +
+
+    '<!-- SECTION 03 – PAGINATION -->' +
+    '<nav id="blogPagination" class="pagination-bar" aria-label="Blog pagination"' + (totalFiltered ? '' : ' hidden') + '>' +
+    '<span id="blogPaginationSummary" class="pagination-summary">' + escapeHtml(summaryText) + '</span>' +
+    '<div id="blogPaginationLinks" class="pagination-links">' + paginationLinks.join('') + '</div>' +
+    '</nav>' +
+    '</section>' +
+
+    '<!-- SECTION 04 – SIMPLIFIED SEARCH & FILTER -->' +
+    '<section class="blog-discovery" aria-label="Search and filter articles">' +
+    '<h2 class="visually-hidden">Search and Filter Guides</h2>' +
+    '<form id="blogDiscoveryForm" class="discovery-form" action="/blog" method="get" role="search">' +
+    '<div class="discovery-search-wrap"><label for="blogSearchInput" class="visually-hidden">Search articles</label><input id="blogSearchInput" class="discovery-search-input" type="search" name="q" value="' + escapeHtml(activeQuery) + '" placeholder="Search guides (DTF, dieline, CMYK, bleed...)"></div>' +
+    '<div><label for="blogCategorySelect" class="visually-hidden">Filter by category</label><select id="blogCategorySelect" class="discovery-category-select" name="category">' + categoryOptions + '</select></div>' +
+    '<button type="submit" class="filter-submit-btn">Search</button>' +
+    '<a href="/blog" id="blogResetBtn" class="filter-reset-btn"' + (hasActiveFilter ? '' : ' hidden') + '>Clear</a>' +
+    '</form>' +
+    '<div class="discovery-meta-bar"><span id="blogFilterStatus" aria-live="polite">' + escapeHtml(summaryText) + '</span><span id="blogGuidesCount" class="guides-count">' + totalFiltered + ' ' + (totalFiltered === 1 ? 'Guide' : 'Guides') + '</span></div>' +
+    '</section>' +
+
+    '<!-- SECTION 05 – TOPIC LINKS -->' +
+    '<section class="resource-intro" aria-label="Explore print production topics">' +
+    '<div class="topic-nav-header"><h2>Explore Topics</h2></div>' +
+    '<nav class="topic-nav-grid" aria-label="Print production categories">' + topicNavItems + '</nav>' +
+    '</section>' +
     '</main>';
+
+  const blogScript = [
+    '<script id="praBlogIndexData" type="application/json">' + safeJson(lightweightPosts) + '</script>',
+    '<script>',
+    '(function(){',
+    'var dataEl=document.getElementById("praBlogIndexData");',
+    'if(!dataEl)return;',
+    'var allPosts=[];try{allPosts=JSON.parse(dataEl.textContent||"[]");}catch(e){return;}',
+    'var PAGE_SIZE=' + BLOG_PAGE_SIZE + ';',
+    'var TOPICS=' + safeJson(BLOG_TOPICS.map(function (t) { return { id: t.id, terms: t.terms }; })) + ';',
+    'var form=document.getElementById("blogDiscoveryForm");',
+    'var searchInput=document.getElementById("blogSearchInput");',
+    'var catSelect=document.getElementById("blogCategorySelect");',
+    'var resetBtn=document.getElementById("blogResetBtn");',
+    'var emptyResetBtn=document.getElementById("blogEmptyResetBtn");',
+    'var statusEl=document.getElementById("blogFilterStatus");',
+    'var countEl=document.getElementById("blogGuidesCount");',
+    'var gridEl=document.getElementById("blogArticleGrid");',
+    'var emptyEl=document.getElementById("blogEmptyState");',
+    'var pagBar=document.getElementById("blogPagination");',
+    'var pagSummary=document.getElementById("blogPaginationSummary");',
+    'var pagLinks=document.getElementById("blogPaginationLinks");',
+    'var topicLinks=Array.prototype.slice.call(document.querySelectorAll("[data-topic-filter]"));',
+    'var state={q:' + safeJson(activeQuery) + ',category:' + safeJson(activeCategory) + ',topic:' + safeJson(activeTopic) + ',page:' + currentPage + '};',
+    'function formatUtcDate(v){if(!v)return"";var d=new Date(v);if(isNaN(d.getTime()))return"";return new Intl.DateTimeFormat("en-US",{year:"numeric",month:"long",day:"numeric",timeZone:"UTC"}).format(d);}',
+    'function matchesTopic(p,tid){if(!tid)return true;var t=TOPICS.find(function(x){return x.id===tid;});if(!t)return true;var hay=[p.title,p.slug,p.category,p.excerpt,(p.tags||[]).join(" ")].join(" ").toLowerCase();return t.terms.some(function(term){return hay.indexOf(term)!==-1;});}',
+    'function buildUrl(p){var sp=new URLSearchParams();if(state.q)sp.set("q",state.q);if(state.category)sp.set("category",state.category);if(state.topic)sp.set("topic",state.topic);if(p&&p>1)sp.set("page",String(p));var qs=sp.toString();return"/blog"+(qs?"?"+qs:"");}',
+    'function createCard(post,idx){',
+    'var art=document.createElement("article");art.className="card";',
+    'var url="/blog/"+encodeURIComponent(post.slug);',
+    'var mediaLink=document.createElement("a");mediaLink.className="card-media-link";mediaLink.href=url;mediaLink.tabIndex=-1;mediaLink.setAttribute("aria-hidden","true");',
+    'if(post.featured_image_url){var img=document.createElement("img");img.className="card-image";img.src=post.featured_image_url;img.alt=post.title;img.loading=idx<3?"eager":"lazy";img.decoding="async";img.width=640;img.height=400;mediaLink.appendChild(img);}else{var ph=document.createElement("div");ph.className="card-placeholder";mediaLink.appendChild(ph);}',
+    'var body=document.createElement("div");body.className="card-content";',
+    'var meta=document.createElement("div");meta.className="meta";',
+    'var cat=document.createElement("span");cat.className="meta-category";cat.textContent=post.category||"Prepress";meta.appendChild(cat);',
+    'if(post.published_at){var sep=document.createElement("span");sep.setAttribute("aria-hidden","true");sep.textContent="·";meta.appendChild(sep);var tm=document.createElement("time");tm.dateTime=new Date(post.published_at).toISOString();tm.textContent=formatUtcDate(post.published_at);meta.appendChild(tm);}',
+    'var h3=document.createElement("h3");var aTitle=document.createElement("a");aTitle.href=url;aTitle.textContent=post.title;h3.appendChild(aTitle);',
+    'var ex=document.createElement("p");ex.textContent=post.excerpt||"";',
+    'var rm=document.createElement("a");rm.className="read-more";rm.href=url;rm.textContent="Read Article →";',
+    'body.appendChild(meta);body.appendChild(h3);body.appendChild(ex);body.appendChild(rm);',
+    'art.appendChild(mediaLink);art.appendChild(body);return art;}',
+    'function render(syncUrl){',
+    'var qLow=state.q.trim().toLowerCase();',
+    'var filtered=allPosts.filter(function(p){',
+    'if(state.category&&String(p.category||"").toLowerCase()!==state.category.toLowerCase())return false;',
+    'if(state.topic&&!matchesTopic(p,state.topic))return false;',
+    'if(qLow){var hay=[p.title,p.category,p.excerpt,(p.tags||[]).join(" ")].join(" ").toLowerCase();if(hay.indexOf(qLow)===-1)return false;}',
+    'return true;});',
+    'var total=filtered.length;var pages=Math.max(1,Math.ceil(total/PAGE_SIZE));',
+    'if(state.page>pages)state.page=pages;if(state.page<1)state.page=1;',
+    'var s=(state.page-1)*PAGE_SIZE;var e=Math.min(s+PAGE_SIZE,total);var slice=filtered.slice(s,e);',
+    'gridEl.replaceChildren();slice.forEach(function(p,i){gridEl.appendChild(createCard(p,i));});',
+    'gridEl.hidden=slice.length===0;emptyEl.hidden=slice.length>0;',
+    'var hasF=Boolean(state.q.trim()||state.category||state.topic);',
+    'if(resetBtn)resetBtn.hidden=!hasF;',
+    'var summary=total===0?"Showing 0 guides":"Showing "+(s+1)+"–"+e+" of "+total+" published "+(total===1?"guide":"guides");',
+    'if(statusEl)statusEl.textContent=summary;',
+    'if(countEl)countEl.textContent=total+" "+(total===1?"Guide":"Guides");',
+    'if(pagBar)pagBar.hidden=total===0;',
+    'if(pagSummary)pagSummary.textContent=summary;',
+    'if(pagLinks){pagLinks.replaceChildren();if(pages>1){',
+    'function mkLink(label,p,disabled,active){var a=document.createElement("a");a.className="page-link"+(disabled?" is-disabled":"")+(active?" is-active":"");a.href=buildUrl(p);a.textContent=label;if(active)a.setAttribute("aria-current","page");if(disabled){a.setAttribute("aria-disabled","true");a.tabIndex=-1;}else{a.addEventListener("click",function(ev){ev.preventDefault();state.page=p;render(true);gridEl.scrollIntoView({behavior:"smooth",block:"start"});});}return a;}',
+    'pagLinks.appendChild(mkLink("Previous",Math.max(1,state.page-1),state.page<=1,false));',
+    'for(var p=1;p<=pages;p++){pagLinks.appendChild(mkLink(String(p),p,false,p===state.page));}',
+    'pagLinks.appendChild(mkLink("Next",Math.min(pages,state.page+1),state.page>=pages,false));',
+    '}}',
+    'topicLinks.forEach(function(el){var tid=el.getAttribute("data-topic-filter");var on=state.topic===tid;if(el.parentElement)el.parentElement.classList.toggle("is-active",on);if(on)el.setAttribute("aria-current","true");else el.removeAttribute("aria-current");});',
+    'if(syncUrl&&window.history&&window.history.replaceState){window.history.replaceState(null,"",buildUrl(state.page));}',
+    '}',
+    'if(form)form.addEventListener("submit",function(e){e.preventDefault();state.q=searchInput?searchInput.value.trim():"";state.category=catSelect?catSelect.value:"";state.page=1;render(true);});',
+    'if(searchInput)searchInput.addEventListener("input",function(){state.q=searchInput.value.trim();state.page=1;render(true);});',
+    'if(catSelect)catSelect.addEventListener("change",function(){state.category=catSelect.value;state.page=1;render(true);});',
+    'topicLinks.forEach(function(el){el.addEventListener("click",function(e){e.preventDefault();var tid=el.getAttribute("data-topic-filter")||"";state.topic=(state.topic===tid)?"":tid;state.page=1;render(true);});});',
+    'function resetAll(e){e.preventDefault();state.q="";state.category="";state.topic="";state.page=1;if(searchInput)searchInput.value="";if(catSelect)catSelect.value="";render(true);}',
+    'if(resetBtn)resetBtn.addEventListener("click",resetAll);',
+    'if(emptyResetBtn)emptyResetBtn.addEventListener("click",resetAll);',
+    '})();',
+    '</script>'
+  ].join('');
 
   const blogUrl = SITE_ORIGIN + '/blog';
   const jsonLd = {
@@ -461,11 +816,15 @@ function renderBlogIndex(posts) {
     ]
   };
 
+  const canonicalPath = !hasActiveFilter && currentPage > 1 ? '/blog?page=' + currentPage : '/blog';
+  const robots = hasActiveFilter ? 'noindex,follow' : 'index,follow,max-image-preview:large';
+
   return pageShell({
     title: 'Print-Ready Artwork & Prepress Guides | Press Ready Art',
     description: 'Explore practical guides on print-ready artwork, manual vector tracing, CMYK and Pantone color separation, DTF printing, and packaging dielines.',
-    path: '/blog'
-  }, body, jsonLd);
+    path: canonicalPath,
+    robots: robots
+  }, body, jsonLd, blogScript);
 }
 function renderArticle(post) {
   const slug = encodeURIComponent(post.slug);
@@ -480,18 +839,47 @@ function renderArticle(post) {
   const tagMarkup = tags.length
     ? '<div class="article-byline">' + tags.map(function (tag) { return '<span>#' + escapeHtml(tag) + '</span>'; }).join('') + '</div>'
     : '';
+
+  let cleanMarkdown = String(post.content_markdown || '');
+  const titleNormalized = String(post.title || '').trim().toLowerCase();
+  cleanMarkdown = cleanMarkdown.replace(/^\s*#\s+([^\r\n]+)\r?\n?/, function (match, p1) {
+    if (p1.trim().toLowerCase() === titleNormalized) {
+      return '';
+    }
+    return match;
+  });
+
+  const catLower = String(post.category || '').toLowerCase();
+  const tagsStr = tags.join(' ').toLowerCase();
+  let serviceRoute = '/services/manual-vector-tracing';
+  let serviceLabel = 'Manual Vector Tracing';
+  if (catLower.includes('packag') || tagsStr.includes('dieline') || tagsStr.includes('box')) {
+    serviceRoute = '/services/custom-packaging-dieline-design';
+    serviceLabel = 'Packaging Design';
+  } else if (catLower.includes('separat') || tagsStr.includes('pantone') || tagsStr.includes('screen')) {
+    serviceRoute = '/services/color-separations';
+    serviceLabel = 'Color Separations & Prepress';
+  } else if (catLower.includes('apparel') || tagsStr.includes('dtf') || tagsStr.includes('tshirt') || tagsStr.includes('pattern')) {
+    serviceRoute = '/services/apparel-artwork';
+    serviceLabel = 'Apparel & Merch Artwork';
+  } else if (catLower.includes('pod') || tagsStr.includes('pod')) {
+    serviceRoute = '/services/pod-prepress-vector-design';
+    serviceLabel = 'POD Prepress & Vector Design';
+  }
+
+  const calloutMarkup = '<div class="service-cta-callout"><p>Need press-calibrated master files for this production standard?</p><a href="' + serviceRoute + '">Explore ' + escapeHtml(serviceLabel) + ' &rarr;</a></div>';
+
   const body = '<main class="container">' +
     '<section class="article-top"><a class="back-link" href="/blog">← All articles</a>' +
-    '<div class="eyebrow">' + escapeHtml(post.category || 'Prepress') + '</div>' +
     '<h1>' + escapeHtml(post.title) + '</h1>' +
     (post.excerpt ? '<p class="article-excerpt">' + escapeHtml(post.excerpt) + '</p>' : '') +
     '<div class="article-byline"><span>Published ' + escapeHtml(formatDate(post.published_at)) + '</span>' +
     (post.updated_at ? '<span>Updated ' + escapeHtml(formatDate(post.updated_at)) + '</span>' : '') + '</div>' +
     tagMarkup + '</section>' +
     cover +
-    '<div class="article-layout"><article class="article-content">' + renderMarkdown(post.content_markdown) + '</article>' +
-    '<aside class="sidebar-card"><div class="eyebrow">Need production-ready artwork?</div><h2>Prepare your files before they reach the press.</h2>' +
-    '<p>Get specialist help with vector reconstruction, color separations, packaging dielines and print production setup.</p><a href="/brief.html">Tell us about your project</a></aside></div>' +
+    '<div class="article-layout"><article class="article-content">' + renderMarkdown(cleanMarkdown) + calloutMarkup + '</article>' +
+    '<aside class="sidebar-card"><h2>Prepare your files before they reach the press.</h2>' +
+    '<p>Get specialist help with vector reconstruction, color separations, packaging dielines and print production setup.</p><a class="sidebar-service-link" href="' + serviceRoute + '">Explore ' + escapeHtml(serviceLabel) + '</a><a href="/brief.html">Tell us about your project</a></aside></div>' +
     '</main>';
 
   const articleUrl = SITE_ORIGIN + path;
@@ -538,7 +926,7 @@ function renderArticle(post) {
 }
 
 function errorPage(title, message) {
-  const body = '<main class="container"><section class="not-found"><div class="eyebrow">Press Ready Art · Blog</div>' +
+  const body = '<main class="container"><section class="not-found">' +
     '<h1>' + escapeHtml(title) + '</h1><p>' + escapeHtml(message) + '</p>' +
     '<a class="nav-cta" href="/blog">Back to the blog</a></section></main>';
   return pageShell({
@@ -577,6 +965,9 @@ export async function onRequest(context) {
     const canonicalUrl = SITE_ORIGIN + pathname.replace(/\/+$/, '') + requestUrl.search;
     return Response.redirect(canonicalUrl, 301);
   }
+  if (slug === 'prepress-and-vector-design-service-for-pod-sellers') {
+    return Response.redirect('https://pressreadyart.com/services/pod-prepress-vector-design', 301);
+  }
   if (slug && (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.includes('/'))) {
     return htmlResponse(errorPage('Article not found', 'The requested article is not available.'), 404, request.method);
   }
@@ -584,7 +975,10 @@ export async function onRequest(context) {
   try {
     const posts = await fetchPublishedPosts(context.env, slug || undefined);
     if (!slug) {
-      return htmlResponse(renderBlogIndex(posts), 200, request.method);
+      const activePosts = posts.filter(function (post) {
+        return post && post.slug !== 'prepress-and-vector-design-service-for-pod-sellers';
+      });
+      return htmlResponse(renderBlogIndex(activePosts, requestUrl), 200, request.method);
     }
     if (!posts.length) {
       return htmlResponse(errorPage('Article not found', 'The requested article is not available.'), 404, request.method);

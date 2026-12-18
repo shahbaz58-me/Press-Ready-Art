@@ -1,42 +1,42 @@
-/* Press Ready Art - Forest Green Print & Prepress Studio Theme & Physics */
+/* Press Ready Art - Brand Green Print & Prepress Studio Theme & Physics */
 
 :root {
   --color-white: #FFFFFF;
-  --color-black-forest: #004F0C;
-  --color-emerald: #1DBF73;
-  --color-mint-glow: #91FF7B;
-  --color-lobster-pink: #C97064;
+  --color-black-forest: #111827;
+  --color-emerald: #1dbf73;
+  --color-mint-glow: #1dbf73;
+  --color-lobster-pink: #1dbf73;
 
   --color-background: #FFFFFF;
-  --color-text-primary: #004F0C;
-  --color-brand-primary: #1DBF73;
-  --color-brand-dark: #004F0C;
-  --color-brand-highlight: #91FF7B;
-  --color-brand-secondary: #C97064;
+  --color-text-primary: #333333;
+  --color-brand-primary: #1dbf73;
+  --color-brand-dark: #111827;
+  --color-brand-highlight: #1dbf73;
+  --color-brand-secondary: #148f55;
 
   --font-primary: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --brand-pink: #C97064;
-  --brand-emerald: #1DBF73;
-  --brand-mint: #91FF7B;
-  --brand-forest: #004F0C;
-  --text-primary: #004F0C;
-  --text-secondary: rgba(0, 79, 12, 0.75);
-  --text-muted: rgba(0, 79, 12, 0.6);
-  --emerald-accent: #1DBF73;
-  --emerald-bright: #91FF7B;
+  --brand-pink: #1dbf73;
+  --brand-emerald: #1dbf73;
+  --brand-mint: #1dbf73;
+  --brand-forest: #111827;
+  --text-primary: #111827;
+  --text-secondary: #333333;
+  --text-muted: #64748B;
+  --emerald-accent: #1dbf73;
+  --emerald-bright: #1dbf73;
 }
 
 html {
   overflow-x: clip;
   scrollbar-width: thin;
-  scrollbar-color: #9dd5b7 #edf7f1;
+  scrollbar-color: #94A3B8 #F8FAFC;
 }
 
 body {
   font-family: var(--font-body);
   background-color: #FFFFFF;
-  color: #004F0C;
+  color: #333333;
   overflow-x: clip;
 }
 
@@ -52,13 +52,13 @@ body {
 /* Clear, accessible input and textarea styling */
 input:not([type="checkbox"]):not([type="radio"]), textarea, select {
   background-color: #ffffff !important;
-  color: #0f3325 !important;
+  color: #111827 !important;
 }
 
 input::placeholder,
 textarea::placeholder,
 ::placeholder {
-  color: #6b8779 !important;
+  color: #64748B !important;
 }
 
 .font-primary, .font-display, h1, h2, h3, h4, h5, h6 {
@@ -76,16 +76,16 @@ h1, h2, h3, h4, h5, h6 {
   font-variant-numeric: tabular-nums;
 }
 
-/* Solid Brand Colors (No Gradients) */
+/* Solid Brand Colors */
 .text-emerald-gradient {
   background: none !important;
   -webkit-background-clip: unset !important;
   background-clip: unset !important;
-  color: #004F0C !important;
+  color: #148f55 !important;
 }
 
 .btn-emerald-gradient {
-  background-color: #1DBF73 !important;
+  background-color: #1dbf73 !important;
   background-image: none !important;
   color: #FFFFFF !important;
   box-shadow: none !important;
@@ -93,14 +93,13 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .btn-emerald-gradient:hover:not(:disabled):not([aria-disabled="true"]) {
-  background-color: #004F0C !important;
+  background-color: #16a060 !important;
   color: #FFFFFF !important;
   box-shadow: none !important;
-  transform: translateY(-1px);
 }
 
 .btn-emerald-gradient:active:not(:disabled):not([aria-disabled="true"]) {
-  background-color: #004F0C !important;
+  background-color: #12824c !important;
   color: #FFFFFF !important;
   box-shadow: none !important;
   transform: scale(0.972) translateY(0);
@@ -150,17 +149,17 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 ::-webkit-scrollbar-track {
-  background: #edf7f1;
+  background: #e4fef1;
 }
 
 ::-webkit-scrollbar-thumb {
   background: #9dd5b7;
   border-radius: 9999px;
-  border: 2px solid #edf7f1;
+  border: 2px solid #e4fef1;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #2cd48b;
+  background: #1dbf73;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -171,15 +170,15 @@ h1, h2, h3, h4, h5, h6 {
   scrollbar-width: none;
 }
 
-/* Slim Emerald Gradient Top Scroll Progress Indicator Bar */
+/* Slim Brand Green Top Scroll Progress Indicator Bar */
 #scrollProgressBar {
   position: fixed;
   top: 0;
   left: 0;
   height: 3px;
   width: 0%;
-  background: #1DBF73;
-  box-shadow: 0 0 10px rgba(44, 212, 139, 0.8), 0 0 20px rgba(92, 235, 169, 0.4);
+  background: #1dbf73;
+  box-shadow: 0 0 8px rgba(29, 191, 115, 0.35);
   z-index: 999999;
   pointer-events: none;
   transform-origin: left center;
@@ -236,7 +235,7 @@ h1, h2, h3, h4, h5, h6 {
 
 html[data-pra-client="true"] {
   --pra-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --pra-focus-ring: 0 0 0 4px rgba(44, 212, 139, 0.18);
+  --pra-focus-ring: 0 0 0 4px rgba(29, 191, 115, 0.18);
 }
 
 /* Immediate touch & pointer responsiveness across every clickable element */
@@ -264,7 +263,7 @@ html[data-pra-client="true"] #detailDeliverableFilesList > div > div.cursor-poin
     opacity 0.18s ease;
 }
 
-/* Uniform crisp emerald keyboard focus ring */
+/* Uniform crisp brand-green keyboard focus ring */
 html[data-pra-client="true"] a[href]:focus-visible,
 html[data-pra-client="true"] button:focus-visible,
 html[data-pra-client="true"] [role="button"]:focus-visible,
@@ -273,16 +272,16 @@ html[data-pra-client="true"] [role="radio"]:focus-visible,
 html[data-pra-client="true"] [role="menuitem"]:focus-visible,
 html[data-pra-client="true"] summary:focus-visible,
 html[data-pra-client="true"] label[for]:focus-visible {
-  outline: 2px solid #17b978;
+  outline: 2px solid #1dbf73;
   outline-offset: 2px;
   box-shadow: var(--pra-focus-ring);
 }
 
 html[data-pra-client="true"] footer a[href]:focus-visible,
 html[data-pra-client="true"] footer button:focus-visible {
-  outline: 2px solid #5ceba9;
+  outline: 2px solid #1dbf73;
   outline-offset: 3px;
-  box-shadow: 0 0 0 4px rgba(92, 235, 169, 0.22);
+  box-shadow: 0 0 0 4px rgba(29, 191, 115, 0.24);
   border-radius: 4px;
 }
 
@@ -295,54 +294,10 @@ html[data-pra-client="true"] [aria-disabled="true"] {
 
 /* Desktop fine-pointer hover micro-interactions */
 @media (hover: hover) and (pointer: fine) {
-  /* Outlined / surface pill & action buttons */
-  html[data-pra-client="true"] button:not(:disabled):not(.btn-emerald-gradient):not(.faq-trigger):not([role="option"]):not([role="menuitem"]):not(#portalCompletedToggle):not([data-review-star]):not(.pra-before-after__handle):hover,
-  html[data-pra-client="true"] a[class*="rounded-full"]:not(.btn-emerald-gradient):hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 16px -6px rgba(15, 51, 37, 0.12);
-  }
-
-  /* Rating stars subtle lift & pop */
-  html[data-pra-client="true"] [data-review-star]:hover {
-    transform: translateY(-1px) scale(1.08);
-    box-shadow: 0 4px 12px -4px rgba(23, 185, 120, 0.28);
-  }
-
-  /* Clickable portal order selector cards, reference file rows & deliverable file cards */
-  html[data-pra-client="true"] #portalBriefsList > button:hover,
-  html[data-pra-client="true"] #portalCompletedBriefsList > button:hover,
-  html[data-pra-client="true"] #detailReferenceFilesList > a:hover,
-  html[data-pra-client="true"] #detailReferenceFilesList > div:hover,
-  html[data-pra-client="true"] #detailDeliverableFilesList > div:hover {
-    transform: translateY(-1.5px);
-    box-shadow: 0 10px 22px -12px rgba(11, 122, 75, 0.25);
-  }
-
   /* Dropzones hover reaction */
   html[data-pra-client="true"] #briefFileDropzone:hover,
   html[data-pra-client="true"] #modalBriefDropzone:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 8px 20px -12px rgba(23, 185, 120, 0.28);
-  }
-
-  /* FAQ item hover border & soft background lift */
-  html[data-pra-client="true"] .faq-item:hover {
-    border-color: #8ccaa9;
-    box-shadow: 0 8px 20px -14px rgba(15, 51, 37, 0.18);
-  }
-
-  html[data-pra-client="true"] .faq-trigger:hover .faq-icon {
-    transform: scale(1.08);
-  }
-
-  /* Service Explore Links subtle arrow slide */
-  html[data-pra-client="true"] #services a[href="#contact"]:hover i.fa-arrow-right {
-    transform: translateX(4px);
-  }
-
-  /* Back-to-top arrow lift */
-  html[data-pra-client="true"] footer a[href="#home"]:hover i.fa-arrow-up {
-    transform: translateY(-2px);
+    background-color: #e4fef1;
   }
 
   /* Header brand logo subtle scale */
@@ -359,20 +314,25 @@ html[data-pra-client="true"] #modalBriefDropzone span.shrink-0 {
 }
 
 /* Primary & Secondary Header Navigation Animated Underline, Color & Bold Hover */
-html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] a {
+html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] > a,
+html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] button[data-nav-dropdown-trigger] {
   position: relative;
   transition: color 0.18s ease, font-weight 0.15s ease, letter-spacing 0.18s ease;
 }
 
-html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] a:hover,
-html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] a:focus-visible,
-html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] a[aria-current="page"] {
+html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] > a:hover,
+html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] > a:focus-visible,
+html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] > a[aria-current="page"],
+html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] button[data-nav-dropdown-trigger]:hover,
+html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] button[data-nav-dropdown-trigger]:focus-visible,
+html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] button[data-nav-dropdown-trigger][aria-expanded="true"] {
   color: #1DBF73 !important;
   font-weight: 700 !important;
   letter-spacing: -0.015em;
 }
 
-html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] a::after {
+html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] > a::after,
+html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] button[data-nav-dropdown-trigger]::after {
   content: '';
   position: absolute;
   left: 0;
@@ -387,9 +347,12 @@ html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] a::afte
   transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
 }
 
-html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] a:hover::after,
-html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] a:focus-visible::after,
-html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] a[aria-current="page"]::after {
+html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] > a:hover::after,
+html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] > a:focus-visible::after,
+html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] > a[aria-current="page"]::after,
+html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] button[data-nav-dropdown-trigger]:hover::after,
+html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] button[data-nav-dropdown-trigger]:focus-visible::after,
+html[data-pra-client="true"] header nav[aria-label="Primary Navigation"] button[data-nav-dropdown-trigger][aria-expanded="true"]::after {
   transform: scaleX(1);
   opacity: 1;
 }
@@ -406,19 +369,18 @@ html[data-pra-client="true"] #mobileMenu .mobile-nav-item:not(.btn-emerald-gradi
 html[data-pra-client="true"] #mobileMenu .mobile-nav-item:not(.btn-emerald-gradient):hover,
 html[data-pra-client="true"] #mobileMenu .mobile-nav-item:not(.btn-emerald-gradient):active,
 html[data-pra-client="true"] #mobileMenu .mobile-nav-item:not(.btn-emerald-gradient).pra-pressed {
-  background-color: #eefaf3;
-  color: #1DBF73;
+  background-color: #e4fef1;
+  color: #148f55;
   font-weight: 700;
-  transform: translateX(3px);
 }
 
 /* Footer Links Smooth Color & Underline Transition */
-html[data-pra-client="true"] footer a[href]:not(:has(img)),
+html[data-pra-client="true"] footer a[href]:not(:has(img)):not(.footer-action),
 html[data-pra-client="true"] footer button {
   position: relative;
 }
 
-html[data-pra-client="true"] footer a[href]:not(:has(img))::after,
+html[data-pra-client="true"] footer a[href]:not(:has(img)):not(.footer-action)::after,
 html[data-pra-client="true"] footer button::after {
   content: '';
   position: absolute;
@@ -426,22 +388,22 @@ html[data-pra-client="true"] footer button::after {
   right: 0;
   bottom: -2px;
   height: 1.5px;
-  background: #5ceba9;
+  background: #1dbf73;
   transform: scaleX(0);
   transform-origin: left center;
   opacity: 0.9;
   transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-html[data-pra-client="true"] footer a[href]:not(:has(img)):hover,
-html[data-pra-client="true"] footer a[href]:not(:has(img)):focus-visible,
+html[data-pra-client="true"] footer a[href]:not(:has(img)):not(.footer-action):hover,
+html[data-pra-client="true"] footer a[href]:not(:has(img)):not(.footer-action):focus-visible,
 html[data-pra-client="true"] footer button:hover,
 html[data-pra-client="true"] footer button:focus-visible {
-  color: #5ceba9;
+  color: #1dbf73;
 }
 
-html[data-pra-client="true"] footer a[href]:not(:has(img)):hover::after,
-html[data-pra-client="true"] footer a[href]:not(:has(img)):focus-visible::after,
+html[data-pra-client="true"] footer a[href]:not(:has(img)):not(.footer-action):hover::after,
+html[data-pra-client="true"] footer a[href]:not(:has(img)):not(.footer-action):focus-visible::after,
 html[data-pra-client="true"] footer button:hover::after,
 html[data-pra-client="true"] footer button:focus-visible::after {
   transform: scaleX(1);
@@ -563,22 +525,15 @@ html[data-pra-client="true"] [role="menuitem"].pra-pressed,
 html[data-pra-client="true"] [data-portal-notif-slot] section button:active,
 html[data-pra-client="true"] [data-portal-notif-slot] section button.pra-pressed {
   transform: scale(0.985);
-  background-color: #e4f7ec;
+  background-color: #e4fef1;
 }
 
 /* File Dropzone Drag-Over Visual Reaction */
 html[data-pra-client="true"] #briefFileDropzone.pra-dropzone-active,
 html[data-pra-client="true"] #modalBriefDropzone.pra-dropzone-active {
-  background-color: #e4f7ec !important;
-  border-color: #17b978 !important;
-  box-shadow: 0 0 0 4px rgba(44, 212, 139, 0.18);
+  background-color: #e4fef1 !important;
+  border-color: #1dbf73 !important;
   transform: scale(1.005);
-}
-
-html[data-pra-client="true"] #briefFileDropzone:hover span.shrink-0,
-html[data-pra-client="true"] #modalBriefDropzone:hover span.shrink-0 {
-  border-color: #17b978;
-  color: #0b7a4b;
 }
 
 /* Non-Clipping Isolated Ripple Overlay Layer */
@@ -829,10 +784,10 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   aspect-ratio: 795 / 488;
   overflow: hidden;
   isolation: isolate;
-  border: 1px solid #d4e6dc;
+  border: 1px solid #CFE3D4;
   border-radius: 1.5rem;
-  background: #ffffff;
-  box-shadow: 0 18px 48px -28px rgba(0, 79, 12, 0.28);
+  background: #e4fef1;
+  box-shadow: none;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
@@ -1035,11 +990,6 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-.pra-24-badge-hover:hover {
-  transform: scale(1.08);
 }
 .pra-24-badge {
   position: relative;
@@ -1124,73 +1074,22 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   }
 }
 
-/* ==================== DELIVERABLES GLASS CARDS ==================== */
+/* ==================== DELIVERABLES CARDS ==================== */
 .pra-deliverable-card {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background-image: linear-gradient(
-    145deg,
-    rgba(34, 205, 126, 0.98) 0%,
-    rgba(29, 191, 115, 0.98) 50%,
-    rgba(23, 168, 102, 0.98) 100%
-  );
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0);
-  transform-style: preserve-3d;
-  transition:
-    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.3s ease,
-    border-color 0.3s ease;
-  will-change: transform;
-  box-shadow:
-    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.45),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
-    inset 0 0 20px 0 rgba(255, 255, 255, 0.08),
-    0 10px 24px -6px rgba(11, 70, 36, 0.22);
+  background-color: #FFFFFF;
+  border: 1px solid #CFE3D4;
 }
-.pra-deliverable-card--accent {
-  background-image: linear-gradient(
-    145deg,
-    rgba(27, 155, 75, 0.98) 0%,
-    rgba(21, 128, 61, 0.98) 50%,
-    rgba(17, 104, 50, 0.98) 100%
-  );
+
+/* ==================== 4 CORE SERVICE SPOKES CARDS ==================== */
+.pra-service-spoke-card {
+  background-color: #FFFFFF !important;
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
 }
-.pra-deliverable-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 255, 255, 0.06) 42%,
-    rgba(255, 255, 255, 0) 65%
-  );
-  pointer-events: none;
-  z-index: 1;
-  transition: opacity 0.3s ease;
-}
-.pra-deliverable-card:hover {
-  background-image: none !important;
-  transform: perspective(1000px) translateY(-6px) rotateX(4deg) translateZ(8px);
-  box-shadow:
-    0 20px 36px -10px rgba(11, 70, 36, 0.26),
-    0 8px 16px -4px rgba(11, 70, 36, 0.12),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.8) !important;
-}
-.pra-deliverable-card:hover::before {
-  opacity: 0;
-}
-@media (prefers-reduced-motion: reduce) {
-  .pra-deliverable-card,
-  .pra-deliverable-card:hover {
-    transform: none !important;
-    transition: none !important;
-  }
+.pra-service-spoke-card:hover {
+  box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.20), 0 4px 12px -2px rgba(0, 0, 0, 0.12) !important;
 }
 
 /* ==================== INTERACTIVE SERVICE PACKAGES & CALCULATOR ==================== */
@@ -1202,23 +1101,18 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   font-family: var(--font-primary);
 }
 .pra-calc-card {
-  background-color: #F3FBF7;
-  border: 1px solid #C6F6D5;
+  background-color: #FFFFFF;
+  border: 1px solid #CFE3D4;
   border-radius: 1.125rem;
-  box-shadow: 0 2px 10px -2px rgba(21, 128, 61, 0.06);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-}
-.pra-calc-card:hover {
-  border-color: #86EFAC;
-  box-shadow: 0 12px 26px -6px rgba(21, 128, 61, 0.14);
+  box-shadow: 0 2px 12px -4px rgba(15, 23, 42, 0.06);
 }
 .pra-calc-tag {
-  background-color: #FFFFFF;
-  color: #15803D;
-  border: 1px solid #BBF7D0;
+  background-color: #88d8b2;
+  color: #111111;
+  border: 1px solid #88d8b2;
 }
 .pra-calc-title-accent {
-  color: #15803D;
+  color: #148f55;
 }
 .pra-calc-row {
   display: flex;
@@ -1227,51 +1121,45 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   min-height: 36px;
   padding: 0.375rem 0.5rem;
   cursor: pointer;
-  border-bottom: 1px solid rgba(187, 247, 208, 0.55);
+  border-bottom: 1px solid #F1F5F9;
   background-color: transparent;
   border-radius: 0.5rem;
-  transition: background-color 0.16s ease, box-shadow 0.16s ease;
+  transition: background-color 0.16s ease;
 }
 .pra-calc-row > span {
   font-family: var(--font-body);
   font-weight: 400;
-  font-size: 15px;
-  color: #4B5563;
+  font-size: 14px;
+  color: #333333;
   line-height: 1.375;
 }
 .pra-calc-row:last-child {
   border-bottom-color: transparent;
 }
 .pra-calc-row:hover {
-  background-color: rgba(255, 255, 255, 0.72);
+  background-color: #e4fef1;
 }
 .pra-calc-row.is-selected {
-  background-color: #FFFFFF;
-  box-shadow: 0 1px 4px rgba(21, 128, 61, 0.08);
+  background-color: #e4fef1;
 }
 .pra-calc-row.is-selected span {
-  color: #111111;
-  font-weight: 500;
+  color: #111827;
+  font-weight: 600;
 }
 
-/* Workflow Step Cards (#about) */
+/* Workflow Step Cards (#how-it-works / #about) */
 .pra-step-card {
   display: flex;
   flex-direction: column;
   padding: 1.25rem;
   border-radius: 1rem;
-  background-color: #eefaf3;
-  border: 1px solid #b9e6cc;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  background-color: #e4fef1;
+  border: 1px solid #CFE3D4;
 }
 @media (min-width: 640px) {
   .pra-step-card {
     padding: 1.5rem;
   }
-}
-.pra-step-card:hover {
-  border-color: #1DBF73;
-  background-color: #1DBF73;
 }
 .pra-step-card__head {
   display: flex;
@@ -1289,32 +1177,25 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 0.75rem;
-  background-color: #ffffff;
-  border: 1px solid #bce3cd;
-  color: #0b7a4b;
+  background-color: #FFFFFF;
+  border: 1px solid #CFE3D4;
+  color: #148f55;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 .pra-step-card__icon--accent {
-  background-color: #1DBF73;
-  border-color: #1DBF73;
-  color: #ffffff;
-}
-.pra-step-card:hover .pra-step-card__icon {
-  background-color: #ffffff;
-  border-color: #ffffff;
-  color: #1DBF73;
+  background-color: #1dbf73;
+  border-color: #1dbf73;
+  color: #FFFFFF;
 }
 .pra-step-card__num {
   font-family: var(--font-primary);
   font-size: 0.875rem;
   font-weight: 700;
-  color: #0b7a4b;
+  color: #148f55;
   font-variant-numeric: tabular-nums;
-  transition: color 0.2s ease;
 }
 .pra-step-card__title {
   font-family: var(--font-primary);
@@ -1322,7 +1203,6 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   line-height: 1.375;
   font-weight: 700;
   margin-bottom: 0.5rem;
-  transition: color 0.2s ease;
 }
 @media (min-width: 640px) {
   .pra-step-card__title {
@@ -1330,31 +1210,20 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   }
 }
 .pra-step-card__title--lead {
-  color: #111111;
-  transition: color 0.2s ease;
+  color: #111827;
 }
 .pra-step-card__title--accent {
-  color: #15803D;
-  transition: color 0.2s ease;
+  color: #148f55;
 }
 .pra-step-card__desc {
   font-family: var(--font-body);
   font-weight: 400;
   font-size: 15px;
-  color: #4B5563;
+  color: #333333;
   line-height: 1.625;
-  transition: color 0.2s ease;
-}
-.pra-step-card:hover .pra-step-card__num,
-.pra-step-card:hover .pra-step-card__title--lead,
-.pra-step-card:hover .pra-step-card__title--accent {
-  color: #ffffff;
-}
-.pra-step-card:hover .pra-step-card__desc {
-  color: rgba(255, 255, 255, 0.95);
 }
 
-/* Circular Green Checkmark Checkbox */
+/* Circular Prepress Checkmark Checkbox */
 .pra-calc-checkbox {
   appearance: none;
   -webkit-appearance: none;
@@ -1363,7 +1232,7 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   width: 1.25rem;
   height: 1.25rem;
   min-width: 1.25rem;
-  border: 1.5px solid #475569;
+  border: 1.5px solid #94A3B8;
   border-radius: 9999px;
   background-color: #FFFFFF;
   background-repeat: no-repeat;
@@ -1373,26 +1242,24 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
 }
 .pra-calc-row:hover .pra-calc-checkbox:not(:checked) {
-  border-color: #15803D;
-  background-color: #F0FDF4;
+  background-color: #e4fef1;
 }
 .pra-calc-checkbox:checked {
-  background-color: #15803D !important;
-  border-color: #15803D !important;
+  background-color: #1dbf73 !important;
+  border-color: #1dbf73 !important;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.5L6.5 11.5L12.5 4.5' stroke='%23FFFFFF' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
 }
 .pra-calc-checkbox:focus-visible {
-  outline: 2px solid #15803D;
+  outline: 2px solid #1dbf73;
   outline-offset: 2px;
 }
 .pra-calc-cta-btn {
-  background-color: #1DBF73;
+  background-color: #1dbf73;
   color: #FFFFFF;
   transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
 }
 .pra-calc-cta-btn:hover {
-  background-color: #15803D;
-  box-shadow: 0 8px 20px -4px rgba(21, 128, 61, 0.35);
+  background-color: #16a060;
 }
 .pra-calc-cta-btn:active {
   transform: scale(0.99);
@@ -1400,19 +1267,19 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
 .pra-calc-floating-bar {
   background-color: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(12px);
-  border: 1px solid #86EFAC;
-  box-shadow: 0 16px 36px -8px rgba(15, 51, 37, 0.22);
+  border: 1px solid #CFE3D4;
+  box-shadow: 0 16px 36px -8px rgba(15, 23, 42, 0.16);
 }
 
-/* Billing Cycle Segmented Toggle & 20% Discount Badge */
+/* Billing Cycle Segmented Toggle & Discount Badge */
 .pra-billing-toggle {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
   padding: 0.25rem;
   border-radius: 9999px;
-  background-color: #EEF8F2;
-  border: 1px solid #BBF7D0;
+  background-color: #e4fef1;
+  border: 1px solid #CFE3D4;
 }
 .pra-billing-btn {
   display: inline-flex;
@@ -1425,7 +1292,7 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   font-family: var(--font-primary);
   font-size: 0.875rem;
   font-weight: 600;
-  color: #374151;
+  color: #111111;
   background-color: transparent;
   cursor: pointer;
   white-space: nowrap;
@@ -1434,24 +1301,24 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
 }
 .pra-billing-btn:hover:not(.is-active) {
   color: #111111;
-  background-color: rgba(255, 255, 255, 0.65);
+  background-color: rgba(255, 255, 255, 0.85);
 }
 .pra-billing-btn.is-active {
-  background-color: #15803D;
+  background-color: #1dbf73;
   color: #FFFFFF;
-  box-shadow: 0 4px 12px -3px rgba(21, 128, 61, 0.32);
+  box-shadow: 0 4px 12px -3px rgba(29, 191, 115, 0.3);
 }
 .pra-billing-btn-save {
   padding: 0.125rem 0.5rem;
   border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 700;
-  background-color: #DCFCE7;
-  color: #15803D;
+  background-color: #88d8b2;
+  color: #111111;
   transition: background-color 0.18s ease, color 0.18s ease;
 }
 .pra-billing-btn.is-active .pra-billing-btn-save {
-  background-color: rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.22);
   color: #FFFFFF;
 }
 .pra-card-discount-badge {
@@ -1462,16 +1329,16 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   font-size: 0.75rem;
   font-weight: 700;
   background-color: #FFFFFF;
-  color: #15803D;
-  border: 1px solid #86EFAC;
+  color: #1dbf73;
+  border: 1px solid #CFE3D4;
   white-space: nowrap;
   flex-shrink: 0;
   transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 .pra-card-discount-badge.is-active {
-  background-color: #15803D;
+  background-color: #1dbf73;
   color: #FFFFFF;
-  border-color: #15803D;
+  border-color: #1dbf73;
 }
 @media (max-width: 640px) {
   .pra-billing-btn {

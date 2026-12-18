@@ -196,3 +196,115 @@ test('404 blog errors are noindex and do not declare the blog index as canonical
     assert.doesNotMatch(html, /rel=\"canonical\"/);
   });
 });
+
+test('POD commercial post 301 redirects to /services/pod-prepress-vector-design and stays excluded from blog index and sitemap', async () => {
+  const podPost = {
+    ...publishedPost,
+    id: 'post-pod',
+    title: 'Prepress and Vector Design Service for POD Sellers',
+    slug: 'prepress-and-vector-design-service-for-pod-sellers',
+    category: 'POD',
+    tags: ['pod', 'print-on-demand']
+  };
+
+  const redirectResp = await blogRequest({
+    request: new Request('https://pressreadyart.com/blog/prepress-and-vector-design-service-for-pod-sellers'),
+    params: { slug: 'prepress-and-vector-design-service-for-pod-sellers' },
+    env: {}
+  });
+  assert.equal(redirectResp.status, 301);
+  assert.equal(redirectResp.headers.get('location'), 'https://pressreadyart.com/services/pod-prepress-vector-design');
+
+  await withMockedSupabase([publishedPost, podPost], async () => {
+    const blogResp = await blogRequest({
+      request: new Request('https://pressreadyart.com/blog'),
+      params: {},
+      env: {}
+    });
+    const blogHtml = await blogResp.text();
+    assert.doesNotMatch(blogHtml, /prepress-and-vector-design-service-for-pod-sellers/);
+    assert.match(blogHtml, /href="\/about"/);
+    assert.match(blogHtml, /href="\/services\/color-separations"/);
+    assert.match(blogHtml, /Quotes in 4 Business Hours · Standard 24-Hour Turnaround/);
+    assert.match(blogHtml, /Payoneer \/ Stripe \/ PayPal/);
+
+    const sitemapResp = await sitemapRequest({
+      request: new Request('https://pressreadyart.com/sitemap.xml'),
+      env: {}
+    });
+    const xml = await sitemapResp.text();
+    assert.doesNotMatch(xml, /\/blog\/prepress-and-vector-design-service-for-pod-sellers/);
+    assert.match(xml, /https:\/\/pressreadyart\.com\/services\/pod-prepress-vector-design/);
+    assert.match(xml, /https:\/\/pressreadyart\.com\/services\/color-separations/);
+    assert.match(xml, /https:\/\/pressreadyart\.com\/about/);
+  });
+});
+
+test('article pages deduplicate matching leading H1 and link contextually to matching /services/ pages', async () => {
+  const packagingPost = {
+    ...publishedPost,
+    title: 'Paper Bag Dieline Setup',
+    slug: 'packaging-dieline-paper-bag',
+    category: 'Packaging',
+    tags: ['dieline', 'bleed'],
+    content_markdown: '# Paper Bag Dieline Setup\n\nConfigure Cut and Crease overprint layers with 3mm bleed.'
+  };
+
+  await withMockedSupabase([packagingPost], async () => {
+    const response = await blogRequest({
+      request: new Request('https://pressreadyart.com/blog/packaging-dieline-paper-bag'),
+      params: { slug: 'packaging-dieline-paper-bag' },
+      env: {}
+    });
+    const html = await response.text();
+    assert.equal(response.status, 200);
+    assert.equal((html.match(/<h1>/g) || []).length, 1);
+    assert.match(html, /class="service-cta-callout"[\s\S]*?href="\/services\/custom-packaging-dieline-design"/);
+    assert.match(html, /class="sidebar-service-link" href="\/services\/custom-packaging-dieline-design"/);
+  });
+});
+
+test('blog index renders fixed Services dropdown, 4 editorial topics, search/filter controls, and crawlable pagination', async () => {
+  const samplePosts = Array.from({ length: 11 }, (_, idx) => ({
+    ...publishedPost,
+    id: `post-${idx + 1}`,
+    title: idx === 0 ? 'DTF Edge Cleanup Guide' : `Prepress Guide ${idx + 1}`,
+    slug: idx === 0 ? 'dtf-edge-cleanup-guide' : `prepress-guide-${idx + 1}`,
+    category: idx === 0 ? 'DTF Printing' : 'Packaging',
+    tags: idx === 0 ? ['dtf', 'transparent png'] : ['packaging', 'dieline']
+  }));
+
+  await withMockedSupabase(samplePosts, async () => {
+    const page1Resp = await blogRequest({
+      request: new Request('https://pressreadyart.com/blog'),
+      params: {},
+      env: {}
+    });
+    const html1 = await page1Resp.text();
+    assert.equal(page1Resp.status, 200);
+    assert.match(html1, /class="nav-dropdown-wrap"/);
+    assert.match(html1, /class="nav-dropdown-menu"/);
+    assert.match(html1, /Vector Tracing &amp; Artwork Preparation/);
+    assert.match(html1, /Color Separation &amp; Prepress/);
+    assert.match(html1, /Packaging Design &amp; Dieline Prepress/);
+    assert.match(html1, /Apparel Graphics &amp; DTF Printing/);
+    assert.match(html1, /id="blogSearchInput"/);
+    assert.match(html1, /id="blogCategorySelect"/);
+    assert.match(html1, /Showing 1–9 of 11 published guides/);
+    assert.match(html1, /href="\/blog\?page=2"/);
+
+    const filterResp = await blogRequest({
+      request: new Request('https://pressreadyart.com/blog?category=DTF+Printing&q=Edge'),
+      params: {},
+      env: {}
+    });
+    const filterHtml = await filterResp.text();
+    assert.equal(filterResp.status, 200);
+    const gridMatch = filterHtml.match(/<div id="blogArticleGrid"[\s\S]*?<\/div>\s*<div id="blogEmptyState"/);
+    assert.ok(gridMatch, 'Filtered article grid should be present');
+    assert.match(gridMatch[0], /DTF Edge Cleanup Guide/);
+    assert.doesNotMatch(gridMatch[0], /Prepress Guide 2/);
+    assert.match(filterHtml, /name="robots" content="noindex,follow"/);
+    assert.match(filterHtml, /rel="canonical" href="https:\/\/pressreadyart\.com\/blog"/);
+  });
+});

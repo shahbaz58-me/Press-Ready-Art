@@ -1,29 +1,45 @@
-/* Press Ready Art — Global Brand System
-   Loaded last on every public/app page. Hero sections and the NDA badge are deliberately excluded. */
+/* Press Ready Art — Enterprise B2B Prepress Design System
+   #FFFFFF Canvas · #e4fef1 Soft Green Surface · #111111 Deep Black Headings & Subtitles
+   #1dbf73 Primary Brand & CTA Green · #e4fef1 / #CFE3D4 Soft Green Accents · #0F172A Footer */
 :root {
-  --pra-brand-green: #1DBF73;
-  --pra-brand-black: #000000;
-  --pra-brand-white: #FFFFFF;
-  --pra-font-family: "Plus Jakarta Sans", Arial, sans-serif;
-  --color-black-forest: #000000;
-  --color-emerald: #1DBF73;
+  --pra-primary: #1dbf73;
+  --pra-primary-hover: #16a060;
+  --pra-primary-dark: #12824c;
+  --pra-cta-green: #1dbf73;
+  --pra-cta-green-hover: #16a060;
+  --pra-surface: #FFFFFF;
+  --pra-surface-soft: #e4fef1;
+  --pra-surface-tint: #e4fef1;
+  --pra-border-soft: #CFE3D4;
+  --pra-border-subtle: #E5EFE7;
+  --pra-ink: #111111;
+  --pra-body: #222222;
+  --pra-muted: #555555;
+  --pra-footer-bg: #0F172A;
+  --pra-footer-border: #1E293B;
+  --pra-font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Compatibility tokens */
+  --color-white: #FFFFFF;
   --color-background: #FFFFFF;
-  --color-text-primary: #000000;
-  --color-brand-primary: #1DBF73;
-  --color-brand-dark: #000000;
-  --color-brand-highlight: #1DBF73;
-  --brand-emerald: #1DBF73;
-  --brand-forest: #000000;
-  --text-primary: #000000;
-  --text-secondary: #000000;
-  --text-muted: #000000;
-  --emerald-accent: #1DBF73;
-  --emerald-bright: #1DBF73;
+  --color-text-primary: #111111;
+  --color-brand-primary: #1dbf73;
+  --color-brand-dark: #111111;
+  --color-brand-highlight: #1dbf73;
+  --color-brand-secondary: #1dbf73;
+  --brand-emerald: #1dbf73;
+  --brand-forest: #111111;
+  --text-primary: #111111;
+  --text-secondary: #222222;
+  --text-muted: #555555;
+  --emerald-accent: #1dbf73;
+  --emerald-bright: #1dbf73;
 }
 
 html {
   color-scheme: light;
   font-family: var(--pra-font-family);
+  scrollbar-color: #A3D4B1 #FFFFFF;
 }
 
 html body,
@@ -43,501 +59,148 @@ html body dd {
 
 html body {
   background-color: #FFFFFF;
-  color: #000000;
+  color: #222222;
 }
 
-/* All non-hero headings share one black, predictable type hierarchy. */
-html body :is(h1,h2,h3,h4,h5,h6):not(.hero h1):not(.hero h2):not(.hero h3):not(.hero h4):not(.hero h5):not(.hero h6):not(#home h1):not(#home h2):not(#home h3):not(#home h4):not(#home h5):not(#home h6) {
-  color: #000000 !important;
-  font-family: var(--pra-font-family) !important;
+html body :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--pra-font-family);
   font-weight: 700;
+  color: #111111 !important;
   text-wrap: balance;
 }
 
-html body h1:not(.hero h1):not(#home h1) {
-  font-size: clamp(2.25rem, 4vw, 3.25rem);
-  line-height: 1.12;
-  letter-spacing: -0.04em;
-}
-html body h2:not(.hero h2):not(#home h2) {
-  font-size: clamp(1.75rem, 3vw, 2.375rem);
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-}
-html body h3:not(.hero h3):not(#home h3) {
-  font-size: clamp(1.25rem, 2vw, 1.5rem);
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-}
-html body :is(p,li,dt,dd,label,summary):not(.hero *):not(#home *):not(footer *) {
-  color: #000000;
-  line-height: 1.65;
-}
-html body main p:not(.hero p):not(#home p) {
-  font-size: 1rem;
-}
-html body :is(small,[class~="text-xs"],[class*="text-[11px]"],[class*="text-[10px]"],[class*="text-[9px]"]):not(i):not(svg):not(.hero *):not(#home *):not(.pra-nda-badge *):not(footer *) {
-  font-size: 0.8125rem !important;
-  line-height: 1.5 !important;
-}
-html body :is(input,textarea,select):not(.hero *) {
-  font-family: var(--pra-font-family);
-  color: #000000;
-  font-size: 0.9375rem;
-}
-
-/* Remove forest-green text treatments outside protected hero sections. */
-html body :is(h1,h2,h3,h4,h5,h6) span:not(.hero *):not(#home *) {
-  color: #000000 !important;
-}
-html body :is([class*="text-[#0f3325]"],[class*="text-[#0F3325]"],[class*="text-[#111111]"],[class*="text-[#14532D]"],[class*="text-[#15803D]"],[class*="text-[#15803d]"],[class*="text-[#004F0C]"],[class*="text-[#095d39]"],[class*="text-[#0b7a4b]"],[class*="text-[#0B7A4B]"],[class*="text-[#3d5a4c]"],[class*="text-[#4B5563]"],[class*="text-[#567365]"],[class*="text-[#567364]"],[class*="text-[#638071]"],[class*="text-[#456756]"]):not(.hero *):not(#home *):not(footer *) {
-  color: #000000 !important;
-}
-
-/* Replace decorative dark/forest-green panels with black and pale-green panels with white.
-   Buttons and CTAs are restyled separately below. */
-html body :is([class*="bg-[#1c3228]"],[class*="bg-[#123d2c]"],[class*="bg-[#004F0C]"],[class*="bg-[#095d39]"],[class*="bg-[#07472b]"],[class*="bg-[#0B7A4B]"],[class*="bg-[#0b7a4b]"],[class*="bg-[#15803d]"],[class*="bg-[#15803D]"]):not(button):not(a):not(.hero):not(.hero *):not(#home):not(#home *):not(footer):not(footer *) {
-  background-color: #000000 !important;
-  background-image: none !important;
-  color: #FFFFFF !important;
-}
-html body :is([class*="bg-[#f7fbf9]"],[class*="bg-[#f3faf6]"],[class*="bg-[#f4fbf7]"],[class*="bg-[#eefaf3]"],[class*="bg-[#eef9f3]"],[class*="bg-[#e6f7ee]"],[class*="bg-[#eaf8ef]"],[class*="bg-[#f8fcf9]"],[class*="bg-[#F7FBF7]"],[class*="bg-[#f0fdf4]"]):not(.hero):not(.hero *):not(#home):not(#home *) {
-  background-color: #FFFFFF !important;
-  background-image: none !important;
-}
-
-/* Common CTA/button system. The #home and .hero trees are intentionally untouched. */
-html body :is(.btn-emerald-gradient,.nav-cta,.cta,.secondary-cta,.pra-calc-cta-btn,[data-primary-cta],.footer-action):not(.hero *):not(#home *) {
-  background: #1DBF73 !important;
-  background-image: none !important;
-  color: #FFFFFF !important;
-  border: 1px solid #1DBF73 !important;
-  border-radius: 9999px;
-  min-height: 42px;
-  padding: 10px 18px;
-  font-family: var(--pra-font-family) !important;
-  font-size: 0.875rem !important;
-  font-weight: 700 !important;
-  line-height: 1.2;
-  text-decoration: none;
-  box-shadow: none;
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
-}
-html body :is(.btn-emerald-gradient,.nav-cta,.cta,.secondary-cta,.pra-calc-cta-btn,[data-primary-cta],.footer-action):not(.hero *):not(#home *):hover,
-html body :is(.btn-emerald-gradient,.nav-cta,.cta,.secondary-cta,.pra-calc-cta-btn,[data-primary-cta],.footer-action):not(.hero *):not(#home *):focus-visible {
-  background: #1DBF73 !important;
-  background-image: none !important;
-  color: #FFFFFF !important;
-  border-color: #1DBF73 !important;
-  filter: brightness(0.96);
-}
-html body :is(.btn-emerald-gradient,.nav-cta,.cta,.secondary-cta,.pra-calc-cta-btn,[data-primary-cta],.footer-action):not(.hero *):not(#home *):active {
-  background: #1DBF73 !important;
-  color: #FFFFFF !important;
-  transform: scale(0.98);
-}
-
-/* Known primary actions that use utility colours instead of a shared CTA class (excluding tab switchers). */
-html body :is(button,a)[class*="bg-[#095d39]"]:not(.hero *):not(#home *):not([role="tab"]),
-html body :is(button,a)[class*="bg-[#07472b]"]:not(.hero *):not(#home *):not([role="tab"]),
-html body :is(button,a)[class*="bg-[#0b7a4b]"]:not(.hero *):not(#home *):not([role="tab"]),
-html body :is(button,a)[class*="bg-[#0B7A4B]"]:not(.hero *):not(#home *):not([role="tab"]),
-html body :is(button,a)[class*="bg-[#004F0C]"]:not(.hero *):not(#home *):not([role="tab"]),
-html body :is(button,a)[class*="bg-[#0369a1]"]:not(.hero *):not(#home *):not([role="tab"]),
-html body button[type="submit"]:not(.hero *):not(#home *),
-html body input[type="submit"]:not(.hero *) {
-  background: #1DBF73 !important;
-  background-image: none !important;
-  color: #FFFFFF !important;
-  border-color: #1DBF73 !important;
-  border-radius: 9999px;
-  min-height: 42px;
-  font-family: var(--pra-font-family) !important;
-  font-size: 0.875rem !important;
-  font-weight: 700 !important;
-}
-html body :is(button,a)[class*="bg-[#095d39]"]:not(.hero *):not(#home *):not([role="tab"]):hover,
-html body :is(button,a)[class*="bg-[#07472b]"]:not(.hero *):not(#home *):not([role="tab"]):hover,
-html body :is(button,a)[class*="bg-[#0b7a4b]"]:not(.hero *):not(#home *):not([role="tab"]):hover,
-html body :is(button,a)[class*="bg-[#0B7A4B]"]:not(.hero *):not(#home *):not([role="tab"]):hover,
-html body :is(button,a)[class*="bg-[#004F0C]"]:not(.hero *):not(#home *):not([role="tab"]):hover,
-html body :is(button,a)[class*="bg-[#0369a1]"]:not(.hero *):not(#home *):not([role="tab"]):hover,
-html body button[type="submit"]:not(.hero *):not(#home *):hover,
-html body input[type="submit"]:not(.hero *):hover {
-  background: #1DBF73 !important;
-  color: #FFFFFF !important;
-  border-color: #1DBF73 !important;
-  filter: brightness(0.96);
-}
-
-/* Inline service brief links become consistent CTA actions without changing destinations. */
-html body #services a[href="#contact"]:not(.hero *) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 42px;
-  padding: 10px 18px;
-  border-radius: 9999px;
-  background: #1DBF73 !important;
-  color: #FFFFFF !important;
-  border: 1px solid #1DBF73;
-  font-size: 0.875rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-html body #services a[href="#contact"]:hover {
-  background: #1DBF73 !important;
-  color: #FFFFFF !important;
-  filter: brightness(0.96);
-}
-
-/* Feature/process/service icon containers: green background with white glyphs. */
-html body :is(.icon-box,.icon-wrap,.feature-icon,.service-icon,.benefit-icon,.process-icon,.pra-icon-box):not(.hero *):not(#home *) {
-  background: #1DBF73 !important;
-  border-color: #1DBF73 !important;
-  color: #FFFFFF !important;
-}
-html body :is(.w-11.h-11.rounded-xl,.w-12.h-12.rounded-2xl,.w-14.h-14.rounded-2xl,.w-16.h-16.rounded-2xl):has(> i.fa-solid, > i.fa-regular, > i.fa-brands, > svg):not(.hero *):not(#home *):not(.pra-nda-badge *) {
-  background: #1DBF73 !important;
-  border-color: #1DBF73 !important;
-  color: #FFFFFF !important;
-}
-html body :is(.icon-box,.icon-wrap,.feature-icon,.service-icon,.benefit-icon,.process-icon,.pra-icon-box,.w-11.h-11.rounded-xl,.w-12.h-12.rounded-2xl,.w-14.h-14.rounded-2xl,.w-16.h-16.rounded-2xl):not(.hero *):not(#home *):not(.pra-nda-badge *) :is(i,svg) {
-  color: #FFFFFF !important;
-  fill: currentColor;
-}
-html body :is(main,section,article) i[class*="fa-"]:not(.hero *):not(#home *):not(.pra-nda-badge *) {
+html body :is(h1, h2, h3, h4, h5, h6) span:not(.pra-brand-gradient):not(.text-\[\#148f55\]):not(.text-\[\#15803D\]):not(.text-\[\#1dbf73\]) {
   color: inherit;
 }
 
-/* Header/navigation typography and links. */
-html body header:not(.hero *):not(#home *) {
-  font-family: var(--pra-font-family);
-}
-html body header nav a:not(.hero *):not(#home *) {
-  color: #000000 !important;
-  font-family: var(--pra-font-family) !important;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-html body header nav a:not(.hero *):not(#home *):hover,
-html body header nav a[aria-current="page"]:not(.hero *):not(#home *) {
-  color: #1DBF73 !important;
+html body :is(footer, .site-footer, .closing, .bg-\[\#0F172A\]) :is(h1, h2, h3, h4, h5, h6),
+html body :is(footer, .site-footer, .closing, .bg-\[\#0F172A\]) :is(h1, h2, h3, h4, h5, h6) span {
+  color: #FFFFFF !important;
 }
 
-/* Footer design system: same black base, white text, green interactive accents. */
-html body footer,
-html body .site-footer {
-  background: #000000 !important;
-  background-image: none !important;
-  color: #FFFFFF !important;
-  border-color: #000000 !important;
-  font-family: var(--pra-font-family) !important;
-  padding-top: 42px;
-  padding-bottom: 24px;
-}
-html body footer :is(h1,h2,h3,h4,h5,h6,p,li,span,small,strong,div),
-html body .site-footer :is(h1,h2,h3,h4,h5,h6,p,li,span,small,strong,div) {
-  color: #FFFFFF !important;
-  font-family: var(--pra-font-family) !important;
-}
-html body footer a[href],
-html body .site-footer a[href] {
-  color: #FFFFFF !important;
-  font-family: var(--pra-font-family) !important;
-}
-html body footer a[href]:hover,
-html body .site-footer a[href]:hover {
-  color: #1DBF73 !important;
-}
-html body footer .footer-action,
-html body .site-footer .footer-action {
-  background: #1DBF73 !important;
-  color: #FFFFFF !important;
-  border: 1px solid #1DBF73 !important;
-}
-
-/* Keep semantic code blocks legible while preserving one brand type family elsewhere. */
-html body pre {
-  background: #000000 !important;
-  color: #FFFFFF !important;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace !important;
-}
-html body code {
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace !important;
-}
-html body :is(input,textarea,select):focus {
-  border-color: #1DBF73 !important;
-  outline-color: #1DBF73 !important;
-}
 html body ::selection {
-  background: #1DBF73;
+  background: #1dbf73;
   color: #FFFFFF;
 }
 
-/* Focus states and scrollbars use only the approved accent. */
-html body :is(button,a,input,textarea,select,[tabindex]):focus-visible {
-  outline-color: #1DBF73;
-}
-html {
-  scrollbar-color: #1DBF73 #FFFFFF;
-}
-html::-webkit-scrollbar-track,
-body::-webkit-scrollbar-track { background: #FFFFFF; }
-html::-webkit-scrollbar-thumb,
-body::-webkit-scrollbar-thumb { background: #1DBF73; border-color: #FFFFFF; }
-
-/* Responsive typography guardrails. */
-@media (max-width: 640px) {
-  html body h1:not(.hero h1):not(#home h1) { font-size: clamp(2rem, 8vw, 2.5rem); }
-  html body h2:not(.hero h2):not(#home h2) { font-size: clamp(1.5rem, 6vw, 2rem); }
-  html body main p:not(.hero p):not(#home p) { font-size: 0.9375rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html body :is(a,button,.pra-deliverable-card) { transition: none !important; }
+html body :is(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid #1dbf73;
+  outline-offset: 2px;
 }
 
-/* FINAL OVERRIDE — all five deliverable cards use one identical colour system.
-   Triple section-ID specificity intentionally beats the legacy dark-panel utility classes. */
-html body #deliverables#deliverables#deliverables .pra-deliverable-card,
-html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent {
-  background: #EEFAF3 !important;
-  background-color: #EEFAF3 !important;
+html body :is(input, textarea, select):focus {
+  border-color: #1dbf73 !important;
+  outline-color: #1dbf73 !important;
+}
+
+/* Primary Natural Green CTA Button: Solid green (#1dbf73) on default, darker green (#16a060) on hover */
+html body :is(.btn-emerald-gradient, .nav-cta, .cta, .pra-calc-cta-btn, [data-primary-cta], .footer-action):not(.hero .secondary-cta):not([data-secondary-cta]) {
+  background-color: #1dbf73 !important;
   background-image: none !important;
-  color: #000000 !important;
-  border: 1px solid #B9E6CC !important;
-  box-shadow: none !important;
-  transform: none !important;
-  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease !important;
+  color: #FFFFFF !important;
+  border: 1px solid #1dbf73 !important;
+  border-radius: 9999px;
+  font-family: var(--pra-font-family) !important;
+  font-weight: 600 !important;
+  text-decoration: none;
+  box-shadow: 0 3px 12px -2px rgba(29, 191, 115, 0.28);
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
 }
 
-html body #deliverables#deliverables#deliverables .pra-deliverable-card::before,
-html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent::before {
+html body :is(.btn-emerald-gradient, .nav-cta, .cta, .pra-calc-cta-btn, [data-primary-cta], .footer-action):not(.hero .secondary-cta):not([data-secondary-cta]):hover,
+html body :is(.btn-emerald-gradient, .nav-cta, .cta, .pra-calc-cta-btn, [data-primary-cta], .footer-action):not(.hero .secondary-cta):not([data-secondary-cta]):focus-visible {
+  background-color: #16a060 !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border-color: #16a060 !important;
+}
+
+html body :is(.btn-emerald-gradient, .nav-cta, .cta, .pra-calc-cta-btn, [data-primary-cta], .footer-action):not(.hero .secondary-cta):not([data-secondary-cta]):active {
+  background-color: #12824c !important;
+  color: #FFFFFF !important;
+  transform: scale(0.985);
+}
+
+/* Secondary CTA Button: Soft green (#e4fef1) on default, solid green (#1dbf73) on hover */
+html body :is(.secondary-cta, [data-secondary-cta], .pra-secondary-cta) {
+  background-color: #e4fef1 !important;
+  color: #148f55 !important;
+  border: 1px solid #CFE3D4 !important;
+  border-radius: 9999px;
+  font-weight: 600 !important;
+  text-decoration: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+html body :is(.secondary-cta, [data-secondary-cta], .pra-secondary-cta):hover {
+  background-color: #1dbf73 !important;
+  border-color: #CFE3D4 !important;
+  color: #FFFFFF !important;
+}
+
+/* Header Navigation */
+html body header nav a[aria-current="page"],
+html body header nav button[data-nav-dropdown-trigger][aria-expanded="true"] {
+  color: #1dbf73 !important;
+}
+
+/* German DE Page Compatibility */
+html[lang="de-DE"] body {
+  background-color: #FFFFFF;
+  color: #222222;
+}
+html[lang="de-DE"] body .hero {
+  background: #e4fef1 !important;
+  border-color: #CFE3D4 !important;
+}
+html[lang="de-DE"] body .eyebrow,
+html[lang="de-DE"] body .language-link,
+html[lang="de-DE"] body a:not(.nav-cta):not(.cta):not(.secondary-cta):not(.footer-action):not(.brand) {
+  color: #148f55;
+}
+html[lang="de-DE"] body .closing {
+  background: #0F172A !important;
+  color: #FFFFFF !important;
+}
+html[lang="de-DE"] body .closing h2 {
+  color: #FFFFFF !important;
+}
+html[lang="de-DE"] body .closing p {
+  color: #CBD5E1 !important;
+}
+
+/* Subtitles and Section Headings - High Contrast */
+html body :is(.subtitle, [data-subtitle], .section-subtitle, .hero-subtitle, p.text-lg, p.text-xl) {
+  color: #222222;
+}
+
+/* ==================== WHAT YOU RECEIVE — 5 PRODUCTION FILE CARDS ==================== */
+html body #deliverables#deliverables#deliverables .pra-deliverable-card {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  color: #222222 !important;
+  border: 1px solid #CFE3D4 !important;
+  border-radius: 1rem;
+  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.04) !important;
+  transform: none !important;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease !important;
+}
+
+html body #deliverables#deliverables#deliverables .pra-deliverable-card::before {
   display: none !important;
   content: none !important;
   opacity: 0 !important;
 }
 
-html body #deliverables#deliverables#deliverables .pra-deliverable-card :is(h3, h3 span, p),
-html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent :is(h3, h3 span, p) {
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
-  transition: color 200ms ease !important;
-}
-
-html body #deliverables#deliverables#deliverables .pra-deliverable-card > div:first-child > span,
-html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent > div:first-child > span {
-  background: #FFFFFF !important;
-  background-color: #FFFFFF !important;
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
-  border: 1px solid #B9E6CC !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  font-family: var(--pra-font-family) !important;
-  font-weight: 700 !important;
-}
-
-html body #deliverables#deliverables#deliverables .pra-deliverable-card > div:first-child > i,
-html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent > div:first-child > i {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  flex: 0 0 44px !important;
-  width: 44px !important;
-  height: 44px !important;
-  padding: 0 !important;
-  border-radius: 12px !important;
-  background: #1DBF73 !important;
-  background-color: #1DBF73 !important;
-  border: 1px solid #1DBF73 !important;
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
-  font-size: 1rem !important;
-  box-shadow: none !important;
-}
-
-html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover,
-html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent:hover {
-  background: #1DBF73 !important;
-  background-color: #1DBF73 !important;
-  background-image: none !important;
-  color: #FFFFFF !important;
-  border-color: #1DBF73 !important;
-  box-shadow: none !important;
-  transform: none !important;
-}
-
-html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover :is(h3, h3 span, p),
-html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent:hover :is(h3, h3 span, p),
-html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover > div:first-child > span,
-html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent:hover > div:first-child > span {
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
-  background: transparent !important;
-  background-color: transparent !important;
-  border-color: transparent !important;
-}
-
-html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover > div:first-child > i,
-html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent:hover > div:first-child > i {
-  background: #1DBF73 !important;
-  background-color: #1DBF73 !important;
-  border-color: #FFFFFF !important;
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html body #deliverables#deliverables#deliverables .pra-deliverable-card,
-  html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover,
-  html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent,
-  html body #deliverables#deliverables#deliverables .pra-deliverable-card--accent:hover {
-    transition: none !important;
-    transform: none !important;
-  }
-}
-
-/* Monthly package calculator — soft-green cards, dark text, CTA-green selected billing state.
-   Discount savings badges are only visible while the 2-month billing option is active. */
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card {
-  background: #F3FBF7 !important;
-  background-color: #F3FBF7 !important;
-  background-image: none !important;
-  border: 1px solid #C6F6D5 !important;
-  color: #111111 !important;
-  box-shadow: 0 2px 10px -2px rgba(21, 128, 61, 0.06) !important;
-  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease !important;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card:hover {
-  background: #F3FBF7 !important;
-  background-color: #F3FBF7 !important;
-  border-color: #86EFAC !important;
-  box-shadow: 0 8px 20px -8px rgba(21, 128, 61, 0.12) !important;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card :is(h3, p, label, label span, .pra-card-price, .pra-card-price span, .pra-card-price-label, .pra-card-meta, .pra-card-count, .pra-card-clear, strong, small) {
-  color: #4B5563 !important;
-  -webkit-text-fill-color: #4B5563 !important;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card h3,
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card h3 span:first-child,
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-card-price {
-  color: #111111 !important;
-  -webkit-text-fill-color: #111111 !important;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card h3 span:nth-child(2) {
-  color: #15803D !important;
-  -webkit-text-fill-color: #15803D !important;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card p.uppercase {
-  color: #004F0C !important;
-  -webkit-text-fill-color: #004F0C !important;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-card-price span {
-  color: #4B5563 !important;
-  -webkit-text-fill-color: #4B5563 !important;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-tag {
-  background: #FFFFFF !important;
-  background-color: #FFFFFF !important;
-  color: #15803D !important;
-  -webkit-text-fill-color: #15803D !important;
-  border: 1px solid #BBF7D0 !important;
-  box-shadow: none !important;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-tag i {
-  color: #15803D !important;
-  -webkit-text-fill-color: #15803D !important;
-}
-
-/* Hide "Save 20% on 2-Mo" in Monthly mode; only show it after 2-Month Billing is selected. */
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-card-discount-badge {
-  display: none !important;
-  background: #FFFFFF !important;
-  background-color: #FFFFFF !important;
-  color: #15803D !important;
-  -webkit-text-fill-color: #15803D !important;
-  border: 1px solid #BBF7D0 !important;
-  box-shadow: none !important;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-card-discount-badge.is-active {
-  display: inline-flex !important;
-}
-
-/* Restore the calculator's soft, readable selection rows and green checkmarks. */
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .border-t {
-  border-color: #D1FAE5 !important;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row {
-  background: transparent !important;
-  border-bottom-color: rgba(187, 247, 208, 0.55) !important;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row:hover {
-  background: rgba(255, 255, 255, 0.72) !important;
-  box-shadow: none !important;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row.is-selected {
-  background: #FFFFFF !important;
-  box-shadow: 0 1px 4px rgba(21, 128, 61, 0.08) !important;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row.is-selected span {
-  color: #111111 !important;
-  -webkit-text-fill-color: #111111 !important;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-checkbox {
-  border-color: #475569 !important;
-  background-color: #FFFFFF;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-checkbox:checked {
-  background-color: #15803D !important;
-  border-color: #15803D !important;
-}
-
-/* The selected billing-cycle option keeps the primary CTA green. */
-html body #billingCycleToggle .pra-billing-btn.is-active {
-  background: #1DBF73 !important;
-  background-color: #1DBF73 !important;
-  color: #FFFFFF !important;
-  border-color: #1DBF73 !important;
-  box-shadow: 0 4px 12px -3px rgba(29, 191, 115, 0.35) !important;
-}
-
-html body #billingCycleToggle .pra-billing-btn.is-active .pra-billing-btn-save {
-  background: rgba(255, 255, 255, 0.2) !important;
-  color: #FFFFFF !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card,
-  html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card:hover {
-    transition: none !important;
-  }
-}
-
-/* File-format cards: remove the standalone extension labels and align each icon with its title. */
 html body #deliverables#deliverables#deliverables .pra-format-title-row {
   display: flex !important;
   align-items: center !important;
   gap: 0.75rem !important;
   min-height: 3.5rem;
   margin: 0 0 0.75rem !important;
-  color: #000000 !important;
+  color: #111111 !important;
   line-height: 1.3 !important;
 }
 
@@ -545,8 +208,8 @@ html body #deliverables#deliverables#deliverables .pra-format-title {
   display: block;
   flex: 1 1 auto;
   min-width: 0;
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
   font-weight: 700 !important;
 }
 
@@ -558,12 +221,13 @@ html body #deliverables#deliverables#deliverables .pra-format-icon {
   width: 44px !important;
   height: 44px !important;
   border-radius: 12px !important;
-  background: #1DBF73 !important;
-  border: 1px solid #1DBF73 !important;
+  background: #1dbf73 !important;
+  border: 1px solid #1dbf73 !important;
   color: #FFFFFF !important;
   -webkit-text-fill-color: #FFFFFF !important;
   font-size: 1rem !important;
   line-height: 1 !important;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease !important;
 }
 
 html body #deliverables#deliverables#deliverables .pra-format-icon i {
@@ -574,29 +238,15 @@ html body #deliverables#deliverables#deliverables .pra-format-icon i {
 html body #deliverables#deliverables#deliverables .pra-format-description {
   flex: 1 1 auto;
   margin: 0 !important;
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
+  color: #333333 !important;
+  -webkit-text-fill-color: #333333 !important;
   font-size: 15px !important;
   line-height: 1.65 !important;
   text-wrap: pretty;
 }
 
-html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover .pra-format-title-row,
-html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover .pra-format-title,
-html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover .pra-format-description {
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
-}
+/* No hover stroke/color effect on deliverable cards */
 
-html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover .pra-format-icon,
-html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover .pra-format-icon i {
-  background: #1DBF73 !important;
-  border-color: #FFFFFF !important;
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
-}
-
-/* Keep the five descriptions ending at a visually consistent baseline on desktop. */
 @media (min-width: 1024px) {
   html body #deliverables#deliverables#deliverables .pra-format-description {
     min-height: 8rem;
@@ -609,58 +259,212 @@ html body #deliverables#deliverables#deliverables .pra-deliverable-card:hover .p
   }
 }
 
+/* ==================== INTERACTIVE MONTHLY PACKAGES CALCULATOR ==================== */
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid #CFE3D4 !important;
+  border-radius: 1.125rem;
+  color: #222222 !important;
+  box-shadow: 0 2px 12px -4px rgba(15, 23, 42, 0.04) !important;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-tag {
+  background: #88d8b2 !important;
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  border: 1px solid #88d8b2 !important;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-tag i {
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-card-discount-badge {
+  display: none !important;
+  background: #88d8b2 !important;
+  color: #111111 !important;
+  -webkit-text-fill-color: #111111 !important;
+  border: 1px solid #88d8b2 !important;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-card-discount-badge.is-active {
+  display: inline-flex !important;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row {
+  background: transparent !important;
+  border-bottom: 1px solid #F1F5F9 !important;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row:hover {
+  background: #e4fef1 !important;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row.is-selected {
+  background: #e4fef1 !important;
+  box-shadow: none !important;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row.is-selected span {
+  color: #111111 !important;
+  font-weight: 600 !important;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-checkbox {
+  border-color: #94A3B8 !important;
+  background-color: #FFFFFF;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-checkbox:checked {
+  background-color: #1dbf73 !important;
+  border-color: #1dbf73 !important;
+}
+
+html body #billingCycleToggle {
+  background-color: #e4fef1 !important;
+  border-color: #CFE3D4 !important;
+}
+
+html body #billingCycleToggle .pra-billing-btn {
+  color: #111111;
+}
+
+html body #billingCycleToggle .pra-billing-btn.is-active {
+  background: #1dbf73 !important;
+  background-color: #1dbf73 !important;
+  color: #FFFFFF !important;
+  border-color: #1dbf73 !important;
+  box-shadow: 0 4px 12px -3px rgba(29, 191, 115, 0.35) !important;
+}
+
+html body #billingCycleToggle .pra-billing-btn .pra-billing-btn-save {
+  background: #88d8b2 !important;
+  color: #111111 !important;
+}
+
+html body #billingCycleToggle .pra-billing-btn.is-active .pra-billing-btn-save {
+  background: rgba(255, 255, 255, 0.25) !important;
+  color: #FFFFFF !important;
+}
+
+/* ==================== GLOBAL ENTERPRISE FOOTER (#0F172A) ==================== */
+html body :is(footer, .site-footer) {
+  background: #0F172A !important;
+  background-color: #0F172A !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border-top: 1px solid #1E293B !important;
+  font-family: var(--pra-font-family) !important;
+}
+
+html body :is(footer, .site-footer) :is(h1, h2, h3, h4, h5, h6) {
+  color: #FFFFFF !important;
+  font-family: var(--pra-font-family) !important;
+}
+
+html body :is(footer, .site-footer) :is(p, li, span, small) {
+  font-family: var(--pra-font-family) !important;
+}
+
+html body :is(footer, .site-footer) a[href]:not(.footer-action) {
+  color: #CBD5E1 !important;
+}
+
+html body :is(footer, .site-footer) a[href]:not(.footer-action):hover {
+  color: #1dbf73 !important;
+}
+
+html body :is(footer, .site-footer) i {
+  color: #1dbf73;
+}
+
+html body :is(footer, .site-footer) .footer-action {
+  background: #1dbf73 !important;
+  background-color: #1dbf73 !important;
+  color: #FFFFFF !important;
+  border-color: #1dbf73 !important;
+}
+
+html body :is(footer, .site-footer) .footer-action:hover {
+  background: #16a060 !important;
+  background-color: #16a060 !important;
+  border-color: #16a060 !important;
+}
+
+/* Responsive motion safety */
 @media (prefers-reduced-motion: reduce) {
-  html body #deliverables#deliverables#deliverables .pra-format-icon,
-  html body #deliverables#deliverables#deliverables .pra-format-title,
-  html body #deliverables#deliverables#deliverables .pra-format-description {
+  html body :is(a, button, .pra-deliverable-card, .pra-calc-card) {
     transition: none !important;
   }
 }
 
-/* SITEWIDE FOOTER COLOUR STANDARD — white text and natural-green icon glyphs on every page. */
-html body :is(footer, .site-footer) {
-  background: #000000 !important;
-  background-color: #000000 !important;
-  background-image: none !important;
-  color: #FFFFFF !important;
-  border-color: rgba(255, 255, 255, 0.22) !important;
-  font-family: var(--pra-font-family) !important;
-}
-
-html body :is(footer, .site-footer) :is(
-  h1, h2, h3, h4, h5, h6,
-  p, li, span, small, strong, em, b, cite, time, address, label,
-  div, a, button
+/* ==========================================================================
+   CONSISTENT CARD OUTLINES & FLAT #e4fef1 IMAGE PLACEHOLDERS (NO HOVER STROKE EFFECTS)
+   ========================================================================== */
+html[data-pra-client="true"] :is(
+  article:not(.article-content):not([class*="border-t-2"]):not(.border-2),
+  .card,
+  .pra-deliverable-card,
+  .pra-calc-card,
+  .sidebar-card,
+  .resource-topic,
+  .faq-item:not(.border-b),
+  .service-cta-callout
 ) {
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
-  font-family: var(--pra-font-family) !important;
+  border: 1px solid #CFE3D4 !important;
+  box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05) !important;
 }
 
-html body :is(footer, .site-footer) :is(
-  a, a:link, a:visited, a:hover, a:focus, a:active,
-  button, button:hover, button:focus, button:active
+/* Base images inside frames stay crisp; logos/badges stay unboxed */
+html[data-pra-client="true"] :is(
+  img:not(.cover-image):not(.pra-standalone-img),
+  picture
 ) {
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
+  border: none !important;
+  border-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
-html body :is(footer, .site-footer) :is(i, svg, .footer-icon):not(a i):not(a svg):not(button i):not(button svg) {
-  color: #15803D !important;
-  -webkit-text-fill-color: #15803D !important;
+html[data-pra-client="true"] :is(
+  header a img,
+  footer a img,
+  .brand img,
+  .pra-24-badge__img
+) {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
-html body :is(footer, .site-footer) svg:not(a svg):not(button svg) {
-  color: #15803D !important;
+/* Clean flat #e4fef1 placeholder around images without any hover stroke effect */
+html[data-pra-client="true"] :is(
+  .aspect-\[16\/10\],
+  .aspect-\[16\/9\],
+  .aspect-\[4\/3\]:not(.pra-pod-format-tile),
+  .pra-before-after,
+  .pra-compare-slider,
+  .pra-image-placeholder,
+  .hero-media-frame,
+  .blog-media,
+  .card-media-link,
+  .cover-image,
+  .article-content img,
+  #proofPreviewStage,
+  #blogPreviewModalImgWrap,
+  [data-dynamic-related-blogs] > a > div
+) {
+  background-color: #e4fef1 !important;
+  border: 1px solid #CFE3D4 !important;
+  box-shadow: none !important;
+  outline: none !important;
 }
-
-/* Preserve the green CTA surface and white CTA label inside footers. */
-html body :is(footer, .site-footer) .footer-action {
-  background: #1DBF73 !important;
-  background-color: #1DBF73 !important;
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
-  border-color: #1DBF73 !important;
-}
-
-

@@ -1251,7 +1251,7 @@ export function resolveBriefsPanelViewState(
 }
 
 export function isPortalPagePath(pathname: string): boolean {
-  return /(^|\/)brief(?:\.html)?\/?$/i.test(String(pathname || '').trim());
+  return /(^|\/)(?:brief(?:\.html)?|your-order)\/?$/i.test(String(pathname || '').trim());
 }
 
 export function getOAuthRedirectUrl(origin: string): string {

@@ -63,10 +63,9 @@ jobs:
           required = {
               "https://pressreadyart.com/privacy-policy",
               "https://pressreadyart.com/terms-of-service",
-              "https://pressreadyart.com/authority-catalog",
               "https://pressreadyart.com/services/manual-vector-tracing",
               "https://pressreadyart.com/services/color-separation-prepress",
-              "https://pressreadyart.com/services/packaging-dielines",
+              "https://pressreadyart.com/services/custom-packaging-dieline-design",
               "https://pressreadyart.com/services/apparel-artwork",
               "https://pressreadyart.com/de/",
               "https://pressreadyart.com/de/services/verpackungsdruckvorstufe",
@@ -158,10 +157,10 @@ jobs:
 
           check_direct_200 "https://pressreadyart.com/"
           check_direct_200 "https://pressreadyart.com/blog"
-          check_direct_200 "https://pressreadyart.com/authority-catalog"
           check_direct_200 "https://pressreadyart.com/services/manual-vector-tracing"
           check_direct_200 "https://pressreadyart.com/services/color-separation-prepress"
-          check_direct_200 "https://pressreadyart.com/services/packaging-dielines"
+          check_direct_200 "https://pressreadyart.com/services/custom-packaging-dieline-design"
+          check_one_hop_alias "https://pressreadyart.com/services/packaging-dielines" "https://pressreadyart.com/services/custom-packaging-dieline-design"
           check_direct_200 "https://pressreadyart.com/services/apparel-artwork"
           check_direct_200 "https://pressreadyart.com/de/"
           check_direct_200 "https://pressreadyart.com/de/services/verpackungsdruckvorstufe"

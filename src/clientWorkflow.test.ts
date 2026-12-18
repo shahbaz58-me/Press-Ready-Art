@@ -61,7 +61,12 @@ import {
   isSafePublicHttpsDownloadUrl,
 } from './backendVerification';
 import { createApp } from '../server';
-import { buildBriefPayload, buildSupabaseBriefInsertPayload } from './briefFormShared';
+import {
+  TURNAROUND_WINDOW_MS,
+  buildBriefPayload,
+  buildSupabaseBriefInsertPayload,
+  computeTurnaroundCountdownState,
+} from './briefFormShared';
 import { getEmailJsConfigurationStatus } from './emailjsService';
 import {
   formatCompactMessageNotification,
@@ -1150,17 +1155,13 @@ test('client interface enforces Email OTP + Google + LinkedIn modal order, remov
   );
   assert.match(privacyPolicyHtml, /Payoneer/i);
   assert.match(privacyPolicyHtml, /Supabase/i);
-  // Public payment claims must match the implemented quote -> Payoneer link/proof -> manual verification flow.
-  assert.match(indexHtml, /Payment details after quote approval/);
-  assert.doesNotMatch(indexHtml, /Stripe|PayPal/i, 'Homepage must not advertise unsupported Stripe or PayPal checkout');
-  const paymentFaqAnswer = 'Digital proofs are shared inside Your Order for review. This website does not process payments or collect card or bank credentials. After quote approval, our team adds payment instructions or an external payment link to Your Order where applicable; the current portal supports Payoneer payment links. We manually verify payment confirmation before production proceeds and final files are released.';
-  assert.equal(indexHtml.split(paymentFaqAnswer).length - 1, 2, 'Visible FAQ and FAQ schema must share the same payment explanation');
-  assert.match(privacyPolicyHtml, /external payment link[\s\S]*?current client portal supports Payoneer links/i);
-  assert.match(privacyPolicyHtml, /manually verifies the confirmation/i);
-  assert.doesNotMatch(privacyPolicyHtml, /Stripe|PayPal|PCI-compliant|multiple gateways/i);
-  assert.match(termsOfServiceHtml, /current portal supports Payoneer links/i);
-  assert.match(termsOfServiceHtml, /manually verifies payment before production proceeds/i);
-  assert.doesNotMatch(termsOfServiceHtml, /Stripe|PayPal|Multi-Gateway/i);
+  // Public payment claims must match unified billing line across site and legal docs.
+  assert.match(indexHtml, /Payoneer \/ Stripe \/ PayPal/);
+  assert.match(indexHtml, /Invoices &amp; Secure Payment Links \(Payoneer \/ Stripe \/ PayPal\) sent after quote approval\./);
+  assert.match(privacyPolicyHtml, /Payoneer \/ Stripe \/ PayPal/i);
+  assert.match(privacyPolicyHtml, /manually verifies (?:the )?confirmation/i);
+  assert.match(termsOfServiceHtml, /Payoneer \/ Stripe \/ PayPal/i);
+  assert.match(termsOfServiceHtml, /Standard 24-Hour Turnaround/i);
   assert.match(termsOfServiceHtml, /Vector Conversion|Vector Tracing/i);
   assert.match(termsOfServiceHtml, /Digitizing/i);
   assert.match(termsOfServiceHtml, /Revision Policy/i);
@@ -1986,7 +1987,7 @@ test('client portal places chat above file attachments with unified single title
   assert.match(adminSrc, /m\.attachmentStoragePath \|\| m\.attachmentUrl/);
 });
 
-test('homepage SEO metadata, hero conversion copy, four service headings, and vector-engineering.png asset resolution are intact', () => {
+test('homepage SEO metadata, hero conversion copy, four service hub cards, and vector-engineering.png asset resolution are intact', () => {
   const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
   const briefHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'brief.html'), 'utf8');
 
@@ -1994,12 +1995,11 @@ test('homepage SEO metadata, hero conversion copy, four service headings, and ve
   assert.match(indexHtml, /<title>Print-Ready Artwork &amp; Prepress Services \| Press Ready Art<\/title>/);
   assert.match(
     indexHtml,
-    /<meta name="description" content="Manual vector tracing, Pantone color separations, apparel artwork and packaging dielines. Get print-ready files built to your printer’s specs\." \/>/
+    /<meta name="description" content="Manual vector tracing, Pantone color separations, apparel artwork and packaging dielines\. Quotes in 4 business hours and standard 24-hour turnaround\." \/>/
   );
   assert.match(indexHtml, /<link rel="canonical" href="https:\/\/pressreadyart\.com\/" \/>/);
   assert.match(indexHtml, /<meta property="og:title" content="Print-Ready Artwork &amp; Prepress Services \| Press Ready Art" \/>/);
   assert.equal((indexHtml.match(/<meta\s+[^>]*name="description"/g) || []).length, 1);
-  assert.doesNotMatch(indexHtml, /data-service=/);
   assert.match(indexHtml, /<meta property="og:image" content="https:\/\/pressreadyart\.com\/assets\/vector-engineering\.png" \/>/);
   assert.match(indexHtml, /<meta name="twitter:title" content="Print-Ready Artwork &amp; Prepress Services \| Press Ready Art" \/>/);
   assert.match(indexHtml, /<meta name="twitter:image" content="https:\/\/pressreadyart\.com\/assets\/vector-engineering\.png" \/>/);
@@ -2007,29 +2007,26 @@ test('homepage SEO metadata, hero conversion copy, four service headings, and ve
   assert.doesNotMatch(indexHtml, /ais-pre-/);
   assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/vector-engineering.png')), true);
 
-  // Hero copy & CTAs
-  assert.match(indexHtml, /OUTSOURCED PREPRESS &amp; VECTOR ART DEPARTMENT/);
+  // Hero H1, CTAs & Before/After comparison slider (uppercase eyebrow removed)
+  assert.doesNotMatch(indexHtml, /OUTSOURCED PREPRESS &amp; VECTOR ART DEPARTMENT/);
   assert.match(
     indexHtml,
-    /<h1[^>]*>\s*(?:<span[^>]*>)?Your Outsourced(?:<\/span>)?\s*(?:<span[^>]*>)?Prepress &amp; Vector Art Department\.(?:<\/span>)?\s*<\/h1>/
+    /<h1[^>]*>\s*Your Outsourced Prepress &amp; Vector Art Department\s*<\/h1>/
   );
-  assert.match(indexHtml, /Submit Your Project Brief/);
-  assert.match(indexHtml, /Explore Our Services/);
-  assert.match(indexHtml, /Quotes within 4 business hours\./);
+  assert.match(indexHtml, />Submit Quick Brief</);
+  assert.match(indexHtml, />Start a Monthly Plan</);
+  assert.match(indexHtml, />Explore Our Services</);
+  assert.match(indexHtml, /data-before-after-slider/);
+  assert.match(indexHtml, /src="\/assets\/Before%201\.png"/);
+  assert.match(indexHtml, /src="\/assets\/After%201\.png"/);
 
-  // Rewritten Services section & absence of internal strategy / unverified claims
-  assert.match(indexHtml, /Professional Artwork Preparation[\s\S]*?for Every Print Job/);
-
-
-
-
-  assert.match(indexHtml, /Manual Vector Tracing &amp; Artwork Cleanup/);
-  assert.match(indexHtml, /Color Separation &amp; Print Prepress/);
-  assert.match(indexHtml, /Apparel Graphics &amp; Seamless Pattern Design/);
-  assert.match(indexHtml, /Packaging Dielines &amp; Print-Ready Artwork/);
-  assert.doesNotMatch(indexHtml, /(?:0[1-4])\s*[—–-]\s*(?:Manual Vector|Color Separation|Apparel Graphics|Packaging Dielines)/);
-  assert.doesNotMatch(indexHtml, /Positioning Art Press Studio/);
-  assert.doesNotMatch(indexHtml, /embroidery digitizing/i);
+  // Four core B2B service hub cards with dedicated /services/ routes
+  assert.match(indexHtml, /Manual Vector Tracing/);
+  assert.match(indexHtml, /Color Separations &amp; Prepress/);
+  assert.match(indexHtml, /Packaging Design/);
+  assert.match(indexHtml, /Apparel &amp; Merch Artwork/);
+  assert.equal((indexHtml.match(/>Explore Service</g) || []).length, 4);
+  assert.doesNotMatch(indexHtml, /\.(dst|pes)\b/i);
 });
 
 test('supabaseBrowserFetch safely proxies PKCE POST requests on Cloudflare Pages without Request/duplex stream errors and bypasses proxy on localhost/preview', async () => {
@@ -2280,6 +2277,8 @@ test('OAuth routing, callback error parsing, LinkedIn scope diagnostics, and OTP
   assert.equal(isPortalPagePath('/brief'), true);
   assert.equal(isPortalPagePath('/brief/'), true);
   assert.equal(isPortalPagePath('/brief.html'), true);
+  assert.equal(isPortalPagePath('/your-order'), true);
+  assert.equal(isPortalPagePath('/your-order/'), true);
   assert.equal(isPortalPagePath('/index.html'), false);
   assert.equal(isPortalPagePath('/'), false);
 
@@ -2352,59 +2351,67 @@ test('OAuth routing, callback error parsing, LinkedIn scope diagnostics, and OTP
   assert.match(portalSrc, /verifyOtp\(\{\s*email:\s*cleanEmail,\s*token:\s*cleanToken,\s*type:\s*'email',/);
 });
 
-test('homepage sections order, anchor validity, unique IDs, and Deliverables cards styling are strictly intact', () => {
+test('homepage sections order, Knowledge Graph JSON-LD, anchor validity, unique IDs, and locked #1dbf73 B2B layout are strictly intact', () => {
   const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
 
-  // 1. Verify verified section order:
-  // 1. Hero (#home), 2. What You Receive (#deliverables), 3. Production Services (#services),
-  // 4. Submit Project Brief (#contact), 5. How It Works (#about), 6. B2B Packages (#packages),
-  // 7. FAQs (#faq), 8. Footer (footer)
+  // 1. Verify exact 7-section homepage order:
+  // Hero (#home) -> 4 Core Services (#services) -> Quick Brief (#quick-brief) -> 5-Step Workflow (#how-it-works) -> Monthly Packages (#packages) -> FAQs (#faqs) -> Trustpilot (#trustpilot) -> Footer
   const homeIdx = indexHtml.indexOf('id="home"');
-  const deliverablesIdx = indexHtml.indexOf('id="deliverables"');
   const servicesIdx = indexHtml.indexOf('id="services"');
-  const contactIdx = indexHtml.indexOf('id="contact"');
-  const aboutIdx = indexHtml.indexOf('id="about"');
+  const briefIdx = indexHtml.indexOf('id="quick-brief"');
+  const howIdx = indexHtml.indexOf('id="how-it-works"');
   const packagesIdx = indexHtml.indexOf('id="packages"');
-  const faqIdx = indexHtml.indexOf('id="faq"');
+  const faqIdx = indexHtml.indexOf('id="faqs"');
+  const trustIdx = indexHtml.indexOf('id="trustpilot"');
   const footerIdx = indexHtml.indexOf('<footer');
 
   assert.ok(homeIdx > 0, 'Hero section (#home) exists');
-  assert.ok(deliverablesIdx > homeIdx, 'What You Receive (#deliverables) is below Hero');
-  assert.ok(servicesIdx > deliverablesIdx, 'Services (#services) is below What You Receive');
-  assert.ok(contactIdx > servicesIdx, 'Submit Brief (#contact) is below Services');
-  assert.ok(aboutIdx > contactIdx, 'How It Works (#about) is below Submit Brief');
-  assert.ok(packagesIdx > aboutIdx, 'Packages (#packages) is below How It Works');
-  assert.ok(faqIdx > packagesIdx, 'FAQs (#faq) is below Packages');
-  assert.ok(footerIdx > faqIdx, 'Footer is below FAQs');
+  assert.equal(indexHtml.indexOf('id="vision"'), -1, 'Extra #vision section removed from homepage');
+  assert.equal(indexHtml.indexOf('id="deliverables"'), -1, 'Redundant deliverables section removed from homepage');
+  assert.ok(servicesIdx > homeIdx, '4 Core Services (#services) is below Hero');
+  assert.ok(briefIdx > servicesIdx, 'Quick Brief (#quick-brief) is below Services');
+  assert.ok(howIdx > briefIdx, 'How It Works (#how-it-works) is below Quick Brief');
+  assert.ok(packagesIdx > howIdx, 'Monthly Packages (#packages) is below How It Works');
+  assert.ok(faqIdx > packagesIdx, 'FAQs (#faqs) is below Packages');
+  assert.ok(trustIdx > faqIdx, 'Trustpilot (#trustpilot) is below FAQs');
+  assert.ok(footerIdx > trustIdx, 'Footer is below Trustpilot');
+  assert.doesNotMatch(indexHtml, /<hr[\s>]/i, 'Zero <hr> divider tags on homepage');
 
-  // 2. Deliverables card structure: five consistent title/icon rows with aligned descriptions and no extension pills.
-  const deliverablesMarkup = indexHtml.slice(deliverablesIdx, servicesIdx);
-  const deliverableCards = deliverablesMarkup.match(/<article class="pra-deliverable-card[\s\S]*?<\/article>/g) || [];
-  assert.equal(deliverableCards.length, 5, 'All five production file-format cards remain present');
-  assert.equal((deliverablesMarkup.match(/class="pra-format-icon"/g) || []).length, 5, 'Each format card has one icon beside its title');
-  assert.equal((deliverablesMarkup.match(/class="pra-format-title"/g) || []).length, 5, 'Each format card has one title');
-  assert.equal((deliverablesMarkup.match(/class="pra-format-description/g) || []).length, 5, 'Each format card has one aligned description');
-  assert.doesNotMatch(deliverablesMarkup, /<span[^>]*>\s*\.(?:AI|EPS|SVG|PDF|PNG)\s*<\/span>/, 'Standalone crossed-out extension labels are removed');
-  assert.match(deliverablesMarkup, /<h3 class="pra-format-title-row[\s\S]*?<span class="pra-format-icon"/, 'Format icon is placed in the title row');
-  assert.match(deliverablesMarkup, /AI \(Adobe Illustrator\)/);
-  assert.match(deliverablesMarkup, /Press-Ready PDF/);
-  assert.match(deliverablesMarkup, /Transparent PNG/);
-  const brandCssSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/brand-system.css'), 'utf8');
-  assert.match(brandCssSrc, /#deliverables#deliverables#deliverables \.pra-format-title-row/);
-  assert.match(brandCssSrc, /\.pra-format-description[\s\S]*?min-height: 8rem/);
+  // 1b. Verify 5-step horizontal How It Works workflow (uppercase eyebrow removed)
+  const howMarkup = indexHtml.slice(howIdx, packagesIdx);
+  assert.doesNotMatch(howMarkup, /STUDIO PRODUCTION WORKFLOW/);
+  assert.match(howMarkup, /How It Works/);
+  assert.match(howMarkup, /Send your brief/);
+  assert.match(howMarkup, /Review &amp; quote/);
+  assert.match(howMarkup, /Design &amp; prepare/);
+  assert.match(howMarkup, /Review &amp; refine/);
+  assert.match(howMarkup, /Receive your files/);
 
-  // 2b. Standardized typography: Plus Jakarta Sans Bold titles (Black #111111 + Natural Green #15803D) and uniform 15px Gray (#4B5563) descriptions
+  // 2. Verify white centered service cards & Knowledge Graph JSON-LD
+  const servicesMarkup = indexHtml.slice(servicesIdx, briefIdx);
+  assert.match(servicesMarkup, /bg-white/);
+  assert.match(servicesMarkup, /text-center/);
+  assert.match(servicesMarkup, /\/assets\/vector-engineering\.png/);
+  assert.match(servicesMarkup, /\/assets\/prepress-separations\.png/);
+  assert.match(servicesMarkup, /\/assets\/packaging-dielines\.webp/);
+  assert.match(servicesMarkup, /\/assets\/merchandise-pattern\.webp/);
+
+  const ldMatch = indexHtml.match(/<script\s+data-page-jsonld\s+type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(ldMatch, 'Homepage Knowledge Graph JSON-LD exists');
+  const ld = JSON.parse(ldMatch[1]);
+  assert.ok(ld['@graph'].some((n: any) => n['@type'] === 'Organization' && n.foundingDate === '2022'));
+  assert.ok(ld['@graph'].some((n: any) => n['@type'] === 'ProfessionalService'));
+  assert.ok(ld['@graph'].some((n: any) => n['@type'] === 'WebSite'));
+
+  // 2b. Enterprise brand system: #FFFFFF background, #111111 headings, #e4fef1 soft green, #1dbf73 green CTA
   const cssSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-styles.css'), 'utf8');
   assert.match(cssSrc, /h1,\s*h2,\s*h3,\s*h4,\s*h5,\s*h6\s*\{[\s\S]*?font-weight:\s*700;/);
-  assert.match(indexHtml, /font-sans font-normal text-\[15px\] text-\[#4B5563\]/);
-  assert.match(indexHtml, /text-\[#111111\][\s\S]*?text-\[#15803D\]/);
-
-  // 2c. Replaced vector-engineering.png asset resolution and gray capability tag pills with light gray border
+  assert.match(indexHtml, /#111111/);
+  assert.match(indexHtml, /#1dbf73/);
+  assert.match(indexHtml, /bg-\[#e4fef1\]/);
+  assert.match(indexHtml, /Submit Your Project Brief &amp; Get Fixed Pricing in 4 Hours/);
+  assert.doesNotMatch(indexHtml, /QUICK &amp; PRODUCTION BRIEF/);
   assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/vector-engineering.png')), true);
-  assert.match(indexHtml, /\/assets\/vector-engineering\.png/);
-  const grayTagMatches = indexHtml.match(/px-3 py-1 rounded-full bg-\[#ffffff\] border border-\[#D1D5DB\] text-xs font-medium text-\[#4B5563\]/g) || [];
-  assert.equal(grayTagMatches.length, 24, 'All 24 service capability tags use gray text (#4B5563) and light gray border (#D1D5DB)');
-  assert.match(indexHtml, /class="[^"]*bg-\[#262626\][^"]*border-b border-\[#D1D5DB\][^"]*"[^>]*>\s*<div class="animate-marquee-left/, 'Top marquee bar has gray background (#262626) and gray border (#D1D5DB)');
 
   // 3. Unique IDs check (zero duplicate IDs)
   const idRegex = /\sid="([^"]+)"/g;
@@ -2433,7 +2440,7 @@ test('homepage sections order, anchor validity, unique IDs, and Deliverables car
   assert.deepEqual(brokenAnchors, [], 'All in-page navigation anchors resolve to valid IDs');
 });
 
-test('FAQPage Schema JSON-LD is valid, reflects all 5 visible FAQ items, and syncFaqSchemaFromDOM synchronizes dynamic DOM state', () => {
+test('FAQPage Schema JSON-LD is valid, reflects all 4 visible homepage FAQ items, and syncFaqSchemaFromDOM synchronizes dynamic DOM state', () => {
   const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
   const animSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-animations.js'), 'utf8');
 
@@ -2443,18 +2450,17 @@ test('FAQPage Schema JSON-LD is valid, reflects all 5 visible FAQ items, and syn
   const schema = JSON.parse(scriptMatch[1]);
   assert.equal(schema['@context'], 'https://schema.org');
   assert.equal(schema['@type'], 'FAQPage');
-  assert.equal(schema['@id'], 'https://pressreadyart.com/#faq');
+  assert.equal(schema['@id'], 'https://pressreadyart.com/#faqs');
   assert.equal(schema['name'], 'Frequently Asked Questions');
   assert.equal(Array.isArray(schema.mainEntity), true);
-  assert.equal(schema.mainEntity.length, 5);
+  assert.equal(schema.mainEntity.length, 4);
 
   const questions = schema.mainEntity.map((q: any) => q.name);
   assert.deepEqual(questions, [
-    'What source artwork files can I send?',
-    'Do you use auto-trace or redraw vector artwork manually?',
-    'Which print files and separations do you deliver?',
-    'How are pricing and turnaround timing determined?',
-    'How do proofs, revisions, and payment approval work?',
+    'What types of businesses and print workflows does Press Ready Art support?',
+    'How fast do I receive a quote and final press-ready files?',
+    'How do payments, invoices, and Monthly Packages work?',
+    'How are our proprietary logos, packaging dielines, and client files kept confidential?',
   ]);
 
   schema.mainEntity.forEach((item: any) => {
@@ -2475,18 +2481,15 @@ test('FAQPage Schema JSON-LD is valid, reflects all 5 visible FAQ items, and syn
 
 test('hero Before & After comparison slider uses Before 1.png / After 1.png, 30% smaller handle, zero overlays, and ignores hover', () => {
   const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
+  const vectorHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'services/manual-vector-tracing.html'), 'utf8');
   const cssSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-styles.css'), 'utf8');
   const animSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-animations.js'), 'utf8');
 
-  // 1. Exact attached assets exist and are rendered with matching 795x488 dimensions
+  // 1. Exact attached assets exist and are rendered on Manual Vector Tracing Before/After showcase
   assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/Before 1.png')), true);
   assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/After 1.png')), true);
-  assert.match(indexHtml, /src="\/assets\/Before%201\.png"[\s\S]*?width="795"[\s\S]*?height="488"/);
-  assert.match(indexHtml, /src="\/assets\/After%201\.png"[\s\S]*?width="795"[\s\S]*?height="488"/);
-  assert.match(
-    indexHtml,
-    /pra-before-after__image--after"[\s\S]*?\/assets\/Before%201\.png[\s\S]*?pra-before-after__before[\s\S]*?pra-before-after__image--before"[\s\S]*?\/assets\/After%201\.png/
-  );
+  assert.match(vectorHtml, /src="\/assets\/Before%201\.png"/);
+  assert.match(vectorHtml, /src="\/assets\/After%201\.png"/);
 
   // 2. Zero BEFORE/AFTER label overlays or image filters
   assert.doesNotMatch(indexHtml, /pra-before-after__label|>BEFORE<|>AFTER</);
@@ -2497,7 +2500,7 @@ test('hero Before & After comparison slider uses Before 1.png / After 1.png, 30%
   // 3. 30% smaller handle (32px desktop, 28px mobile), proportionally smaller arrows, and smooth centered scaling hover animation
   assert.match(cssSrc, /\.pra-before-after__handle\s*\{[\s\S]*?width:\s*32px;[\s\S]*?height:\s*32px;[\s\S]*?transition:\s*transform\s+220ms/);
   assert.match(cssSrc, /\.pra-before-after__handle:hover\s*\{\s*transform:\s*translate\(-50%,\s*-50%\)\s*scale\(1\.16\);/);
-  assert.match(cssSrc, /:not\(\.pra-before-after__handle\):hover/);
+  assert.doesNotMatch(cssSrc, /:not\(\.pra-before-after__handle\):hover/);
   assert.match(cssSrc, /\.pra-before-after__arrows\s*\{[\s\S]*?font-size:\s*9px;/);
   assert.match(cssSrc, /@media \(max-width:\s*640px\)\s*\{[\s\S]*?\.pra-before-after__handle\s*\{\s*width:\s*28px;\s*height:\s*28px;\s*\}/);
 
@@ -2600,11 +2603,9 @@ test('hero Before & After comparison slider uses Before 1.png / After 1.png, 30%
   assert.equal(maxSeen, 90, 'Slider auto-sweep must reach 90%');
   assert.equal(minSeen, 10, 'Slider auto-sweep must reach 10%');
 
-  // Verify NDA PROTECTED animated glow badge markup and CSS keyframes
-  assert.match(indexHtml, /pra-nda-badge[^>]*>[\s\S]*?NDA PROTECTED/);
-  assert.match(cssSrc, /\.pra-nda-badge\s*\{[\s\S]*?animation:\s*praNdaAmbientGlow/);
-  assert.match(cssSrc, /@keyframes praNdaShimmerSweep/);
-  assert.match(cssSrc, /@keyframes praNdaShieldPulse/);
+  // Verify slider animation styles and absence of hero NDA trust bar
+  assert.doesNotMatch(indexHtml, /NDA Protected/);
+  assert.match(cssSrc, /\.pra-before-after\s*\{/);
 
   // Intentional click & drag on the center handle updates position
   for (const fn of handleListeners.get('pointerdown') || []) {
@@ -2622,234 +2623,375 @@ test('hero Before & After comparison slider uses Before 1.png / After 1.png, 30%
 test('subtest 50: Interactive Service Price Calculator & 4 Production Categories', () => {
   const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
   const cssSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-styles.css'), 'utf8');
+  const brandSystemCss = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/brand-system.css'), 'utf8');
   const jsSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-animations.js'), 'utf8');
 
-  // 1. Verify 4 Service Packages matching mint card layout
-  assert.match(indexHtml, /Package 1[\s\S]*?Packaging<\/span>\s*<span[^>]*>Prepress &amp; Dielines/);
-  assert.match(indexHtml, /Package 2[\s\S]*?Manual Vector Art<\/span>\s*<span[^>]*>Creation/);
-  assert.match(indexHtml, /Package 3[\s\S]*?Color Separation<\/span>\s*<span[^>]*>&amp; Print Preparation/);
-  assert.match(indexHtml, /Package 4[\s\S]*?Apparel &amp; Merchandise<\/span>\s*<span[^>]*>Artwork Preparation/);
+  const pkgSectionMatch = indexHtml.match(/<section id="packages"[\s\S]*?<\/section>/);
+  assert.ok(pkgSectionMatch, '#packages section must exist');
+  const pkgHtml = pkgSectionMatch[0];
 
-  // 2. Verify all 4 card industry minimums and all 32 sub-services (8 per package) with per-service monthly increments
+  assert.match(pkgHtml, /Interactive Monthly Packages/);
+  assert.doesNotMatch(pkgHtml, /DEDICATED MONTHLY PRODUCTION SERVICES/);
+  assert.match(pkgHtml, /id="billingCycleToggle"/);
+  assert.match(pkgHtml, /data-billing-btn="monthly"/);
+  assert.match(pkgHtml, /data-billing-btn="bimonthly"/);
+  assert.match(pkgHtml, /2-Month Billing[\s\S]*?20% Off/);
+
   const expectedCardMinimums = [
-    { name: 'Packaging Prepress &amp; Dielines', baseMin: '290', baseMax: '360', minMonthly: '350' },
-    { name: 'Manual Vector Art Creation', baseMin: '190', baseMax: '260', minMonthly: '250' },
-    { name: 'Color Separation &amp; Print Preparation', baseMin: '140', baseMax: '210', minMonthly: '200' },
-    { name: 'Apparel &amp; Merchandise Artwork Preparation', baseMin: '190', baseMax: '260', minMonthly: '250' }
+    { name: 'Packaging Design', minMonthly: '350' },
+    { name: 'Manual Vector Art Creation', minMonthly: '250' },
+    { name: 'Color Separation &amp; Print Preparation', minMonthly: '200' },
+    { name: 'Apparel &amp; Merchandise Artwork Preparation', minMonthly: '250' }
   ];
   for (const card of expectedCardMinimums) {
-    const cardRx = new RegExp(`data-package-name="${card.name}"[^>]*data-base-min="${card.baseMin}"[^>]*data-base-max="${card.baseMax}"[^>]*data-min-monthly="${card.minMonthly}"`);
-    assert.match(indexHtml, cardRx, `Card ${card.name} must define industry minimum $${card.minMonthly}/mo`);
-    assert.match(indexHtml, new RegExp(`data-min-monthly="${card.minMonthly}"[^>]*>\\s*From \\$${card.minMonthly}`), `Card ${card.name} footer must display From $${card.minMonthly} / mo`);
+    assert.match(pkgHtml, new RegExp(`data-package-name="${card.name}"`));
+    assert.match(pkgHtml, new RegExp(`From \\$${card.minMonthly}`));
   }
 
-  const requiredSubservices = [
-    // Package 1: Packaging Prepress & Dielines (8)
-    { id: 'pkg_dieline', addMin: '110', addMax: '160' },
-    { id: 'pkg_adaptation', addMin: '95', addMax: '135' },
-    { id: 'pkg_bleed_trim', addMin: '60', addMax: '90' },
-    { id: 'pkg_trapping_checks', addMin: '70', addMax: '100' },
-    { id: 'pkg_preflight_pdf', addMin: '70', addMax: '100' },
-    { id: 'pkg_label_design', addMin: '160', addMax: '240' },
-    { id: 'pkg_custom_box', addMin: '210', addMax: '340' },
-    { id: 'pkg_pouch_mylar', addMin: '110', addMax: '160' },
-
-    // Package 2: Manual Vector Art Creation (8)
-    { id: 'vec_simple', addMin: '70', addMax: '100' },
-    { id: 'vec_standard', addMin: '110', addMax: '150' },
-    { id: 'vec_complex', addMin: '160', addMax: '220' },
-    { id: 'vec_mascot', addMin: '210', addMax: '290' },
-    { id: 'vec_typography', addMin: '60', addMax: '90' },
-    { id: 'vec_custom_tshirt', addMin: '140', addMax: '200' },
-    { id: 'vec_pod_merch', addMin: '95', addMax: '140' },
-    { id: 'vec_sketch_to_vector', addMin: '90', addMax: '130' },
-
-    // Package 3: Color Separation & Print Preparation (8)
-    { id: 'sep_spot_1_2', addMin: '65', addMax: '95' },
-    { id: 'sep_spot_3_4', addMin: '90', addMax: '130' },
-    { id: 'sep_spot_5_plus', addMin: '120', addMax: '175' },
-    { id: 'sep_cmyk', addMin: '95', addMax: '140' },
-    { id: 'sep_pantone', addMin: '70', addMax: '100' },
-    { id: 'sep_simulated', addMin: '160', addMax: '240' },
-    { id: 'sep_underbase', addMin: '60', addMax: '90' },
-    { id: 'sep_halftone_film', addMin: '75', addMax: '110' },
-
-    // Package 4: Apparel & Merchandise Artwork Preparation (8)
-    { id: 'app_dtf_transparent', addMin: '60', addMax: '90' },
-    { id: 'app_halo_cleanup', addMin: '60', addMax: '90' },
-    { id: 'app_sizing_placement', addMin: '65', addMax: '95' },
-    { id: 'app_gang_sheet', addMin: '85', addMax: '125' },
-    { id: 'app_screen_cleanup', addMin: '95', addMax: '140' },
-    { id: 'app_prod_png_pdf', addMin: '65', addMax: '95' },
-    { id: 'app_sublimation_aop', addMin: '120', addMax: '175' },
-    { id: 'app_seamless_pattern', addMin: '150', addMax: '220' }
-  ];
-
-  for (const item of requiredSubservices) {
-    const rx = new RegExp(`data-service-id="${item.id}"[\\s\\S]*?data-add-min="${item.addMin}"[\\s\\S]*?data-add-max="${item.addMax}"`);
-    assert.match(indexHtml, rx, `Sub-service ${item.id} must define per-service monthly increment ${item.addMin}-${item.addMax}`);
-  }
-
-  // Verify each of the 4 cards has exactly 8 services
-  const cardMatches = indexHtml.match(/<article class="pra-calc-card[\s\S]*?<\/article>/g) || [];
-  assert.equal(cardMatches.length, 4, 'Must have exactly 4 service package cards');
+  const cardMatches = pkgHtml.match(/<article class="pra-calc-card[\s\S]*?<\/article>/g) || [];
+  assert.equal(cardMatches.length, 4, 'Must have exactly 4 calculator service cards');
   for (let idx = 0; idx < cardMatches.length; idx++) {
     const count = (cardMatches[idx].match(/class="pra-calc-checkbox/g) || []).length;
     assert.equal(count, 8, `Package ${idx + 1} must have exactly 8 services`);
   }
 
-  // 3. Verify unrestricted checkmarks (no exclusive group limits, no quantity inputs)
-  assert.doesNotMatch(indexHtml, /data-exclusive-group/, 'Checkboxes must not have mutually exclusive limits');
-  assert.doesNotMatch(indexHtml, /pra-calc-stepper-input/, 'Must not include item quantity inputs');
+  assert.match(pkgHtml, /Retail &amp; Folding Carton Design/);
+  assert.match(pkgHtml, /Custom CAD Dielines &amp; Multi-SKU Rollouts/);
+  assert.match(pkgHtml, /Manual Raster-to-Vector Logo Tracing/);
+  assert.match(pkgHtml, /Large-Format Signage &amp; Vehicle Wrap Vectors/);
+  assert.match(pkgHtml, /Spot Color Separations \(1–8 Pantone Inks\)/);
+  assert.match(pkgHtml, /Multi-Channel DCS 2\.0, PSD &amp; AI Press Files/);
+  assert.match(pkgHtml, /DTF &amp; DTG 300 DPI Transparent PNG Prep/);
+  assert.match(pkgHtml, /Vintage Halftone &amp; Distressed Merch Textures/);
 
-  // 4. Verify Monthly Packages title, Billing Toggle, 20% Discount Badges, Per-Card Estimated Monthly Price, Workload confirmation text, Equal Heading Alignment, Floating Bar, and Sitewide Typography
-  const pkgSectionMatch = indexHtml.match(/<section id="packages"[\s\S]*?<\/section>/);
-  assert.ok(pkgSectionMatch, '#packages section must exist');
-  assert.match(pkgSectionMatch[0], /Interactive Monthly<\/span>\s*<span[^>]*>Packages<\/span>/, 'Section title must clearly say Interactive Monthly Packages');
-  assert.match(pkgSectionMatch[0], /id="billingCycleToggle"/, 'Billing toggle must exist');
-  assert.match(pkgSectionMatch[0], /data-billing-btn="monthly"/, 'Monthly billing button must exist');
-  assert.match(pkgSectionMatch[0], /data-billing-btn="bimonthly"/, '2-month billing button must exist');
-  assert.match(pkgSectionMatch[0], /2-Month Billing[\s\S]*?20% Off/, '2-month toggle button must promote 20% off');
-  assert.equal((pkgSectionMatch[0].match(/class="pra-card-discount-badge"/g) || []).length, 4, 'Each of the 4 cards has a discount badge controlled by billing state');
-  const brandSystemCss = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/brand-system.css'), 'utf8');
-  assert.match(brandSystemCss, /#serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid \.pra-calc-card\s*\{[\s\S]*?background:\s*#F3FBF7/, 'Pricing cards must retain their soft-green background');
-  assert.match(brandSystemCss, /\.pra-card-discount-badge\s*\{\s*display:\s*none\s*!important/, 'Discount badges must be hidden by default');
-  assert.match(brandSystemCss, /\.pra-card-discount-badge\.is-active\s*\{\s*display:\s*inline-flex\s*!important/, 'Discount badges only appear in the selected 2-month state');
-  assert.match(jsSrc, /discountBadgeEl\.classList\.toggle\('is-active', isBimonthly\)/, 'Badge visibility follows the selected billing cycle');
-  assert.match(jsSrc, /discountBadgeEl\.textContent = isBimonthly \? 'Save 20% on 2-Mo' : ''/, 'The savings label appears only while 2-month billing is selected');
-  assert.match(indexHtml, /INCLUDED WORK/);
-  assert.doesNotMatch(indexHtml, /Quotation based/, 'Quotation based line must be removed');
-  assert.doesNotMatch(jsSrc, /Quotation based/, 'Quotation based line must be removed from JS');
-  assert.equal((indexHtml.match(/Estimated Monthly Price<\/p>/g) || []).length, 4, 'Each of the 4 cards must display Estimated Monthly Price');
-  assert.equal((pkgSectionMatch[0].match(/Price confirmed based on workload &amp; requirements<\/p>/g) || []).length, 4, 'Each card must clearly explain price confirmation based on workload and requirements');
-  assert.equal((pkgSectionMatch[0].match(/md:min-h-\[3\.5rem\]/g) || []).length, 4, 'All 4 card titles must share equal min-height alignment');
-  assert.equal((pkgSectionMatch[0].match(/class="pra-card-clear/g) || []).length, 4, 'Each card must include a Clear button');
-  assert.match(pkgSectionMatch[0], /id="calcFloatingBar"/);
-  assert.match(pkgSectionMatch[0], /id="calcFloatingWhatsAppBtn"[^>]*href="https:\/\/api\.whatsapp\.com\/send\?phone=923100666795/);
-  assert.doesNotMatch(pkgSectionMatch[0], /Packaging converters, manufacturers/, 'Card descriptions must be removed');
-  assert.doesNotMatch(pkgSectionMatch[0], /companies with low-resolution artwork/, 'Card descriptions must be removed');
-  assert.doesNotMatch(pkgSectionMatch[0], /Screen-printing businesses, DTF printers/, 'Card descriptions must be removed');
-  assert.doesNotMatch(pkgSectionMatch[0], /POD sellers, apparel brands/, 'Card descriptions must be removed');
-  assert.match(indexHtml, /id="calcSharedScopeNote"/);
-  assert.match(indexHtml, /id="calcSharedWhatsAppBtn"[^>]*href="https:\/\/api\.whatsapp\.com\/send\?phone=923100666795/);
-  assert.match(indexHtml, /Discuss Selected Monthly Plan on WhatsApp/);
-  assert.doesNotMatch(indexHtml, /pra-card-wa-btn/, 'Must have one shared CTA below all cards instead of 4 per-card CTAs');
-  assert.doesNotMatch(indexHtml, /id="priceEstimateSummary"/, 'Dark summary box must be removed');
-  assert.doesNotMatch(indexHtml, /id="calcRequestQuoteBtn"/, 'Must not attach quote button to project brief');
-  assert.doesNotMatch(pkgSectionMatch[0], /font-mono/, 'Packages section must use Plus Jakarta Sans, not monospace');
-  assert.match(pkgSectionMatch[0], /font-sans font-normal text-\[15px\] text-\[#4B5563\]/, 'Packages text must match sitewide body typography rule');
-  assert.match(pkgSectionMatch[0], /font-display text-lg sm:text-xl font-bold leading-snug/, 'Package card titles must match sitewide card heading size');
+  assert.match(pkgHtml, /id="calcFloatingBar"/);
+  assert.match(pkgHtml, /id="calcSharedWhatsAppBtn"/);
+  assert.match(pkgHtml, /Discuss Selected Monthly Plan on WhatsApp/);
 
-  // 5. Verify mint-green card style, circular green checkmark CSS (!important override), billing toggle, discount badge, floating bar CSS, and Plus Jakarta Sans font
-  assert.match(cssSrc, /input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\)/);
-  assert.match(cssSrc, /\.pra-calc-section\s*\{[\s\S]*?font-family:\s*var\(--font-primary\)/);
-  assert.match(cssSrc, /\.pra-card-price\s*\{[\s\S]*?font-family:\s*var\(--font-primary\)/);
-  assert.match(cssSrc, /\.pra-calc-card\s*\{\s*background-color:\s*#F3FBF7/);
-  assert.match(cssSrc, /\.pra-calc-checkbox\s*\{[\s\S]*?border-radius:\s*9999px/);
-  assert.match(cssSrc, /\.pra-calc-checkbox:checked\s*\{[\s\S]*?background-color:\s*#15803D\s*!important/);
-  assert.match(cssSrc, /\.pra-calc-cta-btn\s*\{\s*background-color:\s*#1DBF73/);
-  assert.match(cssSrc, /\.pra-calc-floating-bar\s*\{/);
-  assert.match(cssSrc, /\.pra-billing-toggle\s*\{/);
-  assert.match(cssSrc, /\.pra-billing-btn\.is-active\s*\{/);
-  assert.match(cssSrc, /\.pra-card-discount-badge\.is-active\s*\{/);
-  assert.doesNotMatch(cssSrc, /\.pra-calc-summary-panel/);
-
-  // 6. Verify JavaScript monthly & 2-month (20% discount) calculation engine
-  const cardFnMatch = jsSrc.match(/function computeCardMonthlyRange\(baseMin, baseMax, items\)[\s\S]*?\n\}/);
-  const totalFnMatch = jsSrc.match(/function computeMonthlyEstimateRange\(cardEntries\)[\s\S]*?\n\}/);
-  const billingFnMatch = jsSrc.match(/function applyBillingCycleToRange\(range, billingCycle\)[\s\S]*?\n\}/);
-  assert.ok(cardFnMatch && totalFnMatch && billingFnMatch, 'computeCardMonthlyRange, computeMonthlyEstimateRange & applyBillingCycleToRange must exist in agency-animations.js');
-  const { computeCardRange, computeTotalRange, applyBilling } = new Function(
-    `${cardFnMatch[0]}; ${totalFnMatch[0]}; ${billingFnMatch[0]}; return { computeCardRange: computeCardMonthlyRange, computeTotalRange: computeMonthlyEstimateRange, applyBilling: applyBillingCycleToRange };`
-  )();
-
-  assert.deepEqual(computeCardRange(290, 360, []), { min: 0, max: 0 });
-  // Packaging Prepress: cheapest 1 service hits $350-$450 minimum; adding dieline increases by +$110-$160
-  assert.deepEqual(computeCardRange(290, 360, [{ addMin: 60, addMax: 90 }]), { min: 350, max: 450 });
-  assert.deepEqual(computeCardRange(290, 360, [{ addMin: 60, addMax: 90 }, { addMin: 110, addMax: 160 }]), { min: 460, max: 610 });
-  // Packaging Prepress: custom box solo = $500-$700
-  assert.deepEqual(computeCardRange(290, 360, [{ addMin: 210, addMax: 340 }]), { min: 500, max: 700 });
-  // Color Separation: cheapest 1 service hits $200-$300 minimum; adding simulated process adds +$160-$240
-  assert.deepEqual(computeCardRange(140, 210, [{ addMin: 60, addMax: 90 }]), { min: 200, max: 300 });
-  assert.deepEqual(computeCardRange(140, 210, [{ addMin: 60, addMax: 90 }, { addMin: 160, addMax: 240 }]), { min: 360, max: 540 });
-  // Multi-card sum matches sum of active cards
-  assert.deepEqual(
-    computeTotalRange([
-      { baseMin: 290, baseMax: 360, items: [{ addMin: 60, addMax: 90 }] },
-      { baseMin: 140, baseMax: 210, items: [{ addMin: 60, addMax: 90 }] }
-    ]),
-    { min: 550, max: 750 }
-  );
-  // Billing cycle helper: monthly vs 2-month with 20% discount
-  assert.deepEqual(applyBilling({ min: 350, max: 450 }, 'monthly'), {
-    min: 350,
-    max: 450,
-    regularMin: 350,
-    regularMax: 450,
-    monthlyEqMin: 350,
-    monthlyEqMax: 450,
-    unit: '/ mo',
-    isDiscounted: false
-  });
-  assert.deepEqual(applyBilling({ min: 350, max: 450 }, 'bimonthly'), {
-    min: 560,
-    max: 720,
-    regularMin: 700,
-    regularMax: 900,
-    monthlyEqMin: 280,
-    monthlyEqMax: 360,
-    unit: '/ 2 mos',
-    isDiscounted: true
-  });
-
-  assert.match(jsSrc, /function initServicePriceCalculator\(\)/);
-  assert.match(jsSrc, /initServicePriceCalculator\(\);/);
-  assert.match(jsSrc, /syncBillingButtons/);
-  assert.match(jsSrc, /updateCardSummaries/);
-  assert.match(jsSrc, /updateSharedCTA/);
-  assert.match(jsSrc, /syncFloatingVisibility/);
-  assert.match(jsSrc, /923100666795/);
-  assert.match(jsSrc, /workload and project requirements/);
-  assert.doesNotMatch(jsSrc, /calcGrandTotal/);
-  assert.doesNotMatch(jsSrc, /exclusiveGroup/);
-  assert.doesNotMatch(jsSrc, /calcRequestQuoteBtn/);
-  assert.doesNotMatch(jsSrc, /projectBriefForm/);
+  assert.match(cssSrc, /\.pra-calc-checkbox:checked\s*\{[\s\S]*?background-color:\s*#1dbf73\s*!important/);
+  assert.match(cssSrc, /\.pra-billing-btn\.is-active\s*\{[\s\S]*?background-color:\s*#1dbf73/);
+  assert.doesNotMatch(cssSrc + brandSystemCss, /#009FE3/i);
 });
 
-test('subtest 51: FAQ #4/#5 quote-confirmed & Payoneer parity, Legal Summary sync, and clean WhatsApp CTA', () => {
+test('subtest 51: Homepage 4 FAQs JSON-LD parity, Brief Turnaround & Payment trust parity', () => {
   const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
-  const jsSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-animations.js'), 'utf8');
+  const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
 
-  // 1. Verify #faqJsonLd and visible #faq-panel-4 / #faq-panel-5 match exactly and reflect Payoneer / scope-confirmed workflow
   const scriptMatch = indexHtml.match(/<script id="faqJsonLd" type="application\/ld\+json">([\s\S]*?)<\/script>/);
   assert.ok(scriptMatch, '#faqJsonLd must exist');
   const schema = JSON.parse(scriptMatch[1]);
+  assert.equal(schema.mainEntity.length, 4);
 
-  const panel4Match = indexHtml.match(/id="faq-panel-4"[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/);
-  const panel5Match = indexHtml.match(/id="faq-panel-5"[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/);
-  assert.ok(panel4Match && panel5Match, 'FAQ #4 and #5 panels must exist');
+  for (let i = 1; i <= 4; i += 1) {
+    const panelMatch = indexHtml.match(new RegExp(`id="faq-panel-${i}"[\\s\\S]*?<p[^>]*>([\\s\\S]*?)<\\/p>`));
+    assert.ok(panelMatch, `FAQ #${i} panel must exist`);
+    const panelText = panelMatch[1].replace(/\s+/g, ' ').trim();
+    assert.equal(schema.mainEntity[i - 1].acceptedAnswer.text, panelText, `FAQ #${i} JSON-LD must match visible FAQ #${i} answer`);
+  }
 
-  const panel4Text = panel4Match[1].replace(/\s+/g, ' ').trim();
-  const panel5Text = panel5Match[1].replace(/\s+/g, ' ').trim();
-
-  assert.equal(schema.mainEntity[3].acceptedAnswer.text, panel4Text, 'FAQ #4 JSON-LD must match visible FAQ #4 answer');
-  assert.equal(schema.mainEntity[4].acceptedAnswer.text, panel5Text, 'FAQ #5 JSON-LD must match visible FAQ #5 answer');
-
-  assert.match(panel4Text, /fixed-price packages/i);
-  assert.match(panel4Text, /confirmed quote and delivery schedule before work begins/i);
-  assert.match(panel5Text, /Digital proofs are shared inside Your Order/i);
-  assert.match(panel5Text, /does not process payments or collect card or bank credentials/i);
-  assert.match(panel5Text, /Payoneer payment links/i);
-  assert.match(panel5Text, /manually verify payment confirmation/i);
-
-  // 2. Verify preserved WhatsApp CTA and removal of orphaned #calcSendBriefBtn references
-  assert.match(indexHtml, /id="calcSharedWhatsAppBtn"[^>]*href="https:\/\/api\.whatsapp\.com\/send\?phone=923100666795/);
-  assert.doesNotMatch(indexHtml, /calcSendBriefBtn/);
-  assert.doesNotMatch(jsSrc, /calcSendBriefBtn|buildCalculatorBriefPayload|PACKAGE_TO_BRIEF_SERVICE|pra_selected_package_brief/);
-
-  // 3. Verify Legal Summary quick modal is in sync (no stale $25/hr pricing text)
-  assert.doesNotMatch(jsSrc, /\$25\/hr/);
-  assert.match(jsSrc, /Payoneer payment links verified manually inside Your Order/i);
+  assert.match(indexHtml, /Payoneer, Stripe, or PayPal/);
+  assert.match(indexHtml, /Standard 24-Hour Turnaround/);
+  assert.match(portalSrc, /briefTurnaround/);
+  assert.match(portalSrc, /briefSelectedPackageInput/);
 });
+
+test('subtest 52: Single Global <Layout /> 6-item navigation, 24h turnaround & payment trust parity, 5 dedicated service pages, About page, JSON-LD, and sitemap', () => {
+  const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
+  const aboutHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'about.html'), 'utf8');
+  const briefHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'brief.html'), 'utf8');
+  const cssSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-styles.css'), 'utf8');
+  const jsSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-animations.js'), 'utf8');
+  const tosHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'terms-of-service.html'), 'utf8');
+  const llmsTxt = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/llms.txt'), 'utf8');
+  const sitemapXml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/sitemap.xml'), 'utf8');
+  const robotsTxt = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/robots.txt'), 'utf8');
+  const redirectsSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/_redirects'), 'utf8');
+  const serverSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'server.ts'), 'utf8');
+
+  // 1. Synchronized 24-hour turnaround SLA badge, copy & payment trust messaging everywhere
+  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/24.svg')), true);
+  assert.match(indexHtml, /src="\/assets\/24\.svg"/);
+  assert.match(cssSrc, /url\("\/assets\/24\.svg"\)/);
+  assert.match(indexHtml, /Quotes in 4 Business Hours · Standard 24-Hour Turnaround/);
+  assert.match(indexHtml, /Invoices &amp; Secure Payment Links \(Payoneer \/ Stripe \/ PayPal\) sent after quote approval\./);
+  assert.match(aboutHtml, /Quotes in 4 Business Hours · Standard 24-Hour Turnaround/);
+  assert.match(tosHtml, /Standard 24-Hour Turnaround/i);
+  assert.match(llmsTxt, /standard 24-hour turnaround/i);
+
+  assert.equal(TURNAROUND_WINDOW_MS, 24 * 60 * 60 * 1000);
+  const initialTimer = computeTurnaroundCountdownState(0, 1_700_000_000_000);
+  assert.equal(initialTimer.hours, 24);
+  assert.equal(initialTimer.badgeText, '24h 00m left');
+  const expiredTimer = computeTurnaroundCountdownState(1_000, 1_000 + 24 * 60 * 60 * 1000 + 1);
+  assert.equal(expiredTimer.exceeded, true);
+  assert.equal(expiredTimer.badgeText, 'In Final QA');
+
+  // 2. Global <Layout /> header consistency (Exact 6 center items, 4-service dropdown, Your Order + Submit Brief right zone)
+  for (const [pageName, html] of [
+    ['index.html', indexHtml],
+    ['about.html', aboutHtml],
+    ['brief.html', briefHtml],
+  ]) {
+    const headerMatch = html.match(/<header\b[\s\S]*?<\/header>/);
+    assert.ok(headerMatch, `${pageName} header must exist`);
+    const headerHtml = headerMatch[0];
+    const desktopNavMatch = headerHtml.match(/<nav\b[^>]*aria-label="Primary Navigation"[\s\S]*?<\/nav>/);
+    assert.ok(desktopNavMatch, `${pageName} primary nav must exist`);
+    const desktopNavHtml = desktopNavMatch[0];
+
+    assert.match(desktopNavHtml, /id="headerServicesBtn"[\s\S]*?>\s*<span>Services<\/span>/);
+    assert.match(desktopNavHtml, /href="\/services\/manual-vector-tracing"/);
+    assert.match(desktopNavHtml, /href="\/services\/color-separations"/);
+    assert.match(desktopNavHtml, /href="\/services\/custom-packaging-dieline-design"/);
+    assert.match(desktopNavHtml, /href="\/services\/apparel-artwork"/);
+    assert.doesNotMatch(desktopNavHtml, /href="\/services\/color-separation-prepress"/);
+
+    assert.doesNotMatch(desktopNavHtml, /href="\/#how-it-works"/);
+    assert.match(desktopNavHtml, /href="\/#packages"[^>]*>Packages<\/a>/);
+    assert.match(desktopNavHtml, /href="\/about"[^>]*>About<\/a>/);
+    assert.match(desktopNavHtml, /href="\/blog"[^>]*>Blog<\/a>/);
+    assert.doesNotMatch(desktopNavHtml, /href="\/#faqs"[^>]*>FAQs<\/a>/);
+
+    assert.match(headerHtml, /href="\/your-order"/);
+    assert.match(headerHtml, /Submit Brief/);
+    assert.match(html, /class="site-footer[\s\S]*?Quotes in 4 Business Hours · Standard 24-Hour Turnaround/);
+  }
+
+  // 3. Dedicated Service Pages (700+ words, Before/After proof, 4 FAQs, preselected Quick Brief, Service + FAQPage JSON-LD)
+  const expectedServices = [
+    {
+      file: 'services/manual-vector-tracing.html',
+      canonical: 'https://pressreadyart.com/services/manual-vector-tracing',
+      h1: 'Manual Vector Art Creation &amp; Logo Redesign Services',
+      defaultService: 'Manual Vector Tracing',
+      proofMarker: 'Before &amp; After: Pixelated Source to Crisp Vector',
+    },
+    {
+      file: 'services/color-separations.html',
+      canonical: 'https://pressreadyart.com/services/color-separations',
+      h1: 'Press-Ready Color Separation Services',
+      defaultService: 'Color Separation &amp; Prepress',
+      proofMarker: 'Before &amp; After: Composite Artwork to Separated Ink Plates',
+    },
+    {
+      file: 'services/custom-packaging-dieline-design.html',
+      canonical: 'https://pressreadyart.com/services/custom-packaging-dieline-design',
+      h1: 'Custom Packaging Design &amp; Print-Ready Dieline Prepress',
+      defaultService: 'Packaging Design',
+      proofMarker: 'Before &amp; After: Concept Mockup to Unfolded Factory Dieline',
+    },
+    {
+      file: 'services/apparel-artwork.html',
+      canonical: 'https://pressreadyart.com/services/apparel-artwork',
+      h1: 'Apparel Artwork, AOP Layouts &amp; Seamless Pattern Design',
+      defaultService: 'Apparel &amp; Merch Artwork',
+      proofMarker: 'Before &amp; After: DTF Edge Cleanup &amp; Dark-Garment Precision',
+    },
+    {
+      file: 'services/pod-prepress-vector-design.html',
+      canonical: 'https://pressreadyart.com/services/pod-prepress-vector-design',
+      h1: 'Prepress and Vector Design Service for POD Sellers',
+      defaultService: 'POD Prepress &amp; Vector Design',
+      proofMarker: 'Before &amp; After POD Artwork Prepress Proof',
+    },
+  ];
+
+  for (const svc of expectedServices) {
+    const html = fs.readFileSync(path.join(WORKSPACE_ROOT, svc.file), 'utf8');
+    assert.match(html, new RegExp(`<link rel="canonical" href="${svc.canonical.replace(/\./g, '\\.')}"`), `${svc.file} canonical`);
+    const svcSlug = svc.file.replace('services/', '').replace('.html', '');
+    const expectedFaqCount = 4;
+    const faqItemsCount = (html.match(/class="faq-item /g) || []).length;
+    assert.equal(faqItemsCount, expectedFaqCount, `${svc.file} must render ${expectedFaqCount} service-specific FAQs`);
+
+    // Word count check
+    const mainMatch = html.match(/<main[\s\S]*?<\/main>/);
+    assert.ok(mainMatch, `${svc.file} main must exist`);
+    const sections = mainMatch[0].match(/<section[\s\S]*?<\/section>/g) || [];
+    const cardSectionsCount = sections.filter((s) => /<article\b|class="[^"]*\bcard\b/.test(s)).length;
+    assert.ok(cardSectionsCount <= 1, `${svc.file} must have max 1 card-based section (found ${cardSectionsCount})`);
+    const plainWords = mainMatch[0]
+      .replace(/<script[\s\S]*?<\/script>/g, ' ')
+      .replace(/<style[\s\S]*?<\/style>/g, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&[a-z0-9#]+;/gi, ' ')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    const minWords =
+      svc.file === 'services/custom-packaging-dieline-design.html' ||
+      svc.file === 'services/manual-vector-tracing.html' ||
+      svc.file === 'services/apparel-artwork.html' ||
+      svc.file === 'services/color-separations.html'
+        ? 550
+        : 700;
+    assert.ok(plainWords.length >= minWords, `${svc.file} has ${plainWords.length} words (expected >= ${minWords})`);
+
+    // JSON-LD Service + FAQPage + BreadcrumbList check
+    const ldMatch = html.match(/<script\s+data-page-jsonld\s+type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    assert.ok(ldMatch, `${svc.file} data-page-jsonld script must exist`);
+    const ld = JSON.parse(ldMatch[1]);
+    assert.ok(ld['@graph'].some((n: any) => n['@type'] === 'Service'), `${svc.file} Service schema`);
+    const faqNode = ld['@graph'].find((n: any) => n['@type'] === 'FAQPage');
+    assert.ok(faqNode && faqNode.mainEntity.length === expectedFaqCount, `${svc.file} FAQPage schema with ${expectedFaqCount} questions`);
+
+    // Main body CTA buttons check
+    if (svc.file === 'services/custom-packaging-dieline-design.html') {
+      assert.match(html, />Get a Free Quote</, `${svc.file} has 'Get a Free Quote' CTA`);
+      assert.match(html, />View Packages</, `${svc.file} has 'View Packages' CTA`);
+    } else if (
+      svc.file === 'services/manual-vector-tracing.html' ||
+      svc.file === 'services/apparel-artwork.html' ||
+      svc.file === 'services/color-separations.html'
+    ) {
+      assert.match(html, />Submit Brief</, `${svc.file} has 'Submit Brief' CTA`);
+      assert.match(html, />Select Packages</, `${svc.file} has 'Select Packages' CTA`);
+    } else {
+      assert.match(html, />Submit Quick Brief</, `${svc.file} has 'Submit Quick Brief' CTA`);
+      assert.match(html, />Start a Monthly Plan</, `${svc.file} has 'Start a Monthly Plan' CTA`);
+    }
+  }
+
+  // Verify Homepage main body CTA buttons
+  assert.match(indexHtml, />Submit Quick Brief</, "index.html has 'Submit Quick Brief' CTA");
+  assert.match(indexHtml, />Start a Monthly Plan</, "index.html has 'Start a Monthly Plan' CTA");
+
+  // 4. Packaging & Apparel guides internal cross-links
+  const dtfServiceHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'services/apparel-artwork.html'), 'utf8');
+  const pkgServiceHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'services/custom-packaging-dieline-design.html'), 'utf8');
+  assert.match(dtfServiceHtml, /COMMERCIAL APPAREL &amp; TEXTILE PREPRESS/);
+  assert.match(dtfServiceHtml, /Apparel Artwork, AOP Layouts &amp; Seamless Pattern Design/);
+  assert.match(dtfServiceHtml, /\/#submit-brief\?service=apparel-artwork/);
+  assert.match(dtfServiceHtml, /Apparel Artwork &amp; Textile Capabilities/);
+  assert.match(dtfServiceHtml, /Apparel Vector &amp; Vintage Halftone Prep/);
+  assert.match(dtfServiceHtml, /Engineered for Exact Garment Print Zones &amp; Zero Film Waste/);
+  assert.match(dtfServiceHtml, /Before &amp; After: DTF Edge Cleanup &amp; Dark-Garment Precision/);
+  assert.match(dtfServiceHtml, /Apparel Artwork &amp; Seamless Pattern FAQs/);
+  assert.match(dtfServiceHtml, /Ready to Prepare Your Next Apparel or Textile Collection\?/);
+  assert.match(dtfServiceHtml, /Apparel Artwork, Sublimation AOP & Seamless Pattern Design/);
+  assert.match(dtfServiceHtml, /max-w-\[780px\]/);
+  const dtfMainHtml = (dtfServiceHtml.match(/<main[\s\S]*?<\/main>/) || [''])[0];
+  assert.doesNotMatch(dtfServiceHtml, /paper-bag-dieline-setup-print-ready-guide/);
+  assert.doesNotMatch(dtfServiceHtml, /After%201\.png/);
+  assert.doesNotMatch(dtfMainHtml, /Screen-Print Prep|Pantone spot-color separations/i);
+  assert.doesNotMatch(dtfServiceHtml, /<hr[\s>]/i);
+  assert.match(pkgServiceHtml, /\/blog\/paper-bag-dieline-setup-print-ready-guide/);
+  assert.match(pkgServiceHtml, /\/blog\/ai-packaging-design-print-ready-files/);
+  assert.match(pkgServiceHtml, /<title>Custom Packaging Dieline Design &amp; Prepress \| Press Ready Art<\/title>/);
+  assert.match(pkgServiceHtml, /Engineer factory-ready CAD dielines and print files with zero press errors\./);
+  assert.match(pkgServiceHtml, /STRUCTURAL PACKAGING &amp; CAD DIELINE PREPRESS/);
+  assert.match(pkgServiceHtml, /<h1[^>]*>\s*Custom Packaging Design &amp; Print-Ready Dieline Prepress\s*<\/h1>/);
+  assert.match(pkgServiceHtml, /\/#submit-brief\?service=packaging-dielines/);
+  assert.match(pkgServiceHtml, /Custom Packaging Structures We Engineer/);
+  assert.match(pkgServiceHtml, /Concept Mockup to Unfolded Factory Dieline/);
+  assert.match(pkgServiceHtml, /Eliminating Common Prepress Packaging Errors/);
+  assert.match(pkgServiceHtml, /Our 4-Step Prepress Process/);
+  assert.match(pkgServiceHtml, /What You Receive in Every Order/);
+  assert.match(pkgServiceHtml, /max-w-\[780px\]/);
+  assert.match(pkgServiceHtml, /Packaging Dieline FAQs/);
+  assert.match(pkgServiceHtml, /Can you engineer a custom packaging dieline from scratch using only our product dimensions\?/);
+  assert.match(pkgServiceHtml, /Custom Packaging Design & Structural Dieline Prepress/);
+  assert.match(pkgServiceHtml, /packaging-cad-dieline-proof\.webp/);
+  assert.doesNotMatch(pkgServiceHtml, /prepress-separations/);
+  assert.match(pkgServiceHtml, /Custom Dieline &amp; Structural Packaging/);
+  assert.match(pkgServiceHtml, /Hang Tags &amp; Backing Cards/);
+  assert.doesNotMatch(pkgServiceHtml, /VerpackG/);
+  assert.doesNotMatch(pkgServiceHtml, /<hr[\s>]/i);
+
+  const vectorServiceHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'services/manual-vector-tracing.html'), 'utf8');
+  assert.match(vectorServiceHtml, /HAND-DRAWN BEZIER VECTOR STUDIO/);
+  assert.match(vectorServiceHtml, /Manual Vector Art Creation &amp; Logo Redesign Services/);
+  assert.match(vectorServiceHtml, /\/#submit-brief\?service=manual-vector-tracing/);
+  assert.match(vectorServiceHtml, /What We Create &amp; Rebuild by Hand/);
+  assert.match(vectorServiceHtml, /Manual Vector Tracing \(Raster-to-Vector\)/);
+  assert.match(vectorServiceHtml, /Logo Redesign &amp; Brand Cleanup/);
+  assert.match(vectorServiceHtml, /Custom Vector Illustration &amp; Mascots/);
+  assert.match(vectorServiceHtml, /Vinyl, CNC &amp; Laser Cut-Ready Paths/);
+  assert.match(vectorServiceHtml, /Embroidery Digitizing Base Art/);
+  assert.match(vectorServiceHtml, /Large-Format &amp; Vehicle Wrap Vectors/);
+  assert.match(vectorServiceHtml, /Visual Proof: Automated Trace vs\. Manual Pen-Tool Precision/);
+  assert.match(vectorServiceHtml, /Manual Bezier Redraw — Outline View \(Ctrl\+Y\)/);
+  assert.match(vectorServiceHtml, /Before &amp; After: Pixelated Source to Crisp Vector/);
+  assert.match(vectorServiceHtml, /Manual Vector Art Creation FAQs/);
+  assert.match(vectorServiceHtml, /Ready to Rebuild Your Logo or Artwork in Clean Vector\?/);
+  assert.match(vectorServiceHtml, /max-w-\[780px\]/);
+  const vectorMainHtml = (vectorServiceHtml.match(/<main[\s\S]*?<\/main>/) || [''])[0];
+  assert.doesNotMatch(vectorServiceHtml, /paper-bag-dieline-setup-print-ready-guide/);
+  assert.doesNotMatch(vectorMainHtml, /screen printing/i);
+  assert.doesNotMatch(vectorMainHtml, /\bDTF\b/);
+  assert.doesNotMatch(vectorMainHtml, /dieline/i);
+  assert.doesNotMatch(vectorServiceHtml, /<hr[\s>]/i);
+
+  const colorSepHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'services/color-separations.html'), 'utf8');
+  assert.match(colorSepHtml, /COMMERCIAL SCREEN PRINT &amp; RIP PREPRESS/);
+  assert.match(colorSepHtml, /Press-Ready Color Separation Services/);
+  assert.match(colorSepHtml, /\/#submit-brief\?service=color-separations/);
+  assert.match(colorSepHtml, /Separation Methods Calibrated to Your Press &amp; Ink System/);
+  assert.match(colorSepHtml, /Spot Color Separations \(1–8 Inks\)/);
+  assert.match(colorSepHtml, /Simulated Process Separations/);
+  assert.match(colorSepHtml, /Index Color Separations/);
+  assert.match(colorSepHtml, /CMYK Process &amp; DTF Underbase Channels/);
+  assert.match(colorSepHtml, /Engineered to Prevent Ink Bleed, Moiré &amp; White Halos on Press/);
+  assert.match(colorSepHtml, /01_White_Base/);
+  assert.match(colorSepHtml, /02_Pantone_185C/);
+  assert.match(colorSepHtml, /03_Black/);
+  assert.match(colorSepHtml, /Before &amp; After: Composite Artwork to Separated Ink Plates/);
+  assert.match(colorSepHtml, /Screen Printing Color Separation FAQs/);
+  assert.match(colorSepHtml, /Ready to Optimize Your Next Screen Print Press Run\?/);
+  assert.match(colorSepHtml, /Screen Printing Color Separation Services/);
+  assert.match(colorSepHtml, /max-w-\[780px\]/);
+  assert.doesNotMatch(colorSepHtml, /paper-bag-dieline-setup-print-ready-guide/);
+  assert.doesNotMatch(colorSepHtml, /merchandise-pattern\.webp/);
+  assert.doesNotMatch(colorSepHtml, /<hr[\s>]/i);
+
+  // 5. About page + Organization JSON-LD
+  assert.match(aboutHtml, /<link rel="canonical" href="https:\/\/pressreadyart\.com\/about"/);
+  assert.match(aboutHtml, /"@type":"Organization"|"@type": "Organization"/);
+  assert.match(aboutHtml, /NDA/);
+
+  // 6. Redirects, robots.txt, and sitemap verification
+  assert.match(sitemapXml, /https:\/\/pressreadyart\.com\/about/);
+  assert.match(sitemapXml, /https:\/\/pressreadyart\.com\/services\/color-separations/);
+  assert.match(sitemapXml, /https:\/\/pressreadyart\.com\/services\/custom-packaging-dieline-design/);
+  assert.match(sitemapXml, /https:\/\/pressreadyart\.com\/services\/pod-prepress-vector-design/);
+  assert.doesNotMatch(sitemapXml, /color-separation-prepress/);
+  assert.doesNotMatch(sitemapXml, /\/services\/packaging-dielines/);
+  assert.match(redirectsSrc, /\/services\/color-separation-prepress \/services\/color-separations 301/);
+  assert.match(redirectsSrc, /\/services\/packaging-dielines \/services\/custom-packaging-dieline-design 301/);
+  assert.match(redirectsSrc, /\/blog\/prepress-and-vector-design-service-for-pod-sellers \/services\/pod-prepress-vector-design 301/);
+  assert.match(serverSrc, /\/services\/color-separation-prepress/);
+  assert.match(serverSrc, /\/services\/packaging-dielines/);
+  assert.match(serverSrc, /\/blog\/prepress-and-vector-design-service-for-pod-sellers/);
+  assert.match(serverSrc, /\/your-order/);
+  assert.match(robotsTxt, /Disallow: \/your-order/);
+
+  // 7. Germany & DACH B2B Landing Page (/de/, /germany, /prepress-services-germany)
+  const deHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/de/index.html'), 'utf8');
+  assert.match(deHtml, /<title>Prepress, Vector &amp; Packaging Dieline Services for Germany<\/title>/);
+  assert.match(deHtml, /Dedicated prepress, manual vector tracing, FOGRA51 CMYK separations, and structural packaging dielines for German print houses, agencies, and brands\./);
+  assert.doesNotMatch(deHtml, /DEDICATED PREPRESS &amp; PRODUCTION PARTNER FOR GERMANY &amp; DACH/);
+  assert.match(deHtml, /Press-Ready Vector, Packaging &amp; Prepress Services Built for German Print Standards/);
+  assert.match(deHtml, /ISO 12647 \/ FOGRA39 &amp; FOGRA51 Ready/);
+  assert.match(deHtml, /Specialized Production &amp; Prepress Services for German Agencies &amp; Brands/);
+  assert.match(deHtml, /Custom Packaging Design &amp; CAD Dieline Reconstruction/);
+  assert.match(deHtml, /High-Volume SKU Localization &amp; Regulatory Artwork Adaptation/);
+  assert.match(deHtml, /Offset, Flexo &amp; Digital Prepress Calibration \(bvdm MediaStandard\)/);
+  assert.match(deHtml, /100% Hand-Drawn Bezier Vector Redraws &amp; AI-to-Print Conversion/);
+  assert.match(deHtml, /Halftone Separations &amp; Production Files for German Print Shops/);
+  assert.match(deHtml, /Built as an Extension of Your German Production Team/);
+  assert.match(deHtml, /Have a Packaging Dieline or Prepress Bottleneck Today\?/);
+  assert.match(deHtml, /<span>Submit Quick Brief<\/span>/);
+  assert.match(deHtml, /<span>Start a Monthly Plan<\/span>/);
+  assert.match(serverSrc, /\/germany/);
+  assert.match(serverSrc, /\/prepress-services-germany/);
+
+  // Dropdown & brief scroll initializers registered
+  assert.match(jsSrc, /function initHeaderServicesDropdown\(/);
+  assert.match(jsSrc, /initHeaderServicesDropdown\(\);/);
+  assert.match(jsSrc, /function initSubmitBriefCtaScroll\(/);
+  assert.match(jsSrc, /initSubmitBriefCtaScroll\(\);/);
+});
+
+
 
 

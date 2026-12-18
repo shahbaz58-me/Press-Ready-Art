@@ -218,7 +218,7 @@ export function initAdminBlogCms(): {
     blogFeedbackText.textContent = message;
     blogFeedbackBanner.classList.remove(
       'hidden',
-      'bg-[#e6f7ee]',
+      'bg-[#e4fef1]',
       'border-[#a7dfc0]',
       'text-[#095d39]',
       'bg-[#fff5f5]',
@@ -229,7 +229,7 @@ export function initAdminBlogCms(): {
       'text-[#0369a1]'
     );
     if (variant === 'success') {
-      blogFeedbackBanner.classList.add('bg-[#e6f7ee]', 'border-[#a7dfc0]', 'text-[#095d39]');
+      blogFeedbackBanner.classList.add('bg-[#e4fef1]', 'border-[#a7dfc0]', 'text-[#095d39]');
       blogFeedbackIcon.className = 'fa-solid fa-circle-check shrink-0';
     } else if (variant === 'error') {
       blogFeedbackBanner.classList.add('bg-[#fff5f5]', 'border-[#fecaca]', 'text-[#991b1b]');
@@ -387,14 +387,14 @@ export function initAdminBlogCms(): {
 
     pageResult.items.forEach((post) => {
       const tr = document.createElement('tr');
-      tr.className = 'hover:bg-[#f8fcf9] transition-colors align-middle';
+      tr.className = 'hover:bg-[#e4fef1] transition-colors align-middle';
 
       // 1. Thumbnail
       const thumbTd = document.createElement('td');
       thumbTd.className = 'py-3 px-4';
       const thumbBox = document.createElement('div');
       thumbBox.className =
-        'w-14 h-10 rounded-lg border border-[#d4e6dc] bg-[#f4fbf7] overflow-hidden flex items-center justify-center shrink-0';
+        'w-14 h-10 rounded-lg border border-[#d4e6dc] bg-[#e4fef1] overflow-hidden flex items-center justify-center shrink-0';
       if (post.featured_image_url && isValidSafeBlogUrl(post.featured_image_url)) {
         const img = document.createElement('img');
         img.src = post.featured_image_url;
@@ -443,7 +443,7 @@ export function initAdminBlogCms(): {
       const slugTd = document.createElement('td');
       slugTd.className = 'py-3 px-4';
       const slugCode = document.createElement('code');
-      slugCode.className = 'font-mono text-[11px] text-[#3d5a4c] bg-[#f4fbf7] px-2 py-0.5 rounded border border-[#e2eee7]';
+      slugCode.className = 'font-mono text-[11px] text-[#3d5a4c] bg-[#e4fef1] px-2 py-0.5 rounded border border-[#e2eee7]';
       slugCode.textContent = `/${post.slug}`;
       slugTd.appendChild(slugCode);
 
@@ -458,7 +458,7 @@ export function initAdminBlogCms(): {
       const isPublished = post.status === 'published';
       const statusBadge = document.createElement('span');
       statusBadge.className = isPublished
-        ? 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#e6f7ee] text-[#095d39] border border-[#a7dfc0] text-[11px] font-semibold'
+        ? 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#e4fef1] text-[#095d39] border border-[#a7dfc0] text-[11px] font-semibold'
         : 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#fef3c7] text-[#92400e] border border-[#fde68a] text-[11px] font-semibold';
       statusBadge.textContent = isPublished ? 'Published' : 'Draft';
       statusTd.appendChild(statusBadge);
@@ -477,7 +477,7 @@ export function initAdminBlogCms(): {
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
       editBtn.className =
-        'px-2.5 py-1 rounded-lg border border-[#d4e6dc] bg-white hover:bg-[#f4fbf7] text-[11px] font-semibold text-[#0f3325] cursor-pointer transition-colors';
+        'px-2.5 py-1 rounded-lg border border-[#d4e6dc] bg-white hover:bg-[#e4fef1] text-[11px] font-semibold text-[#0f3325] cursor-pointer transition-colors';
       editBtn.textContent = 'Edit';
       editBtn.addEventListener('click', () => openEditorForPost(post));
 
@@ -485,7 +485,7 @@ export function initAdminBlogCms(): {
       statusToggleBtn.type = 'button';
       statusToggleBtn.className = isPublished
         ? 'px-2.5 py-1 rounded-lg border border-[#fde68a] bg-[#fef3c7] hover:bg-[#fde68a] text-[11px] font-semibold text-[#92400e] cursor-pointer transition-colors'
-        : 'px-2.5 py-1 rounded-lg border border-[#a7dfc0] bg-[#e6f7ee] hover:bg-[#d1fae5] text-[11px] font-semibold text-[#095d39] cursor-pointer transition-colors';
+        : 'px-2.5 py-1 rounded-lg border border-[#a7dfc0] bg-[#e4fef1] text-[11px] font-semibold text-[#095d39] cursor-pointer transition-colors';
       statusToggleBtn.textContent = isPublished ? 'Unpublish' : 'Publish';
       statusToggleBtn.addEventListener('click', () => {
         void handleQuickRowStatusToggle(post);
@@ -494,7 +494,7 @@ export function initAdminBlogCms(): {
       const previewBtn = document.createElement('button');
       previewBtn.type = 'button';
       previewBtn.className =
-        'px-2.5 py-1 rounded-lg border border-[#d4e6dc] bg-white hover:bg-[#f4fbf7] text-[11px] font-semibold text-[#3d5a4c] cursor-pointer transition-colors';
+        'px-2.5 py-1 rounded-lg border border-[#d4e6dc] bg-white hover:bg-[#e4fef1] text-[11px] font-semibold text-[#3d5a4c] cursor-pointer transition-colors';
       previewBtn.textContent = 'Preview';
       previewBtn.addEventListener('click', () => openArticlePreviewModalFromPost(post));
 
@@ -654,7 +654,7 @@ export function initAdminBlogCms(): {
     if (blogEditorStatusBadge) {
       blogEditorStatusBadge.textContent = isPublished ? 'Published' : 'Draft';
       blogEditorStatusBadge.className = isPublished
-        ? 'text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-[#e6f7ee] text-[#095d39] border border-[#a7dfc0]'
+        ? 'text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-[#e4fef1] text-[#095d39] border border-[#a7dfc0]'
         : 'text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-[#fef3c7] text-[#92400e] border border-[#fde68a]';
     }
     if (blogPublishBtnLabel) {
@@ -924,7 +924,7 @@ export function initAdminBlogCms(): {
     const isPublished = data.status === 'published';
     blogPreviewModalStatus.textContent = isPublished ? 'Published' : 'Draft';
     blogPreviewModalStatus.className = isPublished
-      ? 'px-2 py-0.5 rounded bg-[#e6f7ee] text-[#095d39] border border-[#a7dfc0] text-[11px] font-semibold'
+      ? 'px-2 py-0.5 rounded bg-[#e4fef1] text-[#095d39] border border-[#a7dfc0] text-[11px] font-semibold'
       : 'px-2 py-0.5 rounded bg-[#fef3c7] text-[#92400e] border border-[#fde68a] text-[11px] font-semibold';
 
     if (blogPreviewModalSlug) {
@@ -962,7 +962,7 @@ export function initAdminBlogCms(): {
       data.tags.forEach((tag) => {
         const chip = document.createElement('span');
         chip.className =
-          'px-2 py-0.5 rounded-md bg-[#f4fbf7] border border-[#d4e6dc] text-[11px] font-medium text-[#3d5a4c]';
+          'px-2 py-0.5 rounded-md bg-[#e4fef1] border border-[#d4e6dc] text-[11px] font-medium text-[#3d5a4c]';
         chip.textContent = `#${tag}`;
         blogPreviewModalTags.appendChild(chip);
       });
