@@ -367,3 +367,75 @@ test('sitemap returns 503 when published blog data cannot be fetched', async () 
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test('sitemap paginates all published blog posts beyond the Supabase 1,000-row response cap', async () => {
+  const rows = Array.from({ length: 1001 }, (_, index) => ({
+    slug: 'sitemap-pagination-guide-' + String(index + 1).padStart(4, '0'),
+    updated_at: '2026-12-17T10:00:00.000Z',
+    published_at: '2026-12-16T10:00:00.000Z'
+  }));
+  const originalFetch = globalThis.fetch;
+  const offsets = [];
+
+  globalThis.fetch = async (input, init) => {
+    const url = new URL(typeof input === 'string' ? input : input.url);
+    assert.equal(url.pathname, '/rest/v1/blog_posts');
+    assert.equal(url.searchParams.get('status'), 'eq.published');
+    assert.equal(url.searchParams.get('order'), 'published_at.desc,slug.asc');
+    const offset = Number(url.searchParams.get('offset'));
+    const limit = Number(url.searchParams.get('limit'));
+    offsets.push(offset);
+    const headers = new Headers(init && init.headers);
+    assert.ok(headers.get('apikey'));
+    assert.ok(headers.get('authorization'));
+    return new Response(JSON.stringify(rows.slice(offset, offset + limit)), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  };
+
+  try {
+    const response = await sitemapRequest({
+      request: new Request('https://pressreadyart.com/sitemap.xml'),
+      env: {}
+    });
+    const xml = await response.text();
+    assert.equal(response.status, 200);
+    assert.deepEqual(offsets, [0, 1000]);
+    assert.equal((xml.match(/<loc>/g) || []).length, 1016);
+    assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/blog\/sitemap-pagination-guide-0001<\/loc>/);
+    assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/blog\/sitemap-pagination-guide-1001<\/loc>/);
+    assert.match(xml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('sitemap fails closed if published blog entries exceed the sitemap protocol limit', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (input) => {
+    const url = new URL(typeof input === 'string' ? input : input.url);
+    const offset = Number(url.searchParams.get('offset'));
+    const limit = Number(url.searchParams.get('limit'));
+    const rows = offset === 50000
+      ? [{ slug: 'overflow-guide', updated_at: null, published_at: null }]
+      : Array.from({ length: limit }, (_, index) => ({
+        slug: 'bulk-guide-' + String(offset + index + 1).padStart(5, '0'),
+        updated_at: null,
+        published_at: null
+      }));
+    return new Response(JSON.stringify(rows), { status: 200 });
+  };
+
+  try {
+    const response = await sitemapRequest({
+      request: new Request('https://pressreadyart.com/sitemap.xml'),
+      env: {}
+    });
+    assert.equal(response.status, 503);
+    assert.match(await response.text(), /Sitemap temporarily unavailable/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
