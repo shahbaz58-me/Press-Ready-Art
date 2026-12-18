@@ -55,6 +55,13 @@ test('blog index returns server-rendered published article cards and collection 
     assert.match(html, /name=\"robots\" content=\"index,follow,max-image-preview:large\"/);
     assert.match(html, /Preparing Artwork for Production/);
     assert.match(html, /resource-intro/);
+    assert.match(html, /id="preflight-checklist"/);
+    assert.match(html, /Confirm the print process/);
+    assert.match(html, /Do not convert every file to CMYK automatically/);
+    assert.match(html, /href="\/services\/manual-vector-tracing"/);
+    assert.match(html, /href="\/services\/color-separation-prepress"/);
+    assert.match(html, /href="\/services\/packaging-dielines"/);
+    assert.match(html, /href="\/services\/apparel-artwork"/);
     assert.match(html, /href="\/blog\.css"/);
     assert.match(html, /href="\/blog\/preparing-artwork-for-production"/);
     assert.match(html, /"@type":"CollectionPage"/);
