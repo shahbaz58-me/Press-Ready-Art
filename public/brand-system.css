@@ -473,14 +473,11 @@ html[data-pra-client="true"] :is(
 
 /* Public pages only. Portal/admin pages intentionally omit data-pra-public. */
 html[data-pra-public="true"] {
-  --pra-canvas:#F4F4F4; --pra-primary:#1DBF73; --pra-primary-hover:#19A866;
+  --pra-canvas:#FFFFFF; --pra-primary:#1DBF73; --pra-primary-hover:#19A866;
   --pra-surface:#FFFFFF; --pra-surface-soft:#E8FBEF; --pra-border:#B9E9C9;
   --pra-ink:#111111; --pra-body:#222222; --pra-muted:#555555; --pra-offer:#B6ED8C;
 }
-html[data-pra-public="true"] body { background:#F4F4F4 !important; color:#222222; }
-html[data-pra-public="true"] :is(header,.site-header) {
-  background-color:#F4F4F4 !important; border-color:#B9E9C9 !important;
-}
+html[data-pra-public="true"] body { background:#FFFFFF !important; color:#222222; }
 html[data-pra-public="true"] :is(.bg-\\[\\#e4fef1\\],.bg-\\[\\#E4FEF1\\]) { background-color:#E8FBEF !important; }
 html[data-pra-public="true"] :is(.border-\\[\\#CFE3D4\\],.border-\\[\\#cfe3d4\\]) { border-color:#B9E9C9 !important; }
 html[data-pra-public="true"] :is(
