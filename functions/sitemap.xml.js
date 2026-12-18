@@ -23,21 +23,21 @@ function isValidBlogSlug(value) {
 }
 
 const SUPABASE_PAGE_SIZE = 1000;
-const MAX_SITEMAP_BLOG_POSTS = 50000;
+const SITEMAP_MAX_URLS = 50000;
 
-async function fetchPublishedPosts(env) {
+async function fetchPublishedPosts(env, maxBlogPosts) {
   const configuredUrl = String((env && (env.SUPABASE_URL || env.VITE_SUPABASE_URL)) || DEFAULT_SUPABASE_URL).replace(/\\/+$/, '');
   const configuredKey = env && (env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY);
   const key = configuredKey || (configuredUrl === DEFAULT_SUPABASE_URL ? DEFAULT_SUPABASE_ANON_KEY : '');
   if (!key) throw new Error('Blog sitemap data source is not configured.');
 
   const posts = [];
-  for (let offset = 0; offset <= MAX_SITEMAP_BLOG_POSTS; offset += SUPABASE_PAGE_SIZE) {
-    // PostgREST deployments commonly cap responses at 1,000 rows. Fetch stable
-    // pages so no published article silently disappears after the first batch.
-    // A one-row overflow probe ensures we fail rather than publish an invalid,
-    // silently truncated sitemap beyond the protocol's 50,000-URL ceiling.
-    const pageLimit = offset === MAX_SITEMAP_BLOG_POSTS ? 1 : SUPABASE_PAGE_SIZE;
+  let offset = 0;
+  while (true) {
+    const remaining = maxBlogPosts - posts.length;
+    // One extra row is fetched at the cap so an oversized dataset fails closed
+    // instead of silently generating an invalid or incomplete sitemap.
+    const pageLimit = Math.min(SUPABASE_PAGE_SIZE, remaining + 1);
     const url = new URL(configuredUrl + '/rest/v1/blog_posts');
     url.searchParams.set('select', 'slug,updated_at,published_at');
     url.searchParams.set('status', 'eq.published');
@@ -56,16 +56,14 @@ async function fetchPublishedPosts(env) {
 
     const rows = await response.json();
     if (!Array.isArray(rows)) throw new Error('Blog sitemap data source returned an invalid response.');
-    if (offset === MAX_SITEMAP_BLOG_POSTS) {
-      if (rows.length) throw new Error('Published blog count exceeds the single-sitemap URL limit.');
-      return posts;
+    if (posts.length + rows.length > maxBlogPosts) {
+      throw new Error('Published page count exceeds the sitemap protocol URL limit.');
     }
 
     posts.push(...rows);
     if (rows.length < pageLimit) return posts;
+    offset += rows.length;
   }
-
-  throw new Error('Could not complete published blog sitemap pagination.');
 }
 
 function buildUrlEntry(item) {
@@ -80,7 +78,6 @@ export async function onRequest(context) {
   }
 
   try {
-    const posts = await fetchPublishedPosts(context.env);
     // Fixed pages deliberately omit lastmod because this runtime does not have
     // reliable per-page modification timestamps. Never publish today's date as
     // a substitute: it would falsely imply every page changed on every request.
@@ -102,6 +99,7 @@ export async function onRequest(context) {
       { loc: SITE_ORIGIN + '/terms-of-service', freq: 'yearly', priority: '0.3' }
     ];
 
+    const posts = await fetchPublishedPosts(context.env, SITEMAP_MAX_URLS - fixedUrls.length);
     const POD_SERVICE_SLUG = 'prepress-and-vector-design-service-for-pod-sellers';
     const seen = new Set();
     const entries = [];
