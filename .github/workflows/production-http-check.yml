@@ -192,6 +192,11 @@ jobs:
           check_one_hop_alias "http://pressreadyart.com/" "https://pressreadyart.com/"
           check_redirected_final "http://www.pressreadyart.com/" "https://pressreadyart.com/" 2
 
+          echo "Running exhaustive sitemap URL, canonical, and indexability verification..."
+          if ! python scripts/verify-sitemap.py --origin https://pressreadyart.com --canonical-origin https://pressreadyart.com; then
+            failures=$((failures + 1))
+          fi
+
           if [[ $failures -gt 0 ]]; then
             echo "::error::$failures production HTTP verification check(s) failed."
             exit 1

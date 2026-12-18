@@ -1,0 +1,52 @@
+name: Sitemap Preview Validation
+on:
+  pull_request:
+    branches:
+      - Client-Panel
+    paths:
+      - 'functions/sitemap.xml.js'
+      - 'functions/blog/**'
+      - 'public/sitemap.xml'
+      - 'public/robots.txt'
+      - 'public/_routes.json'
+      - 'public/de/**'
+      - 'services/**'
+      - 'about.html'
+      - 'scripts/verify-sitemap.py'
+      - '.github/workflows/sitemap-preview-check.yml'
+permissions:
+  contents: read
+jobs:
+  validate-preview-sitemap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PREVIEW_BRANCH: ${{ github.head_ref }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Resolve Cloudflare Pages preview
+        shell: bash
+        run: |
+          branch="${PREVIEW_BRANCH//\//-}"
+          branch="$(printf "%s" "$branch" | tr "[:upper:]" "[:lower:]" | cut -c1-28)"
+          origin="https://${branch}.press-ready-art.pages.dev"
+          echo "PREVIEW_ORIGIN=$origin" >> "$GITHUB_ENV"
+          echo "Checking preview: $origin"
+      - name: Wait for preview deployment
+        shell: bash
+        run: |
+          status="000"
+          for attempt in $(seq 1 36); do
+            status="$(curl --silent --show-error --output /dev/null --max-time 20 --write-out '%{http_code}' "$PREVIEW_ORIGIN/sitemap.xml" || true)"
+            if [[ "$status" == "200" ]]; then
+              echo "Preview sitemap is responding with HTTP 200."
+              exit 0
+            fi
+            echo "Preview not ready yet (attempt $attempt/36, status $status)."
+            sleep 10
+          done
+          echo "::error::Cloudflare Pages preview did not become ready."
+          exit 1
+      - name: Validate every sitemap URL
+        run: python scripts/verify-sitemap.py --origin "$PREVIEW_ORIGIN" --canonical-origin https://pressreadyart.com

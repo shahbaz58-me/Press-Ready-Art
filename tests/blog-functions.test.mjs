@@ -308,3 +308,133 @@ test('blog index renders fixed Services dropdown, 4 editorial topics, search/fil
     assert.match(filterHtml, /rel="canonical" href="https:\/\/pressreadyart\.com\/blog"/);
   });
 });
+
+
+test('sitemap never fabricates lastmod dates for fixed pages and uses real blog timestamps', async () => {
+  const rows = [
+    { slug: 'updated-guide', updated_at: '2026-12-12T09:30:00.000Z', published_at: '2026-12-10T09:30:00.000Z' },
+    { slug: 'published-only-guide', updated_at: null, published_at: '2026-12-11T18:00:00.000Z' },
+    { slug: 'bad slug', updated_at: '2026-12-12T00:00:00.000Z', published_at: null },
+    { slug: '../admin', updated_at: '2026-12-12T00:00:00.000Z', published_at: null },
+    { slug: 'prepress-and-vector-design-service-for-pod-sellers', updated_at: '2026-12-12T00:00:00.000Z', published_at: null },
+    { slug: 'updated-guide', updated_at: '2026-12-13T00:00:00.000Z', published_at: '2026-12-10T00:00:00.000Z' }
+  ];
+
+  await withMockedSupabase(rows, async () => {
+    const response = await sitemapRequest({
+      request: new Request('https://pressreadyart.com/sitemap.xml'),
+      env: {}
+    });
+    const xml = await response.text();
+    assert.equal(response.status, 200);
+    assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/blog\/updated-guide<\/loc><lastmod>2026-12-12<\/lastmod>/);
+    assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/blog\/published-only-guide<\/loc><changefreq>/);
+    assert.doesNotMatch(xml, /<loc>https:\/\/pressreadyart\.com\/<\/loc><lastmod>/);
+    assert.doesNotMatch(xml, /bad%20slug|\.\.\/admin|prepress-and-vector-design-service-for-pod-sellers/);
+    assert.equal((xml.match(/<loc>/g) || []).length, 17);
+  });
+});
+
+test('sitemap supports HEAD and rejects unsupported methods', async () => {
+  await withMockedSupabase([], async () => {
+    const headResponse = await sitemapRequest({
+      request: new Request('https://pressreadyart.com/sitemap.xml', { method: 'HEAD' }),
+      env: {}
+    });
+    assert.equal(headResponse.status, 200);
+    assert.equal(await headResponse.text(), '');
+
+    const postResponse = await sitemapRequest({
+      request: new Request('https://pressreadyart.com/sitemap.xml', { method: 'POST' }),
+      env: {}
+    });
+    assert.equal(postResponse.status, 405);
+    assert.equal(postResponse.headers.get('allow'), 'GET, HEAD');
+  });
+});
+
+test('sitemap returns 503 when published blog data cannot be fetched', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response('unavailable', { status: 500 });
+  try {
+    const response = await sitemapRequest({
+      request: new Request('https://pressreadyart.com/sitemap.xml'),
+      env: {}
+    });
+    assert.equal(response.status, 503);
+    assert.match(await response.text(), /Sitemap temporarily unavailable/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+
+test('sitemap paginates all published blog posts beyond the Supabase 1,000-row response cap', async () => {
+  const rows = Array.from({ length: 1001 }, (_, index) => ({
+    slug: 'sitemap-pagination-guide-' + String(index + 1).padStart(4, '0'),
+    updated_at: '2026-12-17T10:00:00.000Z',
+    published_at: '2026-12-16T10:00:00.000Z'
+  }));
+  const originalFetch = globalThis.fetch;
+  const offsets = [];
+
+  globalThis.fetch = async (input, init) => {
+    const url = new URL(typeof input === 'string' ? input : input.url);
+    assert.equal(url.pathname, '/rest/v1/blog_posts');
+    assert.equal(url.searchParams.get('status'), 'eq.published');
+    assert.equal(url.searchParams.get('order'), 'published_at.desc,slug.asc');
+    const offset = Number(url.searchParams.get('offset'));
+    const limit = Number(url.searchParams.get('limit'));
+    offsets.push(offset);
+    const headers = new Headers(init && init.headers);
+    assert.ok(headers.get('apikey'));
+    assert.ok(headers.get('authorization'));
+    return new Response(JSON.stringify(rows.slice(offset, offset + limit)), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  };
+
+  try {
+    const response = await sitemapRequest({
+      request: new Request('https://pressreadyart.com/sitemap.xml'),
+      env: {}
+    });
+    const xml = await response.text();
+    assert.equal(response.status, 200);
+    assert.deepEqual(offsets, [0, 1000]);
+    assert.equal((xml.match(/<loc>/g) || []).length, 1016);
+    assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/blog\/sitemap-pagination-guide-0001<\/loc>/);
+    assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/blog\/sitemap-pagination-guide-1001<\/loc>/);
+    assert.match(xml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('sitemap fails closed if published blog entries exceed the sitemap protocol limit', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (input) => {
+    const url = new URL(typeof input === 'string' ? input : input.url);
+    const offset = Number(url.searchParams.get('offset'));
+    const limit = Number(url.searchParams.get('limit'));
+    const rows = Array.from({ length: limit }, (_, index) => ({
+      slug: (offset === 49000 ? 'overflow-guide-' : 'bulk-guide-') +
+        String(offset + index + 1).padStart(5, '0'),
+      updated_at: null,
+      published_at: null
+    }));
+    return new Response(JSON.stringify(rows), { status: 200 });
+  };
+
+  try {
+    const response = await sitemapRequest({
+      request: new Request('https://pressreadyart.com/sitemap.xml'),
+      env: {}
+    });
+    assert.equal(response.status, 503);
+    assert.match(await response.text(), /Sitemap temporarily unavailable/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
