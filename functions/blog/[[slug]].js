@@ -968,7 +968,7 @@ function htmlResponse(html, status, method) {
 export async function onRequest(context) {
   const request = context.request;
   if (request.method !== 'GET' && request.method !== 'HEAD') {
-    return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
+    return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD', 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' } });
   }
 
   const requestUrl = new URL(request.url);
@@ -977,7 +977,7 @@ export async function onRequest(context) {
   const slug = Array.isArray(rawSlug) ? rawSlug.join('/') : (rawSlug || '');
   if (pathname.length > 1 && pathname.endsWith('/')) {
     const canonicalUrl = SITE_ORIGIN + pathname.replace(/\/+$/, '') + requestUrl.search;
-    return Response.redirect(canonicalUrl, 301);
+    return new Response(null, { status: 301, headers: { Location: canonicalUrl, 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' } });
   }
   if (slug && (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.includes('/'))) {
     return htmlResponse(errorPage('Article not found', 'The requested article is not available.'), 404, request.method);
