@@ -2,6 +2,15 @@ const SUPABASE_UPSTREAM_ORIGIN = 'https://gjafmjbsnkkoofxhybky.supabase.co';
 const AUTH_PROXY_PREFIX = '/_supabase';
 const UPSTREAM_TIMEOUT_MS = 20_000;
 
+function createRequestId() {
+  const cryptoApi = globalThis.crypto;
+  if (cryptoApi && typeof cryptoApi.randomUUID === 'function') {
+    return cryptoApi.randomUUID();
+  }
+  // Test runtimes may not expose Web Crypto; this ID is diagnostic only.
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 function jsonError(message, status, requestId) {
   return Response.json(
     { message, request_id: requestId },
@@ -16,7 +25,7 @@ function jsonError(message, status, requestId) {
 }
 
 export async function onRequest({ request }) {
-  const requestId = crypto.randomUUID();
+  const requestId = createRequestId();
   const incomingUrl = new URL(request.url);
   const upstreamPath = incomingUrl.pathname.slice(AUTH_PROXY_PREFIX.length);
 
