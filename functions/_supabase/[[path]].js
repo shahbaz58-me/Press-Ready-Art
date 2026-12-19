@@ -18,6 +18,7 @@ function jsonError(message, status, requestId) {
       status,
       headers: {
         'Cache-Control': 'no-store',
+        'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
         'X-Request-ID': requestId,
       },
     }
@@ -86,6 +87,7 @@ export async function onRequest({ request }) {
 
     const responseHeaders = new Headers(upstreamResponse.headers);
     responseHeaders.set('Cache-Control', 'no-store');
+    responseHeaders.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     responseHeaders.set('X-Request-ID', requestId);
     responseHeaders.set('Server-Timing', `supabase_upstream;dur=${Date.now() - startedAt}`);
 
