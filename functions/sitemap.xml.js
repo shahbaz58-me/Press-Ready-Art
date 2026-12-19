@@ -74,7 +74,7 @@ function buildUrlEntry(item) {
 
 export async function onRequest(context) {
   if (context.request.method !== 'GET' && context.request.method !== 'HEAD') {
-    return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
+    return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD', 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' } });
   }
 
   try {
@@ -140,13 +140,14 @@ export async function onRequest(context) {
         'Content-Type': 'application/xml; charset=utf-8',
         'Cache-Control': 'no-store, max-age=0',
         'CDN-Cache-Control': 'no-store',
-        'X-Content-Type-Options': 'nosniff'
+        'X-Content-Type-Options': 'nosniff',
+        'Strict-Transport-Security': 'max-age=31536000; includeSubDomains'
       }
     });
   } catch {
     return new Response('Sitemap temporarily unavailable', {
       status: 503,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' }
     });
   }
 }
