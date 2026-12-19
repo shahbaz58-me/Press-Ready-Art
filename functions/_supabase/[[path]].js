@@ -42,20 +42,20 @@ export async function onRequest({ request }) {
     !isStorageApiRequest &&
     !isAdminLoginFunctionRequest
   ) {
-    return new Response('Not found', { status: 404 });
+    return new Response('Not found', { status: 404, headers: { 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' } });
   }
 
   const allowedMethods = new Set(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']);
   if (!allowedMethods.has(request.method)) {
     return new Response('Method not allowed', {
       status: 405,
-      headers: { Allow: 'GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS' },
+      headers: { Allow: 'GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS', 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' },
     });
   }
 
   const upstreamUrl = new URL(`${upstreamPath}${incomingUrl.search}`, SUPABASE_UPSTREAM_ORIGIN);
   if (upstreamUrl.origin !== SUPABASE_UPSTREAM_ORIGIN) {
-    return new Response('Forbidden', { status: 403 });
+    return new Response('Forbidden', { status: 403, headers: { 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' } });
   }
 
   const headers = new Headers(request.headers);
