@@ -2,8 +2,6 @@ const SUPABASE_UPSTREAM_ORIGIN = 'https://gjafmjbsnkkoofxhybky.supabase.co';
 const AUTH_PROXY_PREFIX = '/_supabase';
 const UPSTREAM_TIMEOUT_MS = 20_000;
 
-// Keep diagnostic IDs opaque. Never log request bodies, query strings, tokens,
-// authorization headers, or client IPs from this proxy.
 function jsonError(message, status, requestId) {
   return Response.json(
     { message, request_id: requestId },
@@ -22,13 +20,11 @@ export async function onRequest({ request }) {
   const incomingUrl = new URL(request.url);
   const upstreamPath = incomingUrl.pathname.slice(AUTH_PROXY_PREFIX.length);
 
-  // This route is deliberately limited to this project's Auth, PostgREST,
-  // Storage APIs, and the one server-side username/password admin-login function.
+  // Restrict this proxy to the Supabase APIs used by the website.
   const isAuthApiRequest = upstreamPath.startsWith('/auth/v1/');
   const isDatabaseApiRequest = upstreamPath.startsWith('/rest/v1/');
   const isStorageApiRequest = upstreamPath.startsWith('/storage/v1/');
-  const isAdminLoginFunctionRequest =
-    upstreamPath === '/functions/v1/admin-login';
+  const isAdminLoginFunctionRequest = upstreamPath === '/functions/v1/admin-login';
 
   if (
     !isAuthApiRequest &&
@@ -47,10 +43,7 @@ export async function onRequest({ request }) {
     });
   }
 
-  const upstreamUrl = new URL(
-    `${upstreamPath}${incomingUrl.search}`,
-    SUPABASE_UPSTREAM_ORIGIN
-  );
+  const upstreamUrl = new URL(`${upstreamPath}${incomingUrl.search}`, SUPABASE_UPSTREAM_ORIGIN);
   if (upstreamUrl.origin !== SUPABASE_UPSTREAM_ORIGIN) {
     return new Response('Forbidden', { status: 403 });
   }
@@ -66,7 +59,6 @@ export async function onRequest({ request }) {
   const methodHasBody = !['GET', 'HEAD', 'OPTIONS'].includes(request.method);
   const rawBody = methodHasBody ? await request.arrayBuffer() : undefined;
   const body = rawBody && rawBody.byteLength > 0 ? rawBody : undefined;
-
   const upstreamRequest = new Request(upstreamUrl.toString(), {
     method: request.method,
     headers,
@@ -82,17 +74,53 @@ export async function onRequest({ request }) {
     const upstreamResponse = await fetch(new Request(upstreamRequest, {
       signal: controller.signal,
     }));
+
     const responseHeaders = new Headers(upstreamResponse.headers);
     responseHeaders.set('Cache-Control', 'no-store');
     responseHeaders.set('X-Request-ID', requestId);
     responseHeaders.set('Server-Timing', `supabase_upstream;dur=${Date.now() - startedAt}`);
 
-    return new Response(upstreamResponse.body, {
+    // Keep the timeout active until the upstream body is fully consumed or
+    // cancelled. This prevents a response that sends headers then stalls from
+    // escaping the same bounded request budget.
+    if (!upstreamResponse.body) {
+      clearTimeout(timeout);
+      return new Response(null, {
+        status: upstreamResponse.status,
+        statusText: upstreamResponse.statusText,
+        headers: responseHeaders,
+      });
+    }
+
+    const reader = upstreamResponse.body.getReader();
+    const bodyStream = new ReadableStream({
+      async pull(streamController) {
+        try {
+          const { done, value } = await reader.read();
+          if (done) {
+            clearTimeout(timeout);
+            streamController.close();
+            return;
+          }
+          streamController.enqueue(value);
+        } catch (_error) {
+          clearTimeout(timeout);
+          streamController.error(_error);
+        }
+      },
+      async cancel(reason) {
+        clearTimeout(timeout);
+        await reader.cancel(reason);
+      },
+    });
+
+    return new Response(bodyStream, {
       status: upstreamResponse.status,
       statusText: upstreamResponse.statusText,
       headers: responseHeaders,
     });
-  } catch (error) {
+  } catch (_error) {
+    clearTimeout(timeout);
     const timedOut = controller.signal.aborted;
     return jsonError(
       timedOut
@@ -101,7 +129,5 @@ export async function onRequest({ request }) {
       timedOut ? 504 : 502,
       requestId
     );
-  } finally {
-    clearTimeout(timeout);
   }
 }
