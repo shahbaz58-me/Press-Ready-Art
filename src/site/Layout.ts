@@ -35,8 +35,8 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
 
   const linkCls = (active: boolean) =>
     active
-      ? 'text-[#1dbf73] font-semibold transition-colors py-2 whitespace-nowrap shrink-0'
-      : 'text-[#333333] hover:text-[#1dbf73] transition-colors py-2 whitespace-nowrap shrink-0';
+      ? 'text-[#25C079] font-semibold transition-colors py-2 whitespace-nowrap shrink-0'
+      : 'text-[#18221D] hover:text-[#25C079] transition-colors py-2 whitespace-nowrap shrink-0';
 
   const dropdownLinksDesktop = SERVICE_DROPDOWN_ITEMS.map((item) => {
     const active = currentPath === item.href;
@@ -44,15 +44,15 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
       active ? ' aria-current="page"' : ''
     } class="flex items-start gap-3 px-4 py-2.5 text-sm transition-colors ${
       active
-        ? 'bg-[#e4fef1] text-[#1dbf73] font-semibold'
-        : 'text-[#333333] hover:bg-[#e4fef1] hover:text-[#1dbf73]'
+        ? 'bg-[#EAF8F0] text-[#25C079] font-semibold'
+        : 'text-[#18221D] hover:bg-[#EAF8F0] hover:text-[#25C079]'
     }">
-      <span class="w-8 h-8 rounded-lg bg-[#1dbf73] border border-[#1dbf73] text-white flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
-        <i class="${escapeHtml(item.iconClass)} text-xs text-white"></i>
+      <span class="w-8 h-8 rounded-lg bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+        <i class="${escapeHtml(item.iconClass)} text-xs text-[#25C079]"></i>
       </span>
       <span class="min-w-0">
-        <span class="block font-semibold text-[13px] leading-snug">${escapeHtml(item.label)}</span>
-        <span class="block text-[11px] font-normal text-[#64748B] leading-snug mt-0.5">${escapeHtml(item.description)}</span>
+        <span class="block font-semibold text-[13px] leading-snug text-[#18221D]">${escapeHtml(item.label)}</span>
+        <span class="block text-[11px] font-normal text-[#68736D] leading-snug mt-0.5">${escapeHtml(item.description)}</span>
       </span>
     </a>`;
   }).join('\n              ');
@@ -62,38 +62,38 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
     return `<a href="${escapeHtml(item.href)}"${
       active ? ' aria-current="page"' : ''
     } class="mobile-nav-item block py-2 text-xs font-medium ${
-      active ? 'text-[#1dbf73] font-semibold' : 'text-[#333333] hover:text-[#1dbf73]'
+      active ? 'text-[#25C079] font-semibold' : 'text-[#18221D] hover:text-[#25C079]'
     }">${escapeHtml(item.label)}</a>`;
   }).join('\n            ');
 
   const primaryCtaDesktop = isPortalPage
-    ? `<button type="button" data-open-brief-modal class="inline-flex items-center justify-center gap-2 px-5 h-10 rounded-full font-sans font-semibold text-xs bg-[#1dbf73] hover:bg-[#179e5e] text-white transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#1dbf73]">
+    ? `<button type="button" data-open-brief-modal class="inline-flex items-center justify-center gap-2 px-5 h-10 rounded-full font-sans font-semibold text-xs bg-[#25C079] hover:bg-[#1EAA68] text-white transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#25C079]">
         <i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i>
         <span>Submit Brief</span>
       </button>`
-    : `<a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="inline-flex items-center justify-center px-5 h-10 rounded-full font-sans font-semibold text-xs bg-[#1dbf73] hover:bg-[#179e5e] text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#1dbf73]">
+    : `<a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="inline-flex items-center justify-center px-5 h-10 rounded-full font-sans font-semibold text-xs bg-[#25C079] hover:bg-[#1EAA68] text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#25C079]">
         Submit Brief
       </a>`;
 
   const primaryCtaMobile = isPortalPage
-    ? `<button type="button" data-open-brief-modal class="mobile-nav-item mt-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#1dbf73] hover:bg-[#179e5e] text-white font-semibold text-xs cursor-pointer">
+    ? `<button type="button" data-open-brief-modal class="mobile-nav-item mt-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-xs cursor-pointer">
         <i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i>
         <span>Submit Brief</span>
       </button>`
-    : `<a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="mobile-nav-item mt-1 inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#1dbf73] hover:bg-[#179e5e] text-white font-semibold text-xs">Submit Brief</a>`;
+    : `<a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="mobile-nav-item mt-1 inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-xs">Submit Brief</a>`;
 
   return `  <!-- ==================== HEADER & NAVIGATION ==================== -->
-  <header class="sticky top-0 left-0 right-0 z-50 transition-all duration-300 backdrop-blur-xl bg-white/95 border-b border-[#CFE3D4]">
+  <header class="site-header sticky top-0 left-0 right-0 z-50 transition-all duration-300 backdrop-blur-xl bg-white/95 border-b border-[#E6EBE8]">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between gap-3 sm:gap-6 h-16 lg:h-20">
 
         <!-- Left: Brand Logo -->
-        <a href="/" class="flex items-center gap-2.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1dbf73] rounded-lg whitespace-nowrap shrink-0" aria-label="Press Ready Art Home">
-          <img src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" loading="eager" decoding="async" width="224" height="60" class="h-11 sm:h-[3.4rem] lg:h-[3.75rem] w-auto object-contain" />
+        <a href="/" class="brand flex items-center gap-2.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#25C079] rounded-lg whitespace-nowrap shrink-0" aria-label="Press Ready Art Home">
+          <img src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" loading="eager" decoding="async" width="196" height="52" class="pra-site-logo w-[156px] lg:w-[196px] h-auto object-contain" />
         </a>
 
         <!-- Center: Navigation Items -->
-        <nav class="hidden lg:flex items-center gap-7 xl:gap-8 text-sm xl:text-[15px] font-medium text-[#333333]" aria-label="Primary Navigation">
+        <nav class="hidden lg:flex items-center gap-7 xl:gap-8 text-sm xl:text-[15px] font-medium text-[#18221D]" aria-label="Primary Navigation">
           <a href="/"${isHome ? ' aria-current="page"' : ''} class="${linkCls(isHome)}">Home</a>
           <div class="relative" data-header-services-dropdown>
             <button
@@ -103,8 +103,8 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
               aria-haspopup="true"
               aria-expanded="false"
               aria-controls="headerServicesMenu"
-              class="inline-flex items-center gap-1.5 py-2 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1dbf73] ${
-                isService ? 'text-[#1dbf73] font-semibold' : 'text-[#333333] hover:text-[#1dbf73]'
+              class="inline-flex items-center gap-1.5 py-2 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#25C079] ${
+                isService ? 'text-[#25C079] font-semibold' : 'text-[#18221D] hover:text-[#25C079]'
               }"
             >
               <span>Services</span>
@@ -114,22 +114,22 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
               id="headerServicesMenu"
               role="menu"
               aria-labelledby="headerServicesBtn"
-              class="hidden pra-nav-dropdown-menu absolute left-0 top-full mt-2 w-80 rounded-2xl bg-white border border-[#CFE3D4] shadow-xl py-2 z-50"
+              class="hidden pra-nav-dropdown-menu absolute left-0 top-full mt-2 w-80 rounded-2xl bg-white border border-[#E6EBE8] shadow-lg py-2 z-50"
             >
               ${dropdownLinksDesktop}
             </div>
           </div>
-          <a href="/#packages" class="text-[#333333] hover:text-[#1dbf73] transition-colors py-2 whitespace-nowrap shrink-0">Packages</a>
+          <a href="/#packages" class="text-[#18221D] hover:text-[#25C079] transition-colors py-2 whitespace-nowrap shrink-0">Packages</a>
           <a href="/about"${isAbout ? ' aria-current="page"' : ''} class="${linkCls(isAbout)}">About</a>
           <a href="/blog"${isBlog ? ' aria-current="page"' : ''} class="${linkCls(isBlog)}">Blog</a>
         </nav>
 
-        <!-- Right: Your Order, Auth Status & Primary #1dbf73 Submit Brief CTA -->
+        <!-- Right: Your Order, Auth Status & Primary Submit Brief CTA -->
         <div class="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
           <a href="/your-order"${isOrder ? ' aria-current="page"' : ''} class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs xl:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
-            isOrder ? 'text-[#1dbf73]' : 'text-[#333333] hover:text-[#1dbf73]'
+            isOrder ? 'text-[#25C079]' : 'text-[#18221D] hover:text-[#25C079]'
           }">
-            <i class="fa-regular fa-folder-open text-xs text-[#1dbf73]" aria-hidden="true"></i>
+            <i class="fa-regular fa-folder-open text-xs text-[#25C079]" aria-hidden="true"></i>
             <span>Your Order</span>
           </a>
           <div data-portal-notif-slot class="relative flex items-center"></div>
@@ -138,7 +138,7 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
             ${primaryCtaDesktop}
           </div>
           <div class="flex lg:hidden items-center shrink-0">
-            <button id="mobileMenuBtn" type="button" class="w-11 h-11 rounded-xl bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] text-[#111827] hover:text-[#1dbf73] flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-[#1dbf73]" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+            <button id="mobileMenuBtn" type="button" class="w-11 h-11 rounded-xl bg-white hover:bg-[#F5F7F6] border border-[#E6EBE8] text-[#18221D] hover:text-[#25C079] flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-[#25C079]" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
               <i id="menuIcon" class="fa-solid fa-bars text-base"></i>
             </button>
           </div>
@@ -148,33 +148,33 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
     </div>
 
     <!-- Mobile Navigation Drawer -->
-    <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-[#CFE3D4] overflow-hidden shadow-xl">
+    <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-[#E6EBE8] overflow-hidden shadow-lg">
       <nav class="flex flex-col space-y-1.5 font-sans text-sm font-medium p-5 sm:p-6" aria-label="Mobile Navigation">
-        <a href="/" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isHome ? 'bg-[#e4fef1] text-[#1dbf73] font-semibold' : 'text-[#333333] hover:bg-[#F8FAFC] hover:text-[#1dbf73]'} transition-colors"${isHome ? ' aria-current="page"' : ''}>Home</a>
+        <a href="/" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isHome ? 'bg-[#EAF8F0] text-[#25C079] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079]'} transition-colors"${isHome ? ' aria-current="page"' : ''}>Home</a>
         <div>
-          <button type="button" id="mobileServicesBtn" aria-expanded="false" aria-controls="mobileServicesSubmenu" class="w-full py-2.5 px-3 rounded-xl flex items-center justify-between text-[#111827] hover:bg-[#F8FAFC] hover:text-[#1dbf73] transition-colors cursor-pointer">
+          <button type="button" id="mobileServicesBtn" aria-expanded="false" aria-controls="mobileServicesSubmenu" class="w-full py-2.5 px-3 rounded-xl flex items-center justify-between text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079] transition-colors cursor-pointer">
             <span class="font-semibold">Services</span>
             <i id="mobileServicesChevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-150" aria-hidden="true"></i>
           </button>
-          <div id="mobileServicesSubmenu" class="hidden pl-3 pt-1.5 pb-2.5 space-y-1.5 border-l-2 border-[#CFE3D4] ml-3 mt-1">
+          <div id="mobileServicesSubmenu" class="hidden pl-3 pt-1.5 pb-2.5 space-y-1.5 border-l-2 border-[#E6EBE8] ml-3 mt-1">
             ${dropdownLinksMobile}
           </div>
         </div>
-        <a href="/#packages" class="mobile-nav-item py-2.5 px-3 rounded-xl text-[#333333] hover:bg-[#F8FAFC] hover:text-[#1dbf73] transition-colors">Packages</a>
-        <a href="/about" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isAbout ? 'bg-[#e4fef1] text-[#1dbf73] font-semibold' : 'text-[#333333] hover:bg-[#F8FAFC] hover:text-[#1dbf73]'} transition-colors">About</a>
-        <a href="/blog" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isBlog ? 'bg-[#e4fef1] text-[#1dbf73] font-semibold' : 'text-[#333333] hover:bg-[#F8FAFC] hover:text-[#1dbf73]'} transition-colors">Blog</a>
-        <a href="/your-order" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isOrder ? 'bg-[#e4fef1] text-[#1dbf73] font-semibold' : 'text-[#111827] hover:bg-[#F8FAFC] hover:text-[#1dbf73]'} transition-colors">Your Order</a>
+        <a href="/#packages" class="mobile-nav-item py-2.5 px-3 rounded-xl text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079] transition-colors">Packages</a>
+        <a href="/about" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isAbout ? 'bg-[#EAF8F0] text-[#25C079] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079]'} transition-colors">About</a>
+        <a href="/blog" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isBlog ? 'bg-[#EAF8F0] text-[#25C079] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079]'} transition-colors">Blog</a>
+        <a href="/your-order" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isOrder ? 'bg-[#EAF8F0] text-[#25C079] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079]'} transition-colors">Your Order</a>
         <div class="pt-2">
           ${primaryCtaMobile}
         </div>
-        <div class="pt-4 mt-2 border-t border-[#CFE3D4] flex flex-wrap items-center justify-between gap-4">
+        <div class="pt-4 mt-2 border-t border-[#E6EBE8] flex flex-wrap items-center justify-between gap-4">
           <div class="flex items-center gap-3">
             <div data-portal-auth-slot class="flex items-center"></div>
           </div>
           <div class="flex items-center gap-3">
-            <a href="/privacy-policy" class="text-xs text-[#64748B] hover:text-[#1dbf73]">Privacy Policy</a>
-            <span class="text-[#CBD5E1]">&middot;</span>
-            <a href="/terms-of-service" class="text-xs text-[#64748B] hover:text-[#1dbf73]">Terms</a>
+            <a href="/privacy-policy" class="text-xs text-[#68736D] hover:text-[#25C079]">Privacy Policy</a>
+            <span class="text-[#DDE4E0]">&middot;</span>
+            <a href="/terms-of-service" class="text-xs text-[#68736D] hover:text-[#25C079]">Terms</a>
           </div>
         </div>
       </nav>
@@ -186,32 +186,32 @@ export function renderSiteFooter(opts: { hasQuickBriefOnPage?: boolean } = {}): 
   const briefCtaHref = opts.hasQuickBriefOnPage ? '#quick-brief' : '/#submit-brief';
   const serviceLinks = SERVICE_DROPDOWN_ITEMS.map(
     (item) =>
-      `<li><a href="${escapeHtml(item.href)}" class="text-slate-300 hover:text-[#1dbf73] transition-colors">${escapeHtml(item.label)}</a></li>`
+      `<li><a href="${escapeHtml(item.href)}" class="text-[#68736D] hover:text-[#25C079] transition-colors">${escapeHtml(item.label)}</a></li>`
   ).join('\n            ');
 
-  return `  <!-- ==================== GLOBAL ENTERPRISE FOOTER ==================== -->
-  <footer class="site-footer bg-[#0F172A] border-t border-[#1E293B] py-14 relative z-20 text-sm sm:text-[15px] text-white">
+  return `  <!-- ==================== GLOBAL FOOTER (#FFFFFF) ==================== -->
+  <footer class="site-footer bg-white border-t border-[#E6EBE8] py-14 relative z-20 text-sm sm:text-[15px] text-[#68736D]">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-[#1E293B]">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-[#E6EBE8]">
         <!-- Brand Column -->
         <div class="space-y-3 lg:col-span-1">
           <div class="flex items-center gap-2.5">
             <a href="/" aria-label="Press Ready Art Home" class="inline-flex items-center">
-              <img src="/assets/Art_White%20text.svg" alt="Press Ready Art" loading="lazy" decoding="async" width="239" height="64" class="h-14 w-auto object-contain" />
+              <img src="/assets/Art%20Logo.svg" alt="Press Ready Art" loading="lazy" decoding="async" width="196" height="52" class="pra-site-logo w-[156px] lg:w-[196px] h-auto object-contain" />
             </a>
           </div>
-          <p class="text-slate-200 leading-relaxed font-medium text-sm">
+          <p class="text-[#18221D] leading-relaxed font-medium text-sm">
             Specialist B2B prepress &amp; vector art department · Est. 2022.
           </p>
-          <p class="text-slate-400 text-xs leading-relaxed">
+          <p class="text-[#68736D] text-xs leading-relaxed">
             Global Remote Studio · Overlapping EST / PST business hours.
           </p>
         </div>
 
         <!-- Core Services Column -->
         <div>
-          <h2 class="font-display text-base font-semibold text-white mb-3.5">Services</h2>
+          <h2 class="font-display text-base font-semibold text-[#18221D] mb-3.5">Services</h2>
           <ul class="space-y-2 text-xs sm:text-sm">
             ${serviceLinks}
           </ul>
@@ -219,48 +219,48 @@ export function renderSiteFooter(opts: { hasQuickBriefOnPage?: boolean } = {}): 
 
         <!-- Studio & Navigation Column -->
         <div>
-          <h2 class="font-display text-base font-semibold text-white mb-3.5">Studio</h2>
+          <h2 class="font-display text-base font-semibold text-[#18221D] mb-3.5">Studio</h2>
           <ul class="space-y-2 text-xs sm:text-sm">
-            <li><a href="/about" class="text-slate-300 hover:text-[#1dbf73] transition-colors">About &amp; Standards</a></li>
-            <li><a href="/#how-it-works" class="text-slate-300 hover:text-[#1dbf73] transition-colors">How It Works</a></li>
-            <li><a href="/#packages" class="text-slate-300 hover:text-[#1dbf73] transition-colors">Monthly Packages</a></li>
-            <li><a href="/blog" class="text-slate-300 hover:text-[#1dbf73] transition-colors">Prepress Blog</a></li>
-            <li><a href="/#faqs" class="text-slate-300 hover:text-[#1dbf73] transition-colors">FAQs</a></li>
+            <li><a href="/about" class="text-[#68736D] hover:text-[#25C079] transition-colors">About &amp; Standards</a></li>
+            <li><a href="/#how-it-works" class="text-[#68736D] hover:text-[#25C079] transition-colors">How It Works</a></li>
+            <li><a href="/#packages" class="text-[#68736D] hover:text-[#25C079] transition-colors">Monthly Packages</a></li>
+            <li><a href="/blog" class="text-[#68736D] hover:text-[#25C079] transition-colors">Prepress Blog</a></li>
+            <li><a href="/#faqs" class="text-[#68736D] hover:text-[#25C079] transition-colors">FAQs</a></li>
           </ul>
         </div>
 
         <!-- Turnaround & Trust Column -->
         <div>
-          <h2 class="font-display text-base font-semibold text-white mb-3.5">Turnaround &amp; Billing</h2>
-          <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
-            <li class="flex items-start gap-2"><i class="fa-solid fa-clock text-[#B2ED96] mt-1 shrink-0" aria-hidden="true"></i><span>${escapeHtml(TRUST_TURNAROUND_LINE)}</span></li>
-            <li class="flex items-start gap-2"><i class="fa-solid fa-file-invoice-dollar text-[#B2ED96] mt-1 shrink-0" aria-hidden="true"></i><span>${escapeHtml(TRUST_PAYMENT_LINE)}</span></li>
-            <li class="flex items-start gap-2"><i class="fa-solid fa-shield-halved text-[#B2ED96] mt-1 shrink-0" aria-hidden="true"></i><span>Strict NDA &amp; White-Label Confidentiality</span></li>
-            <li class="flex items-start gap-2"><i class="fa-solid fa-check-double text-[#B2ED96] mt-1 shrink-0" aria-hidden="true"></i><span>5 Production Formats Included</span></li>
+          <h2 class="font-display text-base font-semibold text-[#18221D] mb-3.5">Turnaround &amp; Billing</h2>
+          <ul class="space-y-2.5 text-xs sm:text-sm text-[#68736D]">
+            <li class="flex items-start gap-2"><i class="fa-solid fa-clock text-[#25C079] mt-1 shrink-0" aria-hidden="true"></i><span>${escapeHtml(TRUST_TURNAROUND_LINE)}</span></li>
+            <li class="flex items-start gap-2"><i class="fa-solid fa-file-invoice-dollar text-[#25C079] mt-1 shrink-0" aria-hidden="true"></i><span>${escapeHtml(TRUST_PAYMENT_LINE)}</span></li>
+            <li class="flex items-start gap-2"><i class="fa-solid fa-shield-halved text-[#25C079] mt-1 shrink-0" aria-hidden="true"></i><span>Strict NDA &amp; White-Label Confidentiality</span></li>
+            <li class="flex items-start gap-2"><i class="fa-solid fa-check-double text-[#25C079] mt-1 shrink-0" aria-hidden="true"></i><span>5 Production Formats Included</span></li>
           </ul>
         </div>
 
         <!-- Client Portal Column -->
         <div class="space-y-3.5">
-          <h2 class="font-display text-base font-semibold text-white">Client Portal</h2>
-          <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
-            Submit specs, approve proofs, and download deliverables inside <a href="/your-order" class="text-[#1dbf73] hover:underline font-semibold">Your Order</a>.
+          <h2 class="font-display text-base font-semibold text-[#18221D]">Client Portal</h2>
+          <p class="text-[#68736D] text-xs sm:text-sm leading-relaxed">
+            Submit specs, approve proofs, and download deliverables inside <a href="/your-order" class="text-[#25C079] hover:underline font-semibold">Your Order</a>.
           </p>
-          <a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="footer-action inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#1dbf73] hover:bg-[#65F1B0] text-white text-xs font-semibold transition-colors">
+          <a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="footer-action inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white text-xs font-semibold transition-colors">
             Submit Brief
           </a>
         </div>
       </div>
 
-      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-400">
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-[#68736D]">
         <p>&copy; 2026 Press Ready Art. All rights reserved.</p>
         <div class="flex flex-wrap items-center gap-5">
-          <a href="/your-order" class="text-slate-300 hover:text-[#1dbf73] transition-colors">Your Order</a>
-          <a href="/privacy-policy" class="text-slate-300 hover:text-[#1dbf73] transition-colors">Privacy Policy</a>
-          <a href="/terms-of-service" class="text-slate-300 hover:text-[#1dbf73] transition-colors">Terms of Service</a>
-          <button type="button" data-open-legal-modal="privacy" class="text-slate-300 hover:text-[#1dbf73] transition-colors cursor-pointer">Legal Summary</button>
-          <a href="/de/" lang="de-DE" hreflang="de-DE" aria-label="Switch language to German" class="text-[#1dbf73] hover:underline font-semibold transition-colors">Deutsch (DE)</a>
-          <a href="#top" class="text-slate-300 hover:text-[#1dbf73] inline-flex items-center gap-1.5 transition-colors">
+          <a href="/your-order" class="text-[#68736D] hover:text-[#25C079] transition-colors">Your Order</a>
+          <a href="/privacy-policy" class="text-[#68736D] hover:text-[#25C079] transition-colors">Privacy Policy</a>
+          <a href="/terms-of-service" class="text-[#68736D] hover:text-[#25C079] transition-colors">Terms of Service</a>
+          <button type="button" data-open-legal-modal="privacy" class="text-[#68736D] hover:text-[#25C079] transition-colors cursor-pointer">Legal Summary</button>
+          <a href="/de/" lang="de-DE" hreflang="de-DE" aria-label="Switch language to German" class="text-[#25C079] hover:underline font-semibold transition-colors">Deutsch (DE)</a>
+          <a href="#top" class="text-[#68736D] hover:text-[#25C079] inline-flex items-center gap-1.5 transition-colors">
             <span>Back to top</span>
             <i class="fa-solid fa-arrow-up text-[10px]" aria-hidden="true"></i>
           </a>
@@ -318,7 +318,7 @@ export function renderLayoutDocument(props: LayoutPageProps): string {
   <meta name="twitter:title" content="${escapeHtml(props.seoTitle)}" />
   <meta name="twitter:description" content="${escapeHtml(props.seoDescription)}" />
   <meta name="twitter:image" content="${escapeHtml(ogImage)}" />
-  <meta name="theme-color" content="#F4F4F4" />
+  <meta name="theme-color" content="#FFFFFF" />
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
   <link rel="shortcut icon" href="/favicon.ico" />
@@ -341,11 +341,11 @@ export function renderLayoutDocument(props: LayoutPageProps): string {
   <link rel="stylesheet" href="/brand-system.css" />
   ${props.extraHeadHtml || ''}
 </head>
-<body id="top" class="bg-[#F4F4F4] text-[#222222] font-sans antialiased selection:bg-[#1dbf73] selection:text-white overflow-x-clip min-h-screen flex flex-col">
+<body id="top" class="bg-[#F5F7F6] text-[#18221D] font-sans antialiased selection:bg-[#25C079] selection:text-white overflow-x-clip min-h-screen flex flex-col">
 
   <!-- Slim Top Scroll Progress Indicator Bar -->
-  <div id="scrollProgressBar" class="fixed top-0 left-0 h-[3px] w-0 z-[999999] pointer-events-none bg-[#1dbf73]" aria-hidden="true"></div>
-  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[999999] focus:px-4 focus:py-2 focus:rounded-full focus:bg-[#1dbf73] focus:text-white focus:text-xs focus:font-semibold focus:shadow-lg">Skip to main content</a>
+  <div id="scrollProgressBar" class="fixed top-0 left-0 h-[3px] w-0 z-[999999] pointer-events-none bg-[#25C079]" aria-hidden="true"></div>
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[999999] focus:px-4 focus:py-2 focus:rounded-full focus:bg-[#25C079] focus:text-white focus:text-xs focus:font-semibold focus:shadow-lg">Skip to main content</a>
 
 ${renderSiteHeader({
   currentPath: props.canonicalPath,

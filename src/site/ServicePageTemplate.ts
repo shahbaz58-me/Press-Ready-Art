@@ -89,16 +89,16 @@ function renderFaqsMarkup(config: ServicePageConfig): string {
     .map(
       (faq, idx) => `        <div class="faq-item border-b border-[#E5E7EB] last:border-b-0 bg-transparent transition-colors" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
           <h3 class="m-0">
-            <button type="button" class="faq-trigger w-full py-5 px-2 text-left flex items-center justify-between gap-4 font-display font-semibold text-base sm:text-[17px] text-[#111111] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1dbf73]" aria-expanded="false" aria-controls="service-faq-panel-${idx + 1}">
+            <button type="button" class="faq-trigger w-full py-5 px-2 text-left flex items-center justify-between gap-4 font-display font-semibold text-base sm:text-[17px] text-[#18221D] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1dbf73]" aria-expanded="false" aria-controls="service-faq-panel-${idx + 1}">
               <span itemprop="name">${escapeHtml(faq.question)}</span>
-              <span class="faq-icon w-8 h-8 rounded-lg bg-[#B2ED96] text-white flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="faq-icon w-8 h-8 rounded-lg bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center shrink-0" aria-hidden="true">
                 <i class="fa-solid fa-plus text-xs"></i>
               </span>
             </button>
           </h3>
           <div id="service-faq-panel-${idx + 1}" class="faq-panel grid grid-rows-[0fr] transition-[grid-template-rows] duration-200 ease-out" aria-hidden="true" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
             <div class="overflow-hidden">
-              <p class="px-2 pb-5 text-sm sm:text-[15px] text-[#111111] leading-relaxed text-left" itemprop="text">
+              <p class="px-2 pb-5 text-sm sm:text-[15px] text-[#18221D] leading-relaxed text-left" itemprop="text">
                 ${escapeHtml(faq.answer)}
               </p>
             </div>
@@ -111,7 +111,7 @@ function renderFaqsMarkup(config: ServicePageConfig): string {
 function renderEditorialProseBlock(
   block: ServiceEditorialBlock,
   _eyebrow: string,
-  _bgClass = 'bg-[#F4F4F4]'
+  _bgClass = 'bg-[#F5F7F6]'
 ): string {
   const paragraphsHtml = block.paragraphs
     .map(
@@ -122,19 +122,19 @@ function renderEditorialProseBlock(
 
   const bulletsHtml =
     block.bullets && block.bullets.length > 0
-      ? `      <ul class="mt-6 space-y-3 border-l-2 border-[#1dbf73] pl-5">
+      ? `      <ul class="mt-6 space-y-3 border-l-2 border-[#D2DBD6] pl-5">
 ${block.bullets
   .map(
     (item) =>
-      `        <li class="flex items-start gap-2.5 text-sm sm:text-[15px] text-[#111111] leading-relaxed"><i class="fa-solid fa-check text-[#1dbf73] mt-1 shrink-0" aria-hidden="true"></i><span>${escapeHtml(item)}</span></li>`
+      `        <li class="flex items-start gap-2.5 text-sm sm:text-[15px] text-[#18221D] leading-relaxed"><i class="fa-solid fa-check text-[#25C079] mt-1 shrink-0" aria-hidden="true"></i><span>${escapeHtml(item)}</span></li>`
   )
   .join('\n')}
       </ul>`
       : '';
 
-  return `  <section class="py-12 sm:py-16 bg-[#F4F4F4]">
+  return `  <section class="py-12 sm:py-16 bg-[#F5F7F6]">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-left">
-      <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111111] leading-[1.2]">
+      <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#18221D] leading-[1.2]">
         ${escapeHtml(block.heading)}
       </h2>
       <div class="mt-5 space-y-4">
@@ -149,7 +149,7 @@ function renderProblemsAndWorkflowSection(config: ServicePageConfig): string {
   const problemsListHtml = config.problems
     .map(
       (prob) => `        <div class="border-l-2 border-[#E5E7EB] pl-5 py-1">
-          <h3 class="font-display text-lg font-bold text-[#111111] flex items-center gap-2.5">
+          <h3 class="font-display text-lg font-bold text-[#18221D] flex items-center gap-2.5">
             <i class="${escapeHtml(prob.iconClass)} text-[#DB5461] text-sm shrink-0" aria-hidden="true"></i>
             <span>${escapeHtml(prob.title)}</span>
           </h3>
@@ -162,17 +162,17 @@ function renderProblemsAndWorkflowSection(config: ServicePageConfig): string {
 
   const mechanismsListHtml = config.mechanisms
     .map(
-      (mech) => `        <div class="border-l-2 border-[#1dbf73] pl-5 py-1">
-          <h3 class="font-display text-lg font-bold text-[#111111]">${escapeHtml(mech.title)}</h3>
+      (mech) => `        <div class="border-l-2 border-[#D2DBD6] pl-5 py-1">
+          <h3 class="font-display text-lg font-bold text-[#18221D]">${escapeHtml(mech.title)}</h3>
           <p class="mt-2 font-sans text-sm sm:text-[15px] text-[#333333] leading-relaxed">${escapeHtml(mech.detail)}</p>
         </div>`
     )
     .join('\n');
 
-  return `  <section class="py-12 sm:py-16 bg-[#F4F4F4]">
+  return `  <section class="py-12 sm:py-16 bg-[#F5F7F6]">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 text-left">
       <div>
-        <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111111] leading-[1.2]">
+        <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#18221D] leading-[1.2]">
           ${escapeHtml(config.problemHeading)}
         </h2>
         <p class="mt-3 font-sans text-[15px] text-[#333333] leading-relaxed">
@@ -184,7 +184,7 @@ ${problemsListHtml}
       </div>
 
       <div>
-        <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111111] leading-[1.2]">
+        <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#18221D] leading-[1.2]">
           ${escapeHtml(config.mechanismHeading)}
         </h2>
         <p class="mt-3 font-sans text-[15px] text-[#333333] leading-relaxed">
@@ -202,7 +202,7 @@ function renderApplicationsDeliverablesAndLinks(config: ServicePageConfig): stri
   const useCasesHtml = config.useCases
     .map(
       (uc) => `        <div class="py-3 border-b border-[#E5E7EB] last:border-b-0">
-          <h3 class="font-display text-base sm:text-lg font-bold text-[#111111]">${escapeHtml(uc.title)}</h3>
+          <h3 class="font-display text-base sm:text-lg font-bold text-[#18221D]">${escapeHtml(uc.title)}</h3>
           <p class="mt-1.5 font-sans text-sm sm:text-[15px] text-[#333333] leading-relaxed">${escapeHtml(uc.detail)}</p>
         </div>`
     )
@@ -211,8 +211,8 @@ function renderApplicationsDeliverablesAndLinks(config: ServicePageConfig): stri
   const deliverablesHtml = config.deliverables
     .map(
       (del) => `        <div class="py-3.5 border-b border-[#E5E7EB] last:border-b-0 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
-          <dt class="sm:w-64 shrink-0 font-display text-sm sm:text-[15px] font-bold text-[#111111]">
-            <i class="fa-solid fa-file-circle-check text-[#1dbf73] mr-2 text-xs" aria-hidden="true"></i>${escapeHtml(del.format)}
+          <dt class="sm:w-64 shrink-0 font-display text-sm sm:text-[15px] font-bold text-[#18221D]">
+            <i class="fa-solid fa-file-circle-check text-[#25C079] mr-2 text-xs" aria-hidden="true"></i>${escapeHtml(del.format)}
           </dt>
           <dd class="font-sans text-sm sm:text-[15px] text-[#333333] leading-relaxed">${escapeHtml(del.description)}</dd>
         </div>`
@@ -222,16 +222,16 @@ function renderApplicationsDeliverablesAndLinks(config: ServicePageConfig): stri
   const relatedLinksListHtml = config.relatedLinks
     .map(
       (link) => `        <li class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2">
-          <a href="${escapeHtml(link.href)}" class="font-semibold text-[#111111] hover:text-[#1dbf73] underline underline-offset-2 shrink-0">${escapeHtml(link.label)}</a>
+          <a href="${escapeHtml(link.href)}" class="font-semibold text-[#18221D] hover:text-[#25C079] underline underline-offset-2 shrink-0">${escapeHtml(link.label)}</a>
           <span class="text-[#333333]">— ${escapeHtml(link.description)}</span>
         </li>`
     )
     .join('\n');
 
-  return `  <section class="py-12 sm:py-16 bg-[#F4F4F4]">
+  return `  <section class="py-12 sm:py-16 bg-[#F5F7F6]">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 text-left">
       <div>
-        <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111111]">
+        <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#18221D]">
           ${escapeHtml(config.useCasesHeading)}
         </h2>
         <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-2">
@@ -240,7 +240,7 @@ ${useCasesHtml}
       </div>
 
       <div class="pt-8 border-t border-[#E5E7EB]">
-        <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111111]">
+        <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#18221D]">
           ${escapeHtml(config.deliverablesHeading)}
         </h2>
         <p class="mt-2.5 font-sans text-sm sm:text-[15px] text-[#333333] leading-relaxed max-w-3xl">
@@ -252,7 +252,7 @@ ${deliverablesHtml}
       </div>
 
       <div class="pt-8 border-t border-[#E5E7EB]">
-        <h2 class="font-display text-xl sm:text-2xl font-bold text-[#111111]">
+        <h2 class="font-display text-xl sm:text-2xl font-bold text-[#18221D]">
           ${escapeHtml(config.relatedHeading)}
         </h2>
         <ul class="mt-4 space-y-2.5 text-sm sm:text-[15px] leading-relaxed">
@@ -311,12 +311,12 @@ function renderManualVectorTracingPage(config: ServicePageConfig): string {
   // Single card-based section allowed on this page (1 of 1)
   const vectorServicesHtml = vectorServices
     .map(
-      (item) => `        <article class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col items-center text-center h-full">
+      (item) => `        <article class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center h-full">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
             <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.alt)}" loading="lazy" decoding="async" width="1200" height="900" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
           <div class="p-5 flex-1 flex flex-col items-center justify-start text-center">
-            <h3 class="font-display text-base font-bold text-[#111111] leading-snug">
+            <h3 class="font-display text-base font-bold text-[#18221D] leading-snug">
               ${escapeHtml(item.title)}
             </h3>
             <p class="mt-2 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
@@ -329,7 +329,7 @@ function renderManualVectorTracingPage(config: ServicePageConfig): string {
 
   const mainHtml = `  <!-- ==================== HERO (1600x500 Background Banner) ==================== -->
   <section class="relative w-full max-w-[1600px] mx-auto h-[500px] overflow-hidden flex items-center">
-    <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F4F4F4]">
+    <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F5F7F6]">
       <picture class="block w-full h-full">
         <source srcset="/assets/Vector Tracing.jpg" type="image/jpeg" />
         <img src="/assets/Vector Tracing.jpg" alt="Manual vector tracing and bezier pen tool redrawing" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
@@ -338,23 +338,23 @@ function renderManualVectorTracingPage(config: ServicePageConfig): string {
 
     <div class="relative z-10 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 w-full text-left">
       <div class="max-w-2xl space-y-4">
-        <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#B2ED96] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-xs font-bold tracking-[0.12em] uppercase">
           ${escapeHtml(config.eyebrow)}
         </span>
-        <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight leading-[1.12] text-[#111111]">
+        <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight leading-[1.12] text-[#18221D]">
           ${escapeHtml(config.h1)}
         </h1>
         <p class="font-sans text-base sm:text-lg text-[#333333] leading-relaxed">
           ${escapeHtml(config.heroSummary)}
         </p>
         <div class="flex flex-wrap items-center gap-3.5 pt-2">
-          <a href="${escapeHtml(briefHref)}" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#1dbf73] hover:bg-[#65F1B0] text-white font-semibold text-sm transition-colors">
+          <a href="${escapeHtml(briefHref)}" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
             <span>Submit Brief</span>
             <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
           </a>
-          <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-transparent hover:bg-transparent border-[1.5px] border-[#1DBF73] hover:border-[#B2ED96] text-[#111111] font-semibold text-sm transition-colors">
+          <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
             <span>Select Packages</span>
-            <i class="fa-solid fa-box-archive text-xs text-[#1dbf73]" aria-hidden="true"></i>
+            <i class="fa-solid fa-box-archive text-xs text-[#25C079]" aria-hidden="true"></i>
           </a>
         </div>
       </div>
@@ -362,10 +362,10 @@ function renderManualVectorTracingPage(config: ServicePageConfig): string {
   </section>
 
   <!-- ==================== SECTION 1 — WHAT WE CREATE & REBUILD ==================== -->
-  <section class="py-14 sm:py-16 bg-[#F4F4F4] text-center">
+  <section class="py-14 sm:py-16 bg-[#F5F7F6] text-center">
     <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-10 text-center">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
           What We Create &amp; Rebuild by Hand
         </h2>
         <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
@@ -380,10 +380,10 @@ ${vectorServicesHtml}
   </section>
 
   <!-- ==================== SECTION 2 — WHY MANUAL VECTORIZATION ==================== -->
-  <section class="py-14 sm:py-16 bg-[#F4F4F4] text-center">
+  <section class="py-14 sm:py-16 bg-[#F5F7F6] text-center">
     <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-10 text-center">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
           Visual Proof: Automated Trace vs. Manual Pen-Tool Precision
         </h2>
         <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
@@ -392,7 +392,7 @@ ${vectorServicesHtml}
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-        <figure class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col items-center text-center">
+        <figure class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center">
           <div class="aspect-[4/3] w-full overflow-hidden bg-white pra-image-placeholder">
             <picture class="block w-full h-full">
               <source srcset="/assets/before-1.avif" type="image/avif" />
@@ -401,12 +401,12 @@ ${vectorServicesHtml}
             </picture>
           </div>
           <figcaption class="p-5 sm:p-6 text-center">
-            <h3 class="font-display text-lg font-bold text-[#111111]">Automated Image-Trace Limitations</h3>
+            <h3 class="font-display text-lg font-bold text-[#18221D]">Automated Image-Trace Limitations</h3>
             <p class="mt-1.5 font-sans text-sm text-[#333333]">Jagged node clusters, warped letters, and overlapping paths that jam plotters.</p>
           </figcaption>
         </figure>
 
-        <figure class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col items-center text-center">
+        <figure class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center">
           <div class="aspect-[4/3] w-full overflow-hidden bg-white pra-image-placeholder">
             <picture class="block w-full h-full">
               <source srcset="/assets/vector-engineering-640.avif 640w, /assets/vector-engineering.avif 1024w" sizes="(max-width: 1024px) 100vw, 540px" type="image/avif" />
@@ -415,7 +415,7 @@ ${vectorServicesHtml}
             </picture>
           </div>
           <figcaption class="p-5 sm:p-6 text-center">
-            <h3 class="font-display text-lg font-bold text-[#111111]">Manual Bezier Redraw — Outline View (Ctrl+Y)</h3>
+            <h3 class="font-display text-lg font-bold text-[#18221D]">Manual Bezier Redraw — Outline View (Ctrl+Y)</h3>
             <p class="mt-1.5 font-sans text-sm text-[#333333]">Smooth Bezier curves at tangent extrema with welded closed compound geometry.</p>
           </figcaption>
         </figure>
@@ -424,10 +424,10 @@ ${vectorServicesHtml}
   </section>
 
   <!-- ==================== SECTION 3 — BEFORE & AFTER ARTWORK COMPARISON ==================== -->
-  <section id="proof" class="py-16 sm:py-20 bg-[#F4F4F4] text-center scroll-mt-20">
+  <section id="proof" class="py-16 sm:py-20 bg-[#F5F7F6] text-center scroll-mt-20">
     <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12 text-center">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
           Before &amp; After: Pixelated Source to Crisp Vector
         </h2>
         <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
@@ -445,7 +445,7 @@ ${vectorServicesHtml}
             </picture>
           </div>
           <figcaption>
-            <h3 class="font-display text-base font-bold text-[#111111]">Original Pixelated Artwork</h3>
+            <h3 class="font-display text-base font-bold text-[#18221D]">Original Pixelated Artwork</h3>
             <p class="mt-0.5 font-sans text-xs text-[#333333]">Low-resolution raster graphic with jagged edges and artifacts.</p>
           </figcaption>
         </figure>
@@ -459,7 +459,7 @@ ${vectorServicesHtml}
             </picture>
           </div>
           <figcaption>
-            <h3 class="font-display text-base font-bold text-[#111111]">Professionally Recreated Vector Artwork</h3>
+            <h3 class="font-display text-base font-bold text-[#18221D]">Professionally Recreated Vector Artwork</h3>
             <p class="mt-0.5 font-sans text-xs text-[#333333]">Clean manual Bezier redraw verified in Outline View (Ctrl+Y).</p>
           </figcaption>
         </figure>
@@ -468,10 +468,10 @@ ${vectorServicesHtml}
   </section>
 
   <!-- ==================== SECTION 4 — VECTOR QUALITY & PRODUCTION STANDARDS ==================== -->
-  <section class="py-14 sm:py-16 bg-[#F4F4F4] text-center">
+  <section class="py-14 sm:py-16 bg-[#F5F7F6] text-center">
     <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-10 text-center">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
           Vector Quality &amp; Production Standards
         </h2>
         <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
@@ -480,31 +480,31 @@ ${vectorServicesHtml}
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-center flex flex-col items-center">
-          <div class="w-12 h-12 rounded-xl bg-[#B2ED96] text-white flex items-center justify-center mb-4 shrink-0">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-center flex flex-col items-center">
+          <div class="w-12 h-12 rounded-xl bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center mb-4 shrink-0">
             <i class="fa-solid fa-file-import text-lg" aria-hidden="true"></i>
           </div>
-          <h3 class="font-display text-base font-bold text-[#111111]">Source File Intake</h3>
+          <h3 class="font-display text-base font-bold text-[#18221D]">Source File Intake</h3>
           <p class="mt-2 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
             Any legible reference accepted: low-res PNG, JPG, scanned cards, photos, or hand-drawn sketches.
           </p>
         </div>
 
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-center flex flex-col items-center">
-          <div class="w-12 h-12 rounded-xl bg-[#B2ED96] text-white flex items-center justify-center mb-4 shrink-0">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-center flex flex-col items-center">
+          <div class="w-12 h-12 rounded-xl bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center mb-4 shrink-0">
             <i class="fa-solid fa-bezier-curve text-lg" aria-hidden="true"></i>
           </div>
-          <h3 class="font-display text-base font-bold text-[#111111]">Fabrication Tolerances</h3>
+          <h3 class="font-display text-base font-bold text-[#18221D]">Fabrication Tolerances</h3>
           <p class="mt-2 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
             Pathfinder-welded closed shapes, expanded strokes, 0.5pt minimum hairline clearances, and zero double cuts.
           </p>
         </div>
 
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-center flex flex-col items-center">
-          <div class="w-12 h-12 rounded-xl bg-[#B2ED96] text-white flex items-center justify-center mb-4 shrink-0">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-center flex flex-col items-center">
+          <div class="w-12 h-12 rounded-xl bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center mb-4 shrink-0">
             <i class="fa-solid fa-circle-check text-lg" aria-hidden="true"></i>
           </div>
-          <h3 class="font-display text-base font-bold text-[#111111]">Outline-View (Ctrl+Y) QC</h3>
+          <h3 class="font-display text-base font-bold text-[#18221D]">Outline-View (Ctrl+Y) QC</h3>
           <p class="mt-2 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
             Dual-monitor wireframe inspection purges unpainted paths, confirms smooth tangent extrema, and outlines fonts.
           </p>
@@ -514,10 +514,10 @@ ${vectorServicesHtml}
   </section>
 
   <!-- ==================== SECTION 5 — WHERE MANUAL VECTORIZATION MATTERS ==================== -->
-  <section class="py-14 sm:py-16 bg-[#F4F4F4] text-center">
+  <section class="py-14 sm:py-16 bg-[#F5F7F6] text-center">
     <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-10 text-center">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
           Where Manual Vectorization Matters
         </h2>
         <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
@@ -526,41 +526,41 @@ ${vectorServicesHtml}
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-stretch">
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-center flex flex-col items-center">
-          <div class="w-11 h-11 rounded-xl bg-[#B2ED96] text-white flex items-center justify-center mb-3.5 shrink-0">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-center flex flex-col items-center">
+          <div class="w-11 h-11 rounded-xl bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center mb-3.5 shrink-0">
             <i class="fa-solid fa-vector-square text-base" aria-hidden="true"></i>
           </div>
-          <h3 class="font-display text-base font-bold text-[#111111]">Brand Logos &amp; Corporate Identity</h3>
+          <h3 class="font-display text-base font-bold text-[#18221D]">Brand Logos &amp; Corporate Identity</h3>
           <p class="mt-2 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
             Rebuild low-resolution thumbnails, legacy stationery, or AI concepts into pristine master logo assets.
           </p>
         </div>
 
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-center flex flex-col items-center">
-          <div class="w-11 h-11 rounded-xl bg-[#B2ED96] text-white flex items-center justify-center mb-3.5 shrink-0">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-center flex flex-col items-center">
+          <div class="w-11 h-11 rounded-xl bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center mb-3.5 shrink-0">
             <i class="fa-solid fa-shirt text-base" aria-hidden="true"></i>
           </div>
-          <h3 class="font-display text-base font-bold text-[#111111]">Apparel &amp; Merch Graphics</h3>
+          <h3 class="font-display text-base font-bold text-[#18221D]">Apparel &amp; Merch Graphics</h3>
           <p class="mt-2 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
             Clean vector curves and balanced color separations engineered for apparel, uniforms, and merchandise.
           </p>
         </div>
 
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-center flex flex-col items-center">
-          <div class="w-11 h-11 rounded-xl bg-[#B2ED96] text-white flex items-center justify-center mb-3.5 shrink-0">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-center flex flex-col items-center">
+          <div class="w-11 h-11 rounded-xl bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center mb-3.5 shrink-0">
             <i class="fa-solid fa-scissors text-base" aria-hidden="true"></i>
           </div>
-          <h3 class="font-display text-base font-bold text-[#111111]">Vinyl Plotters, CNC &amp; Laser Cutting</h3>
+          <h3 class="font-display text-base font-bold text-[#18221D]">Vinyl Plotters, CNC &amp; Laser Cutting</h3>
           <p class="mt-2 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
             Closed single-line cut paths and stencil bridges tailored for Roland, Graphtec, and CO2 lasers.
           </p>
         </div>
 
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-center flex flex-col items-center">
-          <div class="w-11 h-11 rounded-xl bg-[#B2ED96] text-white flex items-center justify-center mb-3.5 shrink-0">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-center flex flex-col items-center">
+          <div class="w-11 h-11 rounded-xl bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center mb-3.5 shrink-0">
             <i class="fa-solid fa-truck-moving text-base" aria-hidden="true"></i>
           </div>
-          <h3 class="font-display text-base font-bold text-[#111111]">Signage, Vehicle Wraps &amp; Embroidery Base</h3>
+          <h3 class="font-display text-base font-bold text-[#18221D]">Signage, Vehicle Wraps &amp; Embroidery Base</h3>
           <p class="mt-2 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
             Infinite-scale vectors built for fleet wraps, storefront billboards, and stitch digitizing.
           </p>
@@ -570,10 +570,10 @@ ${vectorServicesHtml}
   </section>
 
   <!-- ==================== SECTION 6 — WHAT YOU RECEIVE ==================== -->
-  <section class="py-14 sm:py-16 bg-[#F4F4F4] text-center">
+  <section class="py-14 sm:py-16 bg-[#F5F7F6] text-center">
     <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-10 text-center">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
           What You Receive With Every Vector Order
         </h2>
         <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
@@ -582,52 +582,52 @@ ${vectorServicesHtml}
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 items-stretch">
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-5 text-center flex flex-col items-center">
-          <span class="font-display text-xl font-extrabold text-[#111111]">.AI</span>
-          <h3 class="mt-2 font-display text-xs font-bold text-[#111111]">Adobe Illustrator</h3>
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-5 text-center flex flex-col items-center">
+          <span class="font-display text-xl font-extrabold text-[#18221D]">.AI</span>
+          <h3 class="mt-2 font-display text-xs font-bold text-[#18221D]">Adobe Illustrator</h3>
           <p class="mt-1 font-sans text-[11px] text-[#333333] leading-relaxed">Layered native vector master with expanded live geometry.</p>
         </div>
 
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-5 text-center flex flex-col items-center">
-          <span class="font-display text-xl font-extrabold text-[#111111]">.EPS</span>
-          <h3 class="mt-2 font-display text-xs font-bold text-[#111111]">Commercial EPS</h3>
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-5 text-center flex flex-col items-center">
+          <span class="font-display text-xl font-extrabold text-[#18221D]">.EPS</span>
+          <h3 class="mt-2 font-display text-xs font-bold text-[#18221D]">Commercial EPS</h3>
           <p class="mt-1 font-sans text-[11px] text-[#333333] leading-relaxed">Universal legacy vector standard for plotters and RIPs.</p>
         </div>
 
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-5 text-center flex flex-col items-center">
-          <span class="font-display text-xl font-extrabold text-[#111111]">.SVG</span>
-          <h3 class="mt-2 font-display text-xs font-bold text-[#111111]">Scalable Vector</h3>
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-5 text-center flex flex-col items-center">
+          <span class="font-display text-xl font-extrabold text-[#18221D]">.SVG</span>
+          <h3 class="mt-2 font-display text-xs font-bold text-[#18221D]">Scalable Vector</h3>
           <p class="mt-1 font-sans text-[11px] text-[#333333] leading-relaxed">Precision XML paths for laser cutters, CNC, and web.</p>
         </div>
 
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-5 text-center flex flex-col items-center">
-          <span class="font-display text-xl font-extrabold text-[#111111]">.PDF</span>
-          <h3 class="mt-2 font-display text-xs font-bold text-[#111111]">Vector Master PDF</h3>
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-5 text-center flex flex-col items-center">
+          <span class="font-display text-xl font-extrabold text-[#18221D]">.PDF</span>
+          <h3 class="mt-2 font-display text-xs font-bold text-[#18221D]">Vector Master PDF</h3>
           <p class="mt-1 font-sans text-[11px] text-[#333333] leading-relaxed">Print-ready press vector master for commercial production.</p>
         </div>
 
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-5 text-center flex flex-col items-center col-span-2 sm:col-span-1">
-          <span class="font-display text-xl font-extrabold text-[#111111]">.PNG</span>
-          <h3 class="mt-2 font-display text-xs font-bold text-[#111111]">300 DPI Transparent</h3>
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-5 text-center flex flex-col items-center col-span-2 sm:col-span-1">
+          <span class="font-display text-xl font-extrabold text-[#18221D]">.PNG</span>
+          <h3 class="mt-2 font-display text-xs font-bold text-[#18221D]">300 DPI Transparent</h3>
           <p class="mt-1 font-sans text-[11px] text-[#333333] leading-relaxed">Ultra high-resolution transparent preview for client review.</p>
         </div>
       </div>
 
       <div class="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#333333]">
-        <span class="font-semibold text-[#111111]">Related Workflows:</span>
-        <a href="/services/color-separations" class="underline hover:text-[#1DBF73]">Color Separations</a>
-        <a href="/services/apparel-artwork" class="underline hover:text-[#1DBF73]">Apparel Artwork</a>
-        <a href="/services/custom-packaging-dieline-design" class="underline hover:text-[#1DBF73]">Packaging Prepress</a>
-        <a href="/about" class="underline hover:text-[#1DBF73]">Studio Standards</a>
+        <span class="font-semibold text-[#18221D]">Related Workflows:</span>
+        <a href="/services/color-separations" class="underline hover:text-[#25C079]">Color Separations</a>
+        <a href="/services/apparel-artwork" class="underline hover:text-[#25C079]">Apparel Artwork</a>
+        <a href="/services/custom-packaging-dieline-design" class="underline hover:text-[#25C079]">Packaging Prepress</a>
+        <a href="/about" class="underline hover:text-[#25C079]">Studio Standards</a>
       </div>
     </div>
   </section>
 
   <!-- ==================== SECTION 7 — FAQS ==================== -->
-  <section id="service-faqs" class="py-14 sm:py-16 bg-[#F4F4F4] scroll-mt-20">
+  <section id="service-faqs" class="py-14 sm:py-16 bg-[#F5F7F6] scroll-mt-20">
     <div class="max-w-[780px] mx-auto px-4 sm:px-6">
       <div class="text-center mb-10">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D]">
           Manual Vector Art Creation FAQs
         </h2>
         <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
@@ -642,22 +642,22 @@ ${faqsHtml}
   </section>
 
   <!-- ==================== SECTION 8 — FINAL CTA ==================== -->
-  <section class="py-14 sm:py-16 bg-[#F4F4F4] text-center">
+  <section class="py-14 sm:py-16 bg-[#F5F7F6] text-center">
     <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-      <h2 class="font-display text-3xl sm:text-4xl font-bold text-[#111111] tracking-tight">
+      <h2 class="font-display text-3xl sm:text-4xl font-bold text-[#18221D] tracking-tight">
         Ready to Rebuild Your Logo or Artwork in Clean Vector?
       </h2>
       <p class="mt-3.5 font-sans text-base text-[#333333] max-w-xl mx-auto leading-relaxed">
         Quotes in 4 business hours with 24-hour standard delivery. Upload your raster logo, sketch, or AI concept for hand-drawn Bezier vector files.
       </p>
       <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-        <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#1dbf73] hover:bg-[#65F1B0] text-white font-semibold text-sm transition-colors">
+        <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
           <span>Submit Brief</span>
           <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
         </a>
-        <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-transparent hover:bg-transparent border-[1.5px] border-[#1DBF73] hover:border-[#B2ED96] text-[#111111] font-semibold text-sm transition-colors">
+        <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
           <span>Select Packages</span>
-          <i class="fa-solid fa-box-archive text-xs text-[#1dbf73]" aria-hidden="true"></i>
+          <i class="fa-solid fa-box-archive text-xs text-[#25C079]" aria-hidden="true"></i>
         </a>
       </div>
       <p class="text-xs text-[#333333] mt-5">
@@ -715,12 +715,12 @@ function renderColorSeparationsPage(config: ServicePageConfig): string {
   // Single card-based section allowed on this page (1 of 1)
   const separationMethodsHtml = separationMethods
     .map(
-      (method) => `        <article class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col items-center text-center h-full">
+      (method) => `        <article class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center h-full">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
             <img src="${escapeHtml(method.image)}" alt="${escapeHtml(method.alt)}" loading="lazy" decoding="async" width="1200" height="900" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
           <div class="p-5 flex-1 flex flex-col items-center justify-start">
-            <h3 class="font-display text-base font-bold text-[#111111] leading-snug">
+            <h3 class="font-display text-base font-bold text-[#18221D] leading-snug">
               ${escapeHtml(method.title)}
             </h3>
             <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed">
@@ -733,7 +733,7 @@ function renderColorSeparationsPage(config: ServicePageConfig): string {
 
   const mainHtml = `  <!-- ==================== HERO (1600x500 Background Banner) ==================== -->
   <section class="relative w-full max-w-[1600px] mx-auto h-[500px] overflow-hidden flex items-center">
-    <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F4F4F4]">
+    <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F5F7F6]">
       <picture class="block w-full h-full">
         <source srcset="/assets/Color Sepration.jpg" type="image/jpeg" />
         <img src="/assets/Color Sepration.jpg" alt="Commercial screen printing color separations and Pantone swatch calibration" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
@@ -742,23 +742,23 @@ function renderColorSeparationsPage(config: ServicePageConfig): string {
 
     <div class="relative z-10 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 w-full text-left">
       <div class="max-w-2xl space-y-4">
-        <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#B2ED96] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-xs font-bold tracking-[0.12em] uppercase">
           ${escapeHtml(config.eyebrow)}
         </span>
-        <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight leading-[1.12] text-[#111111]">
+        <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight leading-[1.12] text-[#18221D]">
           ${escapeHtml(config.h1)}
         </h1>
         <p class="font-sans text-base sm:text-lg text-[#333333] leading-relaxed">
           ${escapeHtml(config.heroSummary)}
         </p>
         <div class="flex flex-wrap items-center gap-3.5 pt-2">
-          <a href="${escapeHtml(briefHref)}" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#1dbf73] hover:bg-[#65F1B0] text-white font-semibold text-sm transition-colors">
+          <a href="${escapeHtml(briefHref)}" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
             <span>Submit Brief</span>
             <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
           </a>
-          <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-transparent hover:bg-transparent border-[1.5px] border-[#1DBF73] hover:border-[#B2ED96] text-[#111111] font-semibold text-sm transition-colors">
+          <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
             <span>Select Packages</span>
-            <i class="fa-solid fa-box-archive text-xs text-[#1dbf73]" aria-hidden="true"></i>
+            <i class="fa-solid fa-box-archive text-xs text-[#25C079]" aria-hidden="true"></i>
           </a>
         </div>
       </div>
@@ -766,10 +766,10 @@ function renderColorSeparationsPage(config: ServicePageConfig): string {
   </section>
 
   <!-- ==================== SECTION 1 — SEPARATION METHODS ==================== -->
-  <section class="py-14 sm:py-16 bg-[#F4F4F4] text-center">
+  <section class="py-14 sm:py-16 bg-[#F5F7F6] text-center">
     <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-10 text-center">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
           Separation Methods Calibrated to Your Press &amp; Ink System
         </h2>
         <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
@@ -784,10 +784,10 @@ ${separationMethodsHtml}
   </section>
 
   <!-- ==================== SECTION 2 — PRECISION SEPARATION FOR PRODUCTION ==================== -->
-  <section class="py-14 sm:py-16 bg-[#F4F4F4] text-center">
+  <section class="py-14 sm:py-16 bg-[#F5F7F6] text-center">
     <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-10 text-center">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
           Precision Separation for Production
         </h2>
         <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
@@ -796,22 +796,22 @@ ${separationMethodsHtml}
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-        <figure class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col items-center text-center">
+        <figure class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
             <img src="/assets/separations/unchoked-halo-print.jpg" alt="Flawed screen print on black cotton showing unchoked white underbase halo and jagged edges" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
           <figcaption class="p-5 sm:p-6 text-center">
-            <h3 class="font-display text-lg font-bold text-[#111111]">Auto-Separation Problems</h3>
+            <h3 class="font-display text-lg font-bold text-[#18221D]">Auto-Separation Problems</h3>
             <p class="mt-1.5 font-sans text-sm text-[#333333]">Unchoked white halos, halftone moiré clashes, heavy ink buildup, and excess screens slow down press setup.</p>
           </figcaption>
         </figure>
 
-        <figure class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col items-center text-center">
+        <figure class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
             <img src="/assets/separations/clean-dark-print.jpg" alt="Crisp multi-color screen print on black cotton with choked white underbase and zero edge halo" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
           <figcaption class="p-5 sm:p-6 text-center">
-            <h3 class="font-display text-lg font-bold text-[#111111]">Engineered Ink Channels</h3>
+            <h3 class="font-display text-lg font-bold text-[#18221D]">Engineered Ink Channels</h3>
             <p class="mt-1.5 font-sans text-sm text-[#333333]">1–2px choked underbase, staggered 45–55 LPI elliptical halftones, and pin registration marks ensure clean output.</p>
           </figcaption>
         </figure>
@@ -820,10 +820,10 @@ ${separationMethodsHtml}
   </section>
 
   <!-- ==================== SECTION 3 — BEFORE & AFTER COLOR SEPARATION (MAIN VISUAL SECTION) ==================== -->
-  <section id="proof" class="py-16 sm:py-20 bg-[#F4F4F4] text-center scroll-mt-20">
+  <section id="proof" class="py-16 sm:py-20 bg-[#F5F7F6] text-center scroll-mt-20">
     <div class="max-w-[1060px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-2xl mx-auto mb-12 text-center">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
           Before &amp; After Color Separation
         </h2>
         <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
@@ -834,7 +834,7 @@ ${separationMethodsHtml}
       <div class="space-y-12">
         <!-- Comparison A -->
         <figure class="text-center">
-          <figcaption class="font-display text-xl sm:text-2xl font-bold text-[#111111] mb-4">
+          <figcaption class="font-display text-xl sm:text-2xl font-bold text-[#18221D] mb-4">
             Comparison A: Underbase &amp; White Ink Treatment
           </figcaption>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
@@ -842,8 +842,8 @@ ${separationMethodsHtml}
               <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
                 <img src="/assets/separations/unchoked-halo-print.jpg" alt="Before comparison on dark cotton showing unchoked white underbase halo bleeding outside graphic perimeter" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
               </div>
-              <div class="rounded-xl bg-white border border-[#EFEFEF] px-5 py-3">
-                <p class="font-display text-sm font-bold text-[#111111]">Before: Unchoked White Underbase</p>
+              <div class="rounded-xl bg-white border border-[#E6EBE8] px-5 py-3">
+                <p class="font-display text-sm font-bold text-[#18221D]">Before: Unchoked White Underbase</p>
                 <p class="mt-0.5 font-sans text-xs text-[#333333]">Unchoked white flash bleeds outside colored ink edges on dark cotton garments.</p>
               </div>
             </div>
@@ -851,8 +851,8 @@ ${separationMethodsHtml}
               <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
                 <img src="/assets/separations/clean-dark-print.jpg" alt="After comparison on dark cotton showing 1 to 2 pixel choked white underbase and bright highlight white ink" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
               </div>
-              <div class="rounded-xl bg-white border border-[#EFEFEF] px-5 py-3">
-                <p class="font-display text-sm font-bold text-[#111111]">After: 1–2px Choked Base &amp; Highlight White</p>
+              <div class="rounded-xl bg-white border border-[#E6EBE8] px-5 py-3">
+                <p class="font-display text-sm font-bold text-[#18221D]">After: 1–2px Choked Base &amp; Highlight White</p>
                 <p class="mt-0.5 font-sans text-xs text-[#333333]">Choked white base tucks cleanly beneath top colors with crisp white highlights.</p>
               </div>
             </div>
@@ -861,7 +861,7 @@ ${separationMethodsHtml}
 
         <!-- Comparison B -->
         <figure class="text-center">
-          <figcaption class="font-display text-xl sm:text-2xl font-bold text-[#111111] mb-4">
+          <figcaption class="font-display text-xl sm:text-2xl font-bold text-[#18221D] mb-4">
             Comparison B: Before &amp; After: Composite Artwork to Separated Ink Plates
           </figcaption>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
@@ -869,8 +869,8 @@ ${separationMethodsHtml}
               <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
                 <img src="/assets/vector/mascot.jpg" alt="Before full-color composite mascot illustration prior to press channel separation" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
               </div>
-              <div class="rounded-xl bg-white border border-[#EFEFEF] px-5 py-3">
-                <p class="font-display text-sm font-bold text-[#111111]">Before: Composite Artwork</p>
+              <div class="rounded-xl bg-white border border-[#E6EBE8] px-5 py-3">
+                <p class="font-display text-sm font-bold text-[#18221D]">Before: Composite Artwork</p>
                 <p class="mt-0.5 font-sans text-xs text-[#333333]">Unseparated RGB/AI illustration cannot expose individual silkscreen press plates.</p>
               </div>
             </div>
@@ -878,8 +878,8 @@ ${separationMethodsHtml}
               <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
                 <img src="/assets/separations/cmyk-film-plates.jpg" alt="After separated halftone ink film positive plates with registration crosshairs and Pantone swatch guide" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
               </div>
-              <div class="rounded-xl bg-white border border-[#EFEFEF] px-5 py-3">
-                <p class="font-display text-sm font-bold text-[#111111]">After: Separated Ink Plates</p>
+              <div class="rounded-xl bg-white border border-[#E6EBE8] px-5 py-3">
+                <p class="font-display text-sm font-bold text-[#18221D]">After: Separated Ink Plates</p>
                 <p class="mt-0.5 font-sans text-xs text-[#333333]">Individual halftone film positives with corner registration crosshairs and Pantone color labels.</p>
               </div>
             </div>
@@ -890,10 +890,10 @@ ${separationMethodsHtml}
   </section>
 
   <!-- ==================== SECTION 4 — PRINT-READY FILES & QUALITY CONTROL ==================== -->
-  <section class="py-14 sm:py-16 bg-[#F4F4F4] text-center">
+  <section class="py-14 sm:py-16 bg-[#F5F7F6] text-center">
     <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-2xl mx-auto mb-10 text-center">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
           Print-Ready Files &amp; Quality Control
         </h2>
         <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
@@ -902,7 +902,7 @@ ${separationMethodsHtml}
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col items-center text-center">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center">
           <div class="aspect-[4/3] w-full overflow-hidden bg-white pra-image-placeholder">
             <picture class="block w-full h-full">
               <source srcset="/assets/prepress-separations-768.avif 768w, /assets/prepress-separations.avif 1200w" sizes="(max-width: 1024px) 100vw, 540px" type="image/avif" />
@@ -911,19 +911,19 @@ ${separationMethodsHtml}
             </picture>
           </div>
           <div class="p-5 sm:p-6">
-            <h3 class="font-display text-lg font-bold text-[#111111]">Source Requirements &amp; Prepress QC</h3>
+            <h3 class="font-display text-lg font-bold text-[#18221D]">Source Requirements &amp; Prepress QC</h3>
             <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed max-w-md">
-              Send layered .PSD, .AI, .PDF, or 300 DPI .PNG artwork with target garment colors, press station limits (4–10 screens), and mesh count (110–305 TPI). <a href="/services/manual-vector-tracing" class="text-[#111111] font-semibold underline underline-offset-2 hover:text-[#1dbf73]">Need vector cleanup?</a>
+              Send layered .PSD, .AI, .PDF, or 300 DPI .PNG artwork with target garment colors, press station limits (4–10 screens), and mesh count (110–305 TPI). <a href="/services/manual-vector-tracing" class="text-[#18221D] font-semibold underline underline-offset-2 hover:text-[#25C079]">Need vector cleanup?</a>
             </p>
           </div>
         </div>
 
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col items-center text-center">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center">
           <div class="aspect-[4/3] w-full overflow-hidden bg-white pra-image-placeholder">
             <img src="/assets/separations/cmyk-film-plates.jpg" alt="Separated RIP film positive plates on light table alongside Pantone formula guide for pressroom output" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
           <div class="p-5 sm:p-6">
-            <h3 class="font-display text-lg font-bold text-[#111111]">RIP &amp; Pressroom Deliverables</h3>
+            <h3 class="font-display text-lg font-bold text-[#18221D]">RIP &amp; Pressroom Deliverables</h3>
             <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed max-w-md">
               Includes channel-named plates (01_White_Base, 02_Pantone_185C, 03_Black) for AccuRIP, Separation Studio, and FilmMaker across .PSD DCS 2.0 channels, .PDF film positive plates, .AI/.EPS spot vector masters, and 300 DPI .PNG press proofs.
             </p>
@@ -932,19 +932,19 @@ ${separationMethodsHtml}
       </div>
 
       <div class="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#333333]">
-        <span class="font-semibold text-[#111111]">Related Workflows:</span>
-        <a href="/services/apparel-artwork" class="underline hover:text-[#1DBF73]">Apparel Artwork</a>
-        <a href="/blog/dtf-file-setup-guide" class="underline hover:text-[#1DBF73]">DTF Setup Guide</a>
-        <a href="/about" class="underline hover:text-[#1DBF73]">Studio Standards</a>
+        <span class="font-semibold text-[#18221D]">Related Workflows:</span>
+        <a href="/services/apparel-artwork" class="underline hover:text-[#25C079]">Apparel Artwork</a>
+        <a href="/blog/dtf-file-setup-guide" class="underline hover:text-[#25C079]">DTF Setup Guide</a>
+        <a href="/about" class="underline hover:text-[#25C079]">Studio Standards</a>
       </div>
     </div>
   </section>
 
   <!-- ==================== SECTION 5 — FAQS ==================== -->
-  <section id="service-faqs" class="py-14 sm:py-16 bg-[#F4F4F4] scroll-mt-20">
+  <section id="service-faqs" class="py-14 sm:py-16 bg-[#F5F7F6] scroll-mt-20">
     <div class="max-w-[780px] mx-auto px-4 sm:px-6">
       <div class="text-center mb-10">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D]">
           Screen Printing Color Separation FAQs
         </h2>
         <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
@@ -959,22 +959,22 @@ ${faqsHtml}
   </section>
 
   <!-- ==================== SECTION 6 — FINAL CTA ==================== -->
-  <section class="py-14 sm:py-16 bg-[#F4F4F4] text-center">
+  <section class="py-14 sm:py-16 bg-[#F5F7F6] text-center">
     <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-      <h2 class="font-display text-3xl sm:text-4xl font-bold text-[#111111] tracking-tight">
+      <h2 class="font-display text-3xl sm:text-4xl font-bold text-[#18221D] tracking-tight">
         Ready to Optimize Your Next Screen Print Press Run?
       </h2>
       <p class="mt-3.5 font-sans text-base text-[#333333] max-w-xl mx-auto leading-relaxed">
         Quotes in 4 business hours with 24-hour standard delivery for your screen print pressroom.
       </p>
       <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-        <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#1dbf73] hover:bg-[#65F1B0] text-white font-semibold text-sm transition-colors">
+        <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
           <span>Get a Quote</span>
           <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
         </a>
-        <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-transparent hover:bg-transparent border-[1.5px] border-[#1DBF73] hover:border-[#B2ED96] text-[#111111] font-semibold text-sm transition-colors">
+        <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
           <span>View Packages</span>
-          <i class="fa-solid fa-box-archive text-xs text-[#1dbf73]" aria-hidden="true"></i>
+          <i class="fa-solid fa-box-archive text-xs text-[#25C079]" aria-hidden="true"></i>
         </a>
       </div>
       <p class="text-xs text-[#333333] mt-5">
@@ -1034,18 +1034,18 @@ function renderPackagingDielinesPage(config: ServicePageConfig): string {
   const faqsHtml = renderFaqsMarkup(config);
 
   const packagingServicesHtml = PACKAGING_DESIGN_SERVICES.map(
-    (item) => `        <article class="group rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col items-center text-center h-full">
+    (item) => `        <article class="group rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center h-full">
           <div class="relative aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
 ${renderPackagingItemPicture(item)}
             <div class="absolute inset-0 bg-transparent opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto transition-opacity duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] flex flex-col items-center justify-end p-3.5 gap-2">
-              <a href="${escapeHtml(briefHref)}" aria-label="Get a free quote for ${escapeHtml(item.title)}" class="w-full max-w-[196px] inline-flex items-center justify-center gap-1.5 py-2 px-3.5 rounded-full bg-[#1DBF73] hover:bg-[#65F1B0] text-white font-sans font-semibold text-xs tracking-tight whitespace-nowrap focus-visible:outline-2 focus-visible:outline-white">
+              <a href="${escapeHtml(briefHref)}" aria-label="Get a free quote for ${escapeHtml(item.title)}" class="w-full max-w-[196px] inline-flex items-center justify-center gap-1.5 py-2 px-3.5 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-sans font-semibold text-xs tracking-tight whitespace-nowrap focus-visible:outline-2 focus-visible:outline-white">
                 <span>Get a Free Quote</span>
                 <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
               </a>
             </div>
           </div>
           <div class="p-5 flex-1 flex flex-col items-center text-center justify-start">
-            <h3 class="font-display text-base font-bold text-[#111111] leading-snug">
+            <h3 class="font-display text-base font-bold text-[#18221D] leading-snug">
               ${escapeHtml(item.title)}
             </h3>
             <p class="mt-1.5 font-sans font-normal text-[13px] text-[#333333] leading-relaxed">
@@ -1057,7 +1057,7 @@ ${renderPackagingItemPicture(item)}
 
   const mainHtml = `  <!-- ==================== HERO (1600x500 Background Banner) ==================== -->
   <section class="relative w-full max-w-[1600px] mx-auto h-[500px] overflow-hidden flex items-center">
-    <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F4F4F4]">
+    <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F5F7F6]">
       <picture class="block w-full h-full">
         <source srcset="/assets/Packing Design.jpg" type="image/jpeg" />
         <img src="/assets/Packing Design.jpg" alt="Custom packaging dieline and box mockup suite" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
@@ -1066,23 +1066,23 @@ ${renderPackagingItemPicture(item)}
 
     <div class="relative z-10 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 w-full text-left">
       <div class="max-w-2xl space-y-4">
-        <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#B2ED96] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-xs font-bold tracking-[0.12em] uppercase">
           ${escapeHtml(config.eyebrow)}
         </span>
-        <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight leading-[1.12] text-[#111111]">
+        <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight leading-[1.12] text-[#18221D]">
           ${escapeHtml(config.h1)}
         </h1>
         <p class="font-sans text-base sm:text-lg text-[#333333] leading-relaxed">
           Engineer factory-ready CAD dielines and print files with zero press errors.
         </p>
         <div class="flex flex-wrap items-center gap-3.5 pt-2">
-          <a href="${escapeHtml(briefHref)}" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#1DBF73] hover:bg-[#65F1B0] text-white font-semibold text-sm transition-colors">
+          <a href="${escapeHtml(briefHref)}" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
             <span>Get a Free Quote</span>
             <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
           </a>
-          <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-transparent hover:bg-transparent border-[1.5px] border-[#1DBF73] hover:border-[#B2ED96] text-[#111111] font-semibold text-sm transition-colors">
+          <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
             <span>View Packages</span>
-            <i class="fa-solid fa-box-archive text-xs text-[#1DBF73]" aria-hidden="true"></i>
+            <i class="fa-solid fa-box-archive text-xs text-[#25C079]" aria-hidden="true"></i>
           </a>
         </div>
       </div>
@@ -1090,12 +1090,12 @@ ${renderPackagingItemPicture(item)}
   </section>
 
   <!-- ==================== SECTION 1 — PACKAGING DIELINE DESIGN ==================== -->
-  <section class="py-16 sm:py-24 bg-[#F4F4F4] text-center">
+  <section class="py-16 sm:py-24 bg-[#F5F7F6] text-center">
     <div class="max-w-4xl mx-auto px-4 sm:px-6">
-      <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+      <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
         Structural Engineering
       </span>
-      <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
+      <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D]">
         Precision CAD Dielines Built for Commercial Die-Cutters
       </h2>
       <p class="mt-3 font-sans text-base text-[#333333] max-w-2xl mx-auto leading-relaxed">
@@ -1112,13 +1112,13 @@ ${renderPackagingItemPicture(item)}
   </section>
 
   <!-- ==================== SECTION 2 — PACKAGING STRUCTURES ==================== -->
-  <section class="py-16 sm:py-24 bg-[#F4F4F4] text-center border-t border-b border-[#E5E7EB]">
+  <section class="py-16 sm:py-24 bg-[#F5F7F6] text-center border-t border-b border-[#E5E7EB]">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Supported Box Styles
         </span>
-        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D]">
           Custom Packaging Structures We Engineer
         </h2>
         <p class="mt-3 font-sans text-base text-[#333333] max-w-xl mx-auto">
@@ -1133,13 +1133,13 @@ ${packagingServicesHtml}
   </section>
 
   <!-- ==================== SECTION 3 — OUR PRODUCTION SOLUTIONS ==================== -->
-  <section class="py-16 sm:py-24 bg-[#F4F4F4] text-center">
+  <section class="py-16 sm:py-24 bg-[#F5F7F6] text-center">
     <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Problem Solved
         </span>
-        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D]">
           Eliminating Common Prepress Packaging Errors
         </h2>
         <p class="mt-3 font-sans text-base text-[#333333]">
@@ -1148,31 +1148,31 @@ ${packagingServicesHtml}
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
-        <div class="p-6 rounded-2xl bg-white border border-[#EFEFEF]">
-          <div class="w-10 h-10 rounded-xl bg-[#B2ED96] text-white flex items-center justify-center mb-4">
+        <div class="p-6 rounded-2xl bg-white border border-[#E6EBE8]">
+          <div class="w-10 h-10 rounded-xl bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center mb-4">
             <i class="fa-solid fa-triangle-exclamation text-sm"></i>
           </div>
-          <h3 class="font-display text-lg font-bold text-[#111111]">Unfolded AI Mockups</h3>
+          <h3 class="font-display text-lg font-bold text-[#18221D]">Unfolded AI Mockups</h3>
           <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed">
             Flat 3D visual mockups lack mechanical cut/crease paths and converter bleed.
           </p>
         </div>
 
-        <div class="p-6 rounded-2xl bg-white border border-[#EFEFEF]">
-          <div class="w-10 h-10 rounded-xl bg-[#B2ED96] text-white flex items-center justify-center mb-4">
+        <div class="p-6 rounded-2xl bg-white border border-[#E6EBE8]">
+          <div class="w-10 h-10 rounded-xl bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center mb-4">
             <i class="fa-solid fa-scissors text-sm"></i>
           </div>
-          <h3 class="font-display text-lg font-bold text-[#111111]">Incorrect Glue Knockouts</h3>
+          <h3 class="font-display text-lg font-bold text-[#18221D]">Incorrect Glue Knockouts</h3>
           <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed">
             Ink printed on adhesive tabs causes cartons to split open on high-speed glue lines.
           </p>
         </div>
 
-        <div class="p-6 rounded-2xl bg-white border border-[#EFEFEF]">
-          <div class="w-10 h-10 rounded-xl bg-[#B2ED96] text-white flex items-center justify-center mb-4">
+        <div class="p-6 rounded-2xl bg-white border border-[#E6EBE8]">
+          <div class="w-10 h-10 rounded-xl bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center mb-4">
             <i class="fa-solid fa-check text-sm"></i>
           </div>
-          <h3 class="font-display text-lg font-bold text-[#111111]">Press-Ready CAD Master</h3>
+          <h3 class="font-display text-lg font-bold text-[#18221D]">Press-Ready CAD Master</h3>
           <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed">
             Locked vector layers, 3mm bleed, and clean glue flaps ready for immediate converter output.
           </p>
@@ -1182,13 +1182,13 @@ ${packagingServicesHtml}
   </section>
 
   <!-- ==================== SECTION 4 — CONCEPT TO PRODUCTION ==================== -->
-  <section class="py-16 sm:py-24 bg-[#F4F4F4] text-center border-t border-[#E5E7EB]">
+  <section class="py-16 sm:py-24 bg-[#F5F7F6] text-center border-t border-[#E5E7EB]">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Visual Proof
         </span>
-        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D]">
           Concept Mockup to Unfolded Factory Dieline
         </h2>
         <p class="mt-3 font-sans text-base text-[#333333]">
@@ -1206,7 +1206,7 @@ ${packagingServicesHtml}
             </picture>
           </div>
           <figcaption>
-            <h3 class="font-display text-lg font-bold text-[#111111]">Raw 3D Concept Mockup</h3>
+            <h3 class="font-display text-lg font-bold text-[#18221D]">Raw 3D Concept Mockup</h3>
           </figcaption>
         </figure>
 
@@ -1219,7 +1219,7 @@ ${packagingServicesHtml}
             </picture>
           </div>
           <figcaption>
-            <h3 class="font-display text-lg font-bold text-[#111111]">Converter-Ready CAD Dieline</h3>
+            <h3 class="font-display text-lg font-bold text-[#18221D]">Converter-Ready CAD Dieline</h3>
           </figcaption>
         </figure>
       </div>
@@ -1227,13 +1227,13 @@ ${packagingServicesHtml}
   </section>
 
   <!-- ==================== SECTION 5 — OUR PREPRESS PROCESS ==================== -->
-  <section class="py-16 sm:py-24 bg-[#F4F4F4] text-center border-t border-[#E5E7EB]">
+  <section class="py-16 sm:py-24 bg-[#F5F7F6] text-center border-t border-[#E5E7EB]">
     <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-14">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Workflow
         </span>
-        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D]">
           Our 4-Step Prepress Process
         </h2>
         <p class="mt-3 font-sans text-base text-[#333333]">
@@ -1242,23 +1242,23 @@ ${packagingServicesHtml}
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 text-left">
-        <div class="p-6 rounded-2xl bg-white border border-[#EFEFEF]">
-          <h3 class="font-display text-base font-bold text-[#111111]">Upload Brief</h3>
+        <div class="p-6 rounded-2xl bg-white border border-[#E6EBE8]">
+          <h3 class="font-display text-base font-bold text-[#18221D]">Upload Brief</h3>
           <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333]">Submit your dimensions, dieline template, or artwork files.</p>
         </div>
 
-        <div class="p-6 rounded-2xl bg-white border border-[#EFEFEF]">
-          <h3 class="font-display text-base font-bold text-[#111111]">Structural Audit</h3>
+        <div class="p-6 rounded-2xl bg-white border border-[#E6EBE8]">
+          <h3 class="font-display text-base font-bold text-[#18221D]">Structural Audit</h3>
           <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333]">Our prepress engineers check folds, bleeds, and panel geometry.</p>
         </div>
 
-        <div class="p-6 rounded-2xl bg-white border border-[#EFEFEF]">
-          <h3 class="font-display text-base font-bold text-[#111111]">CAD Assembly</h3>
+        <div class="p-6 rounded-2xl bg-white border border-[#E6EBE8]">
+          <h3 class="font-display text-base font-bold text-[#18221D]">CAD Assembly</h3>
           <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333]">Build locked spot layers, glue knockouts, and 3mm bleeds.</p>
         </div>
 
-        <div class="p-6 rounded-2xl bg-white border border-[#EFEFEF]">
-          <h3 class="font-display text-base font-bold text-[#111111]">Instant Delivery</h3>
+        <div class="p-6 rounded-2xl bg-white border border-[#E6EBE8]">
+          <h3 class="font-display text-base font-bold text-[#18221D]">Instant Delivery</h3>
           <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333]">Receive verified AI, PDF/X-1a, and EPS press files within 24 hours.</p>
         </div>
       </div>
@@ -1266,13 +1266,13 @@ ${packagingServicesHtml}
   </section>
 
   <!-- ==================== SECTION 6 — WHAT YOU RECEIVE ==================== -->
-  <section class="py-16 sm:py-24 bg-[#F4F4F4] text-center border-t border-[#E5E7EB]">
+  <section class="py-16 sm:py-24 bg-[#F5F7F6] text-center border-t border-[#E5E7EB]">
     <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Deliverables
         </span>
-        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D]">
           What You Receive in Every Order
         </h2>
         <p class="mt-3 font-sans text-base text-[#333333]">
@@ -1281,35 +1281,35 @@ ${packagingServicesHtml}
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 text-left">
-        <div class="p-6 rounded-2xl bg-white border border-[#EFEFEF]">
-          <div class="w-10 h-10 rounded-xl bg-[#B2ED96] text-white flex items-center justify-center mb-3">
+        <div class="p-6 rounded-2xl bg-white border border-[#E6EBE8]">
+          <div class="w-10 h-10 rounded-xl bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center mb-3">
             <i class="fa-solid fa-file-code text-sm"></i>
           </div>
-          <h3 class="font-display text-base font-bold text-[#111111]">.AI / .EPS Master</h3>
+          <h3 class="font-display text-base font-bold text-[#18221D]">.AI / .EPS Master</h3>
           <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333]">Editable vector file with isolated cut and crease layers.</p>
         </div>
 
-        <div class="p-6 rounded-2xl bg-white border border-[#EFEFEF]">
-          <div class="w-10 h-10 rounded-xl bg-[#B2ED96] text-white flex items-center justify-center mb-3">
+        <div class="p-6 rounded-2xl bg-white border border-[#E6EBE8]">
+          <div class="w-10 h-10 rounded-xl bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center mb-3">
             <i class="fa-solid fa-file-pdf text-sm"></i>
           </div>
-          <h3 class="font-display text-base font-bold text-[#111111]">PDF/X-1a Mechanical</h3>
+          <h3 class="font-display text-base font-bold text-[#18221D]">PDF/X-1a Mechanical</h3>
           <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333]">Standardized print-ready mechanical with crop and bleed marks.</p>
         </div>
 
-        <div class="p-6 rounded-2xl bg-white border border-[#EFEFEF]">
-          <div class="w-10 h-10 rounded-xl bg-[#B2ED96] text-white flex items-center justify-center mb-3">
+        <div class="p-6 rounded-2xl bg-white border border-[#E6EBE8]">
+          <div class="w-10 h-10 rounded-xl bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center mb-3">
             <i class="fa-solid fa-cube text-sm"></i>
           </div>
-          <h3 class="font-display text-base font-bold text-[#111111]">3D Box Mockup</h3>
+          <h3 class="font-display text-base font-bold text-[#18221D]">3D Box Mockup</h3>
           <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333]">High-resolution rendered visual preview for client sign-off.</p>
         </div>
 
-        <div class="p-6 rounded-2xl bg-white border border-[#EFEFEF]">
-          <div class="w-10 h-10 rounded-xl bg-[#B2ED96] text-white flex items-center justify-center mb-3">
+        <div class="p-6 rounded-2xl bg-white border border-[#E6EBE8]">
+          <div class="w-10 h-10 rounded-xl bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center mb-3">
             <i class="fa-solid fa-shield-halved text-sm"></i>
           </div>
-          <h3 class="font-display text-base font-bold text-[#111111]">Preflight Audit Report</h3>
+          <h3 class="font-display text-base font-bold text-[#18221D]">Preflight Audit Report</h3>
           <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333]">Detailed checklist confirming bleed, resolution, and color profiles.</p>
         </div>
       </div>
@@ -1317,13 +1317,13 @@ ${packagingServicesHtml}
   </section>
 
   <!-- ==================== SECTION 7 — RELATED PACKAGING GUIDES ==================== -->
-  <section class="py-16 sm:py-24 bg-[#F4F4F4] text-center border-t border-[#E5E7EB]">
+  <section class="py-16 sm:py-24 bg-[#F5F7F6] text-center border-t border-[#E5E7EB]">
     <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Resources
         </span>
-        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D]">
           Related Packaging Guides
         </h2>
         <p class="mt-3 font-sans text-base text-[#333333]">
@@ -1332,7 +1332,7 @@ ${packagingServicesHtml}
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
-        <a href="/blog/paper-bag-dieline-setup-print-ready-guide" class="group rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col justify-between">
+        <a href="/blog/paper-bag-dieline-setup-print-ready-guide" class="group rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col justify-between">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
             <picture class="block w-full h-full">
               <source srcset="/assets/packaging-dielines-768.avif 768w, /assets/packaging-dielines.avif 1470w" sizes="(max-width: 768px) 100vw, 560px" type="image/avif" />
@@ -1342,14 +1342,14 @@ ${packagingServicesHtml}
           </div>
           <div class="p-6 flex-1 flex flex-col justify-between">
             <div>
-              <h3 class="font-display text-lg font-bold text-[#111111]">How to Prepare CAD Dielines for Folding Cartons</h3>
+              <h3 class="font-display text-lg font-bold text-[#18221D]">How to Prepare CAD Dielines for Folding Cartons</h3>
               <p class="mt-2 font-sans text-sm text-[#333333]">Essential rules for bleed, folding scores, and glue-flap knockouts.</p>
             </div>
-            <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#111111]">Read Guide <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+            <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#18221D]">Read Guide <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
           </div>
         </a>
 
-        <a href="/blog/ai-packaging-design-print-ready-files" class="group rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col justify-between">
+        <a href="/blog/ai-packaging-design-print-ready-files" class="group rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col justify-between">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
             <picture class="block w-full h-full">
               <source srcset="/assets/packaging/box-design-600.avif 600w, /assets/packaging/box-design.avif 1200w" sizes="(max-width: 768px) 100vw, 560px" type="image/avif" />
@@ -1359,62 +1359,62 @@ ${packagingServicesHtml}
           </div>
           <div class="p-6 flex-1 flex flex-col justify-between">
             <div>
-              <h3 class="font-display text-lg font-bold text-[#111111]">Rigid Box &amp; Pouch Prepress Specifications</h3>
+              <h3 class="font-display text-lg font-bold text-[#18221D]">Rigid Box &amp; Pouch Prepress Specifications</h3>
               <p class="mt-2 font-sans text-sm text-[#333333]">Avoiding common foil stamping and lamination misregistrations.</p>
             </div>
-            <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#111111]">Read Guide <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+            <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#18221D]">Read Guide <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
           </div>
         </a>
       </div>
 
       <div class="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#333333]">
-        <span class="font-semibold text-[#111111]">Related Workflows:</span>
-        <a href="/services/manual-vector-tracing" class="underline hover:text-[#1DBF73]">Manual Vector Tracing</a>
-        <a href="/services/color-separations" class="underline hover:text-[#1DBF73]">Color Separations</a>
-        <a href="/about" class="underline hover:text-[#1DBF73]">Studio Standards</a>
+        <span class="font-semibold text-[#18221D]">Related Workflows:</span>
+        <a href="/services/manual-vector-tracing" class="underline hover:text-[#25C079]">Manual Vector Tracing</a>
+        <a href="/services/color-separations" class="underline hover:text-[#25C079]">Color Separations</a>
+        <a href="/about" class="underline hover:text-[#25C079]">Studio Standards</a>
       </div>
     </div>
   </section>
 
   <!-- ==================== SECTION 8 — FAQS ==================== -->
-  <section id="service-faqs" class="py-16 sm:py-24 bg-[#F4F4F4] border-t border-[#E5E7EB] scroll-mt-20">
+  <section id="service-faqs" class="py-16 sm:py-24 bg-[#F5F7F6] border-t border-[#E5E7EB] scroll-mt-20">
     <div class="max-w-[780px] mx-auto px-4 sm:px-6">
       <div class="text-center mb-12">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           FAQ
         </span>
-        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D]">
           Packaging Dieline FAQs
         </h2>
         <p class="mt-3 font-sans text-base text-[#333333]">Quick answers to common structural packaging questions.</p>
       </div>
 
-      <div class="border border-[#EFEFEF] bg-white rounded-2xl p-4 sm:p-6" data-faq-accordion>
+      <div class="border border-[#E6EBE8] bg-white rounded-2xl p-4 sm:p-6" data-faq-accordion>
 ${faqsHtml}
       </div>
     </div>
   </section>
 
   <!-- ==================== SECTION 9 — FINAL CTA ==================== -->
-  <section class="py-16 sm:py-24 bg-[#F4F4F4] text-center border-t border-[#E5E7EB]">
+  <section class="py-16 sm:py-24 bg-[#F5F7F6] text-center border-t border-[#E5E7EB]">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-      <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#B2ED96] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
+      <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-xs font-bold tracking-[0.12em] uppercase">
         Get Started Today
       </span>
-      <h2 class="mt-5 font-display text-3xl sm:text-4xl font-bold text-[#111111] tracking-tight">
+      <h2 class="mt-5 font-display text-3xl sm:text-4xl font-bold text-[#18221D] tracking-tight">
         Ready to Prepare Your Packaging for Production?
       </h2>
       <p class="mt-4 text-base text-[#333333] max-w-xl mx-auto leading-relaxed">
         Upload your dieline or artwork to receive a firm technical quote within 4 business hours.
       </p>
       <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-        <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#1DBF73] hover:bg-[#65F1B0] text-white font-semibold text-sm transition-colors">
+        <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
           <span>Get a Free Quote</span>
           <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
         </a>
-        <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-transparent hover:bg-transparent border-[1.5px] border-[#1DBF73] hover:border-[#B2ED96] text-[#111111] font-semibold text-sm transition-colors">
+        <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
           <span>View Packages</span>
-          <i class="fa-solid fa-box-archive text-xs text-[#1DBF73]" aria-hidden="true"></i>
+          <i class="fa-solid fa-box-archive text-xs text-[#25C079]" aria-hidden="true"></i>
         </a>
       </div>
       <p class="text-xs text-[#64748B] mt-5">
@@ -1484,11 +1484,11 @@ function renderApparelArtworkPage(config: ServicePageConfig): string {
   // Single card-based section allowed on this page (1 of 1)
   const apparelServicesHtml = apparelServices
     .map(
-      (item) => `        <article class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-center flex flex-col items-center">
-          <span class="w-12 h-12 rounded-xl bg-[#B2ED96] text-white flex items-center justify-center mb-4 shrink-0" aria-hidden="true">
+      (item) => `        <article class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-center flex flex-col items-center">
+          <span class="w-12 h-12 rounded-xl bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center mb-4 shrink-0" aria-hidden="true">
             <i class="${escapeHtml(item.icon)} text-base"></i>
           </span>
-          <h3 class="font-display text-lg font-bold text-[#111111] leading-snug">
+          <h3 class="font-display text-lg font-bold text-[#18221D] leading-snug">
             ${escapeHtml(item.title)}
           </h3>
           <p class="mt-2.5 font-sans text-sm text-[#333333] leading-relaxed">
@@ -1500,7 +1500,7 @@ function renderApparelArtworkPage(config: ServicePageConfig): string {
 
   const mainHtml = `  <!-- ==================== HERO (1600x500 Background Banner) — 100% LOCKED ==================== -->
   <section class="relative w-full max-w-[1600px] mx-auto h-[500px] overflow-hidden flex items-center">
-    <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F4F4F4]">
+    <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F5F7F6]">
       <picture class="block w-full h-full">
         <source srcset="/assets/POD Press.jpg" type="image/jpeg" />
         <img src="/assets/POD Press.jpg" alt="Production-ready apparel graphics and seamless textile patterns" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
@@ -1509,23 +1509,23 @@ function renderApparelArtworkPage(config: ServicePageConfig): string {
 
     <div class="relative z-10 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 w-full text-left">
       <div class="max-w-2xl space-y-4">
-        <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#B2ED96] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-xs font-bold tracking-[0.12em] uppercase">
           ${escapeHtml(config.eyebrow)}
         </span>
-        <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight leading-[1.12] text-[#111111]">
+        <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight leading-[1.12] text-[#18221D]">
           ${escapeHtml(config.h1)}
         </h1>
         <p class="font-sans text-base sm:text-lg text-[#333333] leading-relaxed">
           ${escapeHtml(config.heroSummary)}
         </p>
         <div class="flex flex-wrap items-center gap-3.5 pt-2">
-          <a href="${escapeHtml(briefHref)}" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#1DBF73] hover:bg-[#65F1B0] text-white font-semibold text-sm transition-colors">
+          <a href="${escapeHtml(briefHref)}" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
             <span>Submit Brief</span>
             <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
           </a>
-          <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-transparent hover:bg-transparent border-[1.5px] border-[#1DBF73] hover:border-[#B2ED96] text-[#111111] font-semibold text-sm transition-colors">
+          <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
             <span>Select Packages</span>
-            <i class="fa-solid fa-box-archive text-xs text-[#1DBF73]" aria-hidden="true"></i>
+            <i class="fa-solid fa-box-archive text-xs text-[#25C079]" aria-hidden="true"></i>
           </a>
         </div>
       </div>
@@ -1533,13 +1533,13 @@ function renderApparelArtworkPage(config: ServicePageConfig): string {
   </section>
 
   <!-- ==================== SECTION 1 — APPAREL ARTWORK CAPABILITIES ==================== -->
-  <section class="py-14 sm:py-20 bg-[#F4F4F4] text-center border-t border-[#E5E7EB]">
+  <section class="py-14 sm:py-20 bg-[#F5F7F6] text-center border-t border-[#E5E7EB]">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12 text-center">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Production Capabilities
         </span>
-        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
           Apparel Artwork &amp; Textile Capabilities
         </h2>
         <p class="mt-3.5 font-sans text-base text-[#333333] leading-relaxed max-w-2xl mx-auto">
@@ -1554,13 +1554,13 @@ ${apparelServicesHtml}
   </section>
 
   <!-- ==================== SECTION 2 — APPAREL PRODUCTION SOLUTIONS ==================== -->
-  <section class="py-14 sm:py-20 bg-[#F4F4F4] text-center border-t border-[#E5E7EB]">
+  <section class="py-14 sm:py-20 bg-[#F5F7F6] text-center border-t border-[#E5E7EB]">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12 text-center">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Production Engineering
         </span>
-        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
           Apparel Production Solutions
         </h2>
         <p class="mt-3.5 font-sans text-base text-[#333333] leading-relaxed max-w-2xl mx-auto">
@@ -1569,84 +1569,84 @@ ${apparelServicesHtml}
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-left flex flex-col justify-between">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
           <div>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
               <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
             </span>
-            <h3 class="mt-3 font-display text-base font-bold text-[#111111]">Broken Textile Repeat Seams</h3>
+            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Broken Textile Repeat Seams</h3>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
               Unchecked tile motifs create visible grid lines and mismatched seams across printed fabric yardage rolls.
             </p>
           </div>
-          <div class="mt-5 pt-4 border-t border-[#EFEFEF]">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#B2ED96] text-[#111111] text-xs font-semibold">
-              <i class="fa-solid fa-circle-check text-[11px] text-[#1DBF73]" aria-hidden="true"></i> Engineered Solution
+          <div class="mt-5 pt-4 border-t border-[#E6EBE8]">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
+              <i class="fa-solid fa-circle-check text-[11px] text-[#25C079]" aria-hidden="true"></i> Engineered Solution
             </span>
-            <h4 class="mt-2 font-display text-base font-bold text-[#111111]">3×3 Offset Verified Tiles</h4>
+            <h4 class="mt-2 font-display text-base font-bold text-[#18221D]">3×3 Offset Verified Tiles</h4>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
               Mathematically calibrated vector and raster repeat tiles tested across 3×3 offset grids with zero seam artifacts.
             </p>
           </div>
         </div>
 
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-left flex flex-col justify-between">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
           <div>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
               <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
             </span>
-            <h3 class="mt-3 font-display text-base font-bold text-[#111111]">DTF White Adhesive Halos</h3>
+            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">DTF White Adhesive Halos</h3>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
               Semi-transparent feathered shadows trigger chalky white adhesive borders on dark cotton and blends.
             </p>
           </div>
-          <div class="mt-5 pt-4 border-t border-[#EFEFEF]">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#B2ED96] text-[#111111] text-xs font-semibold">
-              <i class="fa-solid fa-circle-check text-[11px] text-[#1DBF73]" aria-hidden="true"></i> Engineered Solution
+          <div class="mt-5 pt-4 border-t border-[#E6EBE8]">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
+              <i class="fa-solid fa-circle-check text-[11px] text-[#25C079]" aria-hidden="true"></i> Engineered Solution
             </span>
-            <h4 class="mt-2 font-display text-base font-bold text-[#111111]">100% Hard-Alpha Edge Choke</h4>
+            <h4 class="mt-2 font-display text-base font-bold text-[#18221D]">100% Hard-Alpha Edge Choke</h4>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
               Inspected at 400% zoom with clean edge choke for crisp, borderless transfers on black garments.
             </p>
           </div>
         </div>
 
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-left flex flex-col justify-between">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
           <div>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
               <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
             </span>
-            <h3 class="mt-3 font-display text-base font-bold text-[#111111]">Misaligned Cut-and-Sew Seams</h3>
+            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Misaligned Cut-and-Sew Seams</h3>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
               Artwork placed without factory seam allowance gets cropped at collar, sleeve, and binding stitch lines.
             </p>
           </div>
-          <div class="mt-5 pt-4 border-t border-[#EFEFEF]">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#B2ED96] text-[#111111] text-xs font-semibold">
-              <i class="fa-solid fa-circle-check text-[11px] text-[#1DBF73]" aria-hidden="true"></i> Engineered Solution
+          <div class="mt-5 pt-4 border-t border-[#E6EBE8]">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
+              <i class="fa-solid fa-circle-check text-[11px] text-[#25C079]" aria-hidden="true"></i> Engineered Solution
             </span>
-            <h4 class="mt-2 font-display text-base font-bold text-[#111111]">Tech-Pack Seam Bleed Mapping</h4>
+            <h4 class="mt-2 font-display text-base font-bold text-[#18221D]">Tech-Pack Seam Bleed Mapping</h4>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
               Full-bleed layouts mapped cleanly past graded stitch contours for hoodies, jerseys, and activewear.
             </p>
           </div>
         </div>
 
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-left flex flex-col justify-between">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
           <div>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
               <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
             </span>
-            <h3 class="mt-3 font-display text-base font-bold text-[#111111]">Wasted Gang-Sheet Film</h3>
+            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Wasted Gang-Sheet Film</h3>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
               Unorganized loose files leave empty gaps across expensive PET transfer rolls, driving up print costs.
             </p>
           </div>
-          <div class="mt-5 pt-4 border-t border-[#EFEFEF]">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#B2ED96] text-[#111111] text-xs font-semibold">
-              <i class="fa-solid fa-circle-check text-[11px] text-[#1DBF73]" aria-hidden="true"></i> Engineered Solution
+          <div class="mt-5 pt-4 border-t border-[#E6EBE8]">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
+              <i class="fa-solid fa-circle-check text-[11px] text-[#25C079]" aria-hidden="true"></i> Engineered Solution
             </span>
-            <h4 class="mt-2 font-display text-base font-bold text-[#111111]">High-Density 22" Roll Nesting</h4>
+            <h4 class="mt-2 font-display text-base font-bold text-[#18221D]">High-Density 22" Roll Nesting</h4>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
               Interlocked multi-graphic roll layouts with uniform 0.25" cut margins cutting film transfer waste.
             </p>
@@ -1657,13 +1657,13 @@ ${apparelServicesHtml}
   </section>
 
   <!-- ==================== SECTION 3 — GARMENT LAYOUTS & ARTWORK COMPARISONS ==================== -->
-  <section class="py-14 sm:py-20 bg-[#F4F4F4] text-center border-t border-[#E5E7EB]">
+  <section class="py-14 sm:py-20 bg-[#F5F7F6] text-center border-t border-[#E5E7EB]">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12 text-center">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Print Zones &amp; Proof Inspection
         </span>
-        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
           Engineered for Exact Garment Print Zones &amp; Zero Film Waste
         </h2>
         <p class="mt-3.5 font-sans text-base text-[#333333] leading-relaxed max-w-2xl mx-auto">
@@ -1673,12 +1673,12 @@ ${apparelServicesHtml}
 
       <!-- Garment Print Zones & DTF Gang Sheet Natural Photography -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch text-left mb-16">
-        <figure class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col text-left">
+        <figure class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col text-left">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
             <img src="/assets/apparel/pod-multi-sku-collection.jpg" alt="Calibrated 300 DPI garment and merchandise graphics across apparel blanks and hard goods" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
           <figcaption class="p-5 sm:p-6">
-            <h3 class="font-display text-xl font-bold text-[#111111]">
+            <h3 class="font-display text-xl font-bold text-[#18221D]">
               Calibrated Garment Placement &amp; Line Specs
             </h3>
             <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed">
@@ -1687,12 +1687,12 @@ ${apparelServicesHtml}
           </figcaption>
         </figure>
 
-        <figure class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col text-left">
+        <figure class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col text-left">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
             <img src="/assets/apparel/dtf-gang-sheet-roll.jpg" alt="22-inch DTF film gang sheet roll tightly packed with streetwear chest graphics, sleeve hits, and neck labels" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
           <figcaption class="p-5 sm:p-6">
-            <h3 class="font-display text-xl font-bold text-[#111111]">
+            <h3 class="font-display text-xl font-bold text-[#18221D]">
               High-Density 22" DTF Gang-Sheet Nesting
             </h3>
             <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed">
@@ -1705,10 +1705,10 @@ ${apparelServicesHtml}
       <!-- Before & After Proof Comparison -->
       <div id="proof" class="scroll-mt-20">
         <div class="max-w-3xl mx-auto mb-10 text-center">
-          <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+          <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
             400% Alpha Channel Inspection
           </span>
-          <h3 class="mt-4 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+          <h3 class="mt-4 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
             Before &amp; After: DTF Edge Cleanup &amp; Dark-Garment Precision
           </h3>
           <p class="mt-3.5 font-sans text-base text-[#333333] leading-relaxed max-w-2xl mx-auto">
@@ -1718,7 +1718,7 @@ ${apparelServicesHtml}
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start text-left">
           <figure class="space-y-3">
-            <figcaption class="font-display text-lg font-bold text-[#111111]">
+            <figcaption class="font-display text-lg font-bold text-[#18221D]">
               Fuzzy White Adhesive Halo &amp; Jagged Low-DPI Edges
             </figcaption>
             <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
@@ -1731,15 +1731,15 @@ ${apparelServicesHtml}
           </figure>
 
           <figure class="space-y-3">
-            <figcaption class="font-display text-lg font-bold text-[#111111]">
+            <figcaption class="font-display text-lg font-bold text-[#18221D]">
               Razor-Sharp Hard-Alpha Graphic with Zero Halo
             </figcaption>
             <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
               <img src="/assets/apparel/dtf-clean-edge.jpg" alt="After comparison on black cotton garment showing razor-sharp 300 DPI hard-alpha transfer print with zero white halo" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
             </div>
             <ul class="space-y-2 text-sm text-[#333333]">
-              <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-[#1DBF73] mt-1 shrink-0" aria-hidden="true"></i><span>100% hard-alpha perimeter with inward edge choke and zero white halo</span></li>
-              <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-[#1DBF73] mt-1 shrink-0" aria-hidden="true"></i><span>True 300 DPI sRGB PNG plus editable vector masters ready for production</span></li>
+              <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-[#25C079] mt-1 shrink-0" aria-hidden="true"></i><span>100% hard-alpha perimeter with inward edge choke and zero white halo</span></li>
+              <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-[#25C079] mt-1 shrink-0" aria-hidden="true"></i><span>True 300 DPI sRGB PNG plus editable vector masters ready for production</span></li>
             </ul>
           </figure>
         </div>
@@ -1748,13 +1748,13 @@ ${apparelServicesHtml}
   </section>
 
   <!-- ==================== SECTION 4 — PRODUCTION-READY FILES & DELIVERABLES ==================== -->
-  <section class="py-14 sm:py-20 bg-[#F4F4F4] text-center border-t border-[#E5E7EB]">
+  <section class="py-14 sm:py-20 bg-[#F5F7F6] text-center border-t border-[#E5E7EB]">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12 text-center">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Factory Deliverables
         </span>
-        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
           Production-Ready Files &amp; Prepress Deliverables
         </h2>
         <p class="mt-3.5 font-sans text-base text-[#333333] leading-relaxed max-w-2xl mx-auto">
@@ -1764,7 +1764,7 @@ ${apparelServicesHtml}
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch text-left">
         <!-- Tile & Fabric Yardage Repeat Visual Preview -->
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col items-center text-center">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center">
           <div class="aspect-[4/3] w-full overflow-hidden bg-white pra-image-placeholder">
             <picture class="block w-full h-full">
               <source srcset="/assets/merchandise-pattern-768.avif 768w, /assets/merchandise-pattern.avif 1400w" sizes="(max-width: 1024px) 100vw, 540px" type="image/avif" />
@@ -1773,7 +1773,7 @@ ${apparelServicesHtml}
             </picture>
           </div>
           <div class="p-5 sm:p-6 text-center">
-            <h3 class="font-display text-lg font-bold text-[#111111]">Seamless Repeat &amp; Fabric Yardage</h3>
+            <h3 class="font-display text-lg font-bold text-[#18221D]">Seamless Repeat &amp; Fabric Yardage</h3>
             <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed max-w-md mx-auto">
               Full-bleed straight-block and half-drop repeat swatches calibrated for fabric rolls and AOP cut-and-sew panels.
             </p>
@@ -1781,63 +1781,63 @@ ${apparelServicesHtml}
         </div>
 
         <!-- Master Formats & Prepress QC Checklist -->
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 sm:p-8 flex flex-col justify-between text-left">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 sm:p-8 flex flex-col justify-between text-left">
           <div>
-            <h3 class="font-display text-lg font-bold text-[#111111] mb-4 text-center sm:text-left">
+            <h3 class="font-display text-lg font-bold text-[#18221D] mb-4 text-center sm:text-left">
               Production File Formats
             </h3>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
-              <div class="rounded-xl bg-[#F4F4F4] border border-[#EFEFEF] p-3 text-center">
-                <span class="font-display text-sm font-bold text-[#111111] block">.AI</span>
+              <div class="rounded-xl bg-[#F5F7F6] border border-[#E6EBE8] p-3 text-center">
+                <span class="font-display text-sm font-bold text-[#18221D] block">.AI</span>
                 <span class="text-[11px] text-[#333333] block mt-0.5">Vector &amp; Live Swatches</span>
               </div>
-              <div class="rounded-xl bg-[#F4F4F4] border border-[#EFEFEF] p-3 text-center">
-                <span class="font-display text-sm font-bold text-[#111111] block">.EPS</span>
+              <div class="rounded-xl bg-[#F5F7F6] border border-[#E6EBE8] p-3 text-center">
+                <span class="font-display text-sm font-bold text-[#18221D] block">.EPS</span>
                 <span class="text-[11px] text-[#333333] block mt-0.5">Commercial Master</span>
               </div>
-              <div class="rounded-xl bg-[#F4F4F4] border border-[#EFEFEF] p-3 text-center">
-                <span class="font-display text-sm font-bold text-[#111111] block">.SVG</span>
+              <div class="rounded-xl bg-[#F5F7F6] border border-[#E6EBE8] p-3 text-center">
+                <span class="font-display text-sm font-bold text-[#18221D] block">.SVG</span>
                 <span class="text-[11px] text-[#333333] block mt-0.5">Scalable Asset</span>
               </div>
-              <div class="rounded-xl bg-[#F4F4F4] border border-[#EFEFEF] p-3 text-center">
-                <span class="font-display text-sm font-bold text-[#111111] block">.PDF</span>
+              <div class="rounded-xl bg-[#F5F7F6] border border-[#E6EBE8] p-3 text-center">
+                <span class="font-display text-sm font-bold text-[#18221D] block">.PDF</span>
                 <span class="text-[11px] text-[#333333] block mt-0.5">Press-Ready Rolls</span>
               </div>
-              <div class="rounded-xl bg-[#F4F4F4] border border-[#EFEFEF] p-3 text-center col-span-2 sm:col-span-1">
-                <span class="font-display text-sm font-bold text-[#111111] block">.PNG</span>
+              <div class="rounded-xl bg-[#F5F7F6] border border-[#E6EBE8] p-3 text-center col-span-2 sm:col-span-1">
+                <span class="font-display text-sm font-bold text-[#18221D] block">.PNG</span>
                 <span class="text-[11px] text-[#333333] block mt-0.5">300 DPI Hard-Alpha</span>
               </div>
             </div>
 
-            <h3 class="font-display text-lg font-bold text-[#111111] mb-3 text-center sm:text-left">
+            <h3 class="font-display text-lg font-bold text-[#18221D] mb-3 text-center sm:text-left">
               Prepress Quality Checklist
             </h3>
             <ul class="space-y-2.5 text-xs sm:text-sm text-[#333333]">
               <li class="flex items-start gap-2.5">
-                <i class="fa-solid fa-circle-check text-[#1DBF73] mt-0.5 shrink-0" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-check text-[#25C079] mt-0.5 shrink-0" aria-hidden="true"></i>
                 <span>Exact print zones scaled to target garment blanks (chest, back, sleeve, neck).</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <i class="fa-solid fa-circle-check text-[#1DBF73] mt-0.5 shrink-0" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-check text-[#25C079] mt-0.5 shrink-0" aria-hidden="true"></i>
                 <span>Seamless repeat integrity verified across live 3×3 offset tiling grids.</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <i class="fa-solid fa-circle-check text-[#1DBF73] mt-0.5 shrink-0" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-check text-[#25C079] mt-0.5 shrink-0" aria-hidden="true"></i>
                 <span>100% hard-alpha edge choke stripping white adhesive fringes on dark cotton.</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <i class="fa-solid fa-circle-check text-[#1DBF73] mt-0.5 shrink-0" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-check text-[#25C079] mt-0.5 shrink-0" aria-hidden="true"></i>
                 <span>Color calibrated for dye-sublimation profiles and commercial DTF inks.</span>
               </li>
             </ul>
           </div>
 
-          <div class="mt-6 pt-5 border-t border-[#EFEFEF] flex flex-wrap items-center justify-between gap-3 text-xs text-[#111111]">
+          <div class="mt-6 pt-5 border-t border-[#E6EBE8] flex flex-wrap items-center justify-between gap-3 text-xs text-[#18221D]">
             <span class="font-semibold">Related Workflows:</span>
             <div class="flex flex-wrap items-center gap-3">
-              <a href="/services/manual-vector-tracing" class="underline hover:text-[#1DBF73]">Manual Vector Tracing</a>
-              <a href="/services/pod-prepress-vector-design" class="underline hover:text-[#1DBF73]">POD Prepress</a>
-              <a href="/blog/dtf-file-setup-guide" class="underline hover:text-[#1DBF73]">DTF Setup Guide</a>
+              <a href="/services/manual-vector-tracing" class="underline hover:text-[#25C079]">Manual Vector Tracing</a>
+              <a href="/services/pod-prepress-vector-design" class="underline hover:text-[#25C079]">POD Prepress</a>
+              <a href="/blog/dtf-file-setup-guide" class="underline hover:text-[#25C079]">DTF Setup Guide</a>
             </div>
           </div>
         </div>
@@ -1846,13 +1846,13 @@ ${apparelServicesHtml}
   </section>
 
   <!-- ==================== SECTION 5 — FAQS ==================== -->
-  <section id="service-faqs" class="py-14 sm:py-20 bg-[#F4F4F4] border-t border-[#E5E7EB] scroll-mt-20">
+  <section id="service-faqs" class="py-14 sm:py-20 bg-[#F5F7F6] border-t border-[#E5E7EB] scroll-mt-20">
     <div class="max-w-[780px] mx-auto px-4 sm:px-6">
       <div class="text-center mb-10">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Apparel &amp; Textile FAQs
         </span>
-        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D]">
           Apparel Artwork &amp; Seamless Pattern FAQs
         </h2>
         <p class="mt-3.5 font-sans text-base text-[#333333] leading-relaxed max-w-xl mx-auto">
@@ -1860,32 +1860,32 @@ ${apparelServicesHtml}
         </p>
       </div>
 
-      <div class="border border-[#EFEFEF] bg-white rounded-2xl p-4 sm:p-6" data-faq-accordion>
+      <div class="border border-[#E6EBE8] bg-white rounded-2xl p-4 sm:p-6" data-faq-accordion>
 ${faqsHtml}
       </div>
     </div>
   </section>
 
   <!-- ==================== SECTION 6 — FINAL CTA ==================== -->
-  <section class="py-16 sm:py-20 bg-[#F4F4F4] text-center border-t border-[#E5E7EB]">
+  <section class="py-16 sm:py-20 bg-[#F5F7F6] text-center border-t border-[#E5E7EB]">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-      <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#B2ED96] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
+      <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-xs font-bold tracking-[0.12em] uppercase">
         Apparel &amp; Textile Prepress Studio
       </span>
-      <h2 class="mt-5 font-display text-3xl sm:text-4xl font-bold text-[#111111] tracking-tight">
+      <h2 class="mt-5 font-display text-3xl sm:text-4xl font-bold text-[#18221D] tracking-tight">
         Ready to Prepare Your Next Apparel or Textile Collection?
       </h2>
       <p class="mt-4 text-base text-[#333333] max-w-xl mx-auto leading-relaxed">
         Submit your garment templates, seamless pattern specs, or DTF roll brief for press-ready deliverables.
       </p>
       <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-        <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#1DBF73] hover:bg-[#65F1B0] text-white font-semibold text-sm transition-colors">
+        <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
           <span>Submit Brief</span>
           <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
         </a>
-        <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-transparent hover:bg-transparent border-[1.5px] border-[#1DBF73] hover:border-[#B2ED96] text-[#111111] font-semibold text-sm transition-colors">
+        <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
           <span>Select Packages</span>
-          <i class="fa-solid fa-box-archive text-xs text-[#1DBF73]" aria-hidden="true"></i>
+          <i class="fa-solid fa-box-archive text-xs text-[#25C079]" aria-hidden="true"></i>
         </a>
       </div>
       <p class="text-xs text-[#333333] mt-5">
@@ -1956,11 +1956,11 @@ function renderPodPrepressPage(config: ServicePageConfig): string {
   // Single card-based section allowed on this page (1 of 1)
   const podServicesHtml = podServices
     .map(
-      (item) => `        <article class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-center flex flex-col items-center">
-          <span class="w-12 h-12 rounded-xl bg-[#B2ED96] text-white flex items-center justify-center mb-4 shrink-0" aria-hidden="true">
+      (item) => `        <article class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-center flex flex-col items-center">
+          <span class="w-12 h-12 rounded-xl bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center mb-4 shrink-0" aria-hidden="true">
             <i class="${escapeHtml(item.icon)} text-base"></i>
           </span>
-          <h3 class="font-display text-lg font-bold text-[#111111] leading-snug">
+          <h3 class="font-display text-lg font-bold text-[#18221D] leading-snug">
             ${escapeHtml(item.title)}
           </h3>
           <p class="mt-2.5 font-sans text-sm text-[#333333] leading-relaxed">
@@ -1972,7 +1972,7 @@ function renderPodPrepressPage(config: ServicePageConfig): string {
 
   const mainHtml = `  <!-- ==================== HERO (1600x500 Background Banner) — 100% LOCKED ==================== -->
   <section class="relative w-full max-w-[1600px] mx-auto h-[500px] overflow-hidden flex items-center">
-    <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F4F4F4]">
+    <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F5F7F6]">
       <picture class="block w-full h-full">
         <source srcset="/assets/POD Press.jpg" type="image/jpeg" />
         <img src="/assets/POD Press.jpg" alt="Print-on-Demand prepress and vector design" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
@@ -1981,23 +1981,23 @@ function renderPodPrepressPage(config: ServicePageConfig): string {
 
     <div class="relative z-10 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 w-full text-left">
       <div class="max-w-2xl space-y-4">
-        <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#B2ED96] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-xs font-bold tracking-[0.12em] uppercase">
           ${escapeHtml(config.eyebrow)}
         </span>
-        <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight leading-[1.12] text-[#111111]">
+        <h1 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight leading-[1.12] text-[#18221D]">
           ${escapeHtml(config.h1)}
         </h1>
         <p class="font-sans text-base sm:text-lg text-[#333333] leading-relaxed">
           ${escapeHtml(config.heroSummary)}
         </p>
         <div class="flex flex-wrap items-center gap-3.5 pt-2">
-          <a href="${escapeHtml(briefHref)}" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#1DBF73] hover:bg-[#65F1B0] text-white font-semibold text-sm transition-colors">
+          <a href="${escapeHtml(briefHref)}" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
             <span>Submit Quick Brief</span>
             <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
           </a>
-          <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-transparent hover:bg-transparent border-[1.5px] border-[#1DBF73] hover:border-[#B2ED96] text-[#111111] font-semibold text-sm transition-colors">
+          <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
             <span>Start a Monthly Plan</span>
-            <i class="fa-solid fa-box-archive text-xs text-[#1DBF73]" aria-hidden="true"></i>
+            <i class="fa-solid fa-box-archive text-xs text-[#25C079]" aria-hidden="true"></i>
           </a>
         </div>
       </div>
@@ -2005,13 +2005,13 @@ function renderPodPrepressPage(config: ServicePageConfig): string {
   </section>
 
   <!-- ==================== SECTION 1 — POD PREPRESS CAPABILITIES ==================== -->
-  <section class="py-14 sm:py-20 bg-[#F4F4F4] text-center border-t border-[#E5E7EB]">
+  <section class="py-14 sm:py-20 bg-[#F5F7F6] text-center border-t border-[#E5E7EB]">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12 text-center">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Fulfillment Capabilities
         </span>
-        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
           Print-on-Demand Prepress &amp; Vector Capabilities
         </h2>
         <p class="mt-3.5 font-sans text-base text-[#333333] leading-relaxed max-w-2xl mx-auto">
@@ -2026,13 +2026,13 @@ ${podServicesHtml}
   </section>
 
   <!-- ==================== SECTION 2 — POD PRODUCTION SOLUTIONS ==================== -->
-  <section class="py-14 sm:py-20 bg-[#F4F4F4] text-center border-t border-[#E5E7EB]">
+  <section class="py-14 sm:py-20 bg-[#F5F7F6] text-center border-t border-[#E5E7EB]">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12 text-center">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Storefront Engineering
         </span>
-        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
           POD Fulfillment &amp; Storefront Solutions
         </h2>
         <p class="mt-3.5 font-sans text-base text-[#333333] leading-relaxed max-w-2xl mx-auto">
@@ -2041,84 +2041,84 @@ ${podServicesHtml}
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-left flex flex-col justify-between">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
           <div>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
               <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
             </span>
-            <h3 class="mt-3 font-display text-base font-bold text-[#111111]">Warped AI Text &amp; Muddy Artifacts</h3>
+            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Warped AI Text &amp; Muddy Artifacts</h3>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
               Generative art tools create warped lettering and muddy tones that look blotchy on fulfillment tees.
             </p>
           </div>
-          <div class="mt-5 pt-4 border-t border-[#EFEFEF]">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#B2ED96] text-[#111111] text-xs font-semibold">
-              <i class="fa-solid fa-circle-check text-[11px] text-[#1DBF73]" aria-hidden="true"></i> Engineered Solution
+          <div class="mt-5 pt-4 border-t border-[#E6EBE8]">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
+              <i class="fa-solid fa-circle-check text-[11px] text-[#25C079]" aria-hidden="true"></i> Engineered Solution
             </span>
-            <h4 class="mt-2 font-display text-base font-bold text-[#111111]">Manual Typography &amp; Vector Redraw</h4>
+            <h4 class="mt-2 font-display text-base font-bold text-[#18221D]">Manual Typography &amp; Vector Redraw</h4>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
               Redrawn with clean pen-tool Beziers and matched fonts for razor-sharp storefront apparel prints.
             </p>
           </div>
         </div>
 
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-left flex flex-col justify-between">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
           <div>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
               <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
             </span>
-            <h3 class="mt-3 font-display text-base font-bold text-[#111111]">Square Background Box Clutter</h3>
+            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Square Background Box Clutter</h3>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
               Consumer Canva exports leave opaque rectangular backgrounds that ruin colored shirts and hoodies.
             </p>
           </div>
-          <div class="mt-5 pt-4 border-t border-[#EFEFEF]">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#B2ED96] text-[#111111] text-xs font-semibold">
-              <i class="fa-solid fa-circle-check text-[11px] text-[#1DBF73]" aria-hidden="true"></i> Engineered Solution
+          <div class="mt-5 pt-4 border-t border-[#E6EBE8]">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
+              <i class="fa-solid fa-circle-check text-[11px] text-[#25C079]" aria-hidden="true"></i> Engineered Solution
             </span>
-            <h4 class="mt-2 font-display text-base font-bold text-[#111111]">100% Clean Alpha Transparency</h4>
+            <h4 class="mt-2 font-display text-base font-bold text-[#18221D]">100% Clean Alpha Transparency</h4>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
               Inspected at 400% zoom with clean edge choke for seamless prints on dark and light blanks.
             </p>
           </div>
         </div>
 
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-left flex flex-col justify-between">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
           <div>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
               <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
             </span>
-            <h3 class="mt-3 font-display text-base font-bold text-[#111111]">Multi-SKU Ratio Cropping</h3>
+            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Multi-SKU Ratio Cropping</h3>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
               Pasting one tee ratio onto mugs, tote bags, or posters cuts off essential artwork details.
             </p>
           </div>
-          <div class="mt-5 pt-4 border-t border-[#EFEFEF]">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#B2ED96] text-[#111111] text-xs font-semibold">
-              <i class="fa-solid fa-circle-check text-[11px] text-[#1DBF73]" aria-hidden="true"></i> Engineered Solution
+          <div class="mt-5 pt-4 border-t border-[#E6EBE8]">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
+              <i class="fa-solid fa-circle-check text-[11px] text-[#25C079]" aria-hidden="true"></i> Engineered Solution
             </span>
-            <h4 class="mt-2 font-display text-base font-bold text-[#111111]">Template-Calibrated Safe Margins</h4>
+            <h4 class="mt-2 font-display text-base font-bold text-[#18221D]">Template-Calibrated Safe Margins</h4>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
               Individually adapted bleed zones and dimensions tailored for each catalog product SKU.
             </p>
           </div>
         </div>
 
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 text-left flex flex-col justify-between">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
           <div>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
               <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
             </span>
-            <h3 class="mt-3 font-display text-base font-bold text-[#111111]">Trapped in Low-Resolution Rasters</h3>
+            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Trapped in Low-Resolution Rasters</h3>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
               Viral listings cannot scale to wholesale screen printing or packaging without vectors.
             </p>
           </div>
-          <div class="mt-5 pt-4 border-t border-[#EFEFEF]">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#B2ED96] text-[#111111] text-xs font-semibold">
-              <i class="fa-solid fa-circle-check text-[11px] text-[#1DBF73]" aria-hidden="true"></i> Engineered Solution
+          <div class="mt-5 pt-4 border-t border-[#E6EBE8]">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
+              <i class="fa-solid fa-circle-check text-[11px] text-[#25C079]" aria-hidden="true"></i> Engineered Solution
             </span>
-            <h4 class="mt-2 font-display text-base font-bold text-[#111111]">Complete Vector Source Ownership</h4>
+            <h4 class="mt-2 font-display text-base font-bold text-[#18221D]">Complete Vector Source Ownership</h4>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
               Layered .AI/.EPS/.SVG masters included so your brand owns every bestselling asset outright.
             </p>
@@ -2129,13 +2129,13 @@ ${podServicesHtml}
   </section>
 
   <!-- ==================== SECTION 3 — BEFORE & AFTER POD ARTWORK PREPRESS PROOF ==================== -->
-  <section id="proof" class="py-14 sm:py-20 bg-[#F4F4F4] text-center border-t border-[#E5E7EB] scroll-mt-20">
+  <section id="proof" class="py-14 sm:py-20 bg-[#F5F7F6] text-center border-t border-[#E5E7EB] scroll-mt-20">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-10 text-center">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Prepress Proof Inspection
         </span>
-        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
           Before &amp; After POD Artwork Prepress Proof
         </h2>
         <p class="mt-3.5 font-sans text-base text-[#333333] leading-relaxed max-w-2xl mx-auto">
@@ -2166,12 +2166,12 @@ ${podServicesHtml}
           </button>
         </div>
         <figcaption class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
-          <div class="rounded-xl bg-white p-4 border border-[#EFEFEF]">
-            <p class="font-display text-sm font-bold text-[#111111]">Before: Raw Raster or AI Draft</p>
+          <div class="rounded-xl bg-white p-4 border border-[#E6EBE8]">
+            <p class="font-display text-sm font-bold text-[#18221D]">Before: Raw Raster or AI Draft</p>
             <p class="mt-1 font-sans text-xs text-[#333333]">Low resolution, fuzzy alpha halo, and warped lettering unsuited for print.</p>
           </div>
-          <div class="rounded-xl bg-white p-4 border border-[#EFEFEF]">
-            <p class="font-display text-sm font-bold text-[#111111]">After: 300 DPI Vector Master</p>
+          <div class="rounded-xl bg-white p-4 border border-[#E6EBE8]">
+            <p class="font-display text-sm font-bold text-[#18221D]">After: 300 DPI Vector Master</p>
             <p class="mt-1 font-sans text-xs text-[#333333]">100% hard-alpha edge, crisp typography, and full editable vector ownership.</p>
           </div>
         </figcaption>
@@ -2179,12 +2179,12 @@ ${podServicesHtml}
 
       <!-- Multi-SKU Sizing & Alpha Inspection Photography -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch text-left">
-        <figure class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col text-left">
+        <figure class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col text-left">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
             <img src="/assets/apparel/pod-multi-sku-collection.jpg" alt="Matching custom botanical graphic printed across a folded cotton tee, ceramic mug, framed wall art, and matte phone case" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
           <figcaption class="p-5 sm:p-6">
-            <h3 class="font-display text-xl font-bold text-[#111111]">
+            <h3 class="font-display text-xl font-bold text-[#18221D]">
               Multi-SKU Template &amp; Safe Zone Adaptation
             </h3>
             <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed">
@@ -2193,12 +2193,12 @@ ${podServicesHtml}
           </figcaption>
         </figure>
 
-        <figure class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col text-left">
+        <figure class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col text-left">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
             <img src="/assets/apparel/dtf-clean-edge.jpg" alt="Macro studio inspection of a crisp 300 DPI dark garment print showing clean hard-alpha edges and zero white halo" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
           <figcaption class="p-5 sm:p-6">
-            <h3 class="font-display text-xl font-bold text-[#111111]">
+            <h3 class="font-display text-xl font-bold text-[#18221D]">
               400% Alpha Zoom Edge Inspection
             </h3>
             <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed">
@@ -2211,13 +2211,13 @@ ${podServicesHtml}
   </section>
 
   <!-- ==================== SECTION 4 — PRODUCTION-READY FILES & PLATFORM COMPLIANCE ==================== -->
-  <section class="py-14 sm:py-20 bg-[#F4F4F4] text-center border-t border-[#E5E7EB]">
+  <section class="py-14 sm:py-20 bg-[#F5F7F6] text-center border-t border-[#E5E7EB]">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12 text-center">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Provider Compliance
         </span>
-        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.15]">
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
           Production-Ready Files &amp; Platform Compliance
         </h2>
         <p class="mt-3.5 font-sans text-base text-[#333333] leading-relaxed max-w-2xl mx-auto">
@@ -2227,7 +2227,7 @@ ${podServicesHtml}
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch text-left">
         <!-- Print-on-Demand Merch Product Preview -->
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] overflow-hidden flex flex-col items-center text-center">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
             <picture class="block w-full h-full">
               <source srcset="/assets/merchandise-pattern-768.avif 768w, /assets/merchandise-pattern.avif 1400w" sizes="(max-width: 1024px) 100vw, 540px" type="image/avif" />
@@ -2236,7 +2236,7 @@ ${podServicesHtml}
             </picture>
           </div>
           <div class="p-5 sm:p-6 text-center">
-            <h3 class="font-display text-lg font-bold text-[#111111]">Fulfillment Matrix &amp; Provider Specs</h3>
+            <h3 class="font-display text-lg font-bold text-[#18221D]">Fulfillment Matrix &amp; Provider Specs</h3>
             <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed max-w-md mx-auto">
               Automated DPI compliance for Etsy, Shopify, Printify, Printful, and Merch by Amazon storefronts.
             </p>
@@ -2244,63 +2244,63 @@ ${podServicesHtml}
         </div>
 
         <!-- Master Formats & Prepress QC Checklist -->
-        <div class="rounded-2xl bg-white border border-[#EFEFEF] p-6 sm:p-8 flex flex-col justify-between text-left">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 sm:p-8 flex flex-col justify-between text-left">
           <div>
-            <h3 class="font-display text-lg font-bold text-[#111111] mb-4 text-center sm:text-left">
+            <h3 class="font-display text-lg font-bold text-[#18221D] mb-4 text-center sm:text-left">
               Production File Formats
             </h3>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
-              <div class="rounded-xl bg-[#F4F4F4] border border-[#EFEFEF] p-3 text-center">
-                <span class="font-display text-sm font-bold text-[#111111] block">.PNG</span>
+              <div class="rounded-xl bg-[#F5F7F6] border border-[#E6EBE8] p-3 text-center">
+                <span class="font-display text-sm font-bold text-[#18221D] block">.PNG</span>
                 <span class="text-[11px] text-[#333333] block mt-0.5">300 DPI Transparent</span>
               </div>
-              <div class="rounded-xl bg-[#F4F4F4] border border-[#EFEFEF] p-3 text-center">
-                <span class="font-display text-sm font-bold text-[#111111] block">.AI</span>
+              <div class="rounded-xl bg-[#F5F7F6] border border-[#E6EBE8] p-3 text-center">
+                <span class="font-display text-sm font-bold text-[#18221D] block">.AI</span>
                 <span class="text-[11px] text-[#333333] block mt-0.5">Vector Source Master</span>
               </div>
-              <div class="rounded-xl bg-[#F4F4F4] border border-[#EFEFEF] p-3 text-center">
-                <span class="font-display text-sm font-bold text-[#111111] block">.EPS</span>
+              <div class="rounded-xl bg-[#F5F7F6] border border-[#E6EBE8] p-3 text-center">
+                <span class="font-display text-sm font-bold text-[#18221D] block">.EPS</span>
                 <span class="text-[11px] text-[#333333] block mt-0.5">Commercial Master</span>
               </div>
-              <div class="rounded-xl bg-[#F4F4F4] border border-[#EFEFEF] p-3 text-center">
-                <span class="font-display text-sm font-bold text-[#111111] block">.SVG</span>
+              <div class="rounded-xl bg-[#F5F7F6] border border-[#E6EBE8] p-3 text-center">
+                <span class="font-display text-sm font-bold text-[#18221D] block">.SVG</span>
                 <span class="text-[11px] text-[#333333] block mt-0.5">Scalable Asset</span>
               </div>
-              <div class="rounded-xl bg-[#F4F4F4] border border-[#EFEFEF] p-3 text-center col-span-2 sm:col-span-1">
-                <span class="font-display text-sm font-bold text-[#111111] block">.PDF</span>
+              <div class="rounded-xl bg-[#F5F7F6] border border-[#E6EBE8] p-3 text-center col-span-2 sm:col-span-1">
+                <span class="font-display text-sm font-bold text-[#18221D] block">.PDF</span>
                 <span class="text-[11px] text-[#333333] block mt-0.5">Press / Poster Ready</span>
               </div>
             </div>
 
-            <h3 class="font-display text-lg font-bold text-[#111111] mb-3 text-center sm:text-left">
+            <h3 class="font-display text-lg font-bold text-[#18221D] mb-3 text-center sm:text-left">
               Storefront Quality Checklist
             </h3>
             <ul class="space-y-2.5 text-xs sm:text-sm text-[#333333]">
               <li class="flex items-start gap-2.5">
-                <i class="fa-solid fa-circle-check text-[#1DBF73] mt-0.5 shrink-0" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-check text-[#25C079] mt-0.5 shrink-0" aria-hidden="true"></i>
                 <span>100% hard transparent perimeter with zero edge haze on black cotton.</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <i class="fa-solid fa-circle-check text-[#1DBF73] mt-0.5 shrink-0" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-check text-[#25C079] mt-0.5 shrink-0" aria-hidden="true"></i>
                 <span>Light and dark ink colorways verified on dark and white mockups.</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <i class="fa-solid fa-circle-check text-[#1DBF73] mt-0.5 shrink-0" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-check text-[#25C079] mt-0.5 shrink-0" aria-hidden="true"></i>
                 <span>Safe margins matched to apparel, mugs, posters, and phone cases.</span>
               </li>
               <li class="flex items-start gap-2.5">
-                <i class="fa-solid fa-circle-check text-[#1DBF73] mt-0.5 shrink-0" aria-hidden="true"></i>
+                <i class="fa-solid fa-circle-check text-[#25C079] mt-0.5 shrink-0" aria-hidden="true"></i>
                 <span>Full commercial source ownership with editable vector layers.</span>
               </li>
             </ul>
           </div>
 
-          <div class="mt-6 pt-5 border-t border-[#EFEFEF] flex flex-wrap items-center justify-between gap-3 text-xs text-[#111111]">
+          <div class="mt-6 pt-5 border-t border-[#E6EBE8] flex flex-wrap items-center justify-between gap-3 text-xs text-[#18221D]">
             <span class="font-semibold">Related Prepress Workflows:</span>
             <div class="flex flex-wrap items-center gap-3">
-              <a href="/services/manual-vector-tracing" class="underline hover:text-[#1DBF73]">Manual Vector Tracing</a>
-              <a href="/services/apparel-artwork" class="underline hover:text-[#1DBF73]">Apparel Artwork</a>
-              <a href="/blog/dtf-file-setup-guide" class="underline hover:text-[#1DBF73]">DTF Setup Guide</a>
+              <a href="/services/manual-vector-tracing" class="underline hover:text-[#25C079]">Manual Vector Tracing</a>
+              <a href="/services/apparel-artwork" class="underline hover:text-[#25C079]">Apparel Artwork</a>
+              <a href="/blog/dtf-file-setup-guide" class="underline hover:text-[#25C079]">DTF Setup Guide</a>
             </div>
           </div>
         </div>
@@ -2309,13 +2309,13 @@ ${podServicesHtml}
   </section>
 
   <!-- ==================== SECTION 5 — FAQS ==================== -->
-  <section id="service-faqs" class="py-14 sm:py-20 bg-[#F4F4F4] border-t border-[#E5E7EB] scroll-mt-20">
+  <section id="service-faqs" class="py-14 sm:py-20 bg-[#F5F7F6] border-t border-[#E5E7EB] scroll-mt-20">
     <div class="max-w-[780px] mx-auto px-4 sm:px-6">
       <div class="text-center mb-10">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B2ED96] text-[#111111] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Storefront FAQs
         </span>
-        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111]">
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D]">
           POD Prepress &amp; Vector Design FAQs
         </h2>
         <p class="mt-3.5 font-sans text-base text-[#333333] leading-relaxed max-w-xl mx-auto">
@@ -2323,32 +2323,32 @@ ${podServicesHtml}
         </p>
       </div>
 
-      <div class="border border-[#EFEFEF] bg-white rounded-2xl p-4 sm:p-6" data-faq-accordion>
+      <div class="border border-[#E6EBE8] bg-white rounded-2xl p-4 sm:p-6" data-faq-accordion>
 ${faqsHtml}
       </div>
     </div>
   </section>
 
   <!-- ==================== SECTION 6 — FINAL CTA ==================== -->
-  <section class="py-16 sm:py-20 bg-[#F4F4F4] text-center border-t border-[#E5E7EB]">
+  <section class="py-16 sm:py-20 bg-[#F5F7F6] text-center border-t border-[#E5E7EB]">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-      <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#B2ED96] text-[#111111] font-display text-xs font-bold tracking-[0.12em] uppercase">
+      <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-xs font-bold tracking-[0.12em] uppercase">
         Print-on-Demand Studio
       </span>
-      <h2 class="mt-5 font-display text-3xl sm:text-4xl font-bold text-[#111111] tracking-tight">
+      <h2 class="mt-5 font-display text-3xl sm:text-4xl font-bold text-[#18221D] tracking-tight">
         Ready for Fulfillment-Ready POD Files?
       </h2>
       <p class="mt-4 text-base text-[#333333] max-w-xl mx-auto leading-relaxed">
         ${escapeHtml(TRUST_TURNAROUND_LINE)}. Submit your artwork or start a monthly plan for ongoing prepress support.
       </p>
       <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-        <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#1DBF73] hover:bg-[#65F1B0] text-white font-semibold text-sm transition-colors">
+        <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
           <span>Submit Quick Brief</span>
           <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
         </a>
-        <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-transparent hover:bg-transparent border-[1.5px] border-[#1DBF73] hover:border-[#B2ED96] text-[#111111] font-semibold text-sm transition-colors">
+        <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
           <span>Start a Monthly Plan</span>
-          <i class="fa-solid fa-box-archive text-xs text-[#1DBF73]" aria-hidden="true"></i>
+          <i class="fa-solid fa-box-archive text-xs text-[#25C079]" aria-hidden="true"></i>
         </a>
       </div>
       <p class="text-xs text-[#333333] mt-5">

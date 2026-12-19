@@ -1,500 +1,342 @@
-/* Press Ready Art — Enterprise B2B Prepress Design System
-   #FFFFFF Canvas · #e4fef1 Soft Green Surface · #111111 Deep Black Headings & Subtitles
-   #1dbf73 Primary Brand & CTA Green · #e4fef1 / #CFE3D4 Soft Green Accents · #0F172A Footer */
+/* Press Ready Art — Centralized Brand Design System
+   Balance: ~90% Neutral (#FFFFFF, #F5F7F6, #18221D, #68736D, #E6EBE8) · ~10% Brand Green (#25C079) */
+
 :root {
-  --pra-primary: #1dbf73;
-  --pra-primary-hover: #16a060;
-  --pra-primary-dark: #12824c;
-  --pra-cta-green: #1dbf73;
-  --pra-cta-green-hover: #16a060;
+  color-scheme: light;
+
+  /* ---- Core Brand Tokens ---- */
+  --pra-primary: #25C079;
+  --pra-primary-hover: #1EAA68;
+  --pra-primary-dark: #168C54;
+  --pra-primary-light: #EAF8F0;
+
+  /* ---- Neutral Surfaces & Ink ---- */
+  --pra-bg: #FFFFFF;
+  --pra-bg-secondary: #F5F7F6;
   --pra-surface: #FFFFFF;
-  --pra-surface-soft: #e4fef1;
-  --pra-surface-tint: #e4fef1;
-  --pra-border-soft: #CFE3D4;
-  --pra-border-subtle: #E5EFE7;
-  --pra-ink: #111111;
-  --pra-body: #222222;
-  --pra-muted: #555555;
-  --pra-footer-bg: #0F172A;
-  --pra-footer-border: #1E293B;
+  --pra-text: #18221D;
+  --pra-text-secondary: #68736D;
+  --pra-border: #E6EBE8;
+  --pra-border-strong: #D2DBD6;
+
+  /* ---- Footer Tokens (100% Pure White) ---- */
+  --pra-footer-bg: #FFFFFF;
+  --pra-footer-border: #E6EBE8;
+  --pra-footer-heading: #18221D;
+  --pra-footer-text: #68736D;
+
+  /* ---- Form Input Tokens ---- */
+  --pra-input-bg: #FFFFFF;
+  --pra-input-border: #DDE4E0;
+  --pra-input-focus: #25C079;
+  --pra-input-radius: 12px;
+
+  /* ---- Layout, Header & Logo Tokens (Global Consistency) ---- */
+  --pra-container-max: 1320px;
+  --pra-header-h-desktop: 80px;
+  --pra-header-h-mobile: 64px;
+  --pra-logo-w-desktop: 196px;
+  --pra-logo-w-mobile: 156px;
+
+  /* ---- Shape & Elevation Tokens ---- */
+  --pra-radius-card: 16px;
+  --pra-radius-btn: 9999px;
+  --pra-shadow-card: 0 1px 2px rgba(24, 34, 29, 0.04);
+  --pra-shadow-card-hover: 0 4px 12px -4px rgba(24, 34, 29, 0.08);
+  --pra-shadow-dropdown: 0 12px 28px -8px rgba(24, 34, 29, 0.12);
+
+  /* ---- Typography ---- */
   --pra-font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  /* Compatibility tokens */
+  /* ---- Backwards-Compatible Aliases (single source of truth) ---- */
+  --pra-cta-green: var(--pra-primary);
+  --pra-cta-green-hover: var(--pra-primary-hover);
+  --pra-canvas: var(--pra-bg-secondary);
+  --pra-surface-soft: var(--pra-primary-light);
+  --pra-surface-tint: var(--pra-primary-light);
+  --pra-border-soft: var(--pra-border);
+  --pra-border-subtle: var(--pra-border);
+  --pra-ink: var(--pra-text);
+  --pra-body: var(--pra-text);
+  --pra-muted: var(--pra-text-secondary);
   --color-white: #FFFFFF;
-  --color-background: #FFFFFF;
-  --color-text-primary: #111111;
-  --color-brand-primary: #1dbf73;
-  --color-brand-dark: #111111;
-  --color-brand-highlight: #1dbf73;
-  --color-brand-secondary: #1dbf73;
-  --brand-emerald: #1dbf73;
-  --brand-forest: #111111;
-  --text-primary: #111111;
-  --text-secondary: #222222;
-  --text-muted: #555555;
-  --emerald-accent: #1dbf73;
-  --emerald-bright: #1dbf73;
+  --color-background: var(--pra-bg);
+  --color-text-primary: var(--pra-text);
+  --color-brand-primary: var(--pra-primary);
+  --color-brand-dark: var(--pra-text);
+  --color-brand-highlight: var(--pra-primary);
+  --color-brand-secondary: var(--pra-primary);
+  --brand-emerald: var(--pra-primary);
+  --brand-forest: var(--pra-text);
+  --text-primary: var(--pra-text);
+  --text-secondary: var(--pra-text-secondary);
+  --text-muted: var(--pra-text-secondary);
+  --emerald-accent: var(--pra-primary);
+  --emerald-bright: var(--pra-primary);
 }
 
+/* ==================== GLOBAL BASE TYPOGRAPHY ==================== */
 html {
   color-scheme: light;
   font-family: var(--pra-font-family);
-  scrollbar-color: #A3D4B1 #FFFFFF;
-}
-
-html body,
-html body button,
-html body input,
-html body textarea,
-html body select,
-html body label,
-html body p,
-html body li,
-html body a,
-html body summary,
-html body dt,
-html body dd {
-  font-family: var(--pra-font-family);
+  background-color: var(--pra-bg);
+  scrollbar-color: #C7D1CB #FFFFFF;
 }
 
 html body {
-  background-color: #FFFFFF;
-  color: #222222;
+  background-color: var(--pra-bg);
+  color: var(--pra-text);
+  font-family: var(--pra-font-family);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html body :is(button, input, textarea, select, label, p, li, a, summary, dt, dd) {
+  font-family: var(--pra-font-family);
 }
 
 html body :is(h1, h2, h3, h4, h5, h6) {
   font-family: var(--pra-font-family);
   font-weight: 700;
-  color: #111111 !important;
+  color: var(--pra-text) !important;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
-html body :is(h1, h2, h3, h4, h5, h6) span:not(.pra-brand-gradient):not(.text-\[\#148f55\]):not(.text-\[\#15803D\]):not(.text-\[\#1dbf73\]) {
+html body :is(h1, h2, h3, h4, h5, h6) span:not(.pra-brand-gradient):not(.text-\[\#25C079\]):not(.text-\[\#1EAA68\]):not(.text-\[\#148f55\]):not(.text-\[\#15803D\]):not(.text-\[\#1dbf73\]) {
   color: inherit;
 }
 
-html body :is(footer, .site-footer, .closing, .bg-\[\#0F172A\]) :is(h1, h2, h3, h4, h5, h6),
-html body :is(footer, .site-footer, .closing, .bg-\[\#0F172A\]) :is(h1, h2, h3, h4, h5, h6) span {
-  color: #FFFFFF !important;
-}
-
 html body ::selection {
-  background: #1dbf73;
+  background: var(--pra-primary);
   color: #FFFFFF;
 }
 
 html body :is(button, a, input, textarea, select, [tabindex]):focus-visible {
-  outline: 2px solid #1dbf73;
+  outline: 2px solid var(--pra-primary);
   outline-offset: 2px;
 }
 
-html body :is(input, textarea, select):focus {
-  border-color: #1dbf73 !important;
-  outline-color: #1dbf73 !important;
+/* ==================== GLOBAL HEADER & LOGO CONSISTENCY ==================== */
+html body :is(header, .site-header) {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-bottom: 1px solid var(--pra-border) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
-/* Primary Natural Green CTA Button: Solid green (#1dbf73) on default, darker green (#16a060) on hover */
+html body :is(header, .site-header) > :is(div, .container, .wrap):first-child {
+  max-width: var(--pra-container-max) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+html body :is(header, .site-header) .nav,
+html body :is(header, .site-header) .header-inner,
+html body :is(header, .site-header) > div:first-child > div:first-child {
+  min-height: var(--pra-header-h-mobile) !important;
+  height: var(--pra-header-h-mobile) !important;
+}
+
+@media (min-width: 1024px) {
+  html body :is(header, .site-header) .nav,
+  html body :is(header, .site-header) .header-inner,
+  html body :is(header, .site-header) > div:first-child > div:first-child {
+    min-height: var(--pra-header-h-desktop) !important;
+    height: var(--pra-header-h-desktop) !important;
+  }
+}
+
+/* Standardized Header Brand Logo across Home, Services, About, Blog, DE & Legal */
+html body :is(header, .site-header) :is(.brand, a[aria-label*="Home"], a[aria-label*="home"], a[aria-label*="Homepage"]) img,
+html body .pra-site-logo {
+  display: block !important;
+  width: var(--pra-logo-w-mobile) !important;
+  max-width: var(--pra-logo-w-mobile) !important;
+  height: auto !important;
+  max-height: 44px !important;
+  object-fit: contain !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+@media (min-width: 1024px) {
+  html body :is(header, .site-header) :is(.brand, a[aria-label*="Home"], a[aria-label*="home"], a[aria-label*="Homepage"]) img,
+  html body .pra-site-logo {
+    width: var(--pra-logo-w-desktop) !important;
+    max-width: var(--pra-logo-w-desktop) !important;
+    max-height: 54px !important;
+  }
+}
+
+html body header nav a[aria-current="page"],
+html body header nav button[data-nav-dropdown-trigger][aria-expanded="true"],
+html body header nav .nav-dropdown-btn[aria-expanded="true"] {
+  color: var(--pra-primary) !important;
+  font-weight: 600;
+}
+
+html body :is(header, .site-header) :is(.pra-nav-dropdown-menu, .nav-dropdown-menu) {
+  background: var(--pra-surface) !important;
+  border: 1px solid var(--pra-border) !important;
+  border-radius: var(--pra-radius-card) !important;
+  box-shadow: var(--pra-shadow-dropdown) !important;
+}
+
+/* Header Navigation Primary CTA consistency */
+html body :is(header, .site-header) :is(.nav-cta, [data-submit-brief-cta], [data-open-brief-modal]) {
+  min-height: 40px !important;
+  height: 40px !important;
+  padding: 0 20px !important;
+  border-radius: var(--pra-radius-btn) !important;
+  background-color: var(--pra-primary) !important;
+  border: 1px solid var(--pra-primary) !important;
+  color: #FFFFFF !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, border-color 0.18s ease !important;
+}
+
+html body :is(header, .site-header) :is(.nav-cta, [data-submit-brief-cta], [data-open-brief-modal]):is(:hover, :focus-visible) {
+  background-color: var(--pra-primary-hover) !important;
+  border-color: var(--pra-primary-hover) !important;
+  color: #FFFFFF !important;
+}
+
+/* Keep mobile menu CTA comfortable full-width height */
+html body :is(header, .site-header) :is(#mobileMenu, .mobile-drawer, .mobile-menu) :is(.nav-cta, [data-submit-brief-cta], [data-open-brief-modal]) {
+  height: 44px !important;
+  min-height: 44px !important;
+}
+
+/* ==================== GLOBAL BUTTON & CTA SYSTEM ==================== */
+/* Primary CTA: Brand Green #25C079 -> Hover #1EAA68, White text */
 html body :is(.btn-emerald-gradient, .nav-cta, .cta, .pra-calc-cta-btn, [data-primary-cta], .footer-action):not(.hero .secondary-cta):not([data-secondary-cta]) {
-  background-color: #1dbf73 !important;
+  background-color: var(--pra-primary) !important;
   background-image: none !important;
   color: #FFFFFF !important;
-  border: 1px solid #1dbf73 !important;
-  border-radius: 9999px;
+  border: 1px solid var(--pra-primary) !important;
+  border-radius: var(--pra-radius-btn);
   font-family: var(--pra-font-family) !important;
   font-weight: 600 !important;
   text-decoration: none;
-  box-shadow: 0 3px 12px -2px rgba(29, 191, 115, 0.28);
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+  box-shadow: none !important;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease !important;
 }
 
-html body :is(.btn-emerald-gradient, .nav-cta, .cta, .pra-calc-cta-btn, [data-primary-cta], .footer-action):not(.hero .secondary-cta):not([data-secondary-cta]):hover,
-html body :is(.btn-emerald-gradient, .nav-cta, .cta, .pra-calc-cta-btn, [data-primary-cta], .footer-action):not(.hero .secondary-cta):not([data-secondary-cta]):focus-visible {
-  background-color: #16a060 !important;
-  background-image: none !important;
+html body :is(.btn-emerald-gradient, .nav-cta, .cta, .pra-calc-cta-btn, [data-primary-cta], .footer-action):not(.hero .secondary-cta):not([data-secondary-cta]) :is(span, i, svg) {
   color: #FFFFFF !important;
-  border-color: #16a060 !important;
+}
+
+html body :is(.btn-emerald-gradient, .nav-cta, .cta, .pra-calc-cta-btn, [data-primary-cta], .footer-action):not(.hero .secondary-cta):not([data-secondary-cta]):is(:hover, :focus-visible) {
+  background-color: var(--pra-primary-hover) !important;
+  background-image: none !important;
+  border-color: var(--pra-primary-hover) !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
 }
 
 html body :is(.btn-emerald-gradient, .nav-cta, .cta, .pra-calc-cta-btn, [data-primary-cta], .footer-action):not(.hero .secondary-cta):not([data-secondary-cta]):active {
-  background-color: #12824c !important;
+  background-color: var(--pra-primary-dark) !important;
+  border-color: var(--pra-primary-dark) !important;
   color: #FFFFFF !important;
-  transform: scale(0.985);
 }
 
-/* Secondary CTA Button: Soft green (#e4fef1) on default, solid green (#1dbf73) on hover */
-html body :is(.secondary-cta, [data-secondary-cta], .pra-secondary-cta) {
-  background-color: #e4fef1 !important;
-  color: #148f55 !important;
-  border: 1px solid #CFE3D4 !important;
-  border-radius: 9999px;
+/* Secondary CTA: White/Transparent bg, Neutral Border #E6EBE8, Charcoal #18221D text */
+html body :is(.secondary-cta, [data-secondary-cta], .pra-secondary-cta, .closing-secondary-cta) {
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  color: var(--pra-text) !important;
+  border: 1px solid var(--pra-border-strong) !important;
+  border-radius: var(--pra-radius-btn) !important;
   font-weight: 600 !important;
   text-decoration: none;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-  transition: color 0.18s ease, background-color 0.18s ease;
+  box-shadow: none !important;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease !important;
 }
 
-html body :is(.secondary-cta, [data-secondary-cta], .pra-secondary-cta):hover {
-  background-color: #1dbf73 !important;
-  border-color: #CFE3D4 !important;
-  color: #FFFFFF !important;
+html body :is(.secondary-cta, [data-secondary-cta], .pra-secondary-cta, .closing-secondary-cta) :is(i, svg, .icon) {
+  color: var(--pra-primary) !important;
 }
 
-/* Header Navigation */
-html body header nav a[aria-current="page"],
-html body header nav button[data-nav-dropdown-trigger][aria-expanded="true"] {
-  color: #1dbf73 !important;
-}
-
-/* German DE Page Compatibility */
-html[lang="de-DE"] body {
-  background-color: #FFFFFF;
-  color: #222222;
-}
-html[lang="de-DE"] body .hero {
-  background: #e4fef1 !important;
-  border-color: #CFE3D4 !important;
-}
-html[lang="de-DE"] body .eyebrow,
-html[lang="de-DE"] body .language-link,
-html[lang="de-DE"] body a:not(.nav-cta):not(.cta):not(.secondary-cta):not(.footer-action):not(.brand) {
-  color: #148f55;
-}
-html[lang="de-DE"] body .closing {
-  background: #0F172A !important;
-  color: #FFFFFF !important;
-}
-html[lang="de-DE"] body .closing h2 {
-  color: #FFFFFF !important;
-}
-html[lang="de-DE"] body .closing p {
-  color: #CBD5E1 !important;
-}
-
-/* Subtitles and Section Headings - High Contrast */
-html body :is(.subtitle, [data-subtitle], .section-subtitle, .hero-subtitle, p.text-lg, p.text-xl) {
-  color: #222222;
-}
-
-/* ==================== WHAT YOU RECEIVE — 5 PRODUCTION FILE CARDS ==================== */
-html body #deliverables#deliverables#deliverables .pra-deliverable-card {
-  background: #FFFFFF !important;
-  background-color: #FFFFFF !important;
-  background-image: none !important;
-  color: #222222 !important;
-  border: 1px solid #CFE3D4 !important;
-  border-radius: 1rem;
-  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.04) !important;
-  transform: none !important;
-  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease !important;
-}
-
-html body #deliverables#deliverables#deliverables .pra-deliverable-card::before {
-  display: none !important;
-  content: none !important;
-  opacity: 0 !important;
-}
-
-html body #deliverables#deliverables#deliverables .pra-format-title-row {
-  display: flex !important;
-  align-items: center !important;
-  gap: 0.75rem !important;
-  min-height: 3.5rem;
-  margin: 0 0 0.75rem !important;
-  color: #111111 !important;
-  line-height: 1.3 !important;
-}
-
-html body #deliverables#deliverables#deliverables .pra-format-title {
-  display: block;
-  flex: 1 1 auto;
-  min-width: 0;
-  color: #111111 !important;
-  -webkit-text-fill-color: #111111 !important;
-  font-weight: 700 !important;
-}
-
-html body #deliverables#deliverables#deliverables .pra-format-icon {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  flex: 0 0 44px !important;
-  width: 44px !important;
-  height: 44px !important;
-  border-radius: 12px !important;
-  background: #1dbf73 !important;
-  border: 1px solid #1dbf73 !important;
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
-  font-size: 1rem !important;
-  line-height: 1 !important;
-  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease !important;
-}
-
-html body #deliverables#deliverables#deliverables .pra-format-icon i {
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
-}
-
-html body #deliverables#deliverables#deliverables .pra-format-description {
-  flex: 1 1 auto;
-  margin: 0 !important;
-  color: #333333 !important;
-  -webkit-text-fill-color: #333333 !important;
-  font-size: 15px !important;
-  line-height: 1.65 !important;
-  text-wrap: pretty;
-}
-
-/* No hover stroke/color effect on deliverable cards */
-
-@media (min-width: 1024px) {
-  html body #deliverables#deliverables#deliverables .pra-format-description {
-    min-height: 8rem;
-  }
-}
-
-@media (max-width: 640px) {
-  html body #deliverables#deliverables#deliverables .pra-format-title-row {
-    min-height: 3rem;
-  }
-}
-
-/* ==================== INTERACTIVE MONTHLY PACKAGES CALCULATOR ==================== */
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card {
-  background: #FFFFFF !important;
-  background-color: #FFFFFF !important;
-  background-image: none !important;
-  border: 1px solid #CFE3D4 !important;
-  border-radius: 1.125rem;
-  color: #222222 !important;
-  box-shadow: 0 2px 12px -4px rgba(15, 23, 42, 0.04) !important;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-tag {
-  background: #88d8b2 !important;
-  color: #111111 !important;
-  -webkit-text-fill-color: #111111 !important;
-  border: 1px solid #88d8b2 !important;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-tag i {
-  color: #111111 !important;
-  -webkit-text-fill-color: #111111 !important;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-card-discount-badge {
-  display: none !important;
-  background: #88d8b2 !important;
-  color: #111111 !important;
-  -webkit-text-fill-color: #111111 !important;
-  border: 1px solid #88d8b2 !important;
-  padding: 0.25rem 0.625rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-card-discount-badge.is-active {
-  display: inline-flex !important;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row {
-  background: transparent !important;
-  border-bottom: 1px solid #F1F5F9 !important;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row:hover {
-  background: #e4fef1 !important;
-}
-
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row.is-selected {
-  background: #e4fef1 !important;
+html body :is(.secondary-cta, [data-secondary-cta], .pra-secondary-cta, .closing-secondary-cta):is(:hover, :focus-visible) {
+  background-color: var(--pra-bg-secondary) !important;
+  border-color: var(--pra-text-secondary) !important;
+  color: var(--pra-text) !important;
   box-shadow: none !important;
 }
 
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row.is-selected span {
-  color: #111111 !important;
-  font-weight: 600 !important;
+/* ==================== GLOBAL FORM INPUT VISUAL CONSISTENCY ==================== */
+/* Visual styling only — never alters field names, IDs, validation, or handlers */
+html[data-pra-public="true"] main :is(
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="number"],
+  input[type="search"],
+  input[type="password"],
+  select,
+  textarea
+):not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+  background-color: var(--pra-input-bg) !important;
+  border-color: var(--pra-input-border) !important;
+  color: var(--pra-text) !important;
+  border-radius: var(--pra-input-radius);
+  box-shadow: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-checkbox {
-  border-color: #94A3B8 !important;
-  background-color: #FFFFFF;
+html[data-pra-public="true"] main :is(
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="number"],
+  input[type="search"],
+  input[type="password"],
+  select,
+  textarea
+)::placeholder {
+  color: var(--pra-text-secondary);
 }
 
-html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-checkbox:checked {
-  background-color: #1dbf73 !important;
-  border-color: #1dbf73 !important;
-}
-
-html body #billingCycleToggle {
-  background-color: #e4fef1 !important;
-  border-color: #CFE3D4 !important;
-}
-
-html body #billingCycleToggle .pra-billing-btn {
-  color: #111111;
-}
-
-html body #billingCycleToggle .pra-billing-btn.is-active {
-  background: #1dbf73 !important;
-  background-color: #1dbf73 !important;
-  color: #FFFFFF !important;
-  border-color: #1dbf73 !important;
-  box-shadow: 0 4px 12px -3px rgba(29, 191, 115, 0.35) !important;
-}
-
-html body #billingCycleToggle .pra-billing-btn .pra-billing-btn-save {
-  background: #88d8b2 !important;
-  color: #111111 !important;
-}
-
-html body #billingCycleToggle .pra-billing-btn.is-active .pra-billing-btn-save {
-  background: rgba(255, 255, 255, 0.25) !important;
-  color: #FFFFFF !important;
-}
-
-/* ==================== GLOBAL ENTERPRISE FOOTER (#0F172A) ==================== */
-html body :is(footer, .site-footer) {
-  background: #0F172A !important;
-  background-color: #0F172A !important;
-  background-image: none !important;
-  color: #FFFFFF !important;
-  border-top: 1px solid #1E293B !important;
-  font-family: var(--pra-font-family) !important;
-}
-
-html body :is(footer, .site-footer) :is(h1, h2, h3, h4, h5, h6) {
-  color: #FFFFFF !important;
-  font-family: var(--pra-font-family) !important;
-}
-
-html body :is(footer, .site-footer) :is(p, li, span, small) {
-  font-family: var(--pra-font-family) !important;
-}
-
-html body :is(footer, .site-footer) a[href]:not(.footer-action) {
-  color: #CBD5E1 !important;
-}
-
-html body :is(footer, .site-footer) a[href]:not(.footer-action):hover {
-  color: #1dbf73 !important;
-}
-
-html body :is(footer, .site-footer) i {
-  color: #1dbf73;
-}
-
-html body :is(footer, .site-footer) .footer-action {
-  background: #1dbf73 !important;
-  background-color: #1dbf73 !important;
-  color: #FFFFFF !important;
-  border-color: #1dbf73 !important;
-}
-
-html body :is(footer, .site-footer) .footer-action:hover {
-  background: #16a060 !important;
-  background-color: #16a060 !important;
-  border-color: #16a060 !important;
-}
-
-/* Responsive motion safety */
-@media (prefers-reduced-motion: reduce) {
-  html body :is(a, button, .pra-deliverable-card, .pra-calc-card) {
-    transition: none !important;
-  }
-}
-
-/* ==========================================================================
-   CONSISTENT CARD OUTLINES & FLAT #e4fef1 IMAGE PLACEHOLDERS (NO HOVER STROKE EFFECTS)
-   ========================================================================== */
-html[data-pra-client="true"] :is(
-  article:not(.article-content):not([class*="border-t-2"]):not(.border-2),
-  .card,
-  .pra-deliverable-card,
-  .pra-calc-card,
-  .sidebar-card,
-  .resource-topic,
-  .faq-item:not(.border-b),
-  .service-cta-callout
-) {
-  border: 1px solid #CFE3D4 !important;
-  box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05) !important;
-}
-
-/* Base images inside frames stay crisp; logos/badges stay unboxed */
-html[data-pra-client="true"] :is(
-  img:not(.cover-image):not(.pra-standalone-img),
-  picture
-) {
-  border: none !important;
-  border-color: transparent !important;
-  outline: none !important;
-  box-shadow: none !important;
-}
-
-html[data-pra-client="true"] :is(
-  header a img,
-  footer a img,
-  .brand img,
-  .pra-24-badge__img
-) {
-  background: transparent !important;
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-}
-
-/* Clean flat #e4fef1 placeholder around images without any hover stroke effect */
-html[data-pra-client="true"] :is(
-  .aspect-\[16\/10\],
-  .aspect-\[16\/9\],
-  .aspect-\[4\/3\]:not(.pra-pod-format-tile),
-  .pra-before-after,
-  .pra-compare-slider,
-  .pra-image-placeholder,
-  .hero-media-frame,
-  .blog-media,
-  .card-media-link,
-  .cover-image,
-  .article-content img,
-  #proofPreviewStage,
-  #blogPreviewModalImgWrap,
-  [data-dynamic-related-blogs] > a > div
-) {
-  background-color: #e4fef1 !important;
-  border: 1px solid #CFE3D4 !important;
-  box-shadow: none !important;
+html[data-pra-public="true"] main :is(
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="number"],
+  input[type="search"],
+  input[type="password"],
+  select,
+  textarea
+):focus {
+  border-color: var(--pra-input-focus) !important;
+  box-shadow: 0 0 0 3px rgba(37, 192, 121, 0.14) !important;
   outline: none !important;
 }
 
-
-
-/* Public pages only. Portal/admin pages intentionally omit data-pra-public. */
-html[data-pra-public="true"] {
-  --pra-canvas: #F4F4F4;
-  --pra-primary: #1DBF73;
-  --pra-primary-hover: #65F1B0;
-  --pra-surface: #FFFFFF;
-  --pra-surface-soft: #F4F4F4;
-  --pra-border: #EFEFEF;
-  --pra-hover-border: #B2ED96;
-  --pra-ink: #111111;
-  --pra-body: #222222;
-  --pra-muted: #555555;
-  --pra-offer: #B2ED96;
+html[data-pra-public="true"] main :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--pra-primary);
 }
 
-/* 1. Uniform Website Background: #F4F4F4 */
+/* ==================== PUBLIC SURFACES (90% Neutral / 10% Green) ==================== */
 html[data-pra-public="true"],
-html[data-pra-public="true"] body {
-  background-color: #F4F4F4 !important;
-  color: #222222;
+html[data-pra-public="true"] body,
+html[data-pra-public="true"] main {
+  background-color: var(--pra-bg-secondary) !important;
+  color: var(--pra-text);
 }
 
-html[data-pra-public="true"] main {
-  background-color: #F4F4F4 !important;
+/* Homepage Hero MUST remain 100% pure white */
+html[data-pra-public="true"] main > section#home {
+  background-color: #FFFFFF !important;
 }
 
 html[data-pra-public="true"] main > section:not(#home):not(:has(> .absolute > picture)),
@@ -504,28 +346,21 @@ html[data-pra-public="true"] main > section.hero-band:not(#home),
 html[data-pra-public="true"] main > section.cta-band,
 html[data-pra-public="true"] main > section.blog-section,
 html[data-pra-public="true"] .pra-calc-section {
-  background-color: #F4F4F4 !important;
+  background-color: var(--pra-bg-secondary) !important;
+  border-color: var(--pra-border) !important;
 }
 
-html[data-pra-public="true"] main > section#home {
-  background-color: #FFFFFF !important;
+/* Normalize legacy soft-green section fills to neutral secondary background */
+html[data-pra-public="true"] main :is(.bg-\[\#e4fef1\], .bg-\[\#E4FEF1\], .bg-\[\#F3F9F4\], .bg-\[\#F4F4F4\]):not(#quick-brief form *):not([class*="rounded-full"]):not([class*="rounded-xl"]) {
+  background-color: var(--pra-bg-secondary) !important;
 }
 
-html[data-pra-public="true"] main :is(.bg-\[\#e4fef1\], .bg-\[\#E4FEF1\], .bg-\[\#F3F9F4\]):not(#quick-brief form *):not([class*="rounded-full"]) {
-  background-color: #F4F4F4 !important;
+/* Normalize body copy contrast */
+html body :is(.subtitle, [data-subtitle], .section-subtitle, .hero-subtitle, p.text-lg, p.text-xl) {
+  color: var(--pra-text-secondary);
 }
 
-html[lang="de-DE"][data-pra-public="true"] body .hero {
-  background: #FFFFFF !important;
-  border: 1px solid #EFEFEF !important;
-}
-
-html[lang="de-DE"][data-pra-public="true"] body .closing {
-  background: #0F172A !important;
-  border-color: #1E293B !important;
-}
-
-/* 2. Cards & Content Shape Boxes: #FFFFFF default + #B2ED96 border & soft glow on hover */
+/* ==================== GLOBAL CARD SYSTEM (No Glows, Subtle Neutral Borders) ==================== */
 html[data-pra-public="true"] main :is(
   .pra-service-spoke-card,
   .pra-calc-card,
@@ -540,6 +375,8 @@ html[data-pra-public="true"] main :is(
   .sidebar-card,
   .filter-panel,
   .search-panel,
+  .service-cta-callout,
+  .empty-state,
   .de-service-card,
   .de-partner-card,
   .step,
@@ -547,9 +384,9 @@ html[data-pra-public="true"] main :is(
   section.rounded-3xl,
   div[class*="rounded-2xl"][class*="border"]:not(#quick-brief *):not([class*="aspect-"])
 ):not(#quick-brief form):not(#quick-brief .bg-white) {
-  background-color: #FFFFFF !important;
-  border: 1px solid #EFEFEF !important;
-  box-shadow: none !important;
+  background-color: var(--pra-surface) !important;
+  border: 1px solid var(--pra-border) !important;
+  box-shadow: var(--pra-shadow-card) !important;
   transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
 }
 
@@ -573,110 +410,154 @@ html[data-pra-public="true"] main :is(
     section.rounded-3xl,
     div[class*="rounded-2xl"][class*="border"]:not(#quick-brief *):not([class*="aspect-"])
   ):not(#quick-brief form):not(#quick-brief .bg-white):hover {
-    background-color: #FFFFFF !important;
-    border-color: #B2ED96 !important;
-    box-shadow: 0 0 20px 3px rgba(177, 237, 150, 0.20) !important;
+    background-color: var(--pra-surface) !important;
+    border-color: var(--pra-border-strong) !important;
+    box-shadow: var(--pra-shadow-card-hover) !important;
     transform: none !important;
   }
 }
 
-/* Keep card-internal boxes crisp without double-tinted greens */
 html[data-pra-public="true"] main .de-deliverables-box {
-  background-color: #F4F4F4 !important;
-  border-color: #EFEFEF !important;
+  background-color: var(--pra-bg-secondary) !important;
+  border: 1px solid var(--pra-border) !important;
 }
 
-/* 3. Primary CTA: #1DBF73 default, #65F1B0 hover, White text (Header & Brief Form excluded) */
-html[data-pra-public="true"] :is(main, footer) :is(
-  [data-submit-brief-cta],
-  [data-primary-cta],
-  .btn-emerald-gradient,
-  .cta,
-  .pra-calc-cta-btn,
-  .footer-action,
-  a[class*="bg-[#1dbf73]"],
-  button[class*="bg-[#1dbf73]"]
-):not(#quick-brief form *) {
-  background-color: #1DBF73 !important;
-  background-image: none !important;
-  border: 1px solid #1DBF73 !important;
-  border-radius: 9999px !important;
-  color: #FFFFFF !important;
-  box-shadow: none !important;
-  transition: background-color 0.18s ease, border-color 0.18s ease !important;
+/* ==================== DELIVERABLES CARDS ==================== */
+html body #deliverables#deliverables#deliverables .pra-deliverable-card {
+  background: var(--pra-surface) !important;
+  color: var(--pra-text) !important;
+  border: 1px solid var(--pra-border) !important;
+  border-radius: var(--pra-radius-card);
+  box-shadow: var(--pra-shadow-card) !important;
 }
 
-html[data-pra-public="true"] :is(main, footer) :is(
-  [data-submit-brief-cta],
-  [data-primary-cta],
-  .btn-emerald-gradient,
-  .cta,
-  .pra-calc-cta-btn,
-  .footer-action,
-  a[class*="bg-[#1dbf73]"],
-  button[class*="bg-[#1dbf73]"]
-):not(#quick-brief form *) :is(span, i, svg) {
-  color: #FFFFFF !important;
+html body #deliverables#deliverables#deliverables .pra-deliverable-card::before {
+  display: none !important;
+  content: none !important;
+  opacity: 0 !important;
 }
 
-html[data-pra-public="true"] :is(main, footer) :is(
-  [data-submit-brief-cta],
-  [data-primary-cta],
-  .btn-emerald-gradient,
-  .cta,
-  .pra-calc-cta-btn,
-  .footer-action,
-  a[class*="bg-[#1dbf73]"],
-  button[class*="bg-[#1dbf73]"]
-):not(#quick-brief form *):is(:hover, :focus-visible) {
-  background-color: #65F1B0 !important;
-  border-color: #65F1B0 !important;
-  color: #FFFFFF !important;
-  box-shadow: none !important;
+html body #deliverables#deliverables#deliverables .pra-format-title-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.75rem !important;
+  min-height: 3.5rem;
+  margin: 0 0 0.75rem !important;
+  color: var(--pra-text) !important;
+  line-height: 1.3 !important;
 }
 
-/* 4. Secondary CTA: Transparent bg, #1DBF73 border, #111111 text, #1DBF73 icon; #B2ED96 border on hover */
-html[data-pra-public="true"] main :is(
-  [data-secondary-cta],
-  .pra-secondary-cta,
-  .secondary-cta,
-  a[class*="rounded-full"][href="#packages"],
-  a[class*="rounded-full"][href="/#packages"]
-):not(#quick-brief *) {
+html body #deliverables#deliverables#deliverables .pra-format-title {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--pra-text) !important;
+  -webkit-text-fill-color: var(--pra-text) !important;
+  font-weight: 700 !important;
+}
+
+html body #deliverables#deliverables#deliverables .pra-format-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 10px !important;
+  background: var(--pra-primary-light) !important;
+  border: 1px solid var(--pra-border) !important;
+  color: var(--pra-primary) !important;
+  -webkit-text-fill-color: var(--pra-primary) !important;
+  font-size: 1rem !important;
+  line-height: 1 !important;
+}
+
+html body #deliverables#deliverables#deliverables .pra-format-icon i {
+  color: var(--pra-primary) !important;
+  -webkit-text-fill-color: var(--pra-primary) !important;
+}
+
+html body #deliverables#deliverables#deliverables .pra-format-description {
+  flex: 1 1 auto;
+  margin: 0 !important;
+  color: var(--pra-text-secondary) !important;
+  -webkit-text-fill-color: var(--pra-text-secondary) !important;
+  font-size: 15px !important;
+  line-height: 1.65 !important;
+  text-wrap: pretty;
+}
+
+@media (min-width: 1024px) {
+  html body #deliverables#deliverables#deliverables .pra-format-description {
+    min-height: 8rem;
+  }
+}
+
+@media (max-width: 640px) {
+  html body #deliverables#deliverables#deliverables .pra-format-title-row {
+    min-height: 3rem;
+  }
+}
+
+/* ==================== INTERACTIVE MONTHLY PACKAGES CALCULATOR ==================== */
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card {
+  background: var(--pra-surface) !important;
+  border: 1px solid var(--pra-border) !important;
+  border-radius: var(--pra-radius-card);
+  color: var(--pra-text) !important;
+  box-shadow: var(--pra-shadow-card) !important;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row {
   background: transparent !important;
-  background-color: transparent !important;
-  border: 1.5px solid #1DBF73 !important;
-  border-radius: 9999px !important;
-  color: #111111 !important;
-  box-shadow: none !important;
-  transition: border-color 0.18s ease !important;
+  border-bottom: 1px solid var(--pra-border) !important;
 }
 
-html[data-pra-public="true"] main :is(
-  [data-secondary-cta],
-  .pra-secondary-cta,
-  .secondary-cta,
-  a[class*="rounded-full"][href="#packages"],
-  a[class*="rounded-full"][href="/#packages"]
-):not(#quick-brief *) :is(i, svg, .icon) {
-  color: #1DBF73 !important;
-}
-
-html[data-pra-public="true"] main :is(
-  [data-secondary-cta],
-  .pra-secondary-cta,
-  .secondary-cta,
-  a[class*="rounded-full"][href="#packages"],
-  a[class*="rounded-full"][href="/#packages"]
-):not(#quick-brief *):is(:hover, :focus-visible) {
-  background: transparent !important;
-  background-color: transparent !important;
-  border-color: #B2ED96 !important;
-  color: #111111 !important;
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row:hover,
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row.is-selected {
+  background: var(--pra-primary-light) !important;
   box-shadow: none !important;
 }
 
-/* 5. Offer / Discount / Eyebrow Pills: #B2ED96 bg, Black #111111 text, zero hover effect */
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row.is-selected span {
+  color: var(--pra-text) !important;
+  font-weight: 600 !important;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-checkbox {
+  border-color: var(--pra-input-border) !important;
+  background-color: var(--pra-input-bg);
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-checkbox:checked {
+  background-color: var(--pra-primary) !important;
+  border-color: var(--pra-primary) !important;
+}
+
+html body #billingCycleToggle {
+  background-color: var(--pra-bg-secondary) !important;
+  border-color: var(--pra-border) !important;
+}
+
+html body #billingCycleToggle .pra-billing-btn {
+  color: var(--pra-text);
+}
+
+html body #billingCycleToggle .pra-billing-btn.is-active {
+  background: var(--pra-primary) !important;
+  color: #FFFFFF !important;
+  border-color: var(--pra-primary) !important;
+  box-shadow: none !important;
+}
+
+html body #billingCycleToggle .pra-billing-btn.is-active .pra-billing-btn-save {
+  background: rgba(255, 255, 255, 0.22) !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border-color: transparent !important;
+}
+
+/* ==================== BADGES, PILLS & ICON CONTAINERS (High Contrast) ==================== */
 html[data-pra-public="true"] main :is(
   .offer-chip,
   .discount-chip,
@@ -689,13 +570,12 @@ html[data-pra-public="true"] main :is(
   [class~="bg-[#88d8b2]"],
   [class~="bg-[#EEF6F0]"]
 ):not(#quick-brief *) {
-  background: #B2ED96 !important;
-  background-color: #B2ED96 !important;
-  border-color: #B2ED96 !important;
-  color: #111111 !important;
-  -webkit-text-fill-color: #111111 !important;
+  background: var(--pra-primary-light) !important;
+  background-color: var(--pra-primary-light) !important;
+  border: 1px solid var(--pra-border) !important;
+  color: var(--pra-text) !important;
+  -webkit-text-fill-color: var(--pra-text) !important;
   box-shadow: none !important;
-  transition: none !important;
 }
 
 html[data-pra-public="true"] main :is(
@@ -710,22 +590,24 @@ html[data-pra-public="true"] main :is(
   [class~="bg-[#88d8b2]"],
   [class~="bg-[#EEF6F0]"]
 ):not(#quick-brief *) * {
-  color: #111111 !important;
-  -webkit-text-fill-color: #111111 !important;
+  color: inherit !important;
+  -webkit-text-fill-color: inherit !important;
 }
 
-html[data-pra-public="true"] body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-tag,
-html[data-pra-public="true"] body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-card-discount-badge,
-html[data-pra-public="true"] body #billingCycleToggle .pra-billing-btn .pra-billing-btn-save,
-html[data-pra-public="true"] body #billingCycleToggle .pra-billing-btn.is-active .pra-billing-btn-save {
-  background: #B2ED96 !important;
-  background-color: #B2ED96 !important;
-  color: #111111 !important;
-  -webkit-text-fill-color: #111111 !important;
-  border-color: #B2ED96 !important;
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-card-discount-badge {
+  display: none !important;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
-/* 6. Icon Containers: #B2ED96 bg + White #FFFFFF icon, NO hover effect */
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-card-discount-badge.is-active {
+  display: inline-flex !important;
+}
+
+/* Soft green icon tiles with crisp Brand Green icon (fixes white-on-lime contrast) */
 html[data-pra-public="true"] main :is(
   .pra-format-icon,
   .de-partner-icon,
@@ -734,13 +616,12 @@ html[data-pra-public="true"] main :is(
   span.rounded-xl.flex.items-center,
   div.rounded-xl.flex.items-center:is(.w-8, .w-9, .w-10, .w-11, .w-12)
 ):not(#quick-brief *) {
-  background: #B2ED96 !important;
-  background-color: #B2ED96 !important;
-  border: 1px solid #B2ED96 !important;
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
+  background: var(--pra-primary-light) !important;
+  background-color: var(--pra-primary-light) !important;
+  border: 1px solid var(--pra-border) !important;
+  color: var(--pra-primary) !important;
+  -webkit-text-fill-color: var(--pra-primary) !important;
   box-shadow: none !important;
-  transition: none !important;
 }
 
 html[data-pra-public="true"] main :is(
@@ -751,17 +632,137 @@ html[data-pra-public="true"] main :is(
   span.rounded-xl.flex.items-center,
   div.rounded-xl.flex.items-center:is(.w-8, .w-9, .w-10, .w-11, .w-12)
 ):not(#quick-brief *) :is(i, svg) {
+  color: var(--pra-primary) !important;
+  -webkit-text-fill-color: var(--pra-primary) !important;
+}
+
+/* ==================== GERMAN (DE) PUBLIC PAGES ALIGNMENT ==================== */
+html[lang="de-DE"][data-pra-public="true"] body {
+  background-color: var(--pra-bg-secondary) !important;
+  color: var(--pra-text);
+}
+
+html[lang="de-DE"][data-pra-public="true"] body .hero {
+  background: var(--pra-surface) !important;
+  border: 1px solid var(--pra-border) !important;
+}
+
+html[lang="de-DE"][data-pra-public="true"] body .eyebrow,
+html[lang="de-DE"][data-pra-public="true"] body .language-link {
+  color: var(--pra-primary) !important;
+}
+
+html[lang="de-DE"][data-pra-public="true"] body .closing {
+  background: var(--pra-surface) !important;
+  border: 1px solid var(--pra-border) !important;
+  color: var(--pra-text) !important;
+  box-shadow: var(--pra-shadow-card) !important;
+}
+
+html[lang="de-DE"][data-pra-public="true"] body .closing h2,
+html[lang="de-DE"][data-pra-public="true"] body .closing h2 span {
+  color: var(--pra-text) !important;
+}
+
+html[lang="de-DE"][data-pra-public="true"] body .closing p {
+  color: var(--pra-text-secondary) !important;
+}
+
+/* ==================== GLOBAL 100% PURE WHITE FOOTER ==================== */
+html body :is(footer, .site-footer) {
+  background: var(--pra-footer-bg) !important;
+  background-color: var(--pra-footer-bg) !important;
+  background-image: none !important;
+  color: var(--pra-footer-text) !important;
+  border-top: 1px solid var(--pra-footer-border) !important;
+  font-family: var(--pra-font-family) !important;
+}
+
+html body :is(footer, .site-footer) :is(h1, h2, h3, h4, h5, h6),
+html body :is(footer, .site-footer) :is(h1, h2, h3, h4, h5, h6) span {
+  color: var(--pra-footer-heading) !important;
+  font-family: var(--pra-font-family) !important;
+}
+
+html body :is(footer, .site-footer) :is(p, li, span, small) {
+  font-family: var(--pra-font-family) !important;
+  color: var(--pra-footer-text);
+}
+
+html body :is(footer, .site-footer) .border-b {
+  border-color: var(--pra-footer-border) !important;
+}
+
+html body :is(footer, .site-footer) a[href]:not(.footer-action) {
+  color: var(--pra-footer-text) !important;
+  transition: color 0.16s ease;
+}
+
+html body :is(footer, .site-footer) a[href]:not(.footer-action):hover {
+  color: var(--pra-primary) !important;
+}
+
+html body :is(footer, .site-footer) button[data-open-legal-modal] {
+  color: var(--pra-footer-text) !important;
+}
+
+html body :is(footer, .site-footer) button[data-open-legal-modal]:hover {
+  color: var(--pra-primary) !important;
+}
+
+html body :is(footer, .site-footer) i:not(.footer-action i),
+html body :is(footer, .site-footer) .footer-icon {
+  color: var(--pra-primary) !important;
+}
+
+html body :is(footer, .site-footer) .footer-action {
+  background: var(--pra-primary) !important;
+  background-color: var(--pra-primary) !important;
   color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
+  border-color: var(--pra-primary) !important;
 }
 
-/* Footer icons: #B2ED96 */
-html[data-pra-public="true"] :is(footer, .site-footer) i:not(.footer-action i),
-html[data-pra-public="true"] .footer-icon {
-  color: #B2ED96 !important;
+html body :is(footer, .site-footer) .footer-action:hover {
+  background: var(--pra-primary-hover) !important;
+  background-color: var(--pra-primary-hover) !important;
+  border-color: var(--pra-primary-hover) !important;
+  color: #FFFFFF !important;
 }
 
-/* 7. Image Placeholders: #FFFFFF bg, 4:3, NO shadow/stroke/margin; hover glow #B1ED96 blur 20 spread 3 @ 20% */
+html body :is(footer, .site-footer) img[src*="Art"] {
+  display: block;
+  width: var(--pra-logo-w-mobile);
+  max-width: var(--pra-logo-w-mobile);
+  height: auto !important;
+  max-height: 44px;
+  object-fit: contain;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+@media (min-width: 1024px) {
+  html body :is(footer, .site-footer) img[src*="Art"] {
+    width: var(--pra-logo-w-desktop);
+    max-width: var(--pra-logo-w-desktop);
+    max-height: 54px;
+  }
+}
+
+/* ==================== IMAGE FRAMES & LOGOS (Clean Neutral, Zero Glows) ==================== */
+html[data-pra-client="true"] :is(img:not(.cover-image):not(.pra-standalone-img), picture),
+html[data-pra-client="true"] :is(header a img, footer a img, .brand img, .pra-24-badge__img) {
+  border: none !important;
+  border-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+html[data-pra-client="true"] :is(header a img, footer a img, .brand img, .pra-24-badge__img) {
+  background: transparent !important;
+}
+
 html[data-pra-public="true"] main :is(
   .pra-image-placeholder,
   .image-placeholder,
@@ -773,7 +774,7 @@ html[data-pra-public="true"] main :is(
   .pra-service-spoke-card > div:first-child,
   article > div[class*="aspect-"]
 ):not(#quick-brief *):not(.pra-pod-format-tile) {
-  background-color: #FFFFFF !important;
+  background-color: var(--pra-surface) !important;
   aspect-ratio: 4 / 3;
   border: none !important;
   outline: none !important;
@@ -781,18 +782,6 @@ html[data-pra-public="true"] main :is(
   padding: 0 !important;
   margin-left: 0 !important;
   margin-right: 0 !important;
-  transition: box-shadow 0.2s ease !important;
-}
-
-html[data-pra-public="true"] main :is(
-  .pra-before-after,
-  .pra-compare-slider
-) {
-  background-color: #FFFFFF !important;
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-  transition: box-shadow 0.2s ease !important;
 }
 
 html[data-pra-public="true"] main :is(
@@ -813,20 +802,16 @@ html[data-pra-public="true"] main :is(
   box-shadow: none !important;
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  html[data-pra-public="true"] main :is(
-    .pra-image-placeholder,
-    .image-placeholder,
-    [data-image-placeholder],
-    .hero-media-frame,
-    .blog-media,
-    .card-media-link,
-    figure > div[class*="aspect-"],
-    .pra-before-after,
-    .pra-compare-slider
-  ):not(#quick-brief *):not(.pra-pod-format-tile):hover {
-    border: none !important;
-    box-shadow: 0 0 20px 3px rgba(177, 237, 150, 0.20) !important;
-  }
+html[data-pra-public="true"] main :is(.pra-before-after, .pra-compare-slider) {
+  background-color: var(--pra-surface) !important;
+  border: 1px solid var(--pra-border) !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
+/* ==================== REDUCED MOTION SAFETY ==================== */
+@media (prefers-reduced-motion: reduce) {
+  html body :is(a, button, .pra-deliverable-card, .pra-calc-card, .card, .panel, input, select, textarea) {
+    transition: none !important;
+  }
+}

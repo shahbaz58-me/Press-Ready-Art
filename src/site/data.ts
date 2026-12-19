@@ -167,7 +167,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     deAlternatePath: '/de/services/manuelle-vektorisierung',
     seoTitle: 'Manual Vector Tracing – 100% Hand-Drawn | Press Ready Art',
     seoDescription:
-      '100% hand-drawn Bezier vector tracing with zero auto-trace. Cut-ready AI, EPS, SVG, PDF & PNG files for logos, vinyl & CNC. 24-hr delivery—4-hr quote.',
+      'Zero auto-trace Bezier logo redraws with welded cut paths. Get AI, EPS, SVG, PDF & PNG files in 24 hrs for vinyl, CNC & print. Get a 4-hr quote.',
     ogImage: `${SITE_ORIGIN}/assets/vector-engineering.png`,
     breadcrumbLabel: 'Manual Vector Tracing',
     eyebrow: 'HAND-DRAWN BEZIER VECTOR STUDIO',
@@ -381,7 +381,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     deAlternatePath: '/de/services/farbseparation-druckvorstufe',
     seoTitle: 'Screen Print Color Separations (24-Hr) | Press Ready Art',
     seoDescription:
-      'Spot Pantone, simulated process & CMYK separations with choked white underbases and mesh-tuned halftones. RIP-ready in 24 hrs—get a quote in 4 hrs.',
+      'Spot Pantone, simulated process & CMYK separations with choked white underbases and mesh-tuned halftones. Film & RIP-ready in 24 hrs—get a 4-hr quote.',
     ogImage: `${SITE_ORIGIN}/assets/prepress-separations.png`,
     breadcrumbLabel: 'Color Separations & Prepress',
     eyebrow: 'COMMERCIAL SCREEN PRINT & RIP PREPRESS',
@@ -590,7 +590,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     deAlternatePath: '/de/services/verpackungsdruckvorstufe',
     seoTitle: 'Custom Packaging Dieline Design & Prepress | Press Ready Art',
     seoDescription:
-      'Factory-ready CAD dielines for cartons, boxes & pouches with cut/crease layers, 3mm bleed & PDF/X-1a output. Zero press errors—get a quote in 4 hrs.',
+      'CAD dielines for cartons, boxes & pouches with overprint cut/crease layers, 3mm bleed & PDF/X-1a files. 24-hr turnaround—get a quote in 4 hrs.',
     ogImage: `${SITE_ORIGIN}/assets/packaging-dielines.webp`,
     breadcrumbLabel: 'Packaging Design',
     eyebrow: 'STRUCTURAL PACKAGING & CAD DIELINE PREPRESS',
@@ -811,7 +811,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     deAlternatePath: '/de/services/textildruck-artwork',
     seoTitle: 'Apparel Artwork, DTF & Seamless Patterns | Press Ready Art',
     seoDescription:
-      'Halo-free 300 DPI apparel graphics, seamless repeats, sublimation AOP & 22" DTF gang sheets. Ready in 24 hrs—submit your brief for a firm quote in 4 hrs.',
+      'Halo-free 300 DPI apparel graphics, seamless repeats, sublimation AOP & 22-in DTF gang sheets. Delivered in 24 hrs—upload your art for a 4-hr quote.',
     ogImage: `${SITE_ORIGIN}/assets/merchandise-pattern.webp`,
     breadcrumbLabel: 'Apparel & Merch Artwork',
     eyebrow: 'COMMERCIAL APPAREL & TEXTILE PREPRESS',
@@ -1031,7 +1031,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     path: '/services/pod-prepress-vector-design',
     seoTitle: 'Print-on-Demand Artwork & 300 DPI Prep | Press Ready Art',
     seoDescription:
-      'Fix Printify, Printful & Etsy rejections fast. 300 DPI transparent PNGs, AI/Canva cleanup & master vectors in 24 hrs. No minimums—get a 4-hr quote.',
+      'Fix Printify, Printful & Etsy rejections fast. 300 DPI transparent PNGs, AI/Canva cleanup & POD vector prep in 24 hrs. No minimums—get a 4-hr quote.',
     ogImage: `${SITE_ORIGIN}/assets/vector-engineering.png`,
     breadcrumbLabel: 'POD Prepress & Vector Design',
     eyebrow: 'Print-on-Demand Catalog Production',
