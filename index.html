@@ -319,12 +319,12 @@
 
   <main id="main-content" class="flex-1">
   <!-- ==================== 01. HERO SECTION WITH BEFORE/AFTER SLIDER ==================== -->
-  <section id="home" class="relative py-16 sm:py-24 lg:py-28 overflow-hidden z-10 bg-white">
+  <section id="home" class="relative pt-8 pb-16 sm:pt-10 sm:pb-20 lg:pt-12 lg:pb-24 overflow-hidden z-10 bg-white">
     <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
 
         <!-- Hero Copy (Left 6 Cols) -->
-        <div class="lg:col-span-6 text-left">
+        <div class="lg:col-span-6 order-2 lg:order-1 text-left">
           <h1 class="font-display text-4xl sm:text-5xl lg:text-[62px] tracking-[-0.04em] leading-[1.03] font-bold text-[#111111]">
             Your Outsourced Prepress &amp; Vector Art Department
           </h1>
@@ -351,7 +351,7 @@
         </div>
 
         <!-- Before / After Slider (Right 6 Cols) -->
-        <div class="lg:col-span-6">
+        <div class="lg:col-span-6 order-1 lg:order-2">
           <div class="pra-before-after" data-before-after-slider style="--pra-compare-position: 50%">
             <picture>
               <source srcset="/assets/after-1.avif" type="image/avif" />
