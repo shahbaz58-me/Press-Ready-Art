@@ -2187,6 +2187,10 @@ test('Cloudflare Pages _supabase proxy function forwards PKCE token requests, st
     Headers,
     Request,
     Response,
+    AbortController,
+    ReadableStream,
+    setTimeout,
+    clearTimeout,
     Set,
     fetch: mockFetch,
   };
@@ -2251,6 +2255,10 @@ test('Cloudflare OAuth authorize proxy preserves upstream provider redirects for
     Headers,
     Request,
     Response,
+    AbortController,
+    ReadableStream,
+    setTimeout,
+    clearTimeout,
     Set,
     fetch: async (req: Request) => {
       assert.equal(
