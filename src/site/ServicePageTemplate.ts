@@ -1553,111 +1553,8 @@ ${apparelServicesHtml}
     </div>
   </section>
 
-  <!-- ==================== SECTION 2 — APPAREL PRODUCTION SOLUTIONS ==================== -->
-  <section class="py-14 sm:py-20 bg-[#F5F7F6] text-center border-t border-[#E5E7EB]">
-    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="max-w-3xl mx-auto mb-12 text-center">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
-          Production Engineering
-        </span>
-        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
-          Apparel Production Solutions
-        </h2>
-        <p class="mt-3.5 font-sans text-base text-[#333333] leading-relaxed max-w-2xl mx-auto">
-          Eliminate flawed textile seams, blurry transfer halos, and wasted film before sending artwork to print floors.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
-          <div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
-              <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
-            </span>
-            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Broken Textile Repeat Seams</h3>
-            <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
-              Unchecked tile motifs create visible grid lines and mismatched seams across printed fabric yardage rolls.
-            </p>
-          </div>
-          <div class="mt-5 pt-4 border-t border-[#E6EBE8]">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
-              <i class="fa-solid fa-circle-check text-[11px] text-[#25C079]" aria-hidden="true"></i> Engineered Solution
-            </span>
-            <h4 class="mt-2 font-display text-base font-bold text-[#18221D]">3×3 Offset Verified Tiles</h4>
-            <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
-              Mathematically calibrated vector and raster repeat tiles tested across 3×3 offset grids with zero seam artifacts.
-            </p>
-          </div>
-        </div>
-
-        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
-          <div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
-              <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
-            </span>
-            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">DTF White Adhesive Halos</h3>
-            <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
-              Semi-transparent feathered shadows trigger chalky white adhesive borders on dark cotton and blends.
-            </p>
-          </div>
-          <div class="mt-5 pt-4 border-t border-[#E6EBE8]">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
-              <i class="fa-solid fa-circle-check text-[11px] text-[#25C079]" aria-hidden="true"></i> Engineered Solution
-            </span>
-            <h4 class="mt-2 font-display text-base font-bold text-[#18221D]">100% Hard-Alpha Edge Choke</h4>
-            <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
-              Inspected at 400% zoom with clean edge choke for crisp, borderless transfers on black garments.
-            </p>
-          </div>
-        </div>
-
-        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
-          <div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
-              <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
-            </span>
-            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Misaligned Cut-and-Sew Seams</h3>
-            <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
-              Artwork placed without factory seam allowance gets cropped at collar, sleeve, and binding stitch lines.
-            </p>
-          </div>
-          <div class="mt-5 pt-4 border-t border-[#E6EBE8]">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
-              <i class="fa-solid fa-circle-check text-[11px] text-[#25C079]" aria-hidden="true"></i> Engineered Solution
-            </span>
-            <h4 class="mt-2 font-display text-base font-bold text-[#18221D]">Tech-Pack Seam Bleed Mapping</h4>
-            <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
-              Full-bleed layouts mapped cleanly past graded stitch contours for hoodies, jerseys, and activewear.
-            </p>
-          </div>
-        </div>
-
-        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
-          <div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
-              <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
-            </span>
-            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Wasted Gang-Sheet Film</h3>
-            <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
-              Unorganized loose files leave empty gaps across expensive PET transfer rolls, driving up print costs.
-            </p>
-          </div>
-          <div class="mt-5 pt-4 border-t border-[#E6EBE8]">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
-              <i class="fa-solid fa-circle-check text-[11px] text-[#25C079]" aria-hidden="true"></i> Engineered Solution
-            </span>
-            <h4 class="mt-2 font-display text-base font-bold text-[#18221D]">High-Density 22" Roll Nesting</h4>
-            <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
-              Interlocked multi-graphic roll layouts with uniform 0.25" cut margins cutting film transfer waste.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== SECTION 3 — GARMENT LAYOUTS & ARTWORK COMPARISONS ==================== -->
-  <section class="py-14 sm:py-20 bg-[#F5F7F6] text-center border-t border-[#E5E7EB]">
+  <!-- ==================== SECTION 2 — GARMENT LAYOUTS & ARTWORK COMPARISONS ==================== -->
+  <section class="py-14 sm:py-20 bg-[#F5F7F6] text-center border-t border-[#E6EBE8]">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12 text-center">
         <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
@@ -1666,8 +1563,8 @@ ${apparelServicesHtml}
         <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
           Engineered for Exact Garment Print Zones &amp; Zero Film Waste
         </h2>
-        <p class="mt-3.5 font-sans text-base text-[#333333] leading-relaxed max-w-2xl mx-auto">
-          Calibrated print-zone dimensions and tight 22-inch DTF gang-sheet nesting prevent floor errors and film waste.
+        <p class="mt-3.5 font-sans text-base text-[#68736D] leading-relaxed max-w-2xl mx-auto">
+          Calibrated print-zone dimensions and tight 22-inch DTF gang-sheet nesting keep every garment batch consistent and press-ready.
         </p>
       </div>
 
@@ -1681,7 +1578,7 @@ ${apparelServicesHtml}
             <h3 class="font-display text-xl font-bold text-[#18221D]">
               Calibrated Garment Placement &amp; Line Specs
             </h3>
-            <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed">
+            <p class="mt-2 font-sans text-sm text-[#68736D] leading-relaxed">
               Exact 300 DPI sRGB dimensions across chest (3.5"–4"), full back (12"×16"), sleeve, and 2.5" neck labels with 0.5mm minimum line weight.
             </p>
           </figcaption>
@@ -1695,8 +1592,8 @@ ${apparelServicesHtml}
             <h3 class="font-display text-xl font-bold text-[#18221D]">
               High-Density 22" DTF Gang-Sheet Nesting
             </h3>
-            <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed">
-              Tightly interlocked 22" PET roll layouts with uniform 0.25" scissor cut margins and zero wasted transfer film.
+            <p class="mt-2 font-sans text-sm text-[#68736D] leading-relaxed">
+              Tightly interlocked 22" PET roll layouts with uniform 0.25" scissor cut margins to maximize every roll.
             </p>
           </figcaption>
         </figure>
@@ -1711,37 +1608,178 @@ ${apparelServicesHtml}
           <h3 class="mt-4 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
             Before &amp; After: DTF Edge Cleanup &amp; Dark-Garment Precision
           </h3>
-          <p class="mt-3.5 font-sans text-base text-[#333333] leading-relaxed max-w-2xl mx-auto">
-            Compare fuzzy semi-transparent white halos against razor-sharp 300 DPI alpha-cleaned edges on dark cotton.
+          <p class="mt-3.5 font-sans text-base text-[#68736D] leading-relaxed max-w-2xl mx-auto">
+            See the difference between standard unprepped edges and crisp 300 DPI alpha-cleaned artwork on dark cotton.
           </p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start text-left">
           <figure class="space-y-3">
             <figcaption class="font-display text-lg font-bold text-[#18221D]">
-              Fuzzy White Adhesive Halo &amp; Jagged Low-DPI Edges
+              Standard Unprepped File (Before Cleanup)
             </figcaption>
             <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
               <img src="/assets/apparel/dtf-halo-before.jpg" alt="Before comparison on dark cotton shirt showing chalky white adhesive halo and jagged low-DPI transfer edges" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
             </div>
-            <ul class="space-y-2 text-sm text-[#333333]">
-              <li class="flex items-start gap-2.5"><i class="fa-solid fa-xmark text-[#DC2626] mt-1 shrink-0" aria-hidden="true"></i><span>Semi-transparent feathered shadows trigger white glue spray on dark garments</span></li>
-              <li class="flex items-start gap-2.5"><i class="fa-solid fa-xmark text-[#DC2626] mt-1 shrink-0" aria-hidden="true"></i><span>Low-DPI raster upscaling causes stair-stepped, pixelated edges</span></li>
+            <ul class="space-y-2 text-sm text-[#68736D]">
+              <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-minus text-[#68736D] mt-1 shrink-0" aria-hidden="true"></i><span>Soft feathered pixels can leave faint white outlines on dark fabric</span></li>
+              <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-minus text-[#68736D] mt-1 shrink-0" aria-hidden="true"></i><span>Lower-resolution files lose sharp line clarity when resized</span></li>
             </ul>
           </figure>
 
           <figure class="space-y-3">
             <figcaption class="font-display text-lg font-bold text-[#18221D]">
-              Razor-Sharp Hard-Alpha Graphic with Zero Halo
+              Press-Ready Hard-Alpha File (After Cleanup)
             </figcaption>
             <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
               <img src="/assets/apparel/dtf-clean-edge.jpg" alt="After comparison on black cotton garment showing razor-sharp 300 DPI hard-alpha transfer print with zero white halo" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
             </div>
-            <ul class="space-y-2 text-sm text-[#333333]">
-              <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-[#25C079] mt-1 shrink-0" aria-hidden="true"></i><span>100% hard-alpha perimeter with inward edge choke and zero white halo</span></li>
+            <ul class="space-y-2 text-sm text-[#18221D]">
+              <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-[#25C079] mt-1 shrink-0" aria-hidden="true"></i><span>100% hard-alpha perimeter with inward edge choke and clean borders</span></li>
               <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-[#25C079] mt-1 shrink-0" aria-hidden="true"></i><span>True 300 DPI sRGB PNG plus editable vector masters ready for production</span></li>
             </ul>
           </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 3 — APPAREL PRODUCTION SOLUTIONS ==================== -->
+  <section class="py-14 sm:py-20 bg-white text-center border-t border-[#E6EBE8]">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto mb-12 text-center">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+          Built-In Quality Checks
+        </span>
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
+          Apparel Production Solutions
+        </h2>
+        <p class="mt-3.5 font-sans text-base text-[#68736D] leading-relaxed max-w-2xl mx-auto">
+          Four simple pre-press checks included on every order so your files print smoothly the first time.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+        <div class="rounded-2xl bg-[#F5F7F6] border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-4 mb-5">
+              <div class="w-16 h-16 rounded-xl bg-white border border-[#E6EBE8] p-2 grid grid-cols-3 gap-1 shrink-0" aria-hidden="true">
+                <span class="rounded-[3px] bg-[#EAF8F0] border border-[#25C079]/40"></span>
+                <span class="rounded-[3px] bg-[#25C079]/25"></span>
+                <span class="rounded-[3px] bg-[#EAF8F0] border border-[#25C079]/40"></span>
+                <span class="rounded-[3px] bg-[#25C079]/25"></span>
+                <span class="rounded-[3px] bg-[#25C079]"></span>
+                <span class="rounded-[3px] bg-[#25C079]/25"></span>
+                <span class="rounded-[3px] bg-[#EAF8F0] border border-[#25C079]/40"></span>
+                <span class="rounded-[3px] bg-[#25C079]/25"></span>
+                <span class="rounded-[3px] bg-[#EAF8F0] border border-[#25C079]/40"></span>
+              </div>
+              <div>
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#25C079]">
+                  <i class="fa-solid fa-table-cells text-[11px]" aria-hidden="true"></i> Pattern Check
+                </span>
+                <h3 class="mt-1 font-display text-lg font-bold text-[#18221D]">Seamless 3×3 Repeat Tiles</h3>
+              </div>
+            </div>
+            <p class="font-sans text-sm text-[#68736D] leading-relaxed">
+              Every textile pattern is previewed on a 3×3 offset grid so prints flow smoothly edge-to-edge across fabric rolls.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-[#E6EBE8] flex items-center justify-between gap-3">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#18221D]">
+              <i class="fa-solid fa-circle-check text-[#25C079]" aria-hidden="true"></i> Smooth Yardage Alignment
+            </span>
+            <span class="px-2.5 py-1 rounded-md bg-white border border-[#E6EBE8] text-[11px] font-semibold text-[#68736D]">3×3 Grid</span>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[#F5F7F6] border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-4 mb-5">
+              <div class="w-16 h-16 rounded-xl bg-[#18221D] border border-[#E6EBE8] p-2 flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="w-9 h-9 rounded-lg border-2 border-[#25C079] bg-white/10 flex items-center justify-center">
+                  <i class="fa-solid fa-wand-magic-sparkles text-sm text-[#25C079]"></i>
+                </span>
+              </div>
+              <div>
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#25C079]">
+                  <i class="fa-solid fa-magnifying-glass text-[11px]" aria-hidden="true"></i> Edge Check
+                </span>
+                <h3 class="mt-1 font-display text-lg font-bold text-[#18221D]">Clean Dark-Garment Edges</h3>
+              </div>
+            </div>
+            <p class="font-sans text-sm text-[#68736D] leading-relaxed">
+              Transparent artwork is inspected at 400% zoom with clean edge choke for crisp, borderless DTF transfers on dark fabrics.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-[#E6EBE8] flex items-center justify-between gap-3">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#18221D]">
+              <i class="fa-solid fa-circle-check text-[#25C079]" aria-hidden="true"></i> Crisp Hard-Alpha Edges
+            </span>
+            <span class="px-2.5 py-1 rounded-md bg-white border border-[#E6EBE8] text-[11px] font-semibold text-[#68736D]">400% Zoom</span>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[#F5F7F6] border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-4 mb-5">
+              <div class="w-16 h-16 rounded-xl bg-white border border-[#E6EBE8] p-2 flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="w-full h-full rounded-md border border-dashed border-[#68736D]/60 p-1.5 flex items-center justify-center">
+                  <span class="w-full h-full rounded-[3px] bg-[#EAF8F0] border border-[#25C079] flex items-center justify-center">
+                    <i class="fa-solid fa-scissors text-[11px] text-[#25C079]"></i>
+                  </span>
+                </span>
+              </div>
+              <div>
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#25C079]">
+                  <i class="fa-solid fa-ruler-combined text-[11px]" aria-hidden="true"></i> Fit Check
+                </span>
+                <h3 class="mt-1 font-display text-lg font-bold text-[#18221D]">Accurate Cut-and-Sew Bleed</h3>
+              </div>
+            </div>
+            <p class="font-sans text-sm text-[#68736D] leading-relaxed">
+              Full-bleed designs extend cleanly past collar, sleeve, and stitch lines to match your factory tech pack across every size.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-[#E6EBE8] flex items-center justify-between gap-3">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#18221D]">
+              <i class="fa-solid fa-circle-check text-[#25C079]" aria-hidden="true"></i> Graded Seam Allowance
+            </span>
+            <span class="px-2.5 py-1 rounded-md bg-white border border-[#E6EBE8] text-[11px] font-semibold text-[#68736D]">Tech-Pack Fit</span>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[#F5F7F6] border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-4 mb-5">
+              <div class="w-16 h-16 rounded-xl bg-white border border-[#E6EBE8] p-2 flex flex-col gap-1 justify-center shrink-0" aria-hidden="true">
+                <div class="flex gap-1 h-5">
+                  <span class="flex-[2] rounded-[3px] bg-[#25C079]"></span>
+                  <span class="flex-1 rounded-[3px] bg-[#EAF8F0] border border-[#25C079]/50"></span>
+                </div>
+                <div class="flex gap-1 h-4">
+                  <span class="flex-1 rounded-[3px] bg-[#25C079]/30"></span>
+                  <span class="flex-1 rounded-[3px] bg-[#EAF8F0] border border-[#25C079]/50"></span>
+                  <span class="flex-1 rounded-[3px] bg-[#25C079]/60"></span>
+                </div>
+              </div>
+              <div>
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#25C079]">
+                  <i class="fa-solid fa-layer-group text-[11px]" aria-hidden="true"></i> Roll Check
+                </span>
+                <h3 class="mt-1 font-display text-lg font-bold text-[#18221D]">Space-Saving 22" Gang Sheets</h3>
+              </div>
+            </div>
+            <p class="font-sans text-sm text-[#68736D] leading-relaxed">
+              Graphics are neatly arranged on 22" transfer rolls with even 0.25" cut spacing so you get maximum prints from every sheet.
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-[#E6EBE8] flex items-center justify-between gap-3">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#18221D]">
+              <i class="fa-solid fa-circle-check text-[#25C079]" aria-hidden="true"></i> High-Density Nesting
+            </span>
+            <span class="px-2.5 py-1 rounded-md bg-white border border-[#E6EBE8] text-[11px] font-semibold text-[#68736D]">0.25" Margins</span>
+          </div>
         </div>
       </div>
     </div>
