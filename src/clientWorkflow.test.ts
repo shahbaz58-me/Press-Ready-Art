@@ -2970,7 +2970,12 @@ test('subtest 52: Single Global <Layout /> 6-item navigation, 24h turnaround & p
   assert.doesNotMatch(sitemapXml, /\/services\/packaging-dielines/);
   assert.match(redirectsSrc, /\/services\/color-separation-prepress \/services\/color-separations 301/);
   assert.match(redirectsSrc, /\/services\/packaging-dielines \/services\/custom-packaging-dieline-design 301/);
-  assert.doesNotMatch(redirectsSrc, /^\\/blog\\/prepress-and-vector-design-service-for-pod-sellers\\s/m);,  assert.match(redirectsSrc, /^\\/blog\\/paper-bag-dieline-setup-and-how-to-prepare-print-ready-packaging-files-without-press-delays \\/blog\\/paper-bag-dieline-setup-print-ready-guide 301/m);,  assert.match(redirectsSrc, /^\\/blog\\/why-ai-generated-packaging-designs-get-rejected-by-printers \\/blog\\/ai-packaging-design-print-ready-files 301/m);,  assert.match(redirectsSrc, /^\\/blog\\/convert-ai-packaging-design-to-print-ready-dieline \\/blog\\/ai-packaging-design-print-ready-files 301/m);,  assert.match(redirectsSrc, /^\\/blog\\/fast-print-ready-design-partner-pod-brands \\/blog\\/prepress-and-vector-design-service-for-pod-sellers 301/m);,  assert.match(redirectsSrc, /^\\/blog\\/paper-bag-dieline-setup-guide \\/blog\\/paper-bag-dieline-setup-print-ready-guide 301/m);
+  assert.ok(!redirectsSrc.split('\n').some((line) => line.startsWith('/blog/prepress-and-vector-design-service-for-pod-sellers ')));
+  assert.ok(redirectsSrc.includes('/blog/paper-bag-dieline-setup-and-how-to-prepare-print-ready-packaging-files-without-press-delays /blog/paper-bag-dieline-setup-print-ready-guide 301'));
+  assert.ok(redirectsSrc.includes('/blog/why-ai-generated-packaging-designs-get-rejected-by-printers /blog/ai-packaging-design-print-ready-files 301'));
+  assert.ok(redirectsSrc.includes('/blog/convert-ai-packaging-design-to-print-ready-dieline /blog/ai-packaging-design-print-ready-files 301'));
+  assert.ok(redirectsSrc.includes('/blog/fast-print-ready-design-partner-pod-brands /blog/prepress-and-vector-design-service-for-pod-sellers 301'));
+  assert.ok(redirectsSrc.includes('/blog/paper-bag-dieline-setup-guide /blog/paper-bag-dieline-setup-print-ready-guide 301'));
   assert.match(serverSrc, /\/services\/color-separation-prepress/);
   assert.match(serverSrc, /\/services\/packaging-dielines/);
   assert.doesNotMatch(serverSrc, /\/blog\/prepress-and-vector-design-service-for-pod-sellers/);
