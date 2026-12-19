@@ -165,9 +165,9 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     slug: 'manual-vector-tracing',
     path: '/services/manual-vector-tracing',
     deAlternatePath: '/de/services/manuelle-vektorisierung',
-    seoTitle: 'Manual Vector Tracing & Logo Redraw | Press Ready Art',
+    seoTitle: 'Manual Vector Tracing – 100% Hand-Drawn | Press Ready Art',
     seoDescription:
-      'Hand-drawn Bezier manual vector tracing, raster-to-vector logo conversion, and welded cut-ready paths for signage, vinyl plotters, CNC routers, and print.',
+      '100% hand-drawn Bezier vector tracing with zero auto-trace. Cut-ready AI, EPS, SVG, PDF & PNG files for logos, vinyl & CNC. 24h delivery—get a 4-hr quote.',
     ogImage: `${SITE_ORIGIN}/assets/vector-engineering.png`,
     breadcrumbLabel: 'Manual Vector Tracing',
     eyebrow: 'HAND-DRAWN BEZIER VECTOR STUDIO',
@@ -379,9 +379,9 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     slug: 'color-separations',
     path: '/services/color-separations',
     deAlternatePath: '/de/services/farbseparation-druckvorstufe',
-    seoTitle: 'Screen Printing Color Separation Services | Press Ready Art',
+    seoTitle: 'Screen Print Color Separations – 24h | Press Ready Art',
     seoDescription:
-      'Spot Pantone, simulated process, index, and CMYK screen printing color separations with choked white underbases and mesh-tuned halftones for film or RIP.',
+      'Spot Pantone, simulated process & CMYK separations with choked white underbases and mesh-tuned halftones. RIP-ready in 24h. Send your art for a 4h quote.',
     ogImage: `${SITE_ORIGIN}/assets/prepress-separations.png`,
     breadcrumbLabel: 'Color Separations & Prepress',
     eyebrow: 'COMMERCIAL SCREEN PRINT & RIP PREPRESS',
@@ -590,7 +590,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     deAlternatePath: '/de/services/verpackungsdruckvorstufe',
     seoTitle: 'Custom Packaging Dieline Design & Prepress | Press Ready Art',
     seoDescription:
-      'Custom packaging dieline creation, folding carton structural artwork, overprint cut/crease paths, 3mm bleed, and converter-ready PDF/X-1a print files.',
+      'Factory-ready CAD dielines for cartons, boxes & pouches with overprint cut/crease layers, 3mm bleed & PDF/X-1a output. Get a fixed quote in 4 business hrs.',
     ogImage: `${SITE_ORIGIN}/assets/packaging-dielines.webp`,
     breadcrumbLabel: 'Packaging Design',
     eyebrow: 'STRUCTURAL PACKAGING & CAD DIELINE PREPRESS',
@@ -809,9 +809,9 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     slug: 'apparel-artwork',
     path: '/services/apparel-artwork',
     deAlternatePath: '/de/services/textildruck-artwork',
-    seoTitle: 'Apparel Artwork & Seamless Pattern Design | Press Ready Art',
+    seoTitle: 'Apparel Artwork, AOP & Seamless Patterns | Press Ready Art',
     seoDescription:
-      'Production-ready apparel graphics, seamless repeat textile patterns, dye-sublimation AOP templates, cut-and-sew panel grading, and 22-inch DTF gang sheets.',
+      'Press-ready apparel graphics, seamless repeat patterns, AOP templates & 22-inch DTF gang sheets at 300 DPI. Delivered in 24h—submit your brief for a quote.',
     ogImage: `${SITE_ORIGIN}/assets/merchandise-pattern.webp`,
     breadcrumbLabel: 'Apparel & Merch Artwork',
     eyebrow: 'COMMERCIAL APPAREL & TEXTILE PREPRESS',
@@ -1029,9 +1029,9 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
   'pod-prepress-vector-design': {
     slug: 'pod-prepress-vector-design',
     path: '/services/pod-prepress-vector-design',
-    seoTitle: 'POD Prepress & Vector Design Service | Press Ready Art',
+    seoTitle: 'POD Prepress & 300 DPI Vector Cleanup | Press Ready Art',
     seoDescription:
-      'Print-on-Demand artwork cleanup, 300 DPI Printify/Printful/Etsy file compliance, AI/Canva repair, and multi-SKU vector prepress for POD sellers.',
+      'Fix Printify, Printful & Etsy rejections fast. 300 DPI transparent PNGs, AI/Canva cleanup & editable vectors with 24h turnaround. Get a quote in 4 hrs.',
     ogImage: `${SITE_ORIGIN}/assets/vector-engineering.png`,
     breadcrumbLabel: 'POD Prepress & Vector Design',
     eyebrow: 'Print-on-Demand Catalog Production',
