@@ -2215,6 +2215,7 @@ test('Cloudflare Pages _supabase proxy function forwards PKCE token requests, st
   const pkceRes = await onRequest({ request: pkceReq });
   assert.equal(pkceRes.status, 200);
   assert.equal(pkceRes.headers.get('Cache-Control'), 'no-store');
+  assert.match(pkceRes.headers.get('Strict-Transport-Security') || '', /max-age=31536000/);
   assert.ok(pkceRes.headers.get('X-Request-ID'));
   assert.match(pkceRes.headers.get('Server-Timing') || '', /supabase_upstream/);
   assert.equal(forwardedRequests.length, 1);
