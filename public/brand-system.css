@@ -1,10 +1,11 @@
 /* Press Ready Art — Centralized Brand Design System
-   Balance: ~90% Neutral (#FFFFFF, #F5F7F6, #18221D, #68736D, #E6EBE8) · ~10% Brand Green (#25C079) */
+   Aesthetic: Minimalist Editorial Production Studio (Benchmark Studio Visual Language)
+   Palette (Preserved): ~90% Neutral (#FFFFFF, #F5F7F6, #18221D, #68736D, #E6EBE8) · ~10% Brand Green (#25C079) */
 
 :root {
   color-scheme: light;
 
-  /* ---- Core Brand Tokens ---- */
+  /* ---- Core Brand Tokens (Strictly Preserved) ---- */
   --pra-primary: #25C079;
   --pra-primary-hover: #1EAA68;
   --pra-primary-dark: #168C54;
@@ -29,21 +30,25 @@
   --pra-input-bg: #FFFFFF;
   --pra-input-border: #DDE4E0;
   --pra-input-focus: #25C079;
-  --pra-input-radius: 12px;
+  --pra-input-radius: 4px;
 
-  /* ---- Layout, Header & Logo Tokens (Global Consistency) ---- */
-  --pra-container-max: 1320px;
-  --pra-header-h-desktop: 80px;
+  /* ---- Layout, Header & Logo Tokens (Editorial Gallery Scale) ---- */
+  --pra-container-max: 1400px;
+  --pra-header-h-desktop: 78px;
   --pra-header-h-mobile: 64px;
   --pra-logo-w-desktop: 196px;
   --pra-logo-w-mobile: 156px;
 
-  /* ---- Shape & Elevation Tokens ---- */
-  --pra-radius-card: 16px;
-  --pra-radius-btn: 9999px;
-  --pra-shadow-card: 0 1px 2px rgba(24, 34, 29, 0.04);
-  --pra-shadow-card-hover: 0 4px 12px -4px rgba(24, 34, 29, 0.08);
-  --pra-shadow-dropdown: 0 12px 28px -8px rgba(24, 34, 29, 0.12);
+  /* ---- Architectural Shape & Flat Elevation Tokens ---- */
+  --pra-radius-card: 4px;
+  --pra-radius-media: 2px;
+  --pra-radius-btn: 4px;
+  --pra-shadow-card: none;
+  --pra-shadow-card-hover: 0 10px 30px -18px rgba(24, 34, 29, 0.14);
+  --pra-shadow-dropdown: 0 16px 36px -12px rgba(24, 34, 29, 0.14);
+
+  /* ---- Motion Curve ---- */
+  --pra-ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* ---- Typography ---- */
   --pra-font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -75,11 +80,12 @@
   --emerald-bright: var(--pra-primary);
 }
 
-/* ==================== GLOBAL BASE TYPOGRAPHY ==================== */
+/* ==================== GLOBAL BASE & EDITORIAL TYPOGRAPHY ==================== */
 html {
   color-scheme: light;
   font-family: var(--pra-font-family);
   background-color: var(--pra-bg);
+  scroll-behavior: smooth;
   scrollbar-color: #C7D1CB #FFFFFF;
 }
 
@@ -88,6 +94,7 @@ html body {
   color: var(--pra-text);
   font-family: var(--pra-font-family);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
@@ -99,12 +106,58 @@ html body :is(h1, h2, h3, h4, h5, h6) {
   font-family: var(--pra-font-family);
   font-weight: 700;
   color: var(--pra-text) !important;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.028em;
   text-wrap: balance;
+}
+
+/* Oversized editorial display hierarchy on public pages */
+html[data-pra-public="true"] main h1 {
+  letter-spacing: -0.038em;
+  line-height: 1.04;
+}
+
+html[data-pra-public="true"] main > section#home h1 {
+  font-size: clamp(2.5rem, 4.35vw, 4.05rem) !important;
+  line-height: 1.03 !important;
+  letter-spacing: -0.04em !important;
+  font-weight: 700 !important;
+}
+
+html[data-pra-public="true"] main > section h2 {
+  letter-spacing: -0.032em;
+  line-height: 1.09;
+}
+
+html[data-pra-public="true"] main > section:not(#home) > div > div > h2,
+html[data-pra-public="true"] main > section#services h2,
+html[data-pra-public="true"] main > section#how-it-works h2,
+html[data-pra-public="true"] main > section#packages h2,
+html[data-pra-public="true"] main > section#faqs h2,
+html[data-pra-public="true"] main > section#quick-brief h2 {
+  font-size: clamp(2rem, 3.35vw, 3.1rem) !important;
+  line-height: 1.08 !important;
+  letter-spacing: -0.034em !important;
+}
+
+/* Refined service-page hero banners (keep hero typography crisp on light studio photography) */
+html[data-pra-public="true"] main > section:has(> .absolute > picture) h1,
+html[data-pra-public="true"] main > section:has(> .absolute > picture) h1 span {
+  color: var(--pra-text) !important;
+  letter-spacing: -0.036em !important;
+  line-height: 1.05 !important;
+}
+
+html[data-pra-public="true"] main > section:has(> .absolute > picture) p {
+  color: #333333 !important;
 }
 
 html body :is(h1, h2, h3, h4, h5, h6) span:not(.pra-brand-gradient):not(.text-\[\#25C079\]):not(.text-\[\#1EAA68\]):not(.text-\[\#148f55\]):not(.text-\[\#15803D\]):not(.text-\[\#1dbf73\]) {
   color: inherit;
+}
+
+/* Preserve readable editorial prose measure */
+html[data-pra-public="true"] main p {
+  text-wrap: pretty;
 }
 
 html body ::selection {
@@ -119,10 +172,10 @@ html body :is(button, a, input, textarea, select, [tabindex]):focus-visible {
 
 /* ==================== GLOBAL HEADER & LOGO CONSISTENCY ==================== */
 html body :is(header, .site-header) {
-  background-color: rgba(255, 255, 255, 0.96) !important;
+  background-color: rgba(255, 255, 255, 0.94) !important;
   border-bottom: 1px solid var(--pra-border) !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 html body :is(header, .site-header) > :is(div, .container, .wrap):first-child {
@@ -171,10 +224,17 @@ html body .pra-site-logo {
   }
 }
 
+html body header nav[aria-label="Primary Navigation"] > a,
+html body header nav[aria-label="Primary Navigation"] button[data-nav-dropdown-trigger] {
+  font-size: 13.5px !important;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
 html body header nav a[aria-current="page"],
 html body header nav button[data-nav-dropdown-trigger][aria-expanded="true"],
 html body header nav .nav-dropdown-btn[aria-expanded="true"] {
-  color: var(--pra-primary) !important;
+  color: var(--pra-primary-dark) !important;
   font-weight: 600;
 }
 
@@ -185,21 +245,22 @@ html body :is(header, .site-header) :is(.pra-nav-dropdown-menu, .nav-dropdown-me
   box-shadow: var(--pra-shadow-dropdown) !important;
 }
 
-/* Header Navigation Primary CTA consistency */
+/* Header Navigation Primary CTA — Sharp Architectural Button */
 html body :is(header, .site-header) :is(.nav-cta, [data-submit-brief-cta], [data-open-brief-modal]) {
-  min-height: 40px !important;
-  height: 40px !important;
-  padding: 0 20px !important;
+  min-height: 42px !important;
+  height: 42px !important;
+  padding: 0 22px !important;
   border-radius: var(--pra-radius-btn) !important;
   background-color: var(--pra-primary) !important;
   border: 1px solid var(--pra-primary) !important;
   color: #FFFFFF !important;
-  font-size: 13px !important;
+  font-size: 12.5px !important;
   font-weight: 600 !important;
+  letter-spacing: 0.02em;
   line-height: 1 !important;
   box-shadow: none !important;
   white-space: nowrap;
-  transition: background-color 0.18s ease, border-color 0.18s ease !important;
+  transition: background-color 0.2s var(--pra-ease-editorial), border-color 0.2s var(--pra-ease-editorial), transform 0.18s var(--pra-ease-editorial) !important;
 }
 
 html body :is(header, .site-header) :is(.nav-cta, [data-submit-brief-cta], [data-open-brief-modal]):is(:hover, :focus-visible) {
@@ -208,32 +269,38 @@ html body :is(header, .site-header) :is(.nav-cta, [data-submit-brief-cta], [data
   color: #FFFFFF !important;
 }
 
-/* Keep mobile menu CTA comfortable full-width height */
 html body :is(header, .site-header) :is(#mobileMenu, .mobile-drawer, .mobile-menu) :is(.nav-cta, [data-submit-brief-cta], [data-open-brief-modal]) {
-  height: 44px !important;
-  min-height: 44px !important;
+  height: 46px !important;
+  min-height: 46px !important;
 }
 
-/* ==================== GLOBAL BUTTON & CTA SYSTEM ==================== */
-/* Primary CTA: Brand Green #25C079 -> Hover #1EAA68, White text */
-html body :is(.btn-emerald-gradient, .nav-cta, .cta, .pra-calc-cta-btn, [data-primary-cta], .footer-action):not(.hero .secondary-cta):not([data-secondary-cta]) {
+/* Mobile menu button sharp frame */
+html body #mobileMenuBtn {
+  border-radius: var(--pra-radius-btn) !important;
+  border-color: var(--pra-border) !important;
+}
+
+/* ==================== GLOBAL BUTTON & CTA SYSTEM (Architectural Studio) ==================== */
+/* Primary CTA: Solid Brand Green #25C079 -> Hover #1EAA68, Crisp 4px Corners */
+html body :is(.btn-emerald-gradient, .nav-cta, .cta, .pra-calc-cta-btn, [data-primary-cta], .footer-action, [data-submit-brief-cta], #submitBriefBtn, #calcFloatingWhatsAppBtn):not(.hero .secondary-cta):not([data-secondary-cta]) {
   background-color: var(--pra-primary) !important;
   background-image: none !important;
   color: #FFFFFF !important;
   border: 1px solid var(--pra-primary) !important;
-  border-radius: var(--pra-radius-btn);
+  border-radius: var(--pra-radius-btn) !important;
   font-family: var(--pra-font-family) !important;
   font-weight: 600 !important;
+  letter-spacing: 0.015em;
   text-decoration: none;
   box-shadow: none !important;
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease !important;
+  transition: background-color 0.2s var(--pra-ease-editorial), border-color 0.2s var(--pra-ease-editorial), color 0.2s var(--pra-ease-editorial), transform 0.18s var(--pra-ease-editorial) !important;
 }
 
-html body :is(.btn-emerald-gradient, .nav-cta, .cta, .pra-calc-cta-btn, [data-primary-cta], .footer-action):not(.hero .secondary-cta):not([data-secondary-cta]) :is(span, i, svg) {
+html body :is(.btn-emerald-gradient, .nav-cta, .cta, .pra-calc-cta-btn, [data-primary-cta], .footer-action, [data-submit-brief-cta], #submitBriefBtn, #calcFloatingWhatsAppBtn):not(.hero .secondary-cta):not([data-secondary-cta]) :is(span, i, svg) {
   color: #FFFFFF !important;
 }
 
-html body :is(.btn-emerald-gradient, .nav-cta, .cta, .pra-calc-cta-btn, [data-primary-cta], .footer-action):not(.hero .secondary-cta):not([data-secondary-cta]):is(:hover, :focus-visible) {
+html body :is(.btn-emerald-gradient, .nav-cta, .cta, .pra-calc-cta-btn, [data-primary-cta], .footer-action, [data-submit-brief-cta], #submitBriefBtn, #calcFloatingWhatsAppBtn):not(.hero .secondary-cta):not([data-secondary-cta]):is(:hover, :focus-visible) {
   background-color: var(--pra-primary-hover) !important;
   background-image: none !important;
   border-color: var(--pra-primary-hover) !important;
@@ -241,34 +308,76 @@ html body :is(.btn-emerald-gradient, .nav-cta, .cta, .pra-calc-cta-btn, [data-pr
   box-shadow: none !important;
 }
 
-html body :is(.btn-emerald-gradient, .nav-cta, .cta, .pra-calc-cta-btn, [data-primary-cta], .footer-action):not(.hero .secondary-cta):not([data-secondary-cta]):active {
+html body :is(.btn-emerald-gradient, .nav-cta, .cta, .pra-calc-cta-btn, [data-primary-cta], .footer-action, [data-submit-brief-cta], #submitBriefBtn, #calcFloatingWhatsAppBtn):not(.hero .secondary-cta):not([data-secondary-cta]):active {
   background-color: var(--pra-primary-dark) !important;
   border-color: var(--pra-primary-dark) !important;
   color: #FFFFFF !important;
 }
 
-/* Secondary CTA: White/Transparent bg, Neutral Border #E6EBE8, Charcoal #18221D text */
+/* Secondary CTA: Sharp Hairline Outline, Charcoal #18221D text */
 html body :is(.secondary-cta, [data-secondary-cta], .pra-secondary-cta, .closing-secondary-cta) {
-  background-color: #FFFFFF !important;
+  background-color: transparent !important;
   background-image: none !important;
   color: var(--pra-text) !important;
-  border: 1px solid var(--pra-border-strong) !important;
+  border: 1px solid var(--pra-text) !important;
   border-radius: var(--pra-radius-btn) !important;
   font-weight: 600 !important;
+  letter-spacing: 0.015em;
   text-decoration: none;
   box-shadow: none !important;
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease !important;
+  transition: background-color 0.2s var(--pra-ease-editorial), border-color 0.2s var(--pra-ease-editorial), color 0.2s var(--pra-ease-editorial) !important;
 }
 
 html body :is(.secondary-cta, [data-secondary-cta], .pra-secondary-cta, .closing-secondary-cta) :is(i, svg, .icon) {
-  color: var(--pra-primary) !important;
+  color: var(--pra-primary-dark) !important;
 }
 
 html body :is(.secondary-cta, [data-secondary-cta], .pra-secondary-cta, .closing-secondary-cta):is(:hover, :focus-visible) {
-  background-color: var(--pra-bg-secondary) !important;
-  border-color: var(--pra-text-secondary) !important;
-  color: var(--pra-text) !important;
+  background-color: var(--pra-text) !important;
+  border-color: var(--pra-text) !important;
+  color: #FFFFFF !important;
   box-shadow: none !important;
+}
+
+html body :is(.secondary-cta, [data-secondary-cta], .pra-secondary-cta, .closing-secondary-cta):is(:hover, :focus-visible) :is(i, svg, .icon) {
+  color: #FFFFFF !important;
+}
+
+/* Subtle arrow glide micro-interaction on buttons & editorial links */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-pra-public="true"] main :is(a, button) :is(.fa-arrow-right, .fa-arrow-up-right-from-square) {
+    transition: transform 0.22s var(--pra-ease-editorial);
+  }
+  html[data-pra-public="true"] main :is(a, button):hover :is(.fa-arrow-right, .fa-arrow-up-right-from-square) {
+    transform: translateX(4px);
+  }
+  html[data-pra-public="true"] main :is(a, button):hover .fa-arrow-down {
+    transform: translateY(2px);
+  }
+  html[data-pra-public="true"] main :is(a, button) .fa-arrow-down {
+    transition: transform 0.22s var(--pra-ease-editorial);
+  }
+}
+
+/* Keep secondary CTA inside light service hero banners crisp & legible over photography */
+html[data-pra-public="true"] main > section:has(> .absolute > picture) [data-secondary-cta] {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  border-color: var(--pra-text) !important;
+  color: var(--pra-text) !important;
+}
+
+html[data-pra-public="true"] main > section:has(> .absolute > picture) [data-secondary-cta]:is(:hover, :focus-visible) {
+  background-color: var(--pra-text) !important;
+  border-color: var(--pra-text) !important;
+  color: #FFFFFF !important;
+}
+
+html[data-pra-public="true"] main > section:has(> .absolute > picture) [data-secondary-cta] i {
+  color: var(--pra-primary-dark) !important;
+}
+
+html[data-pra-public="true"] main > section:has(> .absolute > picture) [data-secondary-cta]:is(:hover, :focus-visible) i {
+  color: #FFFFFF !important;
 }
 
 /* ==================== GLOBAL FORM INPUT VISUAL CONSISTENCY ==================== */
@@ -287,9 +396,9 @@ html[data-pra-public="true"] main :is(
   background-color: var(--pra-input-bg) !important;
   border-color: var(--pra-input-border) !important;
   color: var(--pra-text) !important;
-  border-radius: var(--pra-input-radius);
-  box-shadow: none;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  border-radius: var(--pra-input-radius) !important;
+  box-shadow: none !important;
+  transition: border-color 0.18s var(--pra-ease-editorial), box-shadow 0.18s var(--pra-ease-editorial);
 }
 
 html[data-pra-public="true"] main :is(
@@ -318,7 +427,7 @@ html[data-pra-public="true"] main :is(
   textarea
 ):focus {
   border-color: var(--pra-input-focus) !important;
-  box-shadow: 0 0 0 3px rgba(37, 192, 121, 0.14) !important;
+  box-shadow: 0 0 0 3px rgba(37, 192, 121, 0.12) !important;
   outline: none !important;
 }
 
@@ -326,33 +435,69 @@ html[data-pra-public="true"] main :is(input[type="checkbox"], input[type="radio"
   accent-color: var(--pra-primary);
 }
 
-/* ==================== PUBLIC SURFACES (90% Neutral / 10% Green) ==================== */
+/* ==================== PUBLIC GALLERY SURFACES & ALTERNATING RHYTHM ==================== */
 html[data-pra-public="true"],
 html[data-pra-public="true"] body,
 html[data-pra-public="true"] main {
-  background-color: var(--pra-bg-secondary) !important;
+  background-color: var(--pra-bg) !important;
   color: var(--pra-text);
 }
 
 /* Homepage Hero MUST remain 100% pure white */
 html[data-pra-public="true"] main > section#home {
   background-color: #FFFFFF !important;
+  border-bottom: 1px solid var(--pra-border);
 }
 
-html[data-pra-public="true"] main > section:not(#home):not(:has(> .absolute > picture)),
-html[data-pra-public="true"] main > section.band-white:not(#home),
-html[data-pra-public="true"] main > section.band-soft:not(#home),
-html[data-pra-public="true"] main > section.hero-band:not(#home),
-html[data-pra-public="true"] main > section.cta-band,
-html[data-pra-public="true"] main > section.blog-section,
-html[data-pra-public="true"] .pra-calc-section {
+/* Refined alternating gallery canvas rhythm with razor-thin horizontal hairlines */
+html[data-pra-public="true"] main > section:not(#home):not(:has(> .absolute > picture)) {
+  border-top: none;
+  border-bottom: 1px solid var(--pra-border) !important;
+}
+
+html[data-pra-public="true"] main > section#services {
   background-color: var(--pra-bg-secondary) !important;
-  border-color: var(--pra-border) !important;
 }
 
-/* Normalize legacy soft-green section fills to neutral secondary background */
+html[data-pra-public="true"] main > section#quick-brief {
+  background-color: var(--pra-bg) !important;
+}
+
+html[data-pra-public="true"] main > section#how-it-works {
+  background-color: var(--pra-bg-secondary) !important;
+}
+
+html[data-pra-public="true"] main > section#packages {
+  background-color: var(--pra-bg) !important;
+}
+
+html[data-pra-public="true"] main > section#faqs {
+  background-color: var(--pra-bg-secondary) !important;
+}
+
+html[data-pra-public="true"] main > section#trustpilot {
+  background-color: var(--pra-bg) !important;
+  border-bottom: none !important;
+}
+
+/* Clean alternating rhythm on service/about secondary pages */
+html[data-pra-public="true"] main:not(:has(> section#services)) > section:not(#home):not(:has(> .absolute > picture)):nth-of-type(even) {
+  background-color: var(--pra-bg-secondary) !important;
+}
+
+html[data-pra-public="true"] main:not(:has(> section#services)) > section:not(#home):not(:has(> .absolute > picture)):nth-of-type(odd) {
+  background-color: var(--pra-bg) !important;
+}
+
+/* Normalize legacy soft-green section fills to neutral studio tones */
 html[data-pra-public="true"] main :is(.bg-\[\#e4fef1\], .bg-\[\#E4FEF1\], .bg-\[\#F3F9F4\], .bg-\[\#F4F4F4\]):not(#quick-brief form *):not([class*="rounded-full"]):not([class*="rounded-xl"]) {
   background-color: var(--pra-bg-secondary) !important;
+}
+
+/* Wider architectural container across public sections */
+html[data-pra-public="true"] main > section > div[class*="max-w-[1320px]"],
+html[data-pra-public="true"] footer > div[class*="max-w-[1320px]"] {
+  max-width: var(--pra-container-max) !important;
 }
 
 /* Normalize body copy contrast */
@@ -360,7 +505,34 @@ html body :is(.subtitle, [data-subtitle], .section-subtitle, .hero-subtitle, p.t
   color: var(--pra-text-secondary);
 }
 
-/* ==================== GLOBAL CARD SYSTEM (No Glows, Subtle Neutral Borders) ==================== */
+/* ==================== ZERO-PILL EDITORIAL KICKERS & METADATA ==================== */
+/* Transforms bubbly rounded pill eyebrows into clean Benchmark Studio unboxed typography */
+html[data-pra-public="true"] main span.rounded-full.uppercase:not(.pra-card-discount-badge):not(.pra-billing-btn-save),
+html[data-pra-public="true"] main div.rounded-full.uppercase:not(.pra-nda-badge):not(.pra-card-discount-badge) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  color: var(--pra-primary-dark) !important;
+  -webkit-text-fill-color: var(--pra-primary-dark) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.16em !important;
+  box-shadow: none !important;
+}
+
+html[data-pra-public="true"] main div.rounded-full.uppercase:not(.pra-nda-badge) i {
+  color: var(--pra-primary) !important;
+}
+
+/* Quiet architectural eyebrow inside light service hero banners */
+html[data-pra-public="true"] main > section:has(> .absolute > picture) span.rounded-full.uppercase {
+  color: var(--pra-primary-dark) !important;
+  -webkit-text-fill-color: var(--pra-primary-dark) !important;
+}
+
+/* ==================== ARCHITECTURAL CARD SYSTEM (Flat, Sharp, Hairline-Ruled) ==================== */
 html[data-pra-public="true"] main :is(
   .pra-service-spoke-card,
   .pra-calc-card,
@@ -386,8 +558,32 @@ html[data-pra-public="true"] main :is(
 ):not(#quick-brief form):not(#quick-brief .bg-white) {
   background-color: var(--pra-surface) !important;
   border: 1px solid var(--pra-border) !important;
+  border-radius: var(--pra-radius-card) !important;
   box-shadow: var(--pra-shadow-card) !important;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+  transition: border-color 0.25s var(--pra-ease-editorial), box-shadow 0.3s var(--pra-ease-editorial) !important;
+}
+
+/* Flatten heavy rounded corners on figures, Quick Brief sheet, and FAQ triggers */
+html[data-pra-public="true"] main :is(
+  figure,
+  figure > div[class*="rounded-2xl"],
+  #quick-brief .bg-white.rounded-2xl,
+  #briefFileDropzone,
+  #briefProductBtn,
+  [data-service-menu],
+  #calcFloatingBar
+) {
+  border-radius: var(--pra-radius-card) !important;
+  box-shadow: none !important;
+}
+
+html[data-pra-public="true"] #quick-brief .bg-white.rounded-2xl {
+  border: 1px solid var(--pra-border-strong) !important;
+}
+
+html[data-pra-public="true"] #calcFloatingBar {
+  border: 1px solid var(--pra-border-strong) !important;
+  box-shadow: 0 20px 44px -16px rgba(24, 34, 29, 0.2) !important;
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -411,15 +607,61 @@ html[data-pra-public="true"] main :is(
     div[class*="rounded-2xl"][class*="border"]:not(#quick-brief *):not([class*="aspect-"])
   ):not(#quick-brief form):not(#quick-brief .bg-white):hover {
     background-color: var(--pra-surface) !important;
-    border-color: var(--pra-border-strong) !important;
+    border-color: var(--pra-text) !important;
     box-shadow: var(--pra-shadow-card-hover) !important;
     transform: none !important;
   }
+
+  /* Refined Editorial Gallery Image Hover Zoom */
+  html[data-pra-public="true"] main :is(.pra-service-spoke-card, figure, article, .card) img {
+    transition: transform 0.6s var(--pra-ease-editorial) !important;
+    will-change: transform;
+  }
+
+  html[data-pra-public="true"] main :is(.pra-service-spoke-card, figure):hover img {
+    transform: scale(1.04) !important;
+  }
+}
+
+/* Override harsh drop-shadow on service cards from legacy agency-styles.css */
+html[data-pra-public="true"] main .pra-service-spoke-card:hover {
+  box-shadow: var(--pra-shadow-card-hover) !important;
+  border-color: var(--pra-text) !important;
 }
 
 html[data-pra-public="true"] main .de-deliverables-box {
   background-color: var(--pra-bg-secondary) !important;
   border: 1px solid var(--pra-border) !important;
+  border-radius: var(--pra-radius-card) !important;
+}
+
+/* Editorial service card typography & hairline alignment */
+html[data-pra-public="true"] main .pra-service-spoke-card {
+  text-align: left !important;
+  align-items: stretch !important;
+}
+
+html[data-pra-public="true"] main .pra-service-spoke-card > div:last-child {
+  align-items: flex-start !important;
+  text-align: left !important;
+  padding: 1.5rem 1.5rem 1.65rem !important;
+}
+
+html[data-pra-public="true"] main .pra-service-spoke-card h3 {
+  font-size: 1.15rem !important;
+  letter-spacing: -0.02em !important;
+}
+
+html[data-pra-public="true"] main .pra-service-spoke-card p {
+  color: var(--pra-text-secondary) !important;
+}
+
+html[data-pra-public="true"] main .pra-service-spoke-card > div:last-child > span {
+  color: var(--pra-primary-dark) !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 11px !important;
+  font-weight: 700 !important;
 }
 
 /* ==================== DELIVERABLES CARDS ==================== */
@@ -427,8 +669,8 @@ html body #deliverables#deliverables#deliverables .pra-deliverable-card {
   background: var(--pra-surface) !important;
   color: var(--pra-text) !important;
   border: 1px solid var(--pra-border) !important;
-  border-radius: var(--pra-radius-card);
-  box-shadow: var(--pra-shadow-card) !important;
+  border-radius: var(--pra-radius-card) !important;
+  box-shadow: none !important;
 }
 
 html body #deliverables#deliverables#deliverables .pra-deliverable-card::before {
@@ -460,21 +702,21 @@ html body #deliverables#deliverables#deliverables .pra-format-icon {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  flex: 0 0 42px !important;
-  width: 42px !important;
-  height: 42px !important;
-  border-radius: 10px !important;
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 3px !important;
   background: var(--pra-primary-light) !important;
   border: 1px solid var(--pra-border) !important;
-  color: var(--pra-primary) !important;
-  -webkit-text-fill-color: var(--pra-primary) !important;
-  font-size: 1rem !important;
+  color: var(--pra-primary-dark) !important;
+  -webkit-text-fill-color: var(--pra-primary-dark) !important;
+  font-size: 0.95rem !important;
   line-height: 1 !important;
 }
 
 html body #deliverables#deliverables#deliverables .pra-format-icon i {
-  color: var(--pra-primary) !important;
-  -webkit-text-fill-color: var(--pra-primary) !important;
+  color: var(--pra-primary-dark) !important;
+  -webkit-text-fill-color: var(--pra-primary-dark) !important;
 }
 
 html body #deliverables#deliverables#deliverables .pra-format-description {
@@ -482,7 +724,7 @@ html body #deliverables#deliverables#deliverables .pra-format-description {
   margin: 0 !important;
   color: var(--pra-text-secondary) !important;
   -webkit-text-fill-color: var(--pra-text-secondary) !important;
-  font-size: 15px !important;
+  font-size: 14.5px !important;
   line-height: 1.65 !important;
   text-wrap: pretty;
 }
@@ -499,18 +741,45 @@ html body #deliverables#deliverables#deliverables .pra-format-description {
   }
 }
 
+/* ==================== BEFORE / AFTER COMPARISON STAGE (Gallery Precision) ==================== */
+html[data-pra-public="true"] main :is(.pra-before-after, .pra-compare-slider) {
+  background-color: var(--pra-surface) !important;
+  border: 1px solid var(--pra-border-strong) !important;
+  border-radius: var(--pra-radius-card) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+html[data-pra-public="true"] main .pra-before-after__handle {
+  border-color: var(--pra-text) !important;
+  background: #FFFFFF !important;
+  color: var(--pra-text) !important;
+  box-shadow: 0 4px 14px rgba(24, 34, 29, 0.18) !important;
+}
+
 /* ==================== INTERACTIVE MONTHLY PACKAGES CALCULATOR ==================== */
 html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card {
   background: var(--pra-surface) !important;
   border: 1px solid var(--pra-border) !important;
-  border-radius: var(--pra-radius-card);
+  border-radius: var(--pra-radius-card) !important;
   color: var(--pra-text) !important;
-  box-shadow: var(--pra-shadow-card) !important;
+  box-shadow: none !important;
+}
+
+html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-tag {
+  border-radius: 2px !important;
+  padding: 0.25rem 0.5rem !important;
+  font-size: 11px !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row {
   background: transparent !important;
   border-bottom: 1px solid var(--pra-border) !important;
+  border-radius: 0 !important;
+  padding-left: 0.25rem !important;
+  padding-right: 0.25rem !important;
 }
 
 html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-row:hover,
@@ -525,7 +794,8 @@ html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pr
 }
 
 html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-calc-checkbox {
-  border-color: var(--pra-input-border) !important;
+  border-radius: 3px !important;
+  border-color: var(--pra-border-strong) !important;
   background-color: var(--pra-input-bg);
 }
 
@@ -536,28 +806,75 @@ html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pr
 
 html body #billingCycleToggle {
   background-color: var(--pra-bg-secondary) !important;
-  border-color: var(--pra-border) !important;
+  border: 1px solid var(--pra-border-strong) !important;
+  border-radius: var(--pra-radius-btn) !important;
+  padding: 3px !important;
 }
 
 html body #billingCycleToggle .pra-billing-btn {
   color: var(--pra-text);
+  border-radius: 2px !important;
 }
 
 html body #billingCycleToggle .pra-billing-btn.is-active {
-  background: var(--pra-primary) !important;
+  background: var(--pra-text) !important;
   color: #FFFFFF !important;
-  border-color: var(--pra-primary) !important;
+  border-color: var(--pra-text) !important;
   box-shadow: none !important;
 }
 
 html body #billingCycleToggle .pra-billing-btn.is-active .pra-billing-btn-save {
-  background: rgba(255, 255, 255, 0.22) !important;
+  background: var(--pra-primary) !important;
   color: #FFFFFF !important;
   -webkit-text-fill-color: #FFFFFF !important;
   border-color: transparent !important;
+  border-radius: 2px !important;
 }
 
-/* ==================== BADGES, PILLS & ICON CONTAINERS (High Contrast) ==================== */
+/* ==================== FAQ ACCORDION (Swiss Editorial Hairlines) ==================== */
+html[data-pra-public="true"] main [data-faq-accordion] {
+  border-top: 1px solid var(--pra-border-strong) !important;
+  border-bottom: 1px solid var(--pra-border-strong) !important;
+}
+
+html[data-pra-public="true"] main [data-faq-accordion] .faq-item {
+  border-color: var(--pra-border) !important;
+  box-shadow: none !important;
+}
+
+html[data-pra-public="true"] main [data-faq-accordion] .faq-trigger {
+  border-radius: 0 !important;
+  padding-top: 1.5rem !important;
+  padding-bottom: 1.5rem !important;
+}
+
+html[data-pra-public="true"] main [data-faq-accordion] .faq-icon {
+  border-radius: 2px !important;
+  background: transparent !important;
+  border: 1px solid var(--pra-border-strong) !important;
+  color: var(--pra-text) !important;
+  -webkit-text-fill-color: var(--pra-text) !important;
+  transition: transform 0.22s var(--pra-ease-editorial), border-color 0.2s ease, background-color 0.2s ease !important;
+}
+
+html[data-pra-public="true"] main [data-faq-accordion] .faq-icon i {
+  color: var(--pra-text) !important;
+  -webkit-text-fill-color: var(--pra-text) !important;
+}
+
+html[data-pra-public="true"] main [data-faq-accordion] .faq-trigger[aria-expanded="true"] .faq-icon {
+  background: var(--pra-primary) !important;
+  border-color: var(--pra-primary) !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+html[data-pra-public="true"] main [data-faq-accordion] .faq-trigger[aria-expanded="true"] .faq-icon i {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+/* ==================== BADGES, CHIPS & ICON CONTAINERS ==================== */
 html[data-pra-public="true"] main :is(
   .offer-chip,
   .discount-chip,
@@ -569,12 +886,13 @@ html[data-pra-public="true"] main :is(
   [class~="bg-[#B2ED96]"],
   [class~="bg-[#88d8b2]"],
   [class~="bg-[#EEF6F0]"]
-):not(#quick-brief *) {
+):not(#quick-brief *):not(.rounded-full.uppercase) {
   background: var(--pra-primary-light) !important;
   background-color: var(--pra-primary-light) !important;
   border: 1px solid var(--pra-border) !important;
   color: var(--pra-text) !important;
   -webkit-text-fill-color: var(--pra-text) !important;
+  border-radius: 3px !important;
   box-shadow: none !important;
 }
 
@@ -589,7 +907,7 @@ html[data-pra-public="true"] main :is(
   [class~="bg-[#B2ED96]"],
   [class~="bg-[#88d8b2]"],
   [class~="bg-[#EEF6F0]"]
-):not(#quick-brief *) * {
+):not(#quick-brief *):not(.rounded-full.uppercase) * {
   color: inherit !important;
   -webkit-text-fill-color: inherit !important;
 }
@@ -597,8 +915,8 @@ html[data-pra-public="true"] main :is(
 html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pra-calc-card .pra-card-discount-badge {
   display: none !important;
   padding: 0.25rem 0.625rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
+  border-radius: 2px !important;
+  font-size: 0.72rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -607,56 +925,57 @@ html body #serviceCalculatorGrid#serviceCalculatorGrid#serviceCalculatorGrid .pr
   display: inline-flex !important;
 }
 
-/* Soft green icon tiles with crisp Brand Green icon (fixes white-on-lime contrast) */
+/* Crisp Architectural Icon Tiles */
 html[data-pra-public="true"] main :is(
   .pra-format-icon,
   .de-partner-icon,
-  .faq-icon,
   .pra-step-card__icon,
   span.rounded-xl.flex.items-center,
   div.rounded-xl.flex.items-center:is(.w-8, .w-9, .w-10, .w-11, .w-12)
-):not(#quick-brief *) {
+):not(#quick-brief *):not(.faq-icon) {
   background: var(--pra-primary-light) !important;
   background-color: var(--pra-primary-light) !important;
   border: 1px solid var(--pra-border) !important;
-  color: var(--pra-primary) !important;
-  -webkit-text-fill-color: var(--pra-primary) !important;
+  border-radius: 3px !important;
+  color: var(--pra-primary-dark) !important;
+  -webkit-text-fill-color: var(--pra-primary-dark) !important;
   box-shadow: none !important;
 }
 
 html[data-pra-public="true"] main :is(
   .pra-format-icon,
   .de-partner-icon,
-  .faq-icon,
   .pra-step-card__icon,
   span.rounded-xl.flex.items-center,
   div.rounded-xl.flex.items-center:is(.w-8, .w-9, .w-10, .w-11, .w-12)
-):not(#quick-brief *) :is(i, svg) {
-  color: var(--pra-primary) !important;
-  -webkit-text-fill-color: var(--pra-primary) !important;
+):not(#quick-brief *):not(.faq-icon) :is(i, svg) {
+  color: var(--pra-primary-dark) !important;
+  -webkit-text-fill-color: var(--pra-primary-dark) !important;
 }
 
 /* ==================== GERMAN (DE) PUBLIC PAGES ALIGNMENT ==================== */
 html[lang="de-DE"][data-pra-public="true"] body {
-  background-color: var(--pra-bg-secondary) !important;
+  background-color: var(--pra-bg) !important;
   color: var(--pra-text);
 }
 
 html[lang="de-DE"][data-pra-public="true"] body .hero {
-  background: var(--pra-surface) !important;
+  background: var(--pra-bg-secondary) !important;
   border: 1px solid var(--pra-border) !important;
+  border-radius: var(--pra-radius-card) !important;
 }
 
 html[lang="de-DE"][data-pra-public="true"] body .eyebrow,
 html[lang="de-DE"][data-pra-public="true"] body .language-link {
-  color: var(--pra-primary) !important;
+  color: var(--pra-primary-dark) !important;
 }
 
 html[lang="de-DE"][data-pra-public="true"] body .closing {
   background: var(--pra-surface) !important;
-  border: 1px solid var(--pra-border) !important;
+  border: 1px solid var(--pra-border-strong) !important;
+  border-radius: var(--pra-radius-card) !important;
   color: var(--pra-text) !important;
-  box-shadow: var(--pra-shadow-card) !important;
+  box-shadow: none !important;
 }
 
 html[lang="de-DE"][data-pra-public="true"] body .closing h2,
@@ -682,6 +1001,7 @@ html body :is(footer, .site-footer) :is(h1, h2, h3, h4, h5, h6),
 html body :is(footer, .site-footer) :is(h1, h2, h3, h4, h5, h6) span {
   color: var(--pra-footer-heading) !important;
   font-family: var(--pra-font-family) !important;
+  letter-spacing: -0.015em;
 }
 
 html body :is(footer, .site-footer) :is(p, li, span, small) {
@@ -695,11 +1015,11 @@ html body :is(footer, .site-footer) .border-b {
 
 html body :is(footer, .site-footer) a[href]:not(.footer-action) {
   color: var(--pra-footer-text) !important;
-  transition: color 0.16s ease;
+  transition: color 0.18s var(--pra-ease-editorial);
 }
 
 html body :is(footer, .site-footer) a[href]:not(.footer-action):hover {
-  color: var(--pra-primary) !important;
+  color: var(--pra-primary-dark) !important;
 }
 
 html body :is(footer, .site-footer) button[data-open-legal-modal] {
@@ -707,7 +1027,7 @@ html body :is(footer, .site-footer) button[data-open-legal-modal] {
 }
 
 html body :is(footer, .site-footer) button[data-open-legal-modal]:hover {
-  color: var(--pra-primary) !important;
+  color: var(--pra-primary-dark) !important;
 }
 
 html body :is(footer, .site-footer) i:not(.footer-action i),
@@ -720,6 +1040,7 @@ html body :is(footer, .site-footer) .footer-action {
   background-color: var(--pra-primary) !important;
   color: #FFFFFF !important;
   border-color: var(--pra-primary) !important;
+  border-radius: var(--pra-radius-btn) !important;
 }
 
 html body :is(footer, .site-footer) .footer-action:hover {
@@ -750,7 +1071,7 @@ html body :is(footer, .site-footer) img[src*="Art"] {
   }
 }
 
-/* ==================== IMAGE FRAMES & LOGOS (Clean Neutral, Zero Glows) ==================== */
+/* ==================== IMAGE FRAMES & LOGOS (Sharp, Clean, Zero Glows) ==================== */
 html[data-pra-client="true"] :is(img:not(.cover-image):not(.pra-standalone-img), picture),
 html[data-pra-client="true"] :is(header a img, footer a img, .brand img, .pra-24-badge__img) {
   border: none !important;
@@ -774,9 +1095,10 @@ html[data-pra-public="true"] main :is(
   .pra-service-spoke-card > div:first-child,
   article > div[class*="aspect-"]
 ):not(#quick-brief *):not(.pra-pod-format-tile) {
-  background-color: var(--pra-surface) !important;
+  background-color: var(--pra-bg-secondary) !important;
   aspect-ratio: 4 / 3;
   border: none !important;
+  border-radius: var(--pra-radius-media) !important;
   outline: none !important;
   box-shadow: none !important;
   padding: 0 !important;
@@ -802,16 +1124,13 @@ html[data-pra-public="true"] main :is(
   box-shadow: none !important;
 }
 
-html[data-pra-public="true"] main :is(.pra-before-after, .pra-compare-slider) {
-  background-color: var(--pra-surface) !important;
-  border: 1px solid var(--pra-border) !important;
-  outline: none !important;
-  box-shadow: none !important;
-}
-
 /* ==================== REDUCED MOTION SAFETY ==================== */
 @media (prefers-reduced-motion: reduce) {
-  html body :is(a, button, .pra-deliverable-card, .pra-calc-card, .card, .panel, input, select, textarea) {
+  html {
+    scroll-behavior: auto;
+  }
+  html body :is(a, button, .pra-deliverable-card, .pra-calc-card, .pra-service-spoke-card, .card, .panel, input, select, textarea, img) {
     transition: none !important;
+    transform: none !important;
   }
 }

@@ -127,8 +127,8 @@ export function renderAboutPageHtml(): string {
   const qcChecklistHtml = qcChecklistItems
     .map(
       (item) => `          <li class="py-4 flex items-start gap-3.5">
-            <span class="mt-2 w-2 h-2 rounded-full bg-[#25C079] shrink-0" aria-hidden="true"></span>
-            <span class="text-sm sm:text-[15px] text-[#333333] leading-relaxed">
+            <span class="mt-2.5 w-1.5 h-1.5 rounded-[1px] bg-[#25C079] shrink-0" aria-hidden="true"></span>
+            <span class="text-sm sm:text-[15px] text-[#68736D] leading-relaxed">
               <strong class="font-semibold text-[#18221D]">${escapeHtml(item.title)}:</strong> ${escapeHtml(item.detail)}
             </span>
           </li>`
@@ -152,24 +152,24 @@ export function renderAboutPageHtml(): string {
   ).join('\n');
 
   const mainHtml = `  <!-- ==================== 1. BRAND-FOCUSED HERO ==================== -->
-  <section class="bg-[#F5F7F6] border-b border-[#E5E7EB]">
-    <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24">
+  <section class="bg-white border-b border-[#E6EBE8]">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 pt-16 pb-20 sm:pt-20 sm:pb-24 lg:pt-28 lg:pb-28">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         <div class="lg:col-span-7 space-y-6">
-          <h1 class="font-display text-4xl sm:text-5xl lg:text-[50px] font-bold tracking-[-0.025em] leading-[1.08] text-[#18221D]">
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-[58px] font-bold tracking-[-0.038em] leading-[1.04] text-[#18221D]">
             About Press Ready Art: B2B Prepress &amp; Vector Art Studio
           </h1>
 
-          <p class="text-base sm:text-lg text-[#333333] leading-[1.7] max-w-2xl">
+          <p class="text-base sm:text-lg text-[#68736D] leading-[1.7] max-w-2xl">
             Press Ready Art is an outsourced prepress and vector art department established in 2022 for commercial print shops, screen printers, packaging converters, promotional distributors, and fast-moving apparel brands that cannot afford press downtime caused by broken source files. We operate as your invisible backend production team under strict NDA.
           </p>
 
-          <div class="pt-2 flex flex-wrap items-center gap-4">
-            <a href="/#submit-brief" class="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 min-h-[46px] rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
+          <div class="pt-3 flex flex-wrap items-center gap-4">
+            <a href="/#submit-brief" class="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 min-h-[46px] rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
               <span>Submit Quick Brief</span>
               <span aria-hidden="true">&rarr;</span>
             </a>
-            <a href="/#packages" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-7 py-3.5 min-h-[46px] rounded-full bg-transparent border border-[#D2DBD6] hover:border-[#E6EBE8] text-sm font-semibold text-[#18221D] transition-colors">
+            <a href="/#packages" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-7 py-3.5 min-h-[46px] rounded-[4px] bg-transparent border border-[#18221D] text-sm font-semibold text-[#18221D] transition-colors">
               <span>Start a Monthly Plan</span>
               <i class="fa-solid fa-box-archive text-xs text-[#25C079]" aria-hidden="true"></i>
             </a>
@@ -214,8 +214,8 @@ export function renderAboutPageHtml(): string {
   </section>
 
   <!-- ==================== 2. BRAND STORY & IDENTITY ==================== -->
-  <section class="bg-[#F5F7F6] border-b border-[#E5E7EB]">
-    <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
+  <section class="bg-[#F5F7F6] border-b border-[#E6EBE8]">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-24 lg:py-28">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
         <div class="lg:col-span-4 space-y-3">
           <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-snug text-[#18221D]">
@@ -257,8 +257,8 @@ export function renderAboutPageHtml(): string {
   </section>
 
   <!-- ==================== 3. PRODUCTION PHILOSOPHY & STANDARDS ==================== -->
-  <section class="bg-[#F5F7F6] border-b border-[#E5E7EB]">
-    <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
+  <section class="bg-white border-b border-[#E6EBE8]">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-24 lg:py-28">
       <div class="max-w-3xl space-y-3 mb-14">
         <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight leading-[1.15] text-[#18221D]">
           Our Prepress Production Philosophy &amp; Quality Standards
@@ -304,8 +304,8 @@ ${productionStagesHtml}
   </section>
 
   <!-- ==================== 4. QUALITY CONTROL & CONFIDENTIALITY ==================== -->
-  <section class="bg-[#F5F7F6] border-b border-[#E5E7EB]">
-    <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
+  <section class="bg-[#F5F7F6] border-b border-[#E6EBE8]">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-24 lg:py-28">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         <div class="lg:col-span-7">
           <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#18221D] mb-4">
@@ -348,18 +348,18 @@ ${qcChecklistHtml}
   </section>
 
   <!-- ==================== 5. OUR EXPERTISE ==================== -->
-  <section class="bg-[#F5F7F6]">
-    <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
+  <section class="bg-white">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-24 lg:py-28">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
         <div class="lg:col-span-4 space-y-4">
           <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#18221D]">
             Core Prepress &amp; Vector Engineering Services
           </h2>
-          <p class="text-sm sm:text-[15px] text-[#333333] leading-relaxed">
+          <p class="text-sm sm:text-[15px] text-[#68736D] leading-relaxed">
             Explore technical tolerances, before-and-after proof blocks, and print-ready deliverables across our four core prepress disciplines.
           </p>
           <div class="pt-3">
-            <a href="/#submit-brief" class="inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
+            <a href="/#submit-brief" class="inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
               <span>Submit Quick Brief</span>
               <span aria-hidden="true">&rarr;</span>
             </a>

@@ -40,26 +40,26 @@ export function renderQuickBriefSection(props: QuickBriefEmbedProps = {}): strin
   const initialLabelColorClass = preselected ? 'text-[#111111] font-semibold' : 'text-[#333333]';
 
   return `  <!-- ==================== CENTRALIZED QUICK BRIEF SUBMISSION FORM ==================== -->
-  <section id="quick-brief" class="py-16 sm:py-20 bg-[#e4fef1] text-[#333333] relative z-20 scroll-mt-20">
+  <section id="quick-brief" class="py-20 sm:py-28 lg:py-32 bg-[#e4fef1] text-[#333333] relative z-20 scroll-mt-20">
     <div id="submit-brief" class="scroll-mt-24"></div>
     <div id="contact" class="scroll-mt-24"></div>
-    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
 
-      <div class="max-w-2xl mx-auto text-center mb-10 sm:mb-12 reveal-on-scroll">
-        <h2 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight leading-[1.15] text-[#111111]">
+      <div class="max-w-3xl mx-auto text-center mb-14 reveal-on-scroll">
+        <h2 class="font-display text-3xl sm:text-4xl lg:text-[48px] font-bold tracking-[-0.034em] leading-[1.08] text-[#111111]">
           ${escapeHtml(heading)}
         </h2>
-        <p class="mt-3.5 font-sans font-normal text-[15px] text-[#333333] leading-relaxed">
+        <p class="mt-4 font-sans font-normal text-base sm:text-[17px] text-[#68736D] leading-[1.65]">
           ${escapeHtml(subheading)}
         </p>
       </div>
 
       <div class="max-w-3xl mx-auto">
-        <div class="bg-white border border-[#CFE3D4] rounded-2xl p-6 sm:p-8 shadow-sm reveal-on-scroll">
-          <div class="mb-6 pb-5 border-b border-[#CFE3D4] flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+        <div class="bg-white border border-[#D2DBD6] rounded-[4px] p-7 sm:p-10 reveal-on-scroll">
+          <div class="mb-7 pb-6 border-b border-[#E6EBE8] flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
             <div>
-              <h3 class="font-display text-lg sm:text-xl font-bold text-[#111111]">Project Specifications &amp; File Upload</h3>
-              <p class="font-sans font-normal text-sm text-[#333333] leading-relaxed mt-1">Quotes in 4 Business Hours · Standard 24–Hour Turnaround</p>
+              <h3 class="font-display text-xl font-bold tracking-[-0.02em] text-[#111111]">Project Specifications &amp; File Upload</h3>
+              <p class="font-sans font-normal text-sm text-[#68736D] leading-relaxed mt-1">Quotes in 4 Business Hours · Standard 24–Hour Turnaround</p>
             </div>
             <span class="pra-24-badge-hover shrink-0">
               <span class="pra-24-badge">
@@ -171,7 +171,7 @@ export function renderQuickBriefSection(props: QuickBriefEmbedProps = {}): strin
               <div id="briefAttachedFilesList" class="hidden mt-2.5 grid-cols-1 sm:grid-cols-2 gap-2.5" aria-live="polite"></div>
             </div>
 
-            <button id="submitBriefBtn" type="submit" class="w-full py-3.5 rounded-full font-sans font-semibold text-sm bg-[#1dbf73] hover:bg-[#179e5e] text-white flex items-center justify-center gap-2.5 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#1dbf73] shadow-sm">
+            <button id="submitBriefBtn" type="submit" class="w-full py-4 rounded-[4px] font-sans font-semibold text-sm bg-[#1dbf73] hover:bg-[#1EAA68] text-white flex items-center justify-center gap-2.5 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#1dbf73]">
               <span id="submitBtnText">Submit Quick Brief</span>
               <i id="submitBtnIcon" class="fa-solid fa-paper-plane text-xs" aria-hidden="true"></i>
             </button>

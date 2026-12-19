@@ -67,28 +67,28 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
   }).join('\n            ');
 
   const primaryCtaDesktop = isPortalPage
-    ? `<button type="button" data-open-brief-modal class="inline-flex items-center justify-center gap-2 px-5 h-10 rounded-full font-sans font-semibold text-xs bg-[#25C079] hover:bg-[#1EAA68] text-white transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#25C079]">
+    ? `<button type="button" data-open-brief-modal class="inline-flex items-center justify-center gap-2 px-5 h-10 rounded-[4px] font-sans font-semibold text-xs bg-[#25C079] hover:bg-[#1EAA68] text-white transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#25C079]">
         <i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i>
         <span>Submit Brief</span>
       </button>`
-    : `<a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="inline-flex items-center justify-center px-5 h-10 rounded-full font-sans font-semibold text-xs bg-[#25C079] hover:bg-[#1EAA68] text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#25C079]">
+    : `<a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="inline-flex items-center justify-center px-5 h-10 rounded-[4px] font-sans font-semibold text-xs bg-[#25C079] hover:bg-[#1EAA68] text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#25C079]">
         Submit Brief
       </a>`;
 
   const primaryCtaMobile = isPortalPage
-    ? `<button type="button" data-open-brief-modal class="mobile-nav-item mt-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-xs cursor-pointer">
+    ? `<button type="button" data-open-brief-modal class="mobile-nav-item mt-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-xs cursor-pointer">
         <i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i>
         <span>Submit Brief</span>
       </button>`
-    : `<a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="mobile-nav-item mt-1 inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-xs">Submit Brief</a>`;
+    : `<a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="mobile-nav-item mt-1 inline-flex items-center justify-center px-5 py-2.5 rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-xs">Submit Brief</a>`;
 
   return `  <!-- ==================== HEADER & NAVIGATION ==================== -->
   <header class="site-header sticky top-0 left-0 right-0 z-50 transition-all duration-300 backdrop-blur-xl bg-white/95 border-b border-[#E6EBE8]">
-    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between gap-3 sm:gap-6 h-16 lg:h-20">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
+      <div class="flex items-center justify-between gap-3 sm:gap-6 h-16 lg:h-[78px]">
 
         <!-- Left: Brand Logo -->
-        <a href="/" class="brand flex items-center gap-2.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#25C079] rounded-lg whitespace-nowrap shrink-0" aria-label="Press Ready Art Home">
+        <a href="/" class="brand flex items-center gap-2.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#25C079] rounded-[2px] whitespace-nowrap shrink-0" aria-label="Press Ready Art Home">
           <img src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" loading="eager" decoding="async" width="196" height="52" class="pra-site-logo w-[156px] lg:w-[196px] h-auto object-contain" />
         </a>
 
@@ -114,7 +114,7 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
               id="headerServicesMenu"
               role="menu"
               aria-labelledby="headerServicesBtn"
-              class="hidden pra-nav-dropdown-menu absolute left-0 top-full mt-2 w-80 rounded-2xl bg-white border border-[#E6EBE8] shadow-lg py-2 z-50"
+              class="hidden pra-nav-dropdown-menu absolute left-0 top-full mt-2 w-80 rounded-[4px] bg-white border border-[#E6EBE8] shadow-lg py-2 z-50"
             >
               ${dropdownLinksDesktop}
             </div>
@@ -190,10 +190,10 @@ export function renderSiteFooter(opts: { hasQuickBriefOnPage?: boolean } = {}): 
   ).join('\n            ');
 
   return `  <!-- ==================== GLOBAL FOOTER (#FFFFFF) ==================== -->
-  <footer class="site-footer bg-white border-t border-[#E6EBE8] py-14 relative z-20 text-sm sm:text-[15px] text-[#68736D]">
-    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+  <footer class="site-footer bg-white border-t border-[#E6EBE8] py-16 lg:py-20 relative z-20 text-sm sm:text-[15px] text-[#68736D]">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-[#E6EBE8]">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-[#E6EBE8]">
         <!-- Brand Column -->
         <div class="space-y-3 lg:col-span-1">
           <div class="flex items-center gap-2.5">
@@ -246,7 +246,7 @@ export function renderSiteFooter(opts: { hasQuickBriefOnPage?: boolean } = {}): 
           <p class="text-[#68736D] text-xs sm:text-sm leading-relaxed">
             Submit specs, approve proofs, and download deliverables inside <a href="/your-order" class="text-[#25C079] hover:underline font-semibold">Your Order</a>.
           </p>
-          <a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="footer-action inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white text-xs font-semibold transition-colors">
+          <a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="footer-action inline-flex items-center justify-center px-6 py-2.5 rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white text-xs font-semibold transition-colors">
             Submit Brief
           </a>
         </div>

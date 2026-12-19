@@ -516,19 +516,18 @@ function initFaqAccordion() {
     panel.setAttribute('aria-hidden', open ? 'false' : 'true');
 
     if (open) {
-      item.classList.add('border-[#1dbf73]', 'shadow-sm');
+      item.classList.add('border-[#18221D]');
       item.classList.remove('border-[#E2E8F0]', 'border-[#CFE3D4]');
       panel.classList.add('grid-rows-[1fr]');
       panel.classList.remove('grid-rows-[0fr]');
-      if (icon) icon.classList.add('rotate-45', 'text-white', 'bg-[#1dbf73]', 'border-[#1dbf73]');
+      if (icon) icon.classList.add('rotate-45', 'text-white', 'bg-[#25C079]', 'border-[#25C079]');
       if (icon) icon.classList.remove('text-[#1dbf73]', 'bg-[#e4fef1]', 'border-[#CFE3D4]');
     } else {
-      item.classList.remove('border-[#1dbf73]', 'shadow-sm');
-      item.classList.add('border-[#CFE3D4]');
+      item.classList.remove('border-[#18221D]', 'border-[#1dbf73]', 'shadow-sm');
+      item.classList.add('border-[#E6EBE8]');
       panel.classList.remove('grid-rows-[1fr]');
       panel.classList.add('grid-rows-[0fr]');
-      if (icon) icon.classList.remove('rotate-45');
-      if (icon) icon.classList.add('text-white', 'bg-[#1dbf73]', 'border-[#1dbf73]');
+      if (icon) icon.classList.remove('rotate-45', 'text-white', 'bg-[#25C079]', 'border-[#25C079]', 'bg-[#1dbf73]', 'border-[#1dbf73]');
     }
   }
 
