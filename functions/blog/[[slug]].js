@@ -958,6 +958,7 @@ function htmlResponse(html, status, method) {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': PAGE_CACHE,
       'X-Content-Type-Options': 'nosniff',
+      'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'X-Frame-Options': 'SAMEORIGIN'
     }
