@@ -869,7 +869,8 @@ function renderBlogIndex(posts, requestUrl) {
         '@type': 'WebSite',
         '@id': SITE_ORIGIN + '/#website',
         'url': SITE_ORIGIN + '/',
-        'name': 'Press Ready Art'
+        'name': 'Press Ready Art',
+        'publisher': { '@id': SITE_ORIGIN + '/#organization' }
       },
       {
         '@type': 'CollectionPage',
@@ -878,6 +879,7 @@ function renderBlogIndex(posts, requestUrl) {
         'name': 'Print-Ready Artwork & Prepress Guides | Press Ready Art',
         'description': 'Practical guides to print-ready artwork, manual vector tracing, CMYK and Pantone color separation, DTF printing, and packaging dielines.',
         'isPartOf': { '@id': SITE_ORIGIN + '/#website' },
+        'publisher': { '@id': SITE_ORIGIN + '/#organization' },
         'mainEntity': { '@id': blogUrl + '#article-list' }
       },
       {
@@ -1010,12 +1012,8 @@ function renderArticle(post) {
         'datePublished': post.published_at,
         'dateModified': post.updated_at || post.published_at,
         'mainEntityOfPage': { '@type': 'WebPage', '@id': articleUrl },
-        'author': { '@type': 'Organization', 'name': 'Press Ready Art', 'url': SITE_ORIGIN },
-        'publisher': {
-          '@type': 'Organization',
-          'name': 'Press Ready Art',
-          'logo': { '@type': 'ImageObject', 'url': SITE_ORIGIN + '/assets/Art%20Logo.svg' }
-        },
+        'author': { '@id': SITE_ORIGIN + '/#organization' },
+        'publisher': { '@id': SITE_ORIGIN + '/#organization' },
         'articleSection': post.category || 'Prepress',
         'keywords': tags.join(', ')
       },

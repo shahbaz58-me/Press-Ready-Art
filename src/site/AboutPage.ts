@@ -1,4 +1,6 @@
 import {
+  ORGANIZATION_ID,
+  ORGANIZATION_SAME_AS,
   SERVICE_DROPDOWN_ITEMS,
   SITE_ORIGIN,
   TRUST_PAYMENT_LINE,
@@ -21,14 +23,17 @@ export function renderAboutPageHtml(): string {
         name: seoTitle,
         description: seoDescription,
         inLanguage: 'en-US',
-        mainEntity: { '@id': `${SITE_ORIGIN}/#organization` },
+        isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+        publisher: { '@id': ORGANIZATION_ID },
+        mainEntity: { '@id': ORGANIZATION_ID },
       },
       {
         '@type': 'Organization',
-        '@id': `${SITE_ORIGIN}/#organization`,
+        '@id': ORGANIZATION_ID,
         name: 'Press Ready Art',
         url: `${SITE_ORIGIN}/`,
         logo: `${SITE_ORIGIN}/assets/Art%20Logo.svg`,
+        sameAs: [...ORGANIZATION_SAME_AS],
         foundingDate: '2022',
         description:
           'Specialist B2B prepress and vector art studio established in 2022, providing manual Bezier vector tracing, screen-printing color separations, CAD packaging dielines, and DTF/POD apparel artwork cleanup.',
@@ -56,7 +61,7 @@ export function renderAboutPageHtml(): string {
       step: '01',
       title: 'Spec & Scope Audit',
       detail:
-        'Within 1 hour [SLA TO CONFIRM: business-hour vs. 24/7 clock], our lead prepress engineer reviews your source files, print method, dimensions, and substrate tolerances to issue a fixed quote & scope.',
+        'Within 1 hour, our lead prepress engineer reviews your source files, print method, dimensions, and substrate tolerances to issue a fixed quote & scope.',
     },
     {
       step: '02',

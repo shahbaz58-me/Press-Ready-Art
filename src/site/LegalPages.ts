@@ -13,6 +13,7 @@ function buildLegalJsonLd(title: string, description: string, path: string) {
         name: title,
         description,
         isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+        publisher: { '@id': `${SITE_ORIGIN}/#organization` },
         about: { '@id': `${SITE_ORIGIN}/#organization` },
         inLanguage: 'en-US',
       },

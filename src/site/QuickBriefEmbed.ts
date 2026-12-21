@@ -175,7 +175,7 @@ export function renderQuickBriefSection(props: QuickBriefEmbedProps = {}): strin
               <i id="submitBtnIcon" class="fa-solid fa-paper-plane text-xs" aria-hidden="true"></i>
             </button>
             <p class="text-xs font-semibold text-[#18221D] text-center leading-relaxed">
-              No payment now. Fixed quote &amp; scope within 1 hour [SLA TO CONFIRM: business-hour vs. 24/7 clock]. Standard turnaround: 12 hours (complex timelines confirmed with quote).
+              No payment now. Fixed quote &amp; scope within 1 hour. Standard turnaround: 12 hours (complex timelines confirmed with quote).
             </p>
             <p class="text-xs text-[#18221D] bg-[#EAF8F0] border border-[#CFE3D4] rounded-[4px] px-3 py-2 text-center leading-relaxed">
               One-time payment. No recurring subscription is created unless you explicitly choose a monthly plan.

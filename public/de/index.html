@@ -38,19 +38,29 @@
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Organization",
-      "@id": "https://pressreadyart.com/#organization",
-      "name": "Press Ready Art",
-      "url": "https://pressreadyart.com/",
-      "logo": "https://pressreadyart.com/assets/Art%20Logo.svg"
-    },
-    {
       "@type": "WebSite",
       "@id": "https://pressreadyart.com/#website",
       "url": "https://pressreadyart.com/",
       "name": "Press Ready Art",
       "publisher": {
         "@id": "https://pressreadyart.com/#organization"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://pressreadyart.com/de/#webpage",
+      "url": "https://pressreadyart.com/de/",
+      "name": "Druckvorstufe & Reinzeichnung auslagern | Press Ready Art",
+      "description": "Reinzeichnung, Stanzkonturen, Vektorisierung und Farbseparation für Druckereien, Agenturen und Marken. Druckfertige Daten nach Ihren Vorgaben.",
+      "inLanguage": "de-DE",
+      "isPartOf": {
+        "@id": "https://pressreadyart.com/#website"
+      },
+      "publisher": {
+        "@id": "https://pressreadyart.com/#organization"
+      },
+      "mainEntity": {
+        "@id": "https://pressreadyart.com/de/#service"
       }
     },
     {

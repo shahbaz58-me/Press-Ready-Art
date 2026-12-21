@@ -1,4 +1,12 @@
 export const SITE_ORIGIN = 'https://pressreadyart.com';
+export const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
+export const ORGANIZATION_SAME_AS = [
+  'https://www.trustpilot.com/review/pressreadyart.com',
+  'https://www.linkedin.com/company/press-ready-art',
+  'https://www.instagram.com/pressreadyart/',
+  'https://www.quora.com/profile/Press-Ready-Art-1',
+  'https://x.com/PressReadyArt',
+] as const;
 
 export const TRUST_TURNAROUND_LINE =
   '12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price.';
@@ -361,7 +369,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
       {
         question: 'How do manual vector tracing and logo redesign requests work inside your Monthly Packages?',
         answer:
-          'Single project orders receive firm quote & scope confirmation within 1 hour [SLA TO CONFIRM: business-hour vs. 24/7 clock], while Monthly Retainers include ongoing vector redraws inside your dedicated queue. 12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price.',
+          'Single project orders receive firm quote & scope confirmation within 1 hour, while Monthly Retainers include ongoing vector redraws inside your dedicated queue. 12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price.',
       },
     ],
     schemaServiceType: 'Manual Vector Art Creation & Logo Redesign',

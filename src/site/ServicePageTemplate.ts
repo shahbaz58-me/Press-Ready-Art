@@ -36,6 +36,17 @@ function buildServiceJsonLd(config: ServicePageConfig) {
     '@context': 'https://schema.org',
     '@graph': [
       {
+        '@type': 'WebPage',
+        '@id': `${canonicalUrl}#webpage`,
+        url: canonicalUrl,
+        name: config.seoTitle,
+        description: config.seoDescription,
+        inLanguage: 'en-US',
+        isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+        publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+        mainEntity: { '@id': `${canonicalUrl}#service` },
+      },
+      {
         '@type': 'Service',
         '@id': `${canonicalUrl}#service`,
         name: config.schemaServiceName,
@@ -45,10 +56,7 @@ function buildServiceJsonLd(config: ServicePageConfig) {
         image: config.ogImage,
         areaServed: 'Worldwide',
         provider: {
-          '@type': 'Organization',
           '@id': `${SITE_ORIGIN}/#organization`,
-          name: 'Press Ready Art',
-          url: SITE_ORIGIN,
         },
       },
       {
@@ -660,7 +668,7 @@ ${faqsHtml}
         Ready to Rebuild Your Logo or Artwork in Clean Vector?
       </h2>
       <p class="mt-3.5 font-sans text-base text-[#333333] max-w-xl mx-auto leading-relaxed">
-        Fixed quote &amp; scope within 1 hour [SLA TO CONFIRM]. 12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price.
+        Fixed quote &amp; scope within 1 hour. 12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price.
       </p>
       <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
         <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
@@ -1001,7 +1009,7 @@ ${faqsHtml}
         Ready to Optimize Your Next Screen Print Press Run?
       </h2>
       <p class="mt-3.5 font-sans text-base text-[#333333] max-w-xl mx-auto leading-relaxed">
-        Fixed quote &amp; scope within 1 hour [SLA TO CONFIRM]. 12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price.
+        Fixed quote &amp; scope within 1 hour. 12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price.
       </p>
       <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
         <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
@@ -1301,7 +1309,7 @@ ${packagingServicesHtml}
 
         <div class="p-6 rounded-2xl bg-white border border-[#E6EBE8]">
           <h3 class="font-display text-base font-bold text-[#18221D]">Standard Delivery</h3>
-          <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333]">Receive verified AI, PDF/X-1a, and EPS press files within 12 hours for standard jobs [SLA TO CONFIRM: complex CAD delivery window].</p>
+          <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333]">Receive verified AI, PDF/X-1a, and EPS press files within 12 hours for standard jobs (complex timelines confirmed with quote).</p>
         </div>
       </div>
     </div>
@@ -1449,7 +1457,7 @@ ${faqsHtml}
         Ready to Prepare Your Packaging for Production?
       </h2>
       <p class="mt-4 text-base text-[#333333] max-w-xl mx-auto leading-relaxed">
-        Upload your dieline or artwork for a fixed quote &amp; scope within 1 hour [SLA TO CONFIRM]. Standard turnaround: 12 hours; complex CAD timelines confirmed with quote [SLA TO CONFIRM: CAD dieline delivery window].
+        Upload your dieline or artwork for a fixed quote &amp; scope within 1 hour. 12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price.
       </p>
       <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
         <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
@@ -1970,7 +1978,7 @@ ${faqsHtml}
         Ready to Prepare Your Next Apparel or Textile Collection?
       </h2>
       <p class="mt-4 text-base text-[#333333] max-w-xl mx-auto leading-relaxed">
-        Fixed quote &amp; scope within 1 hour [SLA TO CONFIRM]. 12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price. Submit your garment templates, seamless pattern specs, or cut-and-sew AOP panel brief for press-ready deliverables.
+        Fixed quote &amp; scope within 1 hour. 12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price. Submit your garment templates, seamless pattern specs, or cut-and-sew AOP panel brief for press-ready deliverables.
       </p>
       <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
         <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
@@ -2436,7 +2444,7 @@ ${faqsHtml}
         Ready for Fulfillment-Ready POD Files?
       </h2>
       <p class="mt-4 text-base text-[#333333] max-w-xl mx-auto leading-relaxed">
-        Fixed quote &amp; scope within 1 hour [SLA TO CONFIRM]. ${escapeHtml(TRUST_TURNAROUND_LINE)} Submit your artwork or start a monthly plan for ongoing prepress support.
+        Fixed quote &amp; scope within 1 hour. ${escapeHtml(TRUST_TURNAROUND_LINE)} Submit your artwork or start a monthly plan for ongoing prepress support.
       </p>
       <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
         <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">

@@ -2792,7 +2792,7 @@ test('subtest 51: Homepage 4 FAQs JSON-LD parity, Order Form reassurance & turna
   assert.match(indexHtml, /20% off with 2-month billing/);
   assert.match(indexHtml, /Priority Express \(6 hours\) is available on request/);
   assert.doesNotMatch(indexHtml, /Growth Studio|Agency Scale|15% savings on quarterly/);
-  assert.match(indexHtml, /No payment now\. Fixed quote &amp; scope within 1 hour \[SLA TO CONFIRM: business-hour vs\. 24\/7 clock\]\. Standard turnaround: 12 hours \(complex timelines confirmed with quote\)\./);
+  assert.match(indexHtml, /No payment now\. Fixed quote &amp; scope within 1 hour\. Standard turnaround: 12 hours \(complex timelines confirmed with quote\)\./);
   assert.match(indexHtml, /12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price\./);
   assert.match(portalSrc, /briefTurnaround/);
   assert.match(portalSrc, /briefSelectedPackageInput/);
@@ -3162,10 +3162,38 @@ test('P0/P1 regression: /services/ and /contact built outputs are unique, homepa
     extractTitle(contactSrcHtml),
     'Contact Press Ready Art | Get a Quote in 1 Hour'
   );
+  assert.notEqual(servicesSrcHtml, indexHtml, 'services/index.html must not equal index.html');
+  assert.notEqual(contactSrcHtml, indexHtml, 'contact.html must not equal index.html');
   assert.notEqual(extractTitle(servicesSrcHtml), extractTitle(indexHtml));
   assert.notEqual(extractTitle(contactSrcHtml), extractTitle(indexHtml));
   assert.notEqual(extractH1(servicesSrcHtml), extractH1(indexHtml));
   assert.notEqual(extractH1(contactSrcHtml), extractH1(indexHtml));
+  assert.notEqual(extractMainStart(servicesSrcHtml), extractMainStart(indexHtml));
+  assert.notEqual(extractMainStart(contactSrcHtml), extractMainStart(indexHtml));
+
+  const builtPageRelPaths = [
+    'index.html',
+    'services/index.html',
+    'contact.html',
+    'about.html',
+    'packages.html',
+    'services/manual-vector-tracing.html',
+    'services/color-separations.html',
+    'services/custom-packaging-dieline-design.html',
+    'services/apparel-artwork.html',
+    'services/pod-prepress-vector-design.html',
+    'privacy-policy.html',
+    'terms-of-service.html',
+  ];
+  for (const relPath of builtPageRelPaths) {
+    const html = fs.readFileSync(path.join(WORKSPACE_ROOT, relPath), 'utf8');
+    assert.doesNotMatch(html, /\[SLA TO CONFIRM/i, `${relPath} must not contain [SLA TO CONFIRM] placeholder`);
+    const distFile = path.join(WORKSPACE_ROOT, 'dist', relPath);
+    if (fs.existsSync(distFile)) {
+      const distHtml = fs.readFileSync(distFile, 'utf8');
+      assert.doesNotMatch(distHtml, /\[SLA TO CONFIRM/i, `dist/${relPath} must not contain [SLA TO CONFIRM] placeholder`);
+    }
+  }
 
   if (fs.existsSync(distIndexPath) && fs.existsSync(distServicesPath) && fs.existsSync(distContactPath)) {
     const distIndex = fs.readFileSync(distIndexPath, 'utf8');
@@ -3283,3 +3311,102 @@ test('P0/P1 regression: /services/ and /contact built outputs are unique, homepa
     }
   }
 });
+
+test('Organization @id + sameAs, publisher @id references across pages, and Service JSON-LD schemas', () => {
+  const orgId = 'https://pressreadyart.com/#organization';
+  const expectedLogo = 'https://pressreadyart.com/assets/Art%20Logo.svg';
+  const parseGraphs = (relPath: string) => {
+    const html = fs.readFileSync(path.join(WORKSPACE_ROOT, relPath), 'utf8');
+    const blocks = [...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+    assert.ok(blocks.length > 0, `${relPath} must contain JSON-LD`);
+    return blocks.flatMap((m) => {
+      const parsed = JSON.parse(m[1]);
+      return Array.isArray(parsed['@graph']) ? parsed['@graph'] : [parsed];
+    });
+  };
+
+  const expectedSameAs = [
+    'https://www.trustpilot.com/review/pressreadyart.com',
+    'https://www.linkedin.com/company/press-ready-art',
+    'https://www.instagram.com/pressreadyart/',
+    'https://www.quora.com/profile/Press-Ready-Art-1',
+    'https://x.com/PressReadyArt',
+  ];
+
+  // 1. Homepage defines single canonical Organization node with @id, logo, and sameAs
+  const homeNodes = parseGraphs('index.html');
+  const homeOrgs = homeNodes.filter((n: any) => n['@type'] === 'Organization');
+  assert.equal(homeOrgs.length, 1, 'Homepage must emit exactly one Organization node');
+  assert.equal(homeOrgs[0]['@id'], orgId);
+  assert.equal(homeOrgs[0].name, 'Press Ready Art');
+  assert.equal(homeOrgs[0].url, 'https://pressreadyart.com/');
+  assert.equal(homeOrgs[0].logo, expectedLogo);
+  assert.deepEqual(homeOrgs[0].sameAs, expectedSameAs);
+  assert.equal(new Set(homeOrgs[0].sameAs).size, homeOrgs[0].sameAs.length);
+  const homeWebSite = homeNodes.find((n: any) => n['@type'] === 'WebSite');
+  assert.deepEqual(homeWebSite?.publisher, { '@id': orgId });
+
+  // 2. About page keeps matching Organization @id/sameAs and references publisher @id
+  const aboutNodes = parseGraphs('about.html');
+  const aboutOrgs = aboutNodes.filter((n: any) => n['@type'] === 'Organization');
+  assert.equal(aboutOrgs.length, 1);
+  assert.equal(aboutOrgs[0]['@id'], orgId);
+  assert.deepEqual(aboutOrgs[0].sameAs, expectedSameAs);
+  assert.equal(new Set(aboutOrgs[0].sameAs).size, aboutOrgs[0].sameAs.length);
+  const aboutPageNode = aboutNodes.find((n: any) => n['@type'] === 'AboutPage');
+  assert.deepEqual(aboutPageNode?.publisher, { '@id': orgId });
+
+  // 3. All other pages reference @id via publisher/provider without redefining Organization
+  const nonOrgPages = [
+    'services/index.html',
+    'contact.html',
+    'packages.html',
+    'privacy-policy.html',
+    'terms-of-service.html',
+    'services/manual-vector-tracing.html',
+    'services/color-separations.html',
+    'services/custom-packaging-dieline-design.html',
+    'services/apparel-artwork.html',
+    'services/pod-prepress-vector-design.html',
+    'public/de/index.html',
+    'public/de/leistungen/index.html',
+    'public/de/pakete.html',
+    'public/de/leistungen/verpackungsdruckvorstufe/index.html',
+    'public/de/leistungen/manuelle-vektorisierung/index.html',
+    'public/de/leistungen/farbseparation/index.html',
+    'public/de/leistungen/pod-druckvorstufe/index.html',
+    'public/de/leistungen/textildruck-artwork/index.html',
+  ];
+  for (const relPath of nonOrgPages) {
+    const nodes = parseGraphs(relPath);
+    const serialized = JSON.stringify(nodes);
+    assert.equal(
+      serialized.includes('"@type":"Organization"'),
+      false,
+      `${relPath} must not emit a duplicate Organization definition`
+    );
+    assert.ok(
+      nodes.some((n: any) => n.publisher && n.publisher['@id'] === orgId),
+      `${relPath} must reference publisher @id ${orgId}`
+    );
+    assert.equal(/AggregateRating|aggregateRating|"@type":"Review"/.test(serialized), false, `${relPath} must not fabricate reviews or ratings`);
+  }
+
+  // 4. All 5 English service pages emit Service schema with @id provider, serviceType, and areaServed
+  const enServicePages = [
+    'services/manual-vector-tracing.html',
+    'services/color-separations.html',
+    'services/custom-packaging-dieline-design.html',
+    'services/apparel-artwork.html',
+    'services/pod-prepress-vector-design.html',
+  ];
+  for (const relPath of enServicePages) {
+    const nodes = parseGraphs(relPath);
+    const svc = nodes.find((n: any) => n['@type'] === 'Service');
+    assert.ok(svc, `${relPath} must include a Service JSON-LD node`);
+    assert.deepEqual(svc.provider, { '@id': orgId });
+    assert.ok(typeof svc.serviceType === 'string' && svc.serviceType.length > 0, `${relPath} Service schema must specify serviceType`);
+    assert.equal(svc.areaServed, 'Worldwide');
+  }
+});
+

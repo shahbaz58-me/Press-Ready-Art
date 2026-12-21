@@ -77,6 +77,7 @@ export function renderServicesHubPageHtml(): string {
         description: seoDescription,
         inLanguage: 'en-US',
         isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+        publisher: { '@id': `${SITE_ORIGIN}/#organization` },
         mainEntity: { '@id': `${canonicalUrl}#itemlist` },
       },
       {
@@ -156,7 +157,7 @@ export function renderServicesHubPageHtml(): string {
           Specialist Prepress &amp; Artwork Services
         </h1>
         <p class="mt-4 font-sans text-base sm:text-lg text-[#4B5563] leading-relaxed">
-          Browse our five dedicated production departments below. Every file is prepared manually to match your printer&rsquo;s specifications—with fixed quotes &amp; scope within 1 hour [SLA TO CONFIRM] and standard 12-hour turnaround.
+          Browse our five dedicated production departments below. Every file is prepared manually to match your printer&rsquo;s specifications—with fixed quotes &amp; scope within 1 hour and standard 12-hour turnaround.
         </p>
         <div class="mt-7 flex flex-wrap items-center gap-3">
           <a href="/#order-form" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-[4px] bg-[#1dbf73] hover:bg-[#1EAA68] text-white text-sm font-semibold transition-colors">
@@ -208,7 +209,7 @@ ${cardsHtml}
       <div class="border-l-2 border-[#25C079] pl-5">
         <h2 class="font-display text-lg font-bold text-[#18221D]">Unsure Which Service Fits?</h2>
         <p class="mt-2 text-sm text-[#4B5563] leading-relaxed">
-          Send your current file or printer template directly. We will recommend the right setup and send a fixed quote &amp; scope within 1 hour [SLA TO CONFIRM].
+          Send your current file or printer template directly. We will recommend the right setup and send a fixed quote &amp; scope within 1 hour.
         </p>
         <a href="/contact" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#168C54] hover:underline">Contact our prepress team &rarr;</a>
       </div>

@@ -1,4 +1,4 @@
-import { SITE_ORIGIN } from './data';
+import { ORGANIZATION_ID, ORGANIZATION_SAME_AS, SITE_ORIGIN } from './data';
 import {
   escapeHtml,
   renderLayoutDocument,
@@ -103,7 +103,7 @@ const HOME_FAQS = [
   {
     question: 'How fast do I receive a quote and final press-ready files?',
     answer:
-      'For one-off orders, you receive a fixed-price quote and scope confirmation within 1 hour [SLA TO CONFIRM: business-hour vs. 24/7 clock]. 12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price. Priority Express (6 hours) is available on request.',
+      'For one-off orders, you receive a fixed-price quote and scope confirmation within 1 hour. 12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price. Priority Express (6 hours) is available on request.',
   },
   {
     question: 'How do payments, invoices, and Monthly Packages work?',
@@ -127,11 +127,11 @@ export function renderHomePageHtml(): string {
     '@graph': [
       {
         '@type': 'Organization',
-        '@id': `${SITE_ORIGIN}/#organization`,
+        '@id': ORGANIZATION_ID,
         name: 'Press Ready Art',
         legalName: 'Press Ready Art Studio',
         url: `${SITE_ORIGIN}/`,
-        sameAs: ['https://www.trustpilot.com/review/pressreadyart.com'],
+        sameAs: [...ORGANIZATION_SAME_AS],
         logo: `${SITE_ORIGIN}/assets/Art%20Logo.svg`,
         image: `${SITE_ORIGIN}/assets/vector-engineering.png`,
         description:
@@ -310,7 +310,7 @@ export function renderHomePageHtml(): string {
             </a>
           </div>
           <p class="mt-4 font-sans text-xs sm:text-sm text-[#4B5563] leading-relaxed">
-            Fixed quote &amp; scope within 1 hour [SLA TO CONFIRM]. Standard turnaround: 12 hours (complex timelines confirmed with quote).
+            Fixed quote &amp; scope within 1 hour. Standard turnaround: 12 hours (complex timelines confirmed with quote).
             <a href="/terms-of-service" class="text-[#168C54] underline underline-offset-2 font-medium ml-1">Revisions &amp; Terms</a>
             <span aria-hidden="true" class="mx-1.5 text-[#D2DBD6]">·</span>
             <!--email_off--><a href="mailto:txrespect6@gmail.com" class="text-[#168C54] underline underline-offset-2 font-medium">txrespect6@gmail.com</a><!--/email_off-->
@@ -407,7 +407,7 @@ ${renderQuickBriefSection()}
             Review &amp; quote
           </h3>
           <p class="mt-2.5 font-sans text-sm text-[#68736D] leading-relaxed">
-            Receive fixed price &amp; scope in 1 hour [SLA TO CONFIRM] plus invoice links (Payoneer / Stripe / PayPal).
+            Receive fixed price &amp; scope in 1 hour plus invoice links (Payoneer / Stripe / PayPal).
           </p>
         </div>
 

@@ -111,18 +111,22 @@ export function renderDeHomePageHtml(): string {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'Organization',
-        '@id': `${SITE_ORIGIN}/#organization`,
-        name: 'Press Ready Art',
-        url: `${SITE_ORIGIN}/`,
-        logo: `${SITE_ORIGIN}/assets/Art%20Logo.svg`,
-      },
-      {
         '@type': 'WebSite',
         '@id': `${SITE_ORIGIN}/#website`,
         url: `${SITE_ORIGIN}/`,
         name: 'Press Ready Art',
         publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+      },
+      {
+        '@type': 'WebPage',
+        '@id': `${SITE_ORIGIN}/de/#webpage`,
+        url: `${SITE_ORIGIN}/de/`,
+        name: seoTitle,
+        description: seoDescription,
+        inLanguage: 'de-DE',
+        isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+        publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+        mainEntity: { '@id': `${SITE_ORIGIN}/de/#service` },
       },
       {
         '@type': 'Service',
@@ -706,6 +710,7 @@ export function renderDeServicesHubPageHtml(): string {
         description: seoDescription,
         inLanguage: 'de-DE',
         isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+        publisher: { '@id': `${SITE_ORIGIN}/#organization` },
         mainEntity: { '@id': `${canonicalUrl}#itemlist` },
       },
       {
@@ -820,16 +825,21 @@ export function renderDeServicePageHtml(config: DeServiceConfig, isLegacyAlias =
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'Organization',
-        '@id': `${SITE_ORIGIN}/#organization`,
-        name: 'Press Ready Art',
-        url: `${SITE_ORIGIN}/`,
-        logo: `${SITE_ORIGIN}/assets/Art%20Logo.svg`,
+        '@type': 'WebPage',
+        '@id': `${SITE_ORIGIN}${canonicalPath}#webpage`,
+        url: `${SITE_ORIGIN}${canonicalPath}`,
+        name: config.seoTitle,
+        description: config.seoDescription,
+        inLanguage: 'de-DE',
+        isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+        publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+        mainEntity: { '@id': `${SITE_ORIGIN}${canonicalPath}#service` },
       },
       {
         '@type': 'Service',
         '@id': `${SITE_ORIGIN}${canonicalPath}#service`,
         name: config.h1,
+        serviceType: config.breadcrumbName,
         description: config.seoDescription,
         provider: { '@id': `${SITE_ORIGIN}/#organization` },
         areaServed: [
@@ -1164,11 +1174,15 @@ ${itemsHtml}
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'Organization',
-        '@id': `${SITE_ORIGIN}/#organization`,
-        name: 'Press Ready Art',
-        url: `${SITE_ORIGIN}/`,
-        logo: `${SITE_ORIGIN}/assets/Art%20Logo.svg`,
+        '@type': 'WebPage',
+        '@id': `${SITE_ORIGIN}/de/pakete#webpage`,
+        url: `${SITE_ORIGIN}/de/pakete`,
+        name: seoTitle,
+        description: seoDescription,
+        inLanguage: 'de-DE',
+        isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+        publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+        mainEntity: { '@id': `${SITE_ORIGIN}/de/pakete#catalog` },
       },
       {
         '@type': 'OfferCatalog',

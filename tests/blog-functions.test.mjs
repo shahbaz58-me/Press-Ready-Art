@@ -67,6 +67,9 @@ test('blog index returns server-rendered published article cards and collection 
     assert.ok(schemaStart >= 0 && schemaEnd > schemaStart, 'Collection page JSON-LD should be present');
     const schema = JSON.parse(html.slice(schemaStart + schemaStartTag.length, schemaEnd));
     assert.ok(schema['@graph'].some((node) => node['@type'] === 'ItemList'));
+    const collectionNode = schema['@graph'].find((node) => node['@type'] === 'CollectionPage');
+    assert.deepEqual(collectionNode.publisher, { '@id': 'https://pressreadyart.com/#organization' });
+    assert.equal(JSON.stringify(schema).includes('"@type":"Organization"'), false);
     assert.match(html, /rel="canonical" href="https:\/\/pressreadyart.com\/blog"/);
   });
 });
@@ -92,6 +95,13 @@ test('article page renders safe Markdown, canonical metadata and BlogPosting sch
     assert.doesNotMatch(html, /<script>alert\(1\)<\/script>/);
     assert.doesNotMatch(html, /href="javascript:/);
     assert.match(html, /rel="canonical" href="https:\/\/pressreadyart.com\/blog\/preparing-artwork-for-production"/);
+    const articleSchemaStart = html.indexOf('<script type="application/ld+json">');
+    const articleSchemaEnd = html.indexOf('</script>', articleSchemaStart);
+    const articleSchema = JSON.parse(html.slice(articleSchemaStart + '<script type="application/ld+json">'.length, articleSchemaEnd));
+    const postingNode = articleSchema['@graph'].find((node) => node['@type'] === 'BlogPosting');
+    assert.deepEqual(postingNode.author, { '@id': 'https://pressreadyart.com/#organization' });
+    assert.deepEqual(postingNode.publisher, { '@id': 'https://pressreadyart.com/#organization' });
+    assert.equal(JSON.stringify(articleSchema).includes('"@type":"Organization"'), false);
   });
 });
 

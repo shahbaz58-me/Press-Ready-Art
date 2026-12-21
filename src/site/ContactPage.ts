@@ -1,4 +1,5 @@
 import {
+  ORGANIZATION_ID,
   SERVICE_DROPDOWN_ITEMS,
   SITE_ORIGIN,
   TRUST_PAYMENT_LINE,
@@ -21,26 +22,9 @@ export function renderContactPageHtml(): string {
         name: seoTitle,
         description: seoDescription,
         inLanguage: 'en-US',
-        mainEntity: { '@id': `${SITE_ORIGIN}/#organization` },
-      },
-      {
-        '@type': 'Organization',
-        '@id': `${SITE_ORIGIN}/#organization`,
-        name: 'Press Ready Art',
-        url: `${SITE_ORIGIN}/`,
-        logo: `${SITE_ORIGIN}/assets/Art%20Logo.svg`,
-        foundingDate: '2022',
-        email: 'txrespect6@gmail.com',
-        contactPoint: [
-          {
-            '@type': 'ContactPoint',
-            contactType: 'customer support',
-            email: 'txrespect6@gmail.com',
-            telephone: '+92-310-0666795',
-            availableLanguage: ['English', 'German'],
-            areaServed: 'Worldwide',
-          },
-        ],
+        isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+        publisher: { '@id': ORGANIZATION_ID },
+        mainEntity: { '@id': ORGANIZATION_ID },
       },
       {
         '@type': 'BreadcrumbList',
@@ -81,7 +65,7 @@ export function renderContactPageHtml(): string {
           Contact Press Ready Art
         </h1>
         <p class="font-sans text-base sm:text-lg text-[#4B5563] leading-relaxed">
-          Reach our production specialists directly for fixed-price quotes, file-readiness questions, NDA requests, or active order support. Expect a reply and fixed quote &amp; scope within 1 hour [SLA TO CONFIRM: business-hour vs. 24/7 clock].
+          Reach our production specialists directly for fixed-price quotes, file-readiness questions, NDA requests, or active order support. Expect a reply and fixed quote &amp; scope within 1 hour.
         </p>
         <div class="flex flex-wrap items-center gap-3 pt-1">
           <a href="/#order-form" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
@@ -133,7 +117,7 @@ export function renderContactPageHtml(): string {
           </div>
           <h2 class="font-display text-lg font-bold text-[#18221D]">Order &amp; File Upload</h2>
           <p class="text-sm text-[#4B5563] leading-relaxed">
-            Upload artwork files securely, receive a fixed quote &amp; scope within 1 hour [SLA TO CONFIRM], and track live proofs inside Your Order.
+            Upload artwork files securely, receive a fixed quote &amp; scope within 1 hour, and track live proofs inside Your Order.
           </p>
           <p class="pt-1">
             <a href="/#order-form" class="font-semibold text-sm text-[#168C54] hover:underline">Go to Order Form &rarr;</a>
@@ -152,7 +136,7 @@ export function renderContactPageHtml(): string {
         <dl class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 text-sm">
           <div class="border-t border-[#E6EBE8] pt-3">
             <dt class="text-xs font-bold uppercase tracking-wider text-[#68736D]">Quote Response</dt>
-            <dd class="mt-1 font-semibold text-[#18221D]">Within 1 hour (fixed price &amp; scope) [SLA TO CONFIRM]</dd>
+            <dd class="mt-1 font-semibold text-[#18221D]">Within 1 hour (fixed price &amp; scope)</dd>
           </div>
           <div class="border-t border-[#E6EBE8] pt-3">
             <dt class="text-xs font-bold uppercase tracking-wider text-[#68736D]">Standard Turnaround</dt>
