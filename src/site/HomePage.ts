@@ -221,7 +221,7 @@ export function renderHomePageHtml(): string {
 
 
   const serviceSpokesHtml = HOME_SERVICE_SPOKES.map(
-    (card, idx) => `        <a href="${escapeHtml(card.href)}" class="group pra-service-spoke-card ${idx < 3 ? 'lg:col-span-2' : 'lg:col-span-3'} rounded-[4px] bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-stretch text-left h-full transition-colors focus-visible:outline-2 focus-visible:outline-[#1dbf73]">
+    (card, idx) => `        <a href="${escapeHtml(card.href)}" class="group pra-service-spoke-card lg:col-span-2${idx === 3 ? ' lg:col-start-2' : ''} rounded-[4px] bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-stretch text-left h-full transition-colors focus-visible:outline-2 focus-visible:outline-[#1dbf73]">
           <div class="relative aspect-[4/3] w-full overflow-hidden shrink-0 bg-[#F5F7F6] pra-image-placeholder">
             <picture class="block w-full h-full">
               ${card.avif ? `<source srcset="${escapeHtml(card.avif)}" type="image/avif" />` : ''}

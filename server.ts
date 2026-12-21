@@ -146,6 +146,7 @@ export function createApp() {
     '/de/verpackungsdruckvorstufe': 'de/verpackungsdruckvorstufe.html',
     '/de/manuelle-vektorisierung': 'de/manuelle-vektorisierung.html',
     '/de/farbseparation': 'de/farbseparation.html',
+    '/de/pod-druckvorstufe': 'de/pod-druckvorstufe.html',
     '/de/textildruck-artwork': 'de/textildruck-artwork.html',
     '/de/pakete': 'de/pakete.html',
   };

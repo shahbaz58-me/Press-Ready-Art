@@ -2947,7 +2947,7 @@ test('subtest 52: Single Global <Layout /> navigation, turnaround & payment trus
       svc.file === 'services/apparel-artwork.html' ||
       svc.file === 'services/color-separations.html'
     ) {
-      assert.match(html, />Select Packages</, `${svc.file} has 'Select Packages' CTA`);
+      assert.match(html, />Start a Monthly Plan</, `${svc.file} has 'Start a Monthly Plan' CTA`);
     } else {
       assert.match(html, />Start a Monthly Plan</, `${svc.file} has 'Start a Monthly Plan' CTA`);
     }
@@ -3093,9 +3093,9 @@ test('subtest 52: Single Global <Layout /> navigation, turnaround & payment trus
   assert.match(deHtml, /Jetzt bestellen/);
   assert.match(deHtml, /href="\/#order-form"/);
   assert.match(deHtml, /href="\/de\/pakete"/);
-  assert.match(deHtml, /Monatspakete ansehen/);
+  assert.match(deHtml, /Monatsplan starten/);
   assert.doesNotMatch(deHtml, /\/#submit-brief|\/#packages|Submit Quick Brief|Order Now|Start a Monthly Plan/);
-  for (const slug of ['verpackungsdruckvorstufe', 'manuelle-vektorisierung', 'farbseparation', 'textildruck-artwork', 'pakete']) {
+  for (const slug of ['verpackungsdruckvorstufe', 'manuelle-vektorisierung', 'farbseparation', 'pod-druckvorstufe', 'textildruck-artwork', 'pakete']) {
     const pageHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, `public/de/${slug}.html`), 'utf8');
     assert.match(pageHtml, new RegExp(`<link rel="canonical" href="https://pressreadyart\\.com/de/${slug}" />`));
     assert.match(pageHtml, /<html lang="de"/);

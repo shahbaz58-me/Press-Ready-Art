@@ -1021,6 +1021,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
 
   'pod-prepress-vector-design': {
     slug: 'pod-prepress-vector-design',
+    deAlternatePath: '/de/pod-druckvorstufe',
     path: '/services/pod-prepress-vector-design',
     seoTitle: 'Print-on-Demand Artwork & 300 DPI Prep | Press Ready Art',
     seoDescription:

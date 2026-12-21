@@ -336,7 +336,7 @@ test('sitemap never fabricates lastmod dates for fixed pages and uses real blog 
     assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/blog\/prepress-and-vector-design-service-for-pod-sellers<\/loc>/);
     assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/packages<\/loc>/);
     assert.doesNotMatch(xml, /bad%20slug|\.\.\/admin/);
-    assert.equal((xml.match(/<loc>/g) || []).length, 20);
+    assert.equal((xml.match(/<loc>/g) || []).length, 21);
   });
 });
 
@@ -408,7 +408,7 @@ test('sitemap paginates all published blog posts beyond the Supabase 1,000-row r
     const xml = await response.text();
     assert.equal(response.status, 200);
     assert.deepEqual(offsets, [0, 1000]);
-    assert.equal((xml.match(/<loc>/g) || []).length, 1018);
+    assert.equal((xml.match(/<loc>/g) || []).length, 1019);
     assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/blog\/sitemap-pagination-guide-0001<\/loc>/);
     assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/blog\/sitemap-pagination-guide-1001<\/loc>/);
     assert.match(xml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);

@@ -206,7 +206,7 @@ export function renderPackagesPageHtml(): string {
   };
 
   const calculatorCardsHtml = MONTHLY_PACKAGES.map((pkg, pIdx) => {
-    const colSpanClass = pIdx < 3 ? 'lg:col-span-2' : 'lg:col-span-3';
+    const colSpanClass = pIdx === 3 ? 'lg:col-span-2 lg:col-start-2' : 'lg:col-span-2';
     const orderUrl = `/?service=${encodeURIComponent(pkg.serviceSlug)}&package=${encodeURIComponent(pkg.slug)}#order-form`;
     const subRowsHtml = pkg.items
       .map(

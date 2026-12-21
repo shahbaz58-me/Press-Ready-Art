@@ -6,6 +6,7 @@ import {
   renderColorSeparationVisual,
   renderLabelAdaptationVisual,
   renderPackagingDielineVisual,
+  renderPodFormatsVisual,
   renderPreflightHotspotGraphic,
   renderTextileDtfVisual,
   renderVectorCompareSlider,
@@ -72,8 +73,9 @@ const WORKFLOW_STEPS: Array<{ step: 1 | 2 | 3 | 4; num: string; title: string; b
   },
 ];
 
-function renderWorkflowTimeline(): string {
-  const items = WORKFLOW_STEPS.map(
+function renderWorkflowTimeline(custom?: Array<{ title: string; body: string }>): string {
+  const steps = custom ? WORKFLOW_STEPS.map((s, i) => ({ ...s, ...custom[i] })) : WORKFLOW_STEPS;
+  const items = steps.map(
     (s) => `      <li class="timeline-step">
         <div class="timeline-head">
           <div class="timeline-icon">${renderWorkflowStepIcon(s.step)}</div>
@@ -139,6 +141,7 @@ export function renderDeHomePageHtml(): string {
           'Manuelle Vektorisierung',
           'Farbseparation für Sieb- und Offsetdruck',
           'Textildruck und DTF-Druckdaten',
+          'POD-Druckvorstufe',
           'Mehrsprachige Etiketten-Adaption',
         ],
       },
@@ -163,7 +166,7 @@ export function renderDeHomePageHtml(): string {
           <p class="lead">Wir bereiten Ihre Daten druckfertig auf: exakte Stanzkonturen, saubere Vektoren und kontrollierte Farben nach den Vorgaben Ihrer Druckerei.</p>
           <div class="hero-actions">
             <a class="btn-primary" href="/#order-form">Jetzt bestellen</a>
-            <a class="btn-secondary" href="/de/pakete">Monatspakete ansehen</a>
+            <a class="btn-secondary" href="/de/pakete">Monatsplan starten</a>
           </div>
           <div class="hero-meta-line">
             <strong>PSO Coated v3 / FOGRA51</strong>
@@ -188,7 +191,7 @@ export function renderDeHomePageHtml(): string {
       <div class="section-head">
         <span class="kicker">Leistungsübersicht</span>
         <h2 id="leistungen-heading">Unsere Leistungen</h2>
-        <p>Fünf klar getrennte Arbeitsbereiche für Druckereien, Verpackungshersteller, Agenturen und Marken im deutschsprachigen Raum.</p>
+        <p>Fünf klar getrennte Leistungen und eine Zusatzleistung für Druckereien, Verpackungshersteller, Agenturen und Marken im deutschsprachigen Raum.</p>
       </div>
 
       <div class="service-rows">
@@ -276,13 +279,34 @@ export function renderDeHomePageHtml(): string {
           </div>
         </article>
 
-        <!-- e) Mehrsprachige Etiketten-Adaption -->
-        <article class="service-row" id="etiketten-adaption">
+        <!-- e) POD-Druckvorstufe -->
+        <article class="service-row" id="pod">
+          <div class="service-row__visual">
+            ${renderPodFormatsVisual()}
+          </div>
+          <div class="service-row__copy">
+            <span class="service-row__index">05 · Print-on-Demand</span>
+            <h3>POD-Druckvorstufe</h3>
+            <p>Für Etsy-, Shopify- und Marktplatz-Händler leiten wir aus einem Motiv passende Dateien für jedes Produktformat ab, abgestimmt auf die Vorlagen Ihres Anbieters.</p>
+            <ul class="service-row__deliverables" aria-label="Lieferumfang POD-Druckvorstufe">
+              <li><span>Shop-Dateien</span><span class="del-note">300 dpi</span></li>
+              <li><span>Produktvarianten</span><span class="del-note">je Anbietervorlage</span></li>
+              <li><span>Poster-Größensets</span><span class="del-note">passende Verhältnisse</span></li>
+            </ul>
+            <div class="service-row__actions">
+              <a class="text-link" href="/de/pod-druckvorstufe">POD-Druckvorstufe ansehen &rarr;</a>
+              <a class="btn-primary" href="/#order-form?service=pod-prepress-vector-design">Jetzt bestellen</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Zusatzleistung: Mehrsprachige Etiketten-Adaption -->
+        <article class="service-row service-row--reverse" id="etiketten-adaption">
           <div class="service-row__visual">
             ${renderLabelAdaptationVisual()}
           </div>
           <div class="service-row__copy">
-            <span class="service-row__index">05 · Etiketten-Adaption</span>
+            <span class="service-row__index">Zusatzleistung</span>
             <h3>Mehrsprachige Etiketten-Adaption</h3>
             <p>Auf Basis Ihrer freigegebenen Master-Vorlage und Übersetzungstabelle übertragen wir Etiketten sauber in mehrere Sprachversionen wie DE, FR, IT und EN. Typografische Hierarchie, Sicherheitsabstände und die Ruhezone rund um den EAN-Code bleiben in jeder Variante konsistent.</p>
             <ul class="service-row__deliverables" aria-label="Lieferumfang Etiketten-Adaption">
@@ -378,7 +402,7 @@ export function renderDeHomePageHtml(): string {
         </div>
         <div class="closing-actions">
           <a class="btn-primary" href="/#order-form">Jetzt bestellen</a>
-          <a class="btn-secondary" href="/de/pakete">Monatspakete ansehen</a>
+          <a class="btn-secondary" href="/de/pakete">Monatsplan starten</a>
         </div>
       </div>
     </div>
@@ -399,8 +423,14 @@ export function renderDeHomePageHtml(): string {
 }
 
 interface DeServiceConfig {
-  slug: 'verpackungsdruckvorstufe' | 'manuelle-vektorisierung' | 'farbseparation' | 'textildruck-artwork';
-  legacyPath: string;
+  slug: 'verpackungsdruckvorstufe' | 'manuelle-vektorisierung' | 'farbseparation' | 'textildruck-artwork' | 'pod-druckvorstufe';
+  legacyPath?: string;
+  workflowIntro: string;
+  deliverablesIntro: string;
+  requirementsIntro: string;
+  closingTitle: string;
+  closingText: string;
+  steps: Array<{ title: string; body: string }>;
   enEquivalentPath: string;
   orderServiceParam: string;
   seoTitle: string;
@@ -421,7 +451,7 @@ export const DE_SERVICE_CONFIGS: DeServiceConfig[] = [
     legacyPath: '/de/services/verpackungsdruckvorstufe',
     enEquivalentPath: '/services/custom-packaging-dieline-design',
     orderServiceParam: 'packaging-dielines',
-    seoTitle: 'Stanzkontur erstellen lassen & Verpackungsdruckvorstufe | Press Ready Art',
+    seoTitle: 'Stanzkontur erstellen lassen | Press Ready Art',
     seoDescription:
       'Stanzkontur erstellen lassen: präzise AI-Stanzkonturen, Rilllinien, 3 mm Beschnitt, Lack- und Prägeformen sowie PDF/X-4 für Faltschachteln und Etiketten.',
     h1: 'Stanzkontur erstellen lassen – präzise Verpackungsdruckvorstufe',
@@ -429,6 +459,17 @@ export const DE_SERVICE_CONFIGS: DeServiceConfig[] = [
     breadcrumbName: 'Verpackungsdruckvorstufe & Stanzkonturen',
     beforeCaption: 'Ungeprüftes Layout ohne getrennte Stanz- und Beschnittebenen',
     afterCaption: 'Saubere CAD-Stanzkontur mit Stanzlinie, Rilllinie und 3 mm Beschnitt',
+    workflowIntro: 'Von den Maßen Ihrer Verpackung bis zur geprüften Stanzkontur.',
+    deliverablesIntro: 'Stanzkontur, Druckdatei und Veredelungsebenen getrennt und eindeutig benannt.',
+    requirementsIntro: 'Maße, Material und Vorgaben Ihres Verpackungsherstellers bestimmen den Aufbau.',
+    closingTitle: 'Fehlt noch die passende Stanzkontur?',
+    closingText: 'Senden Sie uns Maße, Material und die Vorgaben Ihres Herstellers.',
+    steps: [
+      { title: 'Maße und Material senden', body: 'Länge, Breite, Höhe, Materialstärke und vorhandene Herstellervorlagen übermitteln Sie mit Ihrem Auftrag.' },
+      { title: 'Konstruktion abstimmen', body: 'Wir klären Verschlussart, Klebelaschen und Veredelungen und bestätigen Preis und Umfang.' },
+      { title: 'Stanzkontur anlegen', body: 'Stanz-, Rill- und Perforationslinien entstehen auf eigenen Ebenen, das Artwork wird darauf ausgerichtet.' },
+      { title: 'Daten prüfen lassen', body: 'Sie erhalten AI und PDF/X-4 zum Abgleich mit Ihrem Hersteller vor der Produktion.' },
+    ],
     deliverables: [
       { name: 'AI-Stanzkontur', detail: 'Offene, editierbare Datei mit klar benannten Ebenen für Stanzlinie, Rilllinie, Perforation und Klebeflächen.' },
       { name: 'PDF/X-4', detail: 'Druckfertige Produktionsdatei mit korrektem 3 mm Beschnitt, eingebetteten oder konvertierten Schriften und Überdrucken-Einstellungen.' },
@@ -460,7 +501,7 @@ export const DE_SERVICE_CONFIGS: DeServiceConfig[] = [
     legacyPath: '/de/services/manuelle-vektorisierung',
     enEquivalentPath: '/services/manual-vector-tracing',
     orderServiceParam: 'manual-vector-tracing',
-    seoTitle: 'Logo vektorisieren lassen – manuell als AI, EPS & SVG | Press Ready Art',
+    seoTitle: 'Logo vektorisieren lassen: AI, EPS, SVG | Press Ready Art',
     seoDescription:
       'Logo vektorisieren lassen statt unsauberer Automatik: manuelle Bezier-Nachzeichnung für Druck, Folienschnitt, Stickerei und Großformat als AI, EPS und SVG.',
     h1: 'Logo vektorisieren lassen – saubere manuelle Vektorisierung',
@@ -468,6 +509,17 @@ export const DE_SERVICE_CONFIGS: DeServiceConfig[] = [
     breadcrumbName: 'Logo & Grafik vektorisieren',
     beforeCaption: 'Niedrig aufgelöste Pixelgrafik mit unscharfen Kanten',
     afterCaption: 'Handgezeichnete Vektorpfade mit sauberen Ankerpunkten',
+    workflowIntro: 'Vom unscharfen Pixelbild zum sauberen Vektorpfad.',
+    deliverablesIntro: 'Editierbare und universell einsetzbare Vektorformate Ihres Motivs.',
+    requirementsIntro: 'Je besser die Vorlage und je klarer der Einsatzzweck, desto genauer die Nachzeichnung.',
+    closingTitle: 'Logo nur als Pixelbild vorhanden?',
+    closingText: 'Laden Sie die beste Vorlage hoch und nennen Sie den Einsatzzweck.',
+    steps: [
+      { title: 'Vorlage hochladen', body: 'PNG, JPG, Scan oder Foto Ihres Logos zusammen mit dem geplanten Einsatz senden.' },
+      { title: 'Details klären', body: 'Wir stimmen Schriften, Farben und gewünschte Vereinfachungen ab und bestätigen den Preis.' },
+      { title: 'Pfade von Hand zeichnen', body: 'Kurven und Ankerpunkte werden manuell gesetzt und mit der Vorlage verglichen.' },
+      { title: 'Vektordateien erhalten', body: 'Sie prüfen die Kontur und erhalten AI, EPS und SVG.' },
+    ],
     deliverables: [
       { name: 'AI (Adobe Illustrator)', detail: 'Vollständig editierbare Master-Vektordatei mit sauber geschlossenen Pfaden und logisch gegliederten Ebenen.' },
       { name: 'EPS', detail: 'Kompatibles Austauschformat für Druckereien, Werbetechniker und weiterverarbeitende Layoutprogramme.' },
@@ -507,6 +559,17 @@ export const DE_SERVICE_CONFIGS: DeServiceConfig[] = [
     breadcrumbName: 'Farbseparation Sieb- & Offsetdruck',
     beforeCaption: 'Unkalibrierte RGB- oder Sammeldatei ohne Kanal-Trennung',
     afterCaption: 'Getrennte CMYK-, Pantone- und Weißunterdruck-Platten',
+    workflowIntro: 'Von der Sammeldatei zu getrennten, druckbaren Farbkanälen.',
+    deliverablesIntro: 'Farbkanäle passend zu Druckverfahren, Bedruckstoff und Anzahl der Druckwerke.',
+    requirementsIntro: 'Druckverfahren, Profil und Bedruckstoff legen fest, wie separiert wird.',
+    closingTitle: 'Bereit für saubere Farbauszüge?',
+    closingText: 'Senden Sie Motiv, Druckverfahren und maximale Farbanzahl.',
+    steps: [
+      { title: 'Motiv und Verfahren nennen', body: 'Originaldatei, Siebdruck oder Offset, Farbanzahl und Bedruckstoff übermitteln.' },
+      { title: 'Separationsweg festlegen', body: 'Wir wählen Vollton, CMYK, Index oder Simulated Process und bestätigen den Preis.' },
+      { title: 'Kanäle aufbauen', body: 'Farbauszüge, Überfüllung und Weißunterdruck werden angelegt und kanalweise geprüft.' },
+      { title: 'Separationen übernehmen', body: 'Sie erhalten die getrennten Kanäle für Film, Platte oder RIP.' },
+    ],
     deliverables: [
       { name: 'Pantone-Volltonfarben', detail: 'Präzise getrennte Spot-Farbkanäle inklusive sauberer Unterfüllung (Trapping) für Sieb- und Verpackungsdruck.' },
       { name: 'CMYK (PSO Coated v3 / FOGRA51)', detail: 'Profilkonforme Separation für gestrichene und ungestrichene Papiere nach den Vorgaben Ihrer Druckerei.' },
@@ -538,7 +601,7 @@ export const DE_SERVICE_CONFIGS: DeServiceConfig[] = [
     legacyPath: '/de/services/textildruck-artwork',
     enEquivalentPath: '/services/apparel-artwork',
     orderServiceParam: 'apparel-artwork',
-    seoTitle: 'DTF Druckdaten erstellen & Textildruck-Artwork | Press Ready Art',
+    seoTitle: 'DTF Druckdaten erstellen lassen | Press Ready Art',
     seoDescription:
       'DTF Druckdaten erstellen lassen: freigestellte 300-dpi-PNGs ohne Kleberand, platzsparende DTF-Druckbögen und nahtlose Rapportmuster für den Textildruck.',
     h1: 'DTF Druckdaten erstellen & Textildruck-Artwork aufbereiten',
@@ -546,6 +609,17 @@ export const DE_SERVICE_CONFIGS: DeServiceConfig[] = [
     breadcrumbName: 'Textildruck & DTF-Druckdaten',
     beforeCaption: 'Grafik mit unsauberem Hintergrund oder halbtransparentem Rand',
     afterCaption: 'Freigestellte 300-dpi-PNG mit sauberer Kante und Weißunterdruck',
+    workflowIntro: 'Vom Motiv zur transfertauglichen Druckdatei.',
+    deliverablesIntro: 'Freigestellte Motive, Druckbögen und Muster in Ihrer Zielgröße.',
+    requirementsIntro: 'Druckgröße, Textilfarbe und Rollenbreite entscheiden über den Dateiaufbau.',
+    closingTitle: 'Motiv für den Textildruck aufbereiten?',
+    closingText: 'Senden Sie Grafik, Druckgröße und Textilfarbe.',
+    steps: [
+      { title: 'Motiv und Textil angeben', body: 'Grafik, Druckgröße, Textilfarbe und Verfahren mit dem Auftrag senden.' },
+      { title: 'Aufbau abstimmen', body: 'Wir klären Freistellung, Weißunterdruck und Bogenaufteilung und bestätigen den Preis.' },
+      { title: 'Kanten bereinigen', body: 'Halbtransparente Pixel werden entfernt und die Motive auf Maß angelegt.' },
+      { title: 'Transferdaten erhalten', body: 'Sie erhalten PNG oder Druckbogen für Ihren DTF- oder DTG-Betrieb.' },
+    ],
     deliverables: [
       { name: '300-dpi-PNG', detail: 'Exakt auf Druckmaß angelegte, freigestellte Datei mit echtem transparentem Hintergrund und sauberen Alpha-Kanten.' },
       { name: 'DTF-Druckbogen', detail: 'Platzsparend verschachtelte Sammelbögen (Gang Sheets) nach der Rollenbreite und den Vorgaben Ihres DTF-Dienstleisters.' },
@@ -572,11 +646,51 @@ export const DE_SERVICE_CONFIGS: DeServiceConfig[] = [
       },
     ],
   },
+  {
+    slug: 'pod-druckvorstufe',
+    enEquivalentPath: '/services/pod-prepress-vector-design',
+    orderServiceParam: 'pod-prepress-vector-design',
+    seoTitle: 'POD Druckdaten für Etsy & Printful | Press Ready Art',
+    seoDescription:
+      'POD-Druckvorstufe für Etsy, Shopify, Printify und Printful: Motive in passenden Produktformaten mit 300 dpi für Poster, Tassen, Hüllen und Taschen.',
+    h1: 'POD-Druckvorstufe: ein Motiv, jedes Produktformat',
+    lead: 'Für Print-on-Demand-Shops passen wir Ihr Motiv an die Druckflächen Ihres Anbieters an. Format, Auflösung, Transparenz und Sicherheitsabstände werden je Produkt eingestellt, statt eine Datei nur zu vergrößern.',
+    breadcrumbName: 'POD-Druckvorstufe',
+    beforeCaption: 'Eine einzelne Datei, die auf keinem Produkt richtig sitzt',
+    afterCaption: 'Passende Dateien je Produkt und Anbieter',
+    workflowIntro: 'Von Ihrem Master-Motiv zum fertigen Dateisatz für Ihren Shop.',
+    deliverablesIntro: 'Ein geordneter Dateisatz, benannt nach Produkt und Größe.',
+    requirementsIntro: 'Anbieter, Produkte und Größen bestimmen, welche Dateien entstehen.',
+    closingTitle: 'Neues Motiv für Ihren Shop?',
+    closingText: 'Senden Sie Motiv, Anbieter und Produktliste.',
+    steps: [
+      { title: 'Motiv und Produktliste senden', body: 'Nennen Sie Anbieter wie Printify oder Printful sowie die Produkte und Größen.' },
+      { title: 'Vorlagen abgleichen', body: 'Wir prüfen die Druckflächen des Anbieters, klären Beschnitt und Varianten und bestätigen den Preis.' },
+      { title: 'Formate ableiten', body: 'Das Motiv wird je Produkt neu platziert, freigestellt und bei Bedarf hochskaliert.' },
+      { title: 'Dateisatz hochladen', body: 'Sie prüfen die benannten Dateien und laden sie in Ihren Shop.' },
+    ],
+    deliverables: [
+      { name: 'Shop-Dateien', detail: 'PNG oder JPG mit 300 dpi in den Maßen der jeweiligen Anbietervorlage.' },
+      { name: 'Produktvarianten', detail: 'Eigene Anordnungen für Tassen, Handyhüllen, Stofftaschen und Kissen.' },
+      { name: 'Poster-Größensets', detail: 'Abgestimmte Seitenverhältnisse für Kunstdrucke, ohne ungewollten Anschnitt.' },
+    ],
+    requirements: [
+      { label: 'Master-Motiv', detail: 'Die größte verfügbare Datei, idealerweise mit getrennten Ebenen.' },
+      { label: 'Anbieter', detail: 'Printify, Printful oder eine andere Plattform samt Vorlage, falls vorhanden.' },
+      { label: 'Produkte und Größen', detail: 'Liste aller Artikel, die Sie mit dem Motiv verkaufen möchten.' },
+      { label: 'Hintergrund', detail: 'Angabe, ob transparent, einfarbig oder vollflächig gedruckt wird.' },
+    ],
+    faqs: [
+      { question: 'Kann eine Datei für alle POD-Produkte verwendet werden?', answer: 'Meist nicht. Seitenverhältnisse und Druckflächen unterscheiden sich, deshalb legen wir je Produktgruppe eine eigene Anordnung an.' },
+      { question: 'Laden Sie die Dateien auch in meinen Shop hoch?', answer: 'Nein. Sie erhalten die fertigen Dateien und veröffentlichen sie selbst in Ihrem Shop.' },
+      { question: 'Lässt sich eine kleine Grafik auf 300 dpi bringen?', answer: 'Flächige Motive zeichnen wir bei Bedarf als Vektor neu. Bei Fotos hängt das Ergebnis von der Vorlage ab, was wir vorab offen ansprechen.' },
+    ],
+  },
 ];
 
 export function renderDeServicePageHtml(config: DeServiceConfig, isLegacyAlias = false): string {
   const canonicalPath = `/de/${config.slug}`;
-  const currentPath = isLegacyAlias ? config.legacyPath : canonicalPath;
+  const currentPath = isLegacyAlias && config.legacyPath ? config.legacyPath : canonicalPath;
   const siblingLinks = DE_SERVICE_CONFIGS.filter((s) => s.slug !== config.slug)
     .map(
       (s) => `        <a class="cross-link-row" href="/de/${s.slug}">
@@ -660,7 +774,7 @@ export function renderDeServicePageHtml(config: DeServiceConfig, isLegacyAlias =
           <p class="lead">${escapeHtml(config.lead)}</p>
           <div class="hero-actions">
             <a class="btn-primary" href="/#order-form?service=${escapeHtml(config.orderServiceParam)}">Jetzt bestellen</a>
-            <a class="btn-secondary" href="/de/pakete">Monatspakete ansehen</a>
+            <a class="btn-secondary" href="/de/pakete">Monatsplan starten</a>
           </div>
           <div class="hero-meta-line">
             <span><strong>Vorher:</strong> ${escapeHtml(config.beforeCaption)}</span>
@@ -679,9 +793,9 @@ export function renderDeServicePageHtml(config: DeServiceConfig, isLegacyAlias =
       <div class="section-head">
         <span class="kicker">Ablauf</span>
         <h2 id="ablauf-heading">So läuft Ihr Auftrag ab</h2>
-        <p>Klare Abstimmung in vier Schritten, abgestimmt auf die Vorgaben Ihrer Druckerei.</p>
+        <p>${escapeHtml(config.workflowIntro)}</p>
       </div>
-      ${renderWorkflowTimeline()}
+      ${renderWorkflowTimeline(config.steps)}
     </div>
   </section>
 
@@ -691,7 +805,7 @@ export function renderDeServicePageHtml(config: DeServiceConfig, isLegacyAlias =
       <div class="section-head">
         <span class="kicker">Ergebnis</span>
         <h2 id="lieferumfang-heading">Was Sie geliefert bekommen</h2>
-        <p>Alle vereinbarten Dateien werden strukturiert übergeben und lassen sich direkt weiterverarbeiten.</p>
+        <p>${escapeHtml(config.deliverablesIntro)}</p>
       </div>
       <ul class="spec-rows">
 ${deliverablesRows}
@@ -705,7 +819,7 @@ ${deliverablesRows}
       <div class="section-head">
         <span class="kicker">Vorbereitung</span>
         <h2 id="anforderungen-heading">Welche Dateien und Angaben wir benötigen</h2>
-        <p>Je klarer die Ausgangsvorgaben, desto schneller können wir ein verbindliches Angebot erstellen.</p>
+        <p>${escapeHtml(config.requirementsIntro)}</p>
       </div>
       <ul class="spec-rows">
 ${requirementsRows}
@@ -751,12 +865,12 @@ ${siblingLinks}
     <div class="wrap">
       <div class="closing">
         <div class="closing-copy">
-          <h2 id="closing-heading">Stanzkontur oder Druckdaten offen?</h2>
-          <p>Laden Sie Ihre Ausgangsdatei und die Druckereivorgaben hoch. Sie können alle Hinweise auch auf Deutsch in das Auftragsformular eintragen.</p>
+          <h2 id="closing-heading">${escapeHtml(config.closingTitle)}</h2>
+          <p>${escapeHtml(config.closingText)}</p>
         </div>
         <div class="closing-actions">
           <a class="btn-primary" href="/#order-form?service=${escapeHtml(config.orderServiceParam)}">Jetzt bestellen</a>
-          <a class="btn-secondary" href="/de/pakete">Monatspakete ansehen</a>
+          <a class="btn-secondary" href="/de/pakete">Monatsplan starten</a>
         </div>
       </div>
     </div>
@@ -779,7 +893,9 @@ ${siblingLinks}
         ? { href: '/assets/after-1.webp', type: 'image/webp' }
         : config.slug === 'farbseparation'
         ? { href: '/assets/prepress-separations.webp', type: 'image/webp' }
-        : { href: '/assets/merchandise-pattern.webp', type: 'image/webp' },
+        : config.slug === 'textildruck-artwork'
+        ? { href: '/assets/merchandise-pattern.webp', type: 'image/webp' }
+        : undefined,
   });
 }
 
@@ -862,8 +978,8 @@ const DE_MONTHLY_PACKAGES: DePackageTier[] = [
   {
     name: 'POD-Druckvorstufe',
     description: 'Skalierbare 300-dpi-Aufbereitung für Online-Shops, Poster, Tassen und Bekleidung.',
-    href: '/de/textildruck-artwork',
-    linkLabel: 'Mehr zu DTF & POD-Daten',
+    href: '/de/pod-druckvorstufe',
+    linkLabel: 'Mehr zur POD-Druckvorstufe',
     baseMin: 180,
     baseMax: 240,
     minMonthly: 250,
@@ -878,7 +994,7 @@ const DE_MONTHLY_PACKAGES: DePackageTier[] = [
 ];
 
 export function renderDePackagesPageHtml(): string {
-  const seoTitle = 'Monatspakete für Druckvorstufe & Reinzeichnung | Press Ready Art';
+  const seoTitle = 'Monatspakete Druckvorstufe | Press Ready Art';
   const seoDescription =
     'Monatliche Druckvorstufen-Pakete für Verpackung, Vektorisierung, Farbseparation und Textildruck. Mit 2-Monats-Abrechnung 20 % Rabatt sichern.';
 

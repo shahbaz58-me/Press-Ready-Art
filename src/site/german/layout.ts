@@ -33,6 +33,12 @@ export const GERMAN_SERVICES_NAV: GermanNavService[] = [
     href: '/de/textildruck-artwork',
     orderServiceParam: 'apparel-artwork',
   },
+  {
+    label: 'POD-Druckvorstufe',
+    subtitle: 'Druckdateien für Etsy, Shopify, Printify und Printful',
+    href: '/de/pod-druckvorstufe',
+    orderServiceParam: 'pod-prepress-vector-design',
+  },
 ];
 
 export interface GermanDocumentProps {
@@ -145,6 +151,7 @@ function renderGermanFooter(enEquivalentPath?: string): string {
           <li><a href="/de/manuelle-vektorisierung">Logo &amp; Grafik vektorisieren</a></li>
           <li><a href="/de/farbseparation">Farbseparation Sieb- &amp; Offsetdruck</a></li>
           <li><a href="/de/textildruck-artwork">Textildruck &amp; DTF-Druckdaten</a></li>
+          <li><a href="/de/pod-druckvorstufe">POD-Druckvorstufe</a></li>
           <li><a href="/de/#etiketten-adaption">Mehrsprachige Etiketten-Adaption</a></li>
         </ul>
       </div>

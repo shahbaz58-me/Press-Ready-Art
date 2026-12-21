@@ -350,7 +350,7 @@ export function renderWorkflowStepIcon(step: 1 | 2 | 3 | 4): string {
 }
 
 export function renderBeforeAfterHeroByService(
-  slug: 'verpackungsdruckvorstufe' | 'manuelle-vektorisierung' | 'farbseparation' | 'textildruck-artwork'
+  slug: 'verpackungsdruckvorstufe' | 'manuelle-vektorisierung' | 'farbseparation' | 'textildruck-artwork' | 'pod-druckvorstufe'
 ): string {
   switch (slug) {
     case 'verpackungsdruckvorstufe':
@@ -359,7 +359,17 @@ export function renderBeforeAfterHeroByService(
       return renderVectorCompareSlider(true);
     case 'farbseparation':
       return renderColorSeparationVisual(true);
+    case 'pod-druckvorstufe':
+      return renderPodFormatsVisual();
     case 'textildruck-artwork':
       return renderTextileDtfVisual(true);
   }
+}
+
+export function renderPodFormatsVisual(): string {
+  const formats: Array<[string, string]> = [['Poster', '2 / 3'], ['Tasse', '2 / 1'], ['Handyhülle', '1 / 2'], ['Stofftasche', '1 / 1']];
+  const tiles = formats
+    .map(([label, ratio]) => `<li style="display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;padding:16px;border:1px solid var(--de-border);border-radius:4px;background:#fff;min-height:190px"><span aria-hidden="true" style="display:flex;flex:1;align-items:center"><span style="display:block;width:${label === 'Handyhülle' ? '54px' : '96px'};aspect-ratio:${ratio};background:#e4fef1;border:1px dashed #1dbf73;border-radius:3px"></span></span><strong style="font-size:13px">${label}</strong></li>`)
+    .join('');
+  return `<figure style="margin:0"><ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${tiles}</ul><figcaption style="margin-top:10px;font-size:13px;color:var(--de-muted)">Ein Motiv, angepasst an vier Druckflächen</figcaption></figure>`;
 }

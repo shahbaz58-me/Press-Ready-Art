@@ -95,6 +95,7 @@ export async function onRequest(context) {
       { loc: SITE_ORIGIN + '/de/verpackungsdruckvorstufe', freq: 'monthly', priority: '0.8' },
       { loc: SITE_ORIGIN + '/de/manuelle-vektorisierung', freq: 'monthly', priority: '0.8' },
       { loc: SITE_ORIGIN + '/de/farbseparation', freq: 'monthly', priority: '0.8' },
+      { loc: SITE_ORIGIN + '/de/pod-druckvorstufe', freq: 'monthly', priority: '0.8' },
       { loc: SITE_ORIGIN + '/de/textildruck-artwork', freq: 'monthly', priority: '0.8' },
       { loc: SITE_ORIGIN + '/de/pakete', freq: 'monthly', priority: '0.8' },
       { loc: SITE_ORIGIN + '/privacy-policy', freq: 'yearly', priority: '0.3' },

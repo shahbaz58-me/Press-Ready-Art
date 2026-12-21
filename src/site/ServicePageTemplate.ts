@@ -354,7 +354,7 @@ function renderManualVectorTracingPage(config: ServicePageConfig): string {
             <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
           </a>
           <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
-            <span>Select Packages</span>
+            <span>Start a Monthly Plan</span>
             <i class="fa-solid fa-box-archive text-xs text-[#25C079]" aria-hidden="true"></i>
           </a>
         </div>
@@ -595,7 +595,7 @@ ${vectorServicesHtml}
           <p class="mt-1 font-sans text-[11px] text-[#333333] leading-relaxed">Print-ready press vector master for commercial production.</p>
         </div>
 
-        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-5 text-center flex flex-col items-center col-span-2 sm:col-span-1">
+        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-5 text-center flex flex-col items-center">
           <span class="font-display text-xl font-extrabold text-[#18221D]">.PNG</span>
           <h3 class="mt-2 font-display text-xs font-bold text-[#18221D]">300 DPI Transparent</h3>
           <p class="mt-1 font-sans text-[11px] text-[#333333] leading-relaxed">Ultra high-resolution transparent preview for client review.</p>
@@ -648,7 +648,7 @@ ${faqsHtml}
           <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
         </a>
         <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
-          <span>Select Packages</span>
+          <span>Start a Monthly Plan</span>
           <i class="fa-solid fa-box-archive text-xs text-[#25C079]" aria-hidden="true"></i>
         </a>
       </div>
@@ -750,7 +750,7 @@ function renderColorSeparationsPage(config: ServicePageConfig): string {
             <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
           </a>
           <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
-            <span>Select Packages</span>
+            <span>Start a Monthly Plan</span>
             <i class="fa-solid fa-box-archive text-xs text-[#25C079]" aria-hidden="true"></i>
           </a>
         </div>
@@ -970,7 +970,7 @@ ${faqsHtml}
       </p>
       <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
         <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
-          <span>Get a Quote</span>
+          <span>Order Now</span>
           <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
         </a>
         <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
@@ -1530,7 +1530,7 @@ function renderApparelArtworkPage(config: ServicePageConfig): string {
             <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
           </a>
           <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
-            <span>Select Packages</span>
+            <span>Start a Monthly Plan</span>
             <i class="fa-solid fa-box-archive text-xs text-[#25C079]" aria-hidden="true"></i>
           </a>
         </div>
@@ -1847,7 +1847,7 @@ ${apparelServicesHtml}
                 <span class="font-display text-sm font-bold text-[#18221D] block">.PDF</span>
                 <span class="text-[11px] text-[#333333] block mt-0.5">Press-Ready Rolls</span>
               </div>
-              <div class="rounded-xl bg-[#F5F7F6] border border-[#E6EBE8] p-3 text-center col-span-2 sm:col-span-1">
+              <div class="rounded-xl bg-[#F5F7F6] border border-[#E6EBE8] p-3 text-center">
                 <span class="font-display text-sm font-bold text-[#18221D] block">.PNG</span>
                 <span class="text-[11px] text-[#333333] block mt-0.5">300 DPI Hard-Alpha</span>
               </div>
@@ -1930,7 +1930,7 @@ ${faqsHtml}
           <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
         </a>
         <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
-          <span>Select Packages</span>
+          <span>Start a Monthly Plan</span>
           <i class="fa-solid fa-box-archive text-xs text-[#25C079]" aria-hidden="true"></i>
         </a>
       </div>
@@ -2305,7 +2305,7 @@ ${podServicesHtml}
                 <span class="font-display text-sm font-bold text-[#18221D] block">.SVG</span>
                 <span class="text-[11px] text-[#333333] block mt-0.5">Scalable Asset</span>
               </div>
-              <div class="rounded-xl bg-[#F5F7F6] border border-[#E6EBE8] p-3 text-center col-span-2 sm:col-span-1">
+              <div class="rounded-xl bg-[#F5F7F6] border border-[#E6EBE8] p-3 text-center">
                 <span class="font-display text-sm font-bold text-[#18221D] block">.PDF</span>
                 <span class="text-[11px] text-[#333333] block mt-0.5">Press / Poster Ready</span>
               </div>

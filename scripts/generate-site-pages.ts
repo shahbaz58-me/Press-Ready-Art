@@ -59,6 +59,7 @@ async function generate() {
     await writeFile(path.join(deDir, `${config.slug}.html`), renderDeServicePageHtml(config, false), 'utf8');
     console.log(`Generated public/de/${config.slug}.html`);
 
+    if (!config.legacyPath) continue;
     const legacyFile = path.basename(config.legacyPath) + '.html';
     await writeFile(path.join(deServicesDir, legacyFile), renderDeServicePageHtml(config, true), 'utf8');
     console.log(`Generated public/de/services/${legacyFile}`);
