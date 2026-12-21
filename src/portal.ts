@@ -5983,6 +5983,16 @@ function initClientPortalDashboard(): void {
       bodyEl.appendChild(card);
     };
 
+    const zoomBar = document.getElementById('modalPreviewZoomBar');
+    const modalZoomInBtn = document.getElementById('modalZoomInBtn') as HTMLButtonElement | null;
+    const modalZoomOutBtn = document.getElementById('modalZoomOutBtn') as HTMLButtonElement | null;
+    const modalZoomResetBtn = document.getElementById('modalZoomResetBtn') as HTMLButtonElement | null;
+    if (zoomBar) zoomBar.classList.add('hidden');
+    if (typeof (modal as any).__cleanupPreviewZoom === 'function') {
+      (modal as any).__cleanupPreviewZoom();
+      (modal as any).__cleanupPreviewZoom = null;
+    }
+
     const renderResolvedUrlInModal = (resolvedUrl: string) => {
       if (!isValidExternalHttpsUrl(resolvedUrl)) {
         renderFallbackPreviewCard();
@@ -5992,7 +6002,9 @@ function initClientPortalDashboard(): void {
       if (isImg) {
         const stage = document.createElement('div');
         stage.className =
-          'relative inline-block max-w-full overflow-hidden rounded-xl bg-[#e4fef1] border border-[#CFE3D4] pra-image-placeholder select-none';
+          'pra-proof-stage relative w-full h-full min-h-[240px] flex items-center justify-center overflow-hidden rounded-xl bg-[#e4fef1] border border-[#CFE3D4] pra-image-placeholder select-none';
+        const transformLayer = document.createElement('div');
+        transformLayer.className = 'pra-proof-transform-layer relative inline-flex items-center justify-center max-w-full max-h-[65dvh]';
         const img = document.createElement('img');
         img.src = resolvedUrl;
         img.alt = file.name;
@@ -6001,13 +6013,24 @@ function initClientPortalDashboard(): void {
           img.draggable = false;
           img.oncontextmenu = () => false;
           img.className =
-            'max-h-[65vh] max-w-full object-contain block pointer-events-none select-none';
+            'max-h-[65dvh] max-w-full object-contain block pointer-events-none select-none';
         } else {
-          img.className = 'max-h-[65vh] max-w-full object-contain block';
+          img.draggable = false;
+          img.className = 'max-h-[65dvh] max-w-full object-contain block select-none';
         }
         img.addEventListener('error', renderFallbackPreviewCard);
-        stage.appendChild(img);
+        transformLayer.appendChild(img);
+        stage.appendChild(transformLayer);
         bodyEl.appendChild(stage);
+        if (zoomBar) zoomBar.classList.remove('hidden');
+        const zoomCtrl = createInteractiveZoomController({
+          stageEl: stage,
+          layerEl: transformLayer,
+          zoomInBtn: modalZoomInBtn,
+          zoomOutBtn: modalZoomOutBtn,
+          resetBtn: modalZoomResetBtn,
+        });
+        (modal as any).__cleanupPreviewZoom = zoomCtrl.destroy;
       } else if (isPdf && (isReferenceFile || isUnlocked)) {
         const frame = document.createElement('iframe');
         frame.src = resolvedUrl;
@@ -6231,6 +6254,242 @@ function initClientPortalDashboard(): void {
   let activeProofPins: ProofAnnotationPin[] = [];
   let isPinAnnotationMode = false;
 
+  interface InteractiveZoomOptions {
+    stageEl: HTMLElement;
+    layerEl: HTMLElement;
+    zoomInBtn?: HTMLButtonElement | null;
+    zoomOutBtn?: HTMLButtonElement | null;
+    resetBtn?: HTMLButtonElement | null;
+  }
+
+  interface InteractiveZoomHandle {
+    reset: () => void;
+    didJustDrag: () => boolean;
+    getScale: () => number;
+    destroy: () => void;
+  }
+
+  function createInteractiveZoomController(opts: InteractiveZoomOptions): InteractiveZoomHandle {
+    const { stageEl, layerEl, zoomInBtn, zoomOutBtn, resetBtn } = opts;
+    const MIN_SCALE = 1;
+    const MAX_SCALE = 4;
+    const STEP = 0.5;
+    let scale = 1;
+    let tx = 0;
+    let ty = 0;
+    let lastTapTime = 0;
+    let lastTapX = 0;
+    let lastTapY = 0;
+    let wasDragging = false;
+    let dragDistance = 0;
+
+    const pointers = new Map<number, { x: number; y: number }>();
+    let pinchStartDist = 0;
+    let pinchStartScale = 1;
+    let lastPanX = 0;
+    let lastPanY = 0;
+
+    function clampTranslation(nextTx: number, nextTy: number, nextScale: number): { x: number; y: number } {
+      if (nextScale <= 1.01) return { x: 0, y: 0 };
+      const stageRect = stageEl.getBoundingClientRect();
+      const baseW = layerEl.offsetWidth || stageRect.width;
+      const baseH = layerEl.offsetHeight || stageRect.height;
+      const maxX = Math.max(0, (baseW * nextScale - stageRect.width) / 2 + 24);
+      const maxY = Math.max(0, (baseH * nextScale - stageRect.height) / 2 + 24);
+      return {
+        x: Math.max(-maxX, Math.min(maxX, nextTx)),
+        y: Math.max(-maxY, Math.min(maxY, nextTy)),
+      };
+    }
+
+    function applyTransform(interacting = false): void {
+      layerEl.classList.toggle('is-interacting', interacting);
+      stageEl.classList.toggle('is-interacting', interacting);
+      const zoomed = scale > 1.02;
+      stageEl.classList.toggle('is-zoomed', zoomed);
+      const clamped = clampTranslation(tx, ty, scale);
+      tx = clamped.x;
+      ty = clamped.y;
+      layerEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+      if (resetBtn) {
+        resetBtn.textContent = `${Math.round(scale * 100)}%`;
+      }
+      if (zoomOutBtn) zoomOutBtn.disabled = scale <= MIN_SCALE + 0.01;
+      if (zoomInBtn) zoomInBtn.disabled = scale >= MAX_SCALE - 0.01;
+    }
+
+    function setScale(nextScale: number, focusClientX?: number, focusClientY?: number, interacting = false): void {
+      const clampedScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, nextScale));
+      if (clampedScale <= 1.01) {
+        scale = 1;
+        tx = 0;
+        ty = 0;
+        applyTransform(interacting);
+        return;
+      }
+      if (focusClientX !== undefined && focusClientY !== undefined) {
+        const rect = stageEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const ratio = clampedScale / scale;
+        tx = tx * ratio - (focusClientX - cx) * (ratio - 1);
+        ty = ty * ratio - (focusClientY - cy) * (ratio - 1);
+      }
+      scale = clampedScale;
+      applyTransform(interacting);
+    }
+
+    function pointerDistance(): number {
+      const pts = Array.from(pointers.values());
+      if (pts.length < 2) return 0;
+      const dx = pts[0].x - pts[1].x;
+      const dy = pts[0].y - pts[1].y;
+      return Math.hypot(dx, dy);
+    }
+
+    function pointerMidpoint(): { x: number; y: number } {
+      const pts = Array.from(pointers.values());
+      if (pts.length < 2) return pts[0] || { x: 0, y: 0 };
+      return { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+    }
+
+    const onPointerDown = (e: PointerEvent) => {
+      if ((e.target as HTMLElement | null)?.closest('button')) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (e.pointerType === 'touch' || scale > 1.02) {
+        try {
+          stageEl.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore browsers that reject capture on synthetic pointers.
+        }
+      }
+      if (pointers.size === 1) {
+        dragDistance = 0;
+        lastPanX = e.clientX;
+        lastPanY = e.clientY;
+        wasDragging = false;
+      } else if (pointers.size === 2) {
+        pinchStartDist = pointerDistance();
+        pinchStartScale = scale;
+        wasDragging = true;
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (pointers.size === 2 && pinchStartDist > 10) {
+        const dist = pointerDistance();
+        const mid = pointerMidpoint();
+        const targetScale = pinchStartScale * (dist / pinchStartDist);
+        setScale(targetScale, mid.x, mid.y, true);
+        wasDragging = true;
+        return;
+      }
+
+      if (pointers.size === 1 && scale > 1.02) {
+        const dx = e.clientX - lastPanX;
+        const dy = e.clientY - lastPanY;
+        dragDistance += Math.hypot(dx, dy);
+        if (dragDistance > 6) {
+          wasDragging = true;
+        }
+        tx += dx;
+        ty += dy;
+        lastPanX = e.clientX;
+        lastPanY = e.clientY;
+        applyTransform(true);
+      }
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (!pointers.has(e.pointerId)) return;
+      const hadSingle = pointers.size === 1;
+      pointers.delete(e.pointerId);
+      if (pointers.size === 1) {
+        const remaining = Array.from(pointers.values())[0];
+        lastPanX = remaining.x;
+        lastPanY = remaining.y;
+      }
+      if (pointers.size === 0) {
+        applyTransform(false);
+        if (hadSingle && dragDistance <= 8 && !wasDragging && !(e.target as HTMLElement | null)?.closest('button')) {
+          const now = Date.now();
+          const nearPrevTap = Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 36;
+          if (now - lastTapTime < 300 && nearPrevTap) {
+            lastTapTime = 0;
+            if (scale > 1.15) {
+              setScale(1, undefined, undefined, false);
+            } else {
+              setScale(2.25, e.clientX, e.clientY, false);
+            }
+            wasDragging = true;
+          } else {
+            lastTapTime = now;
+            lastTapX = e.clientX;
+            lastTapY = e.clientY;
+          }
+        }
+      }
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey && scale <= 1.02) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.3 : -0.3;
+      setScale(scale + delta, e.clientX, e.clientY, true);
+      window.setTimeout(() => applyTransform(false), 90);
+    };
+
+    const onZoomIn = () => setScale(scale + STEP, undefined, undefined, false);
+    const onZoomOut = () => setScale(scale - STEP, undefined, undefined, false);
+    const onReset = () => setScale(1, undefined, undefined, false);
+
+    stageEl.addEventListener('pointerdown', onPointerDown);
+    stageEl.addEventListener('pointermove', onPointerMove);
+    stageEl.addEventListener('pointerup', onPointerUp);
+    stageEl.addEventListener('pointercancel', onPointerUp);
+    stageEl.addEventListener('wheel', onWheel, { passive: false });
+    zoomInBtn?.addEventListener('click', onZoomIn);
+    zoomOutBtn?.addEventListener('click', onZoomOut);
+    resetBtn?.addEventListener('click', onReset);
+
+    applyTransform(false);
+
+    return {
+      reset: onReset,
+      didJustDrag: () => wasDragging,
+      getScale: () => scale,
+      destroy: () => {
+        stageEl.removeEventListener('pointerdown', onPointerDown);
+        stageEl.removeEventListener('pointermove', onPointerMove);
+        stageEl.removeEventListener('pointerup', onPointerUp);
+        stageEl.removeEventListener('pointercancel', onPointerUp);
+        stageEl.removeEventListener('wheel', onWheel);
+        zoomInBtn?.removeEventListener('click', onZoomIn);
+        zoomOutBtn?.removeEventListener('click', onZoomOut);
+        resetBtn?.removeEventListener('click', onReset);
+      },
+    };
+  }
+
+  const proofStageEl = document.getElementById('proofPreviewStage');
+  const proofTransformLayerEl = document.getElementById('proofTransformLayer');
+  const proofZoomInBtn = document.getElementById('proofZoomInBtn') as HTMLButtonElement | null;
+  const proofZoomOutBtn = document.getElementById('proofZoomOutBtn') as HTMLButtonElement | null;
+  const proofZoomResetBtn = document.getElementById('proofZoomResetBtn') as HTMLButtonElement | null;
+  const inlineProofZoom =
+    proofStageEl && proofTransformLayerEl
+      ? createInteractiveZoomController({
+          stageEl: proofStageEl,
+          layerEl: proofTransformLayerEl,
+          zoomInBtn: proofZoomInBtn,
+          zoomOutBtn: proofZoomOutBtn,
+          resetBtn: proofZoomResetBtn,
+        })
+      : null;
+
   const proofAnnotateToggleBtn = document.getElementById('proofAnnotateToggleBtn') as HTMLButtonElement | null;
   const proofAnnotateToggleLabel = document.getElementById('proofAnnotateToggleLabel');
   const proofAnnotateHint = document.getElementById('proofAnnotateHint');
@@ -6259,14 +6518,15 @@ function initClientPortalDashboard(): void {
     }
 
     activeProofPins.forEach((pin) => {
-      // 1. Overlay Pin Marker
+      // 1. Touch-friendly Overlay Pin Marker (32px visual + 52px invisible tap hit zone)
       const pinEl = document.createElement('button');
       pinEl.type = 'button';
-      pinEl.className = 'absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-[#1dbf73] border-2 border-white text-white font-bold text-[11px] flex items-center justify-center shadow-md ring-2 ring-[#095d39]/40 cursor-pointer pointer-events-auto transition-transform hover:scale-125 z-30 focus:outline-none';
+      pinEl.className = 'pra-pin-marker absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-[#1dbf73] border-2 border-white text-white font-bold text-[11px] flex items-center justify-center shadow-md ring-2 ring-[#095d39]/40 cursor-pointer pointer-events-auto transition-transform hover:scale-125 active:scale-110 z-30 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#1dbf73]/60';
       pinEl.style.left = `${pin.xPercent.toFixed(1)}%`;
       pinEl.style.top = `${pin.yPercent.toFixed(1)}%`;
       pinEl.textContent = String(pin.number);
       pinEl.title = `Pin #${pin.number}: ${pin.comment}`;
+      pinEl.setAttribute('aria-label', `Edit Pin ${pin.number}: ${pin.comment}`);
       pinEl.addEventListener('click', (e) => {
         e.stopPropagation();
         const next = window.prompt(`Edit annotation for Pin #${pin.number}:`, pin.comment);
@@ -6280,21 +6540,22 @@ function initClientPortalDashboard(): void {
       // 2. Tray Chip
       if (proofPinsItemsList) {
         const chip = document.createElement('div');
-        chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#b9dfc9] text-xs text-[#111827] shadow-xs';
+        chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:py-1 rounded-lg bg-white border border-[#b9dfc9] text-xs text-[#111827] shadow-xs';
         
         const numSpan = document.createElement('span');
-        numSpan.className = 'w-4 h-4 rounded-full bg-[#1dbf73] text-white text-[10px] font-bold flex items-center justify-center';
+        numSpan.className = 'w-5 h-5 sm:w-4 sm:h-4 rounded-full bg-[#1dbf73] text-white text-[10px] font-bold flex items-center justify-center shrink-0';
         numSpan.textContent = String(pin.number);
 
         const commentSpan = document.createElement('span');
-        commentSpan.className = 'max-w-[200px] truncate font-medium';
+        commentSpan.className = 'max-w-[180px] sm:max-w-[200px] truncate font-medium';
         commentSpan.textContent = pin.comment;
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.className = 'text-[#719280] hover:text-[#dc2626] ml-1 cursor-pointer';
-        delBtn.innerHTML = '<i class="fa-solid fa-xmark text-[10px]" aria-hidden="true"></i>';
+        delBtn.className = 'w-7 h-7 sm:w-5 sm:h-5 flex items-center justify-center text-[#719280] hover:text-[#dc2626] -mr-1 cursor-pointer rounded-full';
+        delBtn.innerHTML = '<i class="fa-solid fa-xmark text-xs sm:text-[10px]" aria-hidden="true"></i>';
         delBtn.title = 'Remove pin';
+        delBtn.setAttribute('aria-label', `Remove Pin ${pin.number}`);
         delBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           activeProofPins = activeProofPins.filter((p) => p.id !== pin.id);
@@ -6312,11 +6573,17 @@ function initClientPortalDashboard(): void {
     isPinAnnotationMode = !isPinAnnotationMode;
     if (proofAnnotateToggleBtn) {
       proofAnnotateToggleBtn.className = isPinAnnotationMode
-        ? 'px-3.5 py-1.5 rounded-full bg-[#095d39] text-white border border-[#095d39] text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-[#1dbf73]'
-        : 'px-3.5 py-1.5 rounded-full bg-white hover:bg-[#e4fef1] border border-[#CFE3D4] text-xs font-semibold text-[#111827] cursor-pointer inline-flex items-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-[#1dbf73]';
+        ? 'min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-full bg-[#095d39] text-white border border-[#095d39] text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-[#1dbf73]'
+        : 'min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-full bg-white hover:bg-[#e4fef1] border border-[#CFE3D4] text-xs font-semibold text-[#111827] cursor-pointer inline-flex items-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-[#1dbf73]';
+    }
+    if (proofAnnotateToggleLabel) {
+      proofAnnotateToggleLabel.textContent = isPinAnnotationMode ? 'Done Pinning' : 'Pin Annotations';
     }
     if (proofAnnotateHint) {
       proofAnnotateHint.classList.toggle('hidden', !isPinAnnotationMode);
+    }
+    if (proofStageEl) {
+      proofStageEl.classList.toggle('is-annotating', isPinAnnotationMode);
     }
     if (proofPinOverlay) {
       proofPinOverlay.style.pointerEvents = isPinAnnotationMode ? 'auto' : 'none';
@@ -6325,6 +6592,7 @@ function initClientPortalDashboard(): void {
 
   proofPinOverlay?.addEventListener('click', (e) => {
     if (!isPinAnnotationMode) return;
+    if (inlineProofZoom?.didJustDrag()) return;
     const rect = proofPinOverlay.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
     const xPercent = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
@@ -6351,10 +6619,14 @@ function initClientPortalDashboard(): void {
   resetProofPinsFn = () => {
     activeProofPins = [];
     isPinAnnotationMode = false;
+    inlineProofZoom?.reset();
     renderProofPins();
     if (proofAnnotateHint) proofAnnotateHint.classList.add('hidden');
+    if (proofStageEl) proofStageEl.classList.remove('is-annotating');
+    if (proofPinOverlay) proofPinOverlay.style.pointerEvents = 'none';
+    if (proofAnnotateToggleLabel) proofAnnotateToggleLabel.textContent = 'Pin Annotations';
     if (proofAnnotateToggleBtn) {
-      proofAnnotateToggleBtn.className = 'px-3.5 py-1.5 rounded-full bg-white hover:bg-[#e4fef1] border border-[#CFE3D4] text-xs font-semibold text-[#111827] cursor-pointer inline-flex items-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-[#1dbf73]';
+      proofAnnotateToggleBtn.className = 'min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-full bg-white hover:bg-[#e4fef1] border border-[#CFE3D4] text-xs font-semibold text-[#111827] cursor-pointer inline-flex items-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-[#1dbf73]';
     }
   };
 

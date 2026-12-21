@@ -215,7 +215,10 @@ test('all published posts including POD commercial post render on blog index, ar
     });
     assert.equal(articleResp.status, 200);
     const articleHtml = await articleResp.text();
-    assert.match(articleHtml, /Prepress and Vector Design Service for POD Sellers/);
+    assert.match(articleHtml, /How to Prepare POD Files for Printful &amp; Printify: Prepress Checklist/);
+    assert.match(articleHtml, /<nav class="breadcrumbs" aria-label="Breadcrumb">/);
+    assert.match(articleHtml, /<a href="\/services\/pod-prepress-vector-design">POD prepress and vector design service<\/a>/);
+    assert.doesNotMatch(articleHtml, /admin\.pressreadyart\.com/);
   });
 
   await withMockedSupabase([publishedPost, podPost], async () => {
@@ -334,9 +337,13 @@ test('sitemap never fabricates lastmod dates for fixed pages and uses real blog 
     assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/blog\/published-only-guide<\/loc><changefreq>/);
     assert.doesNotMatch(xml, /<loc>https:\/\/pressreadyart\.com\/<\/loc><lastmod>/);
     assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/blog\/prepress-and-vector-design-service-for-pod-sellers<\/loc>/);
+    assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/services\/<\/loc>/);
     assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/packages<\/loc>/);
+    assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/contact<\/loc>/);
+    assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/de\/leistungen\/<\/loc>/);
+    assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/de\/leistungen\/manuelle-vektorisierung\/<\/loc>/);
     assert.doesNotMatch(xml, /bad%20slug|\.\.\/admin/);
-    assert.equal((xml.match(/<loc>/g) || []).length, 21);
+    assert.equal((xml.match(/<loc>/g) || []).length, 24);
   });
 });
 
@@ -408,7 +415,7 @@ test('sitemap paginates all published blog posts beyond the Supabase 1,000-row r
     const xml = await response.text();
     assert.equal(response.status, 200);
     assert.deepEqual(offsets, [0, 1000]);
-    assert.equal((xml.match(/<loc>/g) || []).length, 1019);
+    assert.equal((xml.match(/<loc>/g) || []).length, 1022);
     assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/blog\/sitemap-pagination-guide-0001<\/loc>/);
     assert.match(xml, /<loc>https:\/\/pressreadyart\.com\/blog\/sitemap-pagination-guide-1001<\/loc>/);
     assert.match(xml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);

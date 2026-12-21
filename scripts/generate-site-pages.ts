@@ -1,12 +1,14 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { renderAboutPageHtml } from '../src/site/AboutPage';
+import { renderContactPageHtml } from '../src/site/ContactPage';
 import { SERVICE_PAGES, ServiceRouteSlug } from '../src/site/data';
 import {
   DE_SERVICE_CONFIGS,
   renderDeHomePageHtml,
   renderDePackagesPageHtml,
   renderDeServicePageHtml,
+  renderDeServicesHubPageHtml,
 } from '../src/site/german/pages';
 import { renderHomePageHtml } from '../src/site/HomePage';
 import {
@@ -15,21 +17,25 @@ import {
 } from '../src/site/LegalPages';
 import { renderPackagesPageHtml } from '../src/site/PackagesPage';
 import { renderServicePageHtml } from '../src/site/ServicePageTemplate';
+import { renderServicesHubPageHtml } from '../src/site/ServicesHubPage';
 
 async function generate() {
   const rootDir = process.cwd();
   const servicesDir = path.join(rootDir, 'services');
   const deDir = path.join(rootDir, 'public', 'de');
-  const deServicesDir = path.join(deDir, 'services');
+  const deLeistungenDir = path.join(deDir, 'leistungen');
+  const deLegacyServicesDir = path.join(deDir, 'services');
   await mkdir(servicesDir, { recursive: true });
-  await mkdir(deServicesDir, { recursive: true });
+  await mkdir(deLeistungenDir, { recursive: true });
 
   await writeFile(path.join(rootDir, 'index.html'), renderHomePageHtml(), 'utf8');
   console.log('Generated index.html');
 
-  const aboutPath = path.join(rootDir, 'about.html');
-  await writeFile(aboutPath, renderAboutPageHtml(), 'utf8');
+  await writeFile(path.join(rootDir, 'about.html'), renderAboutPageHtml(), 'utf8');
   console.log('Generated about.html');
+
+  await writeFile(path.join(rootDir, 'contact.html'), renderContactPageHtml(), 'utf8');
+  console.log('Generated contact.html');
 
   await writeFile(path.join(rootDir, 'packages.html'), renderPackagesPageHtml(), 'utf8');
   console.log('Generated packages.html');
@@ -40,6 +46,9 @@ async function generate() {
   await writeFile(path.join(rootDir, 'terms-of-service.html'), renderTermsOfServicePageHtml(), 'utf8');
   console.log('Generated terms-of-service.html');
 
+  await writeFile(path.join(servicesDir, 'index.html'), renderServicesHubPageHtml(), 'utf8');
+  console.log('Generated services/index.html');
+
   for (const slug of Object.keys(SERVICE_PAGES) as ServiceRouteSlug[]) {
     const config = SERVICE_PAGES[slug];
     const targetPath = path.join(servicesDir, `${slug}.html`);
@@ -48,22 +57,28 @@ async function generate() {
     console.log(`Generated services/${slug}.html`);
   }
 
-  // German /de/ hub, canonical service pages, /de/pakete, and legacy /de/services/* aliases
+  // German /de/ hub, /de/pakete, /de/leistungen/ hub, and /de/leistungen/<slug>/ service pages
   await writeFile(path.join(deDir, 'index.html'), renderDeHomePageHtml(), 'utf8');
   console.log('Generated public/de/index.html');
 
   await writeFile(path.join(deDir, 'pakete.html'), renderDePackagesPageHtml(), 'utf8');
   console.log('Generated public/de/pakete.html');
 
-  for (const config of DE_SERVICE_CONFIGS) {
-    await writeFile(path.join(deDir, `${config.slug}.html`), renderDeServicePageHtml(config, false), 'utf8');
-    console.log(`Generated public/de/${config.slug}.html`);
+  await writeFile(path.join(deLeistungenDir, 'index.html'), renderDeServicesHubPageHtml(), 'utf8');
+  console.log('Generated public/de/leistungen/index.html');
 
-    if (!config.legacyPath) continue;
-    const legacyFile = path.basename(config.legacyPath) + '.html';
-    await writeFile(path.join(deServicesDir, legacyFile), renderDeServicePageHtml(config, true), 'utf8');
-    console.log(`Generated public/de/services/${legacyFile}`);
+  for (const config of DE_SERVICE_CONFIGS) {
+    const slugDir = path.join(deLeistungenDir, config.slug);
+    await mkdir(slugDir, { recursive: true });
+    await writeFile(path.join(slugDir, 'index.html'), renderDeServicePageHtml(config, false), 'utf8');
+    console.log(`Generated public/de/leistungen/${config.slug}/index.html`);
+
+    // Remove legacy flat German HTML copies so 301 redirects handle old URLs cleanly
+    await rm(path.join(deDir, `${config.slug}.html`), { force: true });
   }
+
+  // Remove legacy /de/services/* duplicate HTML directory so 301 redirects always fire
+  await rm(deLegacyServicesDir, { recursive: true, force: true });
 }
 
 generate().catch((error) => {

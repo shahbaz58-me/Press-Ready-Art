@@ -56,8 +56,30 @@ export function createApp() {
     res.redirect(301, '/packages');
   });
 
+  app.get(['/contact.html', '/contact-us', '/contact-us/'], (_req: Request, res: Response) => {
+    res.redirect(301, '/contact');
+  });
+
+  app.get('/contact/', (req: Request, res: Response, next) => {
+    if (req.originalUrl.split('?')[0] === '/contact/') {
+      return res.redirect(301, '/contact');
+    }
+    next();
+  });
+
   app.get(['/authority-catalog', '/authority-catalog/', '/authority-catalog.html'], (_req: Request, res: Response) => {
     res.redirect(301, '/about');
+  });
+
+  app.get('/services', (req: Request, res: Response, next) => {
+    if (req.originalUrl.split('?')[0] === '/services') {
+      return res.redirect(301, '/services/');
+    }
+    next();
+  });
+
+  app.get('/services/index.html', (_req: Request, res: Response) => {
+    res.redirect(301, '/services/');
   });
 
   app.get(['/de', '/germany', '/prepress-services-germany'], (req: Request, res: Response, next) => {
@@ -65,18 +87,28 @@ export function createApp() {
     res.redirect(301, '/de/');
   });
 
-  app.get('/de/services/verpackungsdruckvorstufe', (_req: Request, res: Response) => {
-    res.redirect(301, '/de/verpackungsdruckvorstufe');
+  app.get('/de/leistungen', (req: Request, res: Response, next) => {
+    if (req.originalUrl.split('?')[0] === '/de/leistungen') {
+      return res.redirect(301, '/de/leistungen/');
+    }
+    next();
   });
-  app.get('/de/services/manuelle-vektorisierung', (_req: Request, res: Response) => {
-    res.redirect(301, '/de/manuelle-vektorisierung');
+
+  const germanServiceRedirects: Array<[string | string[], string]> = [
+    [['/de/verpackungsdruckvorstufe', '/de/verpackungsdruckvorstufe/', '/de/verpackungsdruckvorstufe.html', '/de/services/verpackungsdruckvorstufe', '/de/services/verpackungsdruckvorstufe/', '/de/leistungen/verpackungsdruckvorstufe'], '/de/leistungen/verpackungsdruckvorstufe/'],
+    [['/de/manuelle-vektorisierung', '/de/manuelle-vektorisierung/', '/de/manuelle-vektorisierung.html', '/de/services/manuelle-vektorisierung', '/de/services/manuelle-vektorisierung/', '/de/leistungen/manuelle-vektorisierung'], '/de/leistungen/manuelle-vektorisierung/'],
+    [['/de/farbseparation', '/de/farbseparation/', '/de/farbseparation.html', '/de/services/farbseparation-druckvorstufe', '/de/services/farbseparation-druckvorstufe/', '/de/leistungen/farbseparation'], '/de/leistungen/farbseparation/'],
+    [['/de/textildruck-artwork', '/de/textildruck-artwork/', '/de/textildruck-artwork.html', '/de/services/textildruck-artwork', '/de/services/textildruck-artwork/', '/de/leistungen/textildruck-artwork'], '/de/leistungen/textildruck-artwork/'],
+    [['/de/pod-druckvorstufe', '/de/pod-druckvorstufe/', '/de/pod-druckvorstufe.html', '/de/leistungen/pod-druckvorstufe'], '/de/leistungen/pod-druckvorstufe/'],
+  ];
+
+  germanServiceRedirects.forEach(([sources, target]) => {
+    app.get(sources, (req: Request, res: Response, next) => {
+      if (req.originalUrl.split('?')[0] === target) return next();
+      return res.redirect(301, target);
+    });
   });
-  app.get('/de/services/farbseparation-druckvorstufe', (_req: Request, res: Response) => {
-    res.redirect(301, '/de/farbseparation');
-  });
-  app.get('/de/services/textildruck-artwork', (_req: Request, res: Response) => {
-    res.redirect(301, '/de/textildruck-artwork');
-  });
+
   app.get(['/HTML', '/HTML/', '/html', '/html/'], (_req: Request, res: Response) => {
     res.redirect(301, '/brief');
   });
@@ -132,7 +164,9 @@ export function createApp() {
 
   const staticHtmlRoutes: Record<string, string> = {
     '/about': 'about.html',
+    '/contact': 'contact.html',
     '/packages': 'packages.html',
+    '/services/': 'services/index.html',
     '/your-order': 'brief.html',
     '/brief': 'brief.html',
     '/privacy-policy': 'privacy-policy.html',
@@ -143,12 +177,13 @@ export function createApp() {
     '/services/apparel-artwork': 'services/apparel-artwork.html',
     '/services/pod-prepress-vector-design': 'services/pod-prepress-vector-design.html',
     '/de/': 'de/index.html',
-    '/de/verpackungsdruckvorstufe': 'de/verpackungsdruckvorstufe.html',
-    '/de/manuelle-vektorisierung': 'de/manuelle-vektorisierung.html',
-    '/de/farbseparation': 'de/farbseparation.html',
-    '/de/pod-druckvorstufe': 'de/pod-druckvorstufe.html',
-    '/de/textildruck-artwork': 'de/textildruck-artwork.html',
     '/de/pakete': 'de/pakete.html',
+    '/de/leistungen/': 'de/leistungen/index.html',
+    '/de/leistungen/verpackungsdruckvorstufe/': 'de/leistungen/verpackungsdruckvorstufe/index.html',
+    '/de/leistungen/manuelle-vektorisierung/': 'de/leistungen/manuelle-vektorisierung/index.html',
+    '/de/leistungen/farbseparation/': 'de/leistungen/farbseparation/index.html',
+    '/de/leistungen/pod-druckvorstufe/': 'de/leistungen/pod-druckvorstufe/index.html',
+    '/de/leistungen/textildruck-artwork/': 'de/leistungen/textildruck-artwork/index.html',
   };
 
   Object.entries(staticHtmlRoutes).forEach(([routePath, targetFile]) => {
@@ -175,10 +210,53 @@ async function startServer(): Promise<void> {
       server: { middlewareMode: true },
       appType: 'mpa',
     });
+    app.use((req: Request, res: Response, next) => {
+      const reqPath = req.path;
+      const isHtmlRequest =
+        req.method === 'GET' &&
+        (req.headers.accept || '').includes('text/html') &&
+        !reqPath.startsWith('/@') &&
+        !reqPath.startsWith('/src/') &&
+        !reqPath.startsWith('/node_modules/') &&
+        !reqPath.startsWith('/assets/') &&
+        !reqPath.includes('.');
+      const knownPaths = new Set([
+        '/',
+        '/about',
+        '/contact',
+        '/packages',
+        '/services/',
+        '/your-order',
+        '/brief',
+        '/privacy-policy',
+        '/terms-of-service',
+        '/blog',
+        '/services/manual-vector-tracing',
+        '/services/color-separations',
+        '/services/custom-packaging-dieline-design',
+        '/services/apparel-artwork',
+        '/services/pod-prepress-vector-design',
+        '/de/',
+        '/de/pakete',
+        '/de/leistungen/',
+        '/de/leistungen/verpackungsdruckvorstufe/',
+        '/de/leistungen/manuelle-vektorisierung/',
+        '/de/leistungen/farbseparation/',
+        '/de/leistungen/pod-druckvorstufe/',
+        '/de/leistungen/textildruck-artwork/',
+      ]);
+      if (isHtmlRequest && !knownPaths.has(reqPath) && !reqPath.startsWith('/blog/')) {
+        return res.status(404).sendFile(path.resolve(__dirname, 'public', '404.html'));
+      }
+      next();
+    });
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir));
+    app.use((_req: Request, res: Response) => {
+      res.status(404).sendFile(path.resolve(distDir, '404.html'));
+    });
   }
 
   app.listen(PORT, '0.0.0.0', () => {

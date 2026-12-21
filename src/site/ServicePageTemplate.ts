@@ -76,6 +76,12 @@ function buildServiceJsonLd(config: ServicePageConfig) {
           {
             '@type': 'ListItem',
             position: 2,
+            name: 'Services',
+            item: `${SITE_ORIGIN}/services/`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
             name: config.breadcrumbLabel,
             item: canonicalUrl,
           },
@@ -83,6 +89,16 @@ function buildServiceJsonLd(config: ServicePageConfig) {
       },
     ],
   };
+}
+
+function renderServiceBreadcrumb(config: ServicePageConfig): string {
+  return `        <nav aria-label="Breadcrumb" class="mb-2 flex flex-wrap items-center gap-2 text-xs text-[#4B5563]">
+          <a href="/" class="font-semibold text-[#168C54] hover:underline">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/services/" class="font-semibold text-[#168C54] hover:underline">Services</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" class="text-[#18221D] font-medium">${escapeHtml(config.breadcrumbLabel)}</span>
+        </nav>`;
 }
 
 function renderFaqsMarkup(config: ServicePageConfig): string {
@@ -339,6 +355,7 @@ function renderManualVectorTracingPage(config: ServicePageConfig): string {
 
     <div class="relative z-10 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 w-full text-left">
       <div class="max-w-2xl space-y-4">
+${renderServiceBreadcrumb(config)}
         <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-xs font-bold tracking-[0.12em] uppercase">
           ${escapeHtml(config.eyebrow)}
         </span>
@@ -735,6 +752,7 @@ function renderColorSeparationsPage(config: ServicePageConfig): string {
 
     <div class="relative z-10 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 w-full text-left">
       <div class="max-w-2xl space-y-4">
+${renderServiceBreadcrumb(config)}
         <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-xs font-bold tracking-[0.12em] uppercase">
           ${escapeHtml(config.eyebrow)}
         </span>
@@ -933,7 +951,7 @@ ${separationMethodsHtml}
         <a href="/services/manual-vector-tracing" class="underline hover:text-[#25C079]">Manual Vector Tracing</a>
         <a href="/services/apparel-artwork" class="underline hover:text-[#25C079]">Apparel Artwork</a>
         <a href="/services/pod-prepress-vector-design" class="underline hover:text-[#25C079]">POD Prepress</a>
-        <a href="/blog/dtf-file-setup-guide" class="underline hover:text-[#25C079]">DTF Setup Guide</a>
+        <a href="/blog/prepress-and-vector-design-service-for-pod-sellers" class="underline hover:text-[#25C079]">POD Prepress Checklist</a>
         <a href="/about" class="underline hover:text-[#25C079]">Studio Standards</a>
         <span class="text-[#D2DBD6]" aria-hidden="true">|</span>
         <a href="https://www.pantone.com/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#25C079]">Pantone Color Systems</a>
@@ -1069,6 +1087,7 @@ ${renderPackagingItemPicture(item)}
 
     <div class="relative z-10 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 w-full text-left">
       <div class="max-w-2xl space-y-4">
+${renderServiceBreadcrumb(config)}
         <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-xs font-bold tracking-[0.12em] uppercase">
           ${escapeHtml(config.eyebrow)}
         </span>
@@ -1515,6 +1534,7 @@ function renderApparelArtworkPage(config: ServicePageConfig): string {
 
     <div class="relative z-10 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 w-full text-left">
       <div class="max-w-2xl space-y-4">
+${renderServiceBreadcrumb(config)}
         <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-xs font-bold tracking-[0.12em] uppercase">
           ${escapeHtml(config.eyebrow)}
         </span>
@@ -1882,7 +1902,7 @@ ${apparelServicesHtml}
               <a href="/services/manual-vector-tracing" class="underline hover:text-[#25C079]">Manual Vector Tracing</a>
               <a href="/services/color-separations" class="underline hover:text-[#25C079]">Color Separations</a>
               <a href="/services/pod-prepress-vector-design" class="underline hover:text-[#25C079]">POD Prepress</a>
-              <a href="/blog/dtf-file-setup-guide" class="underline hover:text-[#25C079]">DTF Setup Guide</a>
+              <a href="/blog/prepress-and-vector-design-service-for-pod-sellers" class="underline hover:text-[#25C079]">POD Prepress Checklist</a>
               <a href="/about" class="underline hover:text-[#25C079]">Studio Standards</a>
             </div>
           </div>
@@ -2028,6 +2048,7 @@ function renderPodPrepressPage(config: ServicePageConfig): string {
 
     <div class="relative z-10 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 w-full text-left">
       <div class="max-w-2xl space-y-4">
+${renderServiceBreadcrumb(config)}
         <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-xs font-bold tracking-[0.12em] uppercase">
           ${escapeHtml(config.eyebrow)}
         </span>
@@ -2340,7 +2361,7 @@ ${podServicesHtml}
               <a href="/services/manual-vector-tracing" class="underline hover:text-[#25C079]">Manual Vector Tracing</a>
               <a href="/services/apparel-artwork" class="underline hover:text-[#25C079]">Apparel Artwork</a>
               <a href="/services/color-separations" class="underline hover:text-[#25C079]">Color Separations</a>
-              <a href="/blog/dtf-file-setup-guide" class="underline hover:text-[#25C079]">DTF Setup Guide</a>
+              <a href="/blog/prepress-and-vector-design-service-for-pod-sellers" class="underline hover:text-[#25C079]">POD Prepress Checklist</a>
               <a href="/about" class="underline hover:text-[#25C079]">Studio Standards</a>
               <a href="https://help.printful.com/hc/en-us" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#25C079]">Printful File Guide</a>
             </div>

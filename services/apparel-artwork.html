@@ -97,6 +97,12 @@
         {
           "@type": "ListItem",
           "position": 2,
+          "name": "Services",
+          "item": "https://pressreadyart.com/services/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
           "name": "Apparel & Merch Artwork",
           "item": "https://pressreadyart.com/services/apparel-artwork"
         }
@@ -121,7 +127,7 @@
   <link rel="stylesheet" href="/brand-system.css" />
     <link rel="preload" as="image" href="/assets/POD%20Press.jpg" type="image/jpeg" fetchpriority="high" />
   <link rel="alternate" hreflang="en" href="https://pressreadyart.com/services/apparel-artwork" />
-  <link rel="alternate" hreflang="de" href="https://pressreadyart.com/de/textildruck-artwork" />
+  <link rel="alternate" hreflang="de" href="https://pressreadyart.com/de/leistungen/textildruck-artwork/" />
   <link rel="alternate" hreflang="x-default" href="https://pressreadyart.com/services/apparel-artwork" />
 </head>
 <body id="top" class="bg-[#F5F7F6] text-[#18221D] font-sans antialiased selection:bg-[#25C079] selection:text-white overflow-x-clip min-h-screen flex flex-col">
@@ -162,6 +168,10 @@
               aria-labelledby="headerServicesBtn"
               class="hidden pra-nav-dropdown-menu absolute left-0 top-full mt-2 w-80 rounded-[4px] bg-white border border-[#E6EBE8] shadow-lg py-2 z-50"
             >
+              <a role="menuitem" href="/services/" class="flex items-center justify-between gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.06em] border-b border-[#E6EBE8] mb-1 transition-colors text-[#168C54] hover:bg-[#EAF8F0]">
+                <span>All Services</span>
+                <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+              </a>
               <a role="menuitem" href="/services/manual-vector-tracing" class="flex items-start gap-3 px-4 py-2.5 text-sm transition-colors text-[#18221D] hover:bg-[#EAF8F0] hover:text-[#25C079]">
       <span class="w-8 h-8 rounded-lg bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
         <i class="fa-solid fa-bezier-curve text-xs text-[#25C079]"></i>
@@ -212,6 +222,7 @@
           <a href="/packages" class="text-[#18221D] hover:text-[#25C079] transition-colors py-2 whitespace-nowrap shrink-0">Packages</a>
           <a href="/about" class="text-[#18221D] hover:text-[#25C079] transition-colors py-2 whitespace-nowrap shrink-0">About</a>
           <a href="/blog" class="text-[#18221D] hover:text-[#25C079] transition-colors py-2 whitespace-nowrap shrink-0">Blog</a>
+          <a href="/contact" class="text-[#18221D] hover:text-[#25C079] transition-colors py-2 whitespace-nowrap shrink-0">Contact</a>
         </nav>
 
         <!-- Right: Your Order, Auth Status & Primary Order Now CTA -->
@@ -247,6 +258,7 @@
             <i id="mobileServicesChevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-150" aria-hidden="true"></i>
           </button>
           <div id="mobileServicesSubmenu" class="hidden pl-3 pt-1.5 pb-2.5 space-y-1.5 border-l-2 border-[#E6EBE8] ml-3 mt-1">
+            <a href="/services/" class="mobile-nav-item block py-2 text-xs font-bold text-[#168C54] hover:text-[#25C079]">All Services</a>
             <a href="/services/manual-vector-tracing" class="mobile-nav-item block py-2 text-xs font-medium text-[#18221D] hover:text-[#25C079]">Manual Vector Tracing</a>
             <a href="/services/color-separations" class="mobile-nav-item block py-2 text-xs font-medium text-[#18221D] hover:text-[#25C079]">Color Separations &amp; Prepress</a>
             <a href="/services/custom-packaging-dieline-design" class="mobile-nav-item block py-2 text-xs font-medium text-[#18221D] hover:text-[#25C079]">Packaging Design</a>
@@ -257,6 +269,7 @@
         <a href="/packages" class="mobile-nav-item py-2.5 px-3 rounded-xl text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079] transition-colors">Packages</a>
         <a href="/about" class="mobile-nav-item py-2.5 px-3 rounded-xl text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079] transition-colors">About</a>
         <a href="/blog" class="mobile-nav-item py-2.5 px-3 rounded-xl text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079] transition-colors">Blog</a>
+        <a href="/contact" class="mobile-nav-item py-2.5 px-3 rounded-xl text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079] transition-colors">Contact</a>
         <a href="/your-order" class="mobile-nav-item py-2.5 px-3 rounded-xl text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079] transition-colors">Your Order</a>
         <div class="pt-2">
           <a href="/#order-form" data-submit-brief-cta class="mobile-nav-item mt-1 inline-flex items-center justify-center px-5 py-2.5 rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-xs">Order Now</a>
@@ -287,6 +300,13 @@
 
     <div class="relative z-10 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 w-full text-left">
       <div class="max-w-2xl space-y-4">
+        <nav aria-label="Breadcrumb" class="mb-2 flex flex-wrap items-center gap-2 text-xs text-[#4B5563]">
+          <a href="/" class="font-semibold text-[#168C54] hover:underline">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/services/" class="font-semibold text-[#168C54] hover:underline">Services</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" class="text-[#18221D] font-medium">Apparel &amp; Merch Artwork</span>
+        </nav>
         <span class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-xs font-bold tracking-[0.12em] uppercase">
           COMMERCIAL APPAREL &amp; TEXTILE PREPRESS
         </span>
@@ -719,7 +739,7 @@
               <a href="/services/manual-vector-tracing" class="underline hover:text-[#25C079]">Manual Vector Tracing</a>
               <a href="/services/color-separations" class="underline hover:text-[#25C079]">Color Separations</a>
               <a href="/services/pod-prepress-vector-design" class="underline hover:text-[#25C079]">POD Prepress</a>
-              <a href="/blog/dtf-file-setup-guide" class="underline hover:text-[#25C079]">DTF Setup Guide</a>
+              <a href="/blog/prepress-and-vector-design-service-for-pod-sellers" class="underline hover:text-[#25C079]">POD Prepress Checklist</a>
               <a href="/about" class="underline hover:text-[#25C079]">Studio Standards</a>
             </div>
           </div>
@@ -869,6 +889,7 @@
         <div>
           <h2 class="font-display text-base font-semibold text-[#18221D] mb-3.5">Services</h2>
           <ul class="space-y-2 text-xs sm:text-sm">
+            <li><a href="/services/" class="text-[#168C54] font-semibold hover:text-[#25C079] transition-colors">All Services</a></li>
             <li><a href="/services/manual-vector-tracing" class="text-[#68736D] hover:text-[#25C079] transition-colors">Manual Vector Tracing</a></li>
             <li><a href="/services/color-separations" class="text-[#68736D] hover:text-[#25C079] transition-colors">Color Separations &amp; Prepress</a></li>
             <li><a href="/services/custom-packaging-dieline-design" class="text-[#68736D] hover:text-[#25C079] transition-colors">Packaging Design</a></li>
@@ -885,6 +906,7 @@
             <li><a href="/#how-it-works" class="text-[#68736D] hover:text-[#25C079] transition-colors">How It Works</a></li>
             <li><a href="/packages" class="text-[#68736D] hover:text-[#25C079] transition-colors">Monthly Packages</a></li>
             <li><a href="/blog" class="text-[#68736D] hover:text-[#25C079] transition-colors">Prepress Blog</a></li>
+            <li><a href="/contact" class="text-[#68736D] hover:text-[#25C079] transition-colors">Contact</a></li>
             <li><a href="/#faqs" class="text-[#68736D] hover:text-[#25C079] transition-colors">FAQs</a></li>
           </ul>
         </div>
@@ -918,7 +940,7 @@
           <a href="/your-order" class="text-[#68736D] hover:text-[#25C079] transition-colors">Your Order</a>
           <a href="/privacy-policy" class="text-[#68736D] hover:text-[#25C079] transition-colors">Privacy Policy</a>
           <a href="/terms-of-service" class="text-[#68736D] hover:text-[#25C079] transition-colors">Terms of Service</a>
-          <a href="/de/textildruck-artwork" lang="de" hreflang="de" aria-label="Switch language to German" class="text-[#25C079] hover:underline font-semibold transition-colors">Deutsch (DE)</a>
+          <a href="/de/leistungen/textildruck-artwork/" lang="de" hreflang="de" aria-label="Switch language to German" class="text-[#25C079] hover:underline font-semibold transition-colors">Deutsch (DE)</a>
           <a href="#top" class="text-[#68736D] hover:text-[#25C079] inline-flex items-center gap-1.5 transition-colors">
             <span>Back to top</span>
             <i class="fa-solid fa-arrow-up text-[10px]" aria-hidden="true"></i>

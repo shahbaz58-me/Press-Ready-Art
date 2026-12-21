@@ -210,7 +210,7 @@ export function renderDeHomePageHtml(): string {
               <li><span>Lack- und Prägeformen</span><span class="del-note">Sonderfarben-Ebenen</span></li>
             </ul>
             <div class="service-row__actions">
-              <a class="text-link" href="/de/verpackungsdruckvorstufe">Stanzkontur erstellen lassen &rarr;</a>
+              <a class="text-link" href="/de/leistungen/verpackungsdruckvorstufe/">Stanzkontur erstellen lassen &rarr;</a>
               <a class="btn-primary" href="/#order-form?service=packaging-dielines">Jetzt bestellen</a>
             </div>
           </div>
@@ -231,7 +231,7 @@ export function renderDeHomePageHtml(): string {
               <li><span>SVG</span><span class="del-note">Web &amp; Schneideplotter</span></li>
             </ul>
             <div class="service-row__actions">
-              <a class="text-link" href="/de/manuelle-vektorisierung">Logo vektorisieren lassen &rarr;</a>
+              <a class="text-link" href="/de/leistungen/manuelle-vektorisierung/">Logo vektorisieren lassen &rarr;</a>
               <a class="btn-primary" href="/#order-form?service=manual-vector-tracing">Jetzt bestellen</a>
             </div>
           </div>
@@ -252,7 +252,7 @@ export function renderDeHomePageHtml(): string {
               <li><span>Weißunterdruck</span><span class="del-note">mit Unterfüllung</span></li>
             </ul>
             <div class="service-row__actions">
-              <a class="text-link" href="/de/farbseparation">Farbseparation Siebdruck ansehen &rarr;</a>
+              <a class="text-link" href="/de/leistungen/farbseparation/">Farbseparation Siebdruck ansehen &rarr;</a>
               <a class="btn-primary" href="/#order-form?service=color-separations">Jetzt bestellen</a>
             </div>
           </div>
@@ -273,7 +273,7 @@ export function renderDeHomePageHtml(): string {
               <li><span>Rapportmuster</span><span class="del-note">nahtlos kachelbar</span></li>
             </ul>
             <div class="service-row__actions">
-              <a class="text-link" href="/de/textildruck-artwork">DTF Druckdaten erstellen &rarr;</a>
+              <a class="text-link" href="/de/leistungen/textildruck-artwork/">DTF Druckdaten erstellen &rarr;</a>
               <a class="btn-primary" href="/#order-form?service=apparel-artwork">Jetzt bestellen</a>
             </div>
           </div>
@@ -294,7 +294,7 @@ export function renderDeHomePageHtml(): string {
               <li><span>Poster-Größensets</span><span class="del-note">passende Verhältnisse</span></li>
             </ul>
             <div class="service-row__actions">
-              <a class="text-link" href="/de/pod-druckvorstufe">POD-Druckvorstufe ansehen &rarr;</a>
+              <a class="text-link" href="/de/leistungen/pod-druckvorstufe/">POD-Druckvorstufe ansehen &rarr;</a>
               <a class="btn-primary" href="/#order-form?service=pod-prepress-vector-design">Jetzt bestellen</a>
             </div>
           </div>
@@ -315,7 +315,7 @@ export function renderDeHomePageHtml(): string {
               <li><span>Druck-PDFs</span><span class="del-note">je SKU getrennt</span></li>
             </ul>
             <div class="service-row__actions">
-              <a class="text-link" href="/de/verpackungsdruckvorstufe">Mehr zur Verpackungsdruckvorstufe &rarr;</a>
+              <a class="text-link" href="/de/leistungen/verpackungsdruckvorstufe/">Mehr zur Verpackungsdruckvorstufe &rarr;</a>
               <a class="btn-primary" href="/#order-form?service=packaging-dielines">Jetzt bestellen</a>
             </div>
           </div>
@@ -358,7 +358,7 @@ export function renderDeHomePageHtml(): string {
           <p class="ppwr-statement">Seit dem 12. August 2026 gilt die EU-Verpackungsverordnung (PPWR). Wir setzen Ihre vorgegebenen Pflichtangaben sauber im Layout um. Die rechtliche Prüfung bleibt bei Ihnen.</p>
           <div class="hero-actions">
             <a class="btn-primary" href="/#order-form?service=packaging-dielines">Jetzt bestellen</a>
-            <a class="text-link" href="/de/verpackungsdruckvorstufe">Details zu Stanzkonturen &amp; Layouts &rarr;</a>
+            <a class="text-link" href="/de/leistungen/verpackungsdruckvorstufe/">Details zu Stanzkonturen &amp; Layouts &rarr;</a>
           </div>
         </div>
         <ul class="ppwr-points">
@@ -688,12 +688,128 @@ export const DE_SERVICE_CONFIGS: DeServiceConfig[] = [
   },
 ];
 
+export function renderDeServicesHubPageHtml(): string {
+  const seoTitle = 'Leistungen in der Druckvorstufe | Press Ready Art';
+  const seoDescription =
+    'Alle fünf Fachbereiche für Druckereien, Agenturen und Marken: Verpackungsdruckvorstufe, Vektorisierung, Farbseparation, Textildruck und POD.';
+  const canonicalPath = '/de/leistungen/';
+  const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${canonicalUrl}#webpage`,
+        url: canonicalUrl,
+        name: seoTitle,
+        description: seoDescription,
+        inLanguage: 'de-DE',
+        isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+        mainEntity: { '@id': `${canonicalUrl}#itemlist` },
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${canonicalUrl}#itemlist`,
+        name: 'Leistungen in der Druckvorstufe',
+        itemListElement: DE_SERVICE_CONFIGS.map((s, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: s.breadcrumbName,
+          url: `${SITE_ORIGIN}/de/leistungen/${s.slug}/`,
+        })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonicalUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Startseite', item: `${SITE_ORIGIN}/de/` },
+          { '@type': 'ListItem', position: 2, name: 'Leistungen', item: canonicalUrl },
+        ],
+      },
+    ],
+  };
+
+  const rowsHtml = DE_SERVICE_CONFIGS.map((s, idx) => {
+    const flip = idx % 2 === 1 ? ' service-row--flip' : '';
+    const href = `/de/leistungen/${s.slug}/`;
+    return `        <article class="service-row${flip}">
+          <div class="service-row__copy">
+            <span class="kicker">0${idx + 1} &middot; Fachbereich</span>
+            <h2>${escapeHtml(s.breadcrumbName)}</h2>
+            <p>${escapeHtml(s.lead)}</p>
+            <div class="service-row__actions">
+              <a class="text-link" href="${href}">${escapeHtml(s.breadcrumbName)} ansehen &rarr;</a>
+              <a class="btn-primary" href="/#order-form?service=${escapeHtml(s.orderServiceParam)}">Jetzt bestellen</a>
+            </div>
+          </div>
+          <div class="service-row__visual">
+            ${renderBeforeAfterHeroByService(s.slug)}
+          </div>
+        </article>`;
+  }).join('\n\n');
+
+  const mainHtml = `  <section class="hero-band" aria-labelledby="de-leistungen-heading">
+    <div class="wrap">
+      <nav class="crumb" aria-label="Brotkrümelnavigation">
+        <a href="/de/">Startseite</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Leistungen</span>
+      </nav>
+      <div class="section-head" style="margin-bottom:20px;max-width:780px">
+        <span class="kicker">Übersicht aller Fachbereiche</span>
+        <h1 id="de-leistungen-heading">Unsere Leistungen in der Druckvorstufe</h1>
+        <p style="margin-top:14px;font-size:17px">Wählen Sie den passenden Fachbereich für Ihre Druckerei, Agentur oder Marke. Alle Dateien werden manuell nach Ihren Druckereivorgaben aufbereitet.</p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn-primary" href="/#order-form">Jetzt bestellen</a>
+        <a class="btn-secondary" href="/de/pakete">Monatspakete ansehen</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Alle deutschen Leistungen">
+    <div class="wrap">
+      <div class="service-rows">
+${rowsHtml}
+      </div>
+    </div>
+  </section>
+
+  <section class="closing-band" aria-labelledby="de-leistungen-closing">
+    <div class="wrap">
+      <div class="closing">
+        <div class="closing-copy">
+          <h2 id="de-leistungen-closing">Nicht sicher, welcher Bereich passt?</h2>
+          <p>Senden Sie uns Ihre Ausgangsdatei oder Druckereivorlage – Sie erhalten innerhalb von 1 Stunde eine klare Empfehlung und ein verbindliches Angebot.</p>
+        </div>
+        <div class="closing-actions">
+          <a class="btn-primary" href="/#order-form">Jetzt bestellen</a>
+          <a class="btn-secondary" href="/contact">Kontakt (EN)</a>
+        </div>
+      </div>
+    </div>
+  </section>`;
+
+  return renderGermanDocument({
+    seoTitle,
+    seoDescription,
+    canonicalPath,
+    deAlternatePath: canonicalPath,
+    enEquivalentPath: '/services/',
+    ogImageAlt: 'Press Ready Art Leistungen in der Druckvorstufe',
+    jsonLd,
+    mainHtml,
+    currentPath: canonicalPath,
+  });
+}
+
 export function renderDeServicePageHtml(config: DeServiceConfig, isLegacyAlias = false): string {
-  const canonicalPath = `/de/${config.slug}`;
+  const canonicalPath = `/de/leistungen/${config.slug}/`;
   const currentPath = isLegacyAlias && config.legacyPath ? config.legacyPath : canonicalPath;
   const siblingLinks = DE_SERVICE_CONFIGS.filter((s) => s.slug !== config.slug)
     .map(
-      (s) => `        <a class="cross-link-row" href="/de/${s.slug}">
+      (s) => `        <a class="cross-link-row" href="/de/leistungen/${s.slug}/">
           <strong>${escapeHtml(s.breadcrumbName)}</strong>
           <span>Ansehen &rarr;</span>
         </a>`
@@ -727,7 +843,8 @@ export function renderDeServicePageHtml(config: DeServiceConfig, isLegacyAlias =
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Startseite', item: `${SITE_ORIGIN}/de/` },
-          { '@type': 'ListItem', position: 2, name: config.breadcrumbName, item: `${SITE_ORIGIN}${canonicalPath}` },
+          { '@type': 'ListItem', position: 2, name: 'Leistungen', item: `${SITE_ORIGIN}/de/leistungen/` },
+          { '@type': 'ListItem', position: 3, name: config.breadcrumbName, item: `${SITE_ORIGIN}${canonicalPath}` },
         ],
       },
       {
@@ -765,7 +882,9 @@ export function renderDeServicePageHtml(config: DeServiceConfig, isLegacyAlias =
       <nav class="crumb" aria-label="Brotkrümelnavigation">
         <a href="/de/">Startseite</a>
         <span aria-hidden="true">/</span>
-        <span>${escapeHtml(config.breadcrumbName)}</span>
+        <a href="/de/leistungen/">Leistungen</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">${escapeHtml(config.breadcrumbName)}</span>
       </nav>
       <div class="service-row" style="padding:0;border:0">
         <div class="service-row__copy" style="order:1">
@@ -848,9 +967,9 @@ ${requirementsRows}
       </div>
       <div class="cross-links">
 ${siblingLinks}
-        <a class="cross-link-row" href="/de/">
+        <a class="cross-link-row" href="/de/leistungen/">
           <strong>Zur Übersicht aller deutschen Leistungen</strong>
-          <span>Startseite &rarr;</span>
+          <span>Alle Leistungen &rarr;</span>
         </a>
         <a class="cross-link-row" href="/de/#etiketten-adaption">
           <strong>Mehrsprachige Etiketten-Adaption (DE / FR / IT / EN)</strong>
@@ -914,7 +1033,7 @@ const DE_MONTHLY_PACKAGES: DePackageTier[] = [
   {
     name: 'Verpackungsdesign & Stanzkonturen',
     description: 'Laufende Faltschachteln, Etiketten, Stanzkonturen und druckfertige PDF/X-4-Ausgaben.',
-    href: '/de/verpackungsdruckvorstufe',
+    href: '/de/leistungen/verpackungsdruckvorstufe/',
     linkLabel: 'Mehr zur Verpackungsdruckvorstufe',
     baseMin: 240,
     baseMax: 310,
@@ -930,7 +1049,7 @@ const DE_MONTHLY_PACKAGES: DePackageTier[] = [
   {
     name: 'Manuelle Vektorisierung',
     description: 'Regelmäßige Nachzeichnung von Logos, KI-Grafiken, Emblemen und Plotterpfaden.',
-    href: '/de/manuelle-vektorisierung',
+    href: '/de/leistungen/manuelle-vektorisierung/',
     linkLabel: 'Mehr zur Vektorisierung',
     baseMin: 180,
     baseMax: 240,
@@ -946,7 +1065,7 @@ const DE_MONTHLY_PACKAGES: DePackageTier[] = [
   {
     name: 'Farbseparation',
     description: 'Konstante Kapazität für Pantone-Vollton, FOGRA51-CMYK und Siebdruck-Auszüge.',
-    href: '/de/farbseparation',
+    href: '/de/leistungen/farbseparation/',
     linkLabel: 'Mehr zur Farbseparation',
     baseMin: 140,
     baseMax: 190,
@@ -962,7 +1081,7 @@ const DE_MONTHLY_PACKAGES: DePackageTier[] = [
   {
     name: 'Textildruck & Merchandise',
     description: 'Druckfertige T-Shirt-, Hoodie- und Transferdateien für Textilveredler.',
-    href: '/de/textildruck-artwork',
+    href: '/de/leistungen/textildruck-artwork/',
     linkLabel: 'Mehr zu Textildruck & DTF',
     baseMin: 180,
     baseMax: 240,
@@ -978,7 +1097,7 @@ const DE_MONTHLY_PACKAGES: DePackageTier[] = [
   {
     name: 'POD-Druckvorstufe',
     description: 'Skalierbare 300-dpi-Aufbereitung für Online-Shops, Poster, Tassen und Bekleidung.',
-    href: '/de/pod-druckvorstufe',
+    href: '/de/leistungen/pod-druckvorstufe/',
     linkLabel: 'Mehr zur POD-Druckvorstufe',
     baseMin: 180,
     baseMax: 240,

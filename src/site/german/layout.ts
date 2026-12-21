@@ -12,31 +12,31 @@ export const GERMAN_SERVICES_NAV: GermanNavService[] = [
   {
     label: 'Verpackungsdruckvorstufe & Stanzkonturen',
     subtitle: 'AI-Stanzkontur, Faltschachteln, PDF/X-4 und Veredelung',
-    href: '/de/verpackungsdruckvorstufe',
+    href: '/de/leistungen/verpackungsdruckvorstufe/',
     orderServiceParam: 'packaging-dielines',
   },
   {
     label: 'Logo & Grafik vektorisieren',
     subtitle: 'Manuelle Vektorisierung als AI, EPS und SVG',
-    href: '/de/manuelle-vektorisierung',
+    href: '/de/leistungen/manuelle-vektorisierung/',
     orderServiceParam: 'manual-vector-tracing',
   },
   {
     label: 'Farbseparation Sieb- & Offsetdruck',
     subtitle: 'Pantone-Vollton, FOGRA51 und Weißunterdruck',
-    href: '/de/farbseparation',
+    href: '/de/leistungen/farbseparation/',
     orderServiceParam: 'color-separations',
   },
   {
     label: 'Textildruck & DTF-Druckdaten',
     subtitle: '300-dpi-PNG, DTF-Druckbogen und Rapportmuster',
-    href: '/de/textildruck-artwork',
+    href: '/de/leistungen/textildruck-artwork/',
     orderServiceParam: 'apparel-artwork',
   },
   {
     label: 'POD-Druckvorstufe',
     subtitle: 'Druckdateien für Etsy, Shopify, Printify und Printful',
-    href: '/de/pod-druckvorstufe',
+    href: '/de/leistungen/pod-druckvorstufe/',
     orderServiceParam: 'pod-prepress-vector-design',
   },
 ];
@@ -57,7 +57,9 @@ export interface GermanDocumentProps {
 }
 
 function renderGermanHeader(currentPath: string): string {
-  const isServicesActive = GERMAN_SERVICES_NAV.some((item) => item.href === currentPath);
+  const isServicesActive =
+    currentPath === '/de/leistungen/' ||
+    GERMAN_SERVICES_NAV.some((item) => item.href === currentPath);
   const isPackages = currentPath === '/de/pakete';
   const dropdownItems = GERMAN_SERVICES_NAV.map(
     (item) => `<a role="menuitem" href="${escapeHtml(item.href)}"${
@@ -89,6 +91,11 @@ function renderGermanHeader(currentPath: string): string {
           <svg class="nav-chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <div class="nav-dropdown-menu" id="deServicesMenu" role="menu" aria-labelledby="deServicesBtn" hidden>
+          <a role="menuitem" href="/de/leistungen/"${currentPath === '/de/leistungen/' ? ' aria-current="page"' : ''}>
+            <span class="nav-dd-title">Alle Leistungen im Überblick</span>
+            <span class="nav-dd-sub">Unsere fünf Fachbereiche für die Druckvorstufe</span>
+          </a>
+          <div class="nav-dropdown-divider" role="separator"></div>
           ${dropdownItems}
           <div class="nav-dropdown-divider" role="separator"></div>
           <a role="menuitem" href="/de/#etiketten-adaption">
@@ -117,7 +124,7 @@ function renderGermanHeader(currentPath: string): string {
         <span aria-hidden="true">+</span>
       </button>
       <div class="mobile-submenu" id="mobileServicesSubmenu" hidden>
-        <a href="/de/#leistungen">Alle Leistungen</a>
+        <a href="/de/leistungen/">Alle Leistungen</a>
         ${mobileItems}
         <a href="/de/#etiketten-adaption">Mehrsprachige Etiketten-Adaption</a>
       </div>
@@ -147,11 +154,12 @@ function renderGermanFooter(enEquivalentPath?: string): string {
       <div class="footer-col">
         <h2>Leistungen</h2>
         <ul>
-          <li><a href="/de/verpackungsdruckvorstufe">Verpackungsdruckvorstufe &amp; Stanzkonturen</a></li>
-          <li><a href="/de/manuelle-vektorisierung">Logo &amp; Grafik vektorisieren</a></li>
-          <li><a href="/de/farbseparation">Farbseparation Sieb- &amp; Offsetdruck</a></li>
-          <li><a href="/de/textildruck-artwork">Textildruck &amp; DTF-Druckdaten</a></li>
-          <li><a href="/de/pod-druckvorstufe">POD-Druckvorstufe</a></li>
+          <li><a href="/de/leistungen/">Alle Leistungen</a></li>
+          <li><a href="/de/leistungen/verpackungsdruckvorstufe/">Verpackungsdruckvorstufe &amp; Stanzkonturen</a></li>
+          <li><a href="/de/leistungen/manuelle-vektorisierung/">Logo &amp; Grafik vektorisieren</a></li>
+          <li><a href="/de/leistungen/farbseparation/">Farbseparation Sieb- &amp; Offsetdruck</a></li>
+          <li><a href="/de/leistungen/textildruck-artwork/">Textildruck &amp; DTF-Druckdaten</a></li>
+          <li><a href="/de/leistungen/pod-druckvorstufe/">POD-Druckvorstufe</a></li>
           <li><a href="/de/#etiketten-adaption">Mehrsprachige Etiketten-Adaption</a></li>
         </ul>
       </div>
@@ -168,11 +176,13 @@ function renderGermanFooter(enEquivalentPath?: string): string {
         <h2>Übersicht</h2>
         <ul>
           <li><a href="/de/">Startseite</a></li>
+          <li><a href="/de/leistungen/">Leistungen</a></li>
           <li><a href="/de/pakete">Monatspakete</a></li>
           <li><a href="/de/#dateipruefung">Dateiprüfung</a></li>
           <li><a href="/de/#ppwr">PPWR-Hinweis</a></li>
           <li><a href="/de/#faq">Häufige Fragen</a></li>
           <li><a href="/blog">Fachblog (EN)</a></li>
+          <li><a href="/contact">Kontakt (EN)</a></li>
         </ul>
       </div>
       <div class="footer-col">

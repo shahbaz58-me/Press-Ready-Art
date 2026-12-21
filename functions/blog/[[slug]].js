@@ -314,6 +314,82 @@ function getSupabaseConfig(env) {
   return { url: url, key: key };
 }
 
+const POD_CHECKLIST_MARKDOWN = [
+  'Uploading raw mockups or low-resolution AI images straight to Printful, Printify, or Etsy is the fastest way to get rejected artwork, muddy prints, or haloed backgrounds around your design. This practical prepress checklist walks through every file setting you should verify before publishing a print-on-demand listing.',
+  '',
+  '## 1. Lock Dimensions and True 300 DPI Before Designing',
+  '',
+  'Print-on-demand providers print from the physical pixel dimensions inside your file, not from a resized preview thumbnail.',
+  '',
+  '- **Apparel (DTG/DTF):** Match the exact print-area canvas at **300 DPI** (for example, `4500 x 5400 px` for a `15 x 18 in` standard adult front print).',
+  '- **Wall Art & Posters:** Build each aspect ratio separately (`2:3`, `3:4`, `4:5`, `ISO A-series`) at 300 DPI instead of cropping one master JPEG.',
+  '- **Mugs, Tumblers & Cases:** Use the provider template dimensions including bleed and seam wrap zones so text never wraps off an edge.',
+  '- **Avoid fake upscaling:** Stretching a `1000 px` PNG inside Photoshop to `4500 px` softens edges and creates stair-stepping on curves and typography.',
+  '',
+  '## 2. Clean Transparent Alpha Edges (No White Halos)',
+  '',
+  'Most dark-garment printing defects come from semi-transparent anti-aliased fringe pixels left behind by automated background removers.',
+  '',
+  '- Export apparel graphics as **PNG-24 with a transparent background** and inspect them on a solid dark layer (`#111111`) at **200% zoom**.',
+  '- Remove stray 1–5% opacity dust pixels, faint glow rings, and soft brush fades that trigger unintended white underbase ink.',
+  '- Keep fine standalone lines thick enough to cure and wash cleanly—typically at least `0.04 in` (roughly `12 px` at 300 DPI) on dark shirts.',
+  '',
+  '## 3. Match Color Mode to Your Provider Spec',
+  '',
+  'POD fulfillment networks differ from traditional offset presses—sending the wrong color profile can flatten bright colors.',
+  '',
+  '- **Printful & Printify DTG:** Submit files in **sRGB** (embedded IEC61966-2.1 profile). Their RIP converts sRGB into printer ink channels automatically.',
+  '- **Sublimation, Cut-and-Sew & Screen Transfers:** Check whether the factory asks for **CMYK**, **Pantone spot references**, or vector PDF/AI master files.',
+  '- **Test extremes:** Neon greens, electric blues, and saturated magentas often shift on cotton; review soft proofs before ordering bulk samples.',
+  '',
+  '## 4. Convert AI Art and Soft Logos to Clean Vector Paths',
+  '',
+  'AI generators produce attractive concepts, yet they routinely leave fuzzy edges, inconsistent letterforms, warped geometry, and baked-in paper textures. Redrawing core shapes with manual Bezier paths gives you:',
+  '',
+  '- Infinite scalability across stickers, hoodies, tote bags, and poster sets without quality loss.',
+  '- Crisp edges ready for DTF, screen printing, embroidery digitization, and vinyl cutting.',
+  '- Organized color layers so you can spin out seasonal colorways in minutes.',
+  '',
+  'If you need clean Bezier redraws from a rough sketch or AI draft, see our [manual vector tracing service](/services/manual-vector-tracing). For packaging or branded mailers alongside your merch, check our guides on [AI packaging design to print-ready files](/blog/ai-packaging-design-print-ready-files) and [paper bag dieline setup](/blog/paper-bag-dieline-setup-print-ready-guide).',
+  '',
+  '## 5. Final Pre-Upload Spec Table',
+  '',
+  '| Check | Recommended Target | Why It Matters |',
+  '| --- | --- | --- |',
+  '| Resolution | 300 DPI at full print size | Prevents jagged curves and blurry lettering |',
+  '| Format | Transparent PNG-24 (DTG/DTF) or PDF/AI/SVG (Vector) | Preserves clean edges and scalability |',
+  '| Color Profile | sRGB for most POD; CMYK/Spot only if specified | Keeps skin tones and brand colors predictable |',
+  '| Background | Zero semi-transparent halo pixels on `#111111` | Avoids white ink fringe on dark fabrics |',
+  '| Text & Strokes | Live text outlined; safe thickness verified | Prevents missing fonts and broken thin lines |',
+  '| Templates | Provider-matched bleed and safe-zone guides | Stops cropped seams on mugs, cases, and AOP |',
+  '',
+  '## When to Hand Off Prepress Preparation',
+  '',
+  'If you launch dozens of SKUs each month or keep running into Printful/Printify upload warnings, outsourcing cleanup saves hours of sample reprints. Our dedicated [POD prepress and vector design service](/services/pod-prepress-vector-design) handles 300 DPI PNG prep, transparent edge cleanup, multi-size resizes, and manual vector reconstruction with fixed quotes in 1 hour and standard 12-hour turnaround.',
+  '',
+  'Have a batch of artwork to check? You can [submit your order directly](/#order-form) or [contact our prepress team](/contact) with your provider templates.'
+].join('\n');
+
+const EDITORIAL_SEO_OVERRIDES = {
+  'prepress-and-vector-design-service-for-pod-sellers': {
+    title: 'How to Prepare POD Files for Printful & Printify: Prepress Checklist',
+    seo_title: 'How to Prepare POD Files for Printful & Printify',
+    seo_description: 'Step-by-step checklist for preparing POD artwork for Printful and Printify. Fix 300 DPI sizing, sRGB color, transparency, and AI art before uploading.',
+    excerpt: 'A practical prepress checklist for preparing artwork for Printful, Printify, and Etsy—covering 300 DPI PNG specs, transparent edges, AI image cleanup, and bleed.',
+    content_markdown: POD_CHECKLIST_MARKDOWN
+  }
+};
+
+function applyEditorialSeoOverride(post) {
+  if (!post || !post.slug) return post;
+  const override = EDITORIAL_SEO_OVERRIDES[String(post.slug).trim().toLowerCase()];
+  if (!override) return post;
+  return {
+    ...post,
+    ...override
+  };
+}
+
 async function fetchPublishedPosts(env, slug) {
   const config = getSupabaseConfig(env);
   const url = new URL(config.url + '/rest/v1/blog_posts');
@@ -333,7 +409,7 @@ async function fetchPublishedPosts(env, slug) {
   });
   if (!result.ok) throw new Error('Could not load published articles.');
   const posts = await result.json();
-  return Array.isArray(posts) ? posts : [];
+  return Array.isArray(posts) ? posts.map(applyEditorialSeoOverride) : [];
 }
 
 
@@ -390,19 +466,21 @@ function pageShell(meta, body, jsonLd, extraScripts) {
     '<div class="nav-dropdown-wrap" data-blog-dropdown>',
     '<button type="button" id="blogServicesBtn" class="nav-dropdown-btn" aria-haspopup="true" aria-expanded="false" aria-controls="blogServicesMenu"><span>Services</span><i class="fa-solid fa-chevron-down nav-dropdown-chevron" aria-hidden="true"></i></button>',
     '<div id="blogServicesMenu" class="nav-dropdown-menu" role="menu" aria-labelledby="blogServicesBtn">',
+    '<a role="menuitem" href="/services/"><span class="nav-dd-icon" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span><span class="nav-dd-copy"><span class="nav-dropdown-title">All Services</span><span class="nav-dropdown-desc">Browse all five prepress production departments</span></span></a>',
     '<a role="menuitem" href="/services/manual-vector-tracing"><span class="nav-dd-icon" aria-hidden="true"><i class="fa-solid fa-bezier-curve"></i></span><span class="nav-dd-copy"><span class="nav-dropdown-title">Manual Vector Tracing</span><span class="nav-dropdown-desc">Clean Bezier redraws, logo cleanup &amp; laser/vinyl cut paths</span></span></a>',
     '<a role="menuitem" href="/services/color-separations"><span class="nav-dd-icon" aria-hidden="true"><i class="fa-solid fa-palette"></i></span><span class="nav-dd-copy"><span class="nav-dropdown-title">Color Separations &amp; Prepress</span><span class="nav-dropdown-desc">Spot Pantone, simulated process, CMYK &amp; halftones</span></span></a>',
     '<a role="menuitem" href="/services/custom-packaging-dieline-design"><span class="nav-dd-icon" aria-hidden="true"><i class="fa-solid fa-box-open"></i></span><span class="nav-dd-copy"><span class="nav-dropdown-title">Packaging Design</span><span class="nav-dropdown-desc">Folding cartons, labels, pouches &amp; custom CAD dielines</span></span></a>',
     '<a role="menuitem" href="/services/apparel-artwork"><span class="nav-dd-icon" aria-hidden="true"><i class="fa-solid fa-shirt"></i></span><span class="nav-dd-copy"><span class="nav-dropdown-title">Apparel &amp; Merch Artwork</span><span class="nav-dropdown-desc">Garment graphics, seamless repeat patterns &amp; sublimation AOP</span></span></a>',
     '<a role="menuitem" href="/services/pod-prepress-vector-design"><span class="nav-dd-icon" aria-hidden="true"><i class="fa-solid fa-cubes"></i></span><span class="nav-dd-copy"><span class="nav-dropdown-title">POD Prepress &amp; Vector Design</span><span class="nav-dropdown-desc">Etsy, Shopify, Printify &amp; Printful 300 DPI file compliance</span></span></a>',
     '</div></div>',
-    '<a href="/#packages">Packages</a>',
+    '<a href="/packages">Packages</a>',
     '<a href="/about">About</a>',
     '<a href="/blog"' + (isBlogIndex ? ' aria-current="page"' : '') + '>Blog</a>',
+    '<a href="/contact">Contact</a>',
     '</nav>',
     '<div class="header-actions">',
     '<a class="nav-order-link" href="/your-order"><i class="fa-regular fa-folder-open nav-order-icon" aria-hidden="true"></i><span>Your Order</span></a>',
-    '<a class="nav-cta" href="/#submit-brief">Submit Brief</a>',
+    '<a class="nav-cta" href="/#order-form">Submit Order</a>',
     '<button type="button" id="blogMobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="blogMobileDrawer"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>',
     '</div>',
     '</div>',
@@ -411,17 +489,19 @@ function pageShell(meta, body, jsonLd, extraScripts) {
     '<a class="mobile-drawer-link" href="/">Home</a>',
     '<button type="button" id="blogMobileServicesBtn" class="mobile-services-toggle" aria-expanded="false" aria-controls="blogMobileServicesMenu"><span>Services</span><i class="fa-solid fa-chevron-down nav-dropdown-chevron" aria-hidden="true"></i></button>',
     '<div id="blogMobileServicesMenu" class="mobile-services-submenu">',
+    '<a href="/services/">All Services</a>',
     '<a href="/services/manual-vector-tracing">Manual Vector Tracing</a>',
     '<a href="/services/color-separations">Color Separations &amp; Prepress</a>',
     '<a href="/services/custom-packaging-dieline-design">Packaging Design</a>',
     '<a href="/services/apparel-artwork">Apparel &amp; Merch Artwork</a>',
     '<a href="/services/pod-prepress-vector-design">POD Prepress &amp; Vector Design</a>',
     '</div>',
-    '<a class="mobile-drawer-link" href="/#packages">Packages</a>',
+    '<a class="mobile-drawer-link" href="/packages">Packages</a>',
     '<a class="mobile-drawer-link" href="/about">About</a>',
     '<a class="mobile-drawer-link" href="/blog"' + (isBlogIndex ? ' aria-current="page"' : '') + '>Blog</a>',
+    '<a class="mobile-drawer-link" href="/contact">Contact</a>',
     '<a class="mobile-drawer-link" href="/your-order">Your Order</a>',
-    '<a class="nav-cta mobile-drawer-cta" href="/#submit-brief">Submit Brief</a>',
+    '<a class="nav-cta mobile-drawer-cta" href="/#order-form">Submit Order</a>',
     '</nav></div>',
     '</header>'
   ].join('');
@@ -435,6 +515,7 @@ function pageShell(meta, body, jsonLd, extraScripts) {
     '<p class="footer-sub">Global Remote Studio · Overlapping EST / PST business hours.</p>',
     '</div>',
     '<div><h2>Services</h2><ul>',
+    '<li><a href="/services/">All Services</a></li>',
     '<li><a href="/services/manual-vector-tracing">Manual Vector Tracing</a></li>',
     '<li><a href="/services/color-separations">Color Separations &amp; Prepress</a></li>',
     '<li><a href="/services/custom-packaging-dieline-design">Packaging Design</a></li>',
@@ -444,8 +525,9 @@ function pageShell(meta, body, jsonLd, extraScripts) {
     '<div><h2>Studio</h2><ul>',
     '<li><a href="/about">About &amp; Standards</a></li>',
     '<li><a href="/#how-it-works">How It Works</a></li>',
-    '<li><a href="/#packages">Monthly Packages</a></li>',
+    '<li><a href="/packages">Monthly Packages</a></li>',
     '<li><a href="/blog">Prepress Blog</a></li>',
+    '<li><a href="/contact">Contact</a></li>',
     '<li><a href="/#faqs">FAQs</a></li>',
     '</ul></div>',
     '<div><h2>Turnaround &amp; Billing</h2><ul>',
@@ -456,7 +538,7 @@ function pageShell(meta, body, jsonLd, extraScripts) {
     '</ul></div>',
     '<div><h2>Client Portal</h2>',
     '<p class="footer-portal-text">Submit specs, approve proofs, and download deliverables inside <a href="/your-order">Your Order</a>.</p>',
-    '<a class="footer-action" href="/#submit-brief">Submit Brief</a>',
+    '<a class="footer-action" href="/#order-form">Submit Order</a>',
     '</div>',
     '</div>',
     '<div class="footer-bottom">',
@@ -884,7 +966,8 @@ function renderArticle(post) {
   const calloutMarkup = '<div class="service-cta-callout"><p>Need press-calibrated master files for this production standard?</p><a href="' + serviceRoute + '">Explore ' + escapeHtml(serviceLabel) + ' &rarr;</a></div>';
 
   const body = '<main class="container">' +
-    '<section class="article-top"><a class="back-link" href="/blog">← All articles</a>' +
+    '<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/blog">Blog</a><span aria-hidden="true">/</span><span aria-current="page">' + escapeHtml(post.title) + '</span></nav>' +
+    '<section class="article-top">' +
     '<h1>' + escapeHtml(post.title) + '</h1>' +
     (post.excerpt ? '<p class="article-excerpt">' + escapeHtml(post.excerpt) + '</p>' : '') +
     '<div class="article-byline"><span>Published ' + escapeHtml(formatDate(post.published_at)) + '</span>' +
@@ -893,7 +976,7 @@ function renderArticle(post) {
     cover +
     '<div class="article-layout"><article class="article-content">' + renderMarkdown(cleanMarkdown) + calloutMarkup + '</article>' +
     '<aside class="sidebar-card"><h2>Prepare your files before they reach the press.</h2>' +
-    '<p>Get specialist help with vector reconstruction, color separations, packaging dielines and print production setup.</p><a class="sidebar-service-link" href="' + serviceRoute + '">Explore ' + escapeHtml(serviceLabel) + '</a><a href="/#submit-brief">Tell us about your project</a></aside></div>' +
+    '<p>Get specialist help with vector reconstruction, color separations, packaging dielines and print production setup.</p><a class="sidebar-service-link" href="' + serviceRoute + '">Explore ' + escapeHtml(serviceLabel) + '</a><a href="/#order-form">Submit your order</a></aside></div>' +
     '</main>';
 
   const articleUrl = SITE_ORIGIN + path;

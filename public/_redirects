@@ -1,5 +1,7 @@
 # Cloudflare Pages serves .html documents at extensionless URLs.
 # Keep the extensionless legal routes canonical and prevent reverse redirects.
+/services /services/ 301
+/services/index.html /services/ 301
 /services/color-separation-prepress /services/color-separations 301
 /services/packaging-dielines /services/custom-packaging-dieline-design 301
 /privacy /privacy-policy 301
@@ -7,6 +9,9 @@
 /privacy-policy.html /privacy-policy 301
 /terms-of-service.html /terms-of-service 301
 /packages.html /packages 301
+/contact/ /contact 301
+/contact.html /contact 301
+/contact-us /contact 301
 # Canonical client portal URL: serve brief.html while preserving /your-order.
 # Cloudflare Pages static rewrite (200) keeps the client-facing URL unchanged.
 /your-order /brief 200
@@ -21,10 +26,26 @@
 /de /de/ 301
 /germany /de/ 301
 /prepress-services-germany /de/ 301
-/de/services/verpackungsdruckvorstufe /de/verpackungsdruckvorstufe 301
-/de/services/manuelle-vektorisierung /de/manuelle-vektorisierung 301
-/de/services/farbseparation-druckvorstufe /de/farbseparation 301
-/de/services/textildruck-artwork /de/textildruck-artwork 301
+/de/leistungen /de/leistungen/ 301
+/de/verpackungsdruckvorstufe /de/leistungen/verpackungsdruckvorstufe/ 301
+/de/verpackungsdruckvorstufe/ /de/leistungen/verpackungsdruckvorstufe/ 301
+/de/manuelle-vektorisierung /de/leistungen/manuelle-vektorisierung/ 301
+/de/manuelle-vektorisierung/ /de/leistungen/manuelle-vektorisierung/ 301
+/de/farbseparation /de/leistungen/farbseparation/ 301
+/de/farbseparation/ /de/leistungen/farbseparation/ 301
+/de/textildruck-artwork /de/leistungen/textildruck-artwork/ 301
+/de/textildruck-artwork/ /de/leistungen/textildruck-artwork/ 301
+/de/pod-druckvorstufe /de/leistungen/pod-druckvorstufe/ 301
+/de/pod-druckvorstufe/ /de/leistungen/pod-druckvorstufe/ 301
+/de/services/verpackungsdruckvorstufe /de/leistungen/verpackungsdruckvorstufe/ 301
+/de/services/manuelle-vektorisierung /de/leistungen/manuelle-vektorisierung/ 301
+/de/services/farbseparation-druckvorstufe /de/leistungen/farbseparation/ 301
+/de/services/textildruck-artwork /de/leistungen/textildruck-artwork/ 301
+/de/leistungen/verpackungsdruckvorstufe /de/leistungen/verpackungsdruckvorstufe/ 301
+/de/leistungen/manuelle-vektorisierung /de/leistungen/manuelle-vektorisierung/ 301
+/de/leistungen/farbseparation /de/leistungen/farbseparation/ 301
+/de/leistungen/textildruck-artwork /de/leistungen/textildruck-artwork/ 301
+/de/leistungen/pod-druckvorstufe /de/leistungen/pod-druckvorstufe/ 301
 
 # Legacy malformed client-portal URL: route it to the real client portal.
 # Cloudflare Pages serves brief.html at the canonical /brief path.

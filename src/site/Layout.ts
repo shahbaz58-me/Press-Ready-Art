@@ -30,6 +30,7 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
   const isHome = currentPath === '/' || currentPath === '' || currentPath === '/index.html';
   const isPackages = currentPath === '/packages';
   const isAbout = currentPath === '/about';
+  const isContact = currentPath === '/contact';
   const isBlog = currentPath.startsWith('/blog');
   const isService = currentPath.startsWith('/services');
   const isOrder = currentPath === '/your-order' || currentPath.startsWith('/brief');
@@ -117,12 +118,17 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
               aria-labelledby="headerServicesBtn"
               class="hidden pra-nav-dropdown-menu absolute left-0 top-full mt-2 w-80 rounded-[4px] bg-white border border-[#E6EBE8] shadow-lg py-2 z-50"
             >
+              <a role="menuitem" href="/services/"${currentPath === '/services/' ? ' aria-current="page"' : ''} class="flex items-center justify-between gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.06em] border-b border-[#E6EBE8] mb-1 transition-colors ${currentPath === '/services/' ? 'bg-[#EAF8F0] text-[#25C079]' : 'text-[#168C54] hover:bg-[#EAF8F0]'}">
+                <span>All Services</span>
+                <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+              </a>
               ${dropdownLinksDesktop}
             </div>
           </div>
           <a href="/packages"${isPackages ? ' aria-current="page"' : ''} class="${linkCls(isPackages)}">Packages</a>
           <a href="/about"${isAbout ? ' aria-current="page"' : ''} class="${linkCls(isAbout)}">About</a>
           <a href="/blog"${isBlog ? ' aria-current="page"' : ''} class="${linkCls(isBlog)}">Blog</a>
+          <a href="/contact"${isContact ? ' aria-current="page"' : ''} class="${linkCls(isContact)}">Contact</a>
         </nav>
 
         <!-- Right: Your Order, Auth Status & Primary Order Now CTA -->
@@ -158,12 +164,14 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
             <i id="mobileServicesChevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-150" aria-hidden="true"></i>
           </button>
           <div id="mobileServicesSubmenu" class="hidden pl-3 pt-1.5 pb-2.5 space-y-1.5 border-l-2 border-[#E6EBE8] ml-3 mt-1">
+            <a href="/services/"${currentPath === '/services/' ? ' aria-current="page"' : ''} class="mobile-nav-item block py-2 text-xs font-bold text-[#168C54] hover:text-[#25C079]">All Services</a>
             ${dropdownLinksMobile}
           </div>
         </div>
         <a href="/packages" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isPackages ? 'bg-[#EAF8F0] text-[#25C079] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079]'} transition-colors"${isPackages ? ' aria-current="page"' : ''}>Packages</a>
         <a href="/about" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isAbout ? 'bg-[#EAF8F0] text-[#25C079] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079]'} transition-colors">About</a>
         <a href="/blog" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isBlog ? 'bg-[#EAF8F0] text-[#25C079] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079]'} transition-colors">Blog</a>
+        <a href="/contact" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isContact ? 'bg-[#EAF8F0] text-[#25C079] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079]'} transition-colors"${isContact ? ' aria-current="page"' : ''}>Contact</a>
         <a href="/your-order" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isOrder ? 'bg-[#EAF8F0] text-[#25C079] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079]'} transition-colors">Your Order</a>
         <div class="pt-2">
           ${primaryCtaMobile}
@@ -217,6 +225,7 @@ export function renderSiteFooter(opts: { hasQuickBriefOnPage?: boolean; deAltern
         <div>
           <h2 class="font-display text-base font-semibold text-[#18221D] mb-3.5">Services</h2>
           <ul class="space-y-2 text-xs sm:text-sm">
+            <li><a href="/services/" class="text-[#168C54] font-semibold hover:text-[#25C079] transition-colors">All Services</a></li>
             ${serviceLinks}
           </ul>
         </div>
@@ -229,6 +238,7 @@ export function renderSiteFooter(opts: { hasQuickBriefOnPage?: boolean; deAltern
             <li><a href="/#how-it-works" class="text-[#68736D] hover:text-[#25C079] transition-colors">How It Works</a></li>
             <li><a href="/packages" class="text-[#68736D] hover:text-[#25C079] transition-colors">Monthly Packages</a></li>
             <li><a href="/blog" class="text-[#68736D] hover:text-[#25C079] transition-colors">Prepress Blog</a></li>
+            <li><a href="/contact" class="text-[#68736D] hover:text-[#25C079] transition-colors">Contact</a></li>
             <li><a href="/#faqs" class="text-[#68736D] hover:text-[#25C079] transition-colors">FAQs</a></li>
           </ul>
         </div>

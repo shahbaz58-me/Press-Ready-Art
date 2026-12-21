@@ -83,8 +83,10 @@ export async function onRequest(context) {
     // a substitute: it would falsely imply every page changed on every request.
     const fixedUrls = [
       { loc: SITE_ORIGIN + '/', freq: 'weekly', priority: '1.0' },
+      { loc: SITE_ORIGIN + '/services/', freq: 'monthly', priority: '0.9' },
       { loc: SITE_ORIGIN + '/packages', freq: 'monthly', priority: '0.9' },
       { loc: SITE_ORIGIN + '/about', freq: 'monthly', priority: '0.8' },
+      { loc: SITE_ORIGIN + '/contact', freq: 'monthly', priority: '0.7' },
       { loc: SITE_ORIGIN + '/blog', freq: 'daily', priority: '0.8' },
       { loc: SITE_ORIGIN + '/services/manual-vector-tracing', freq: 'monthly', priority: '0.9' },
       { loc: SITE_ORIGIN + '/services/color-separations', freq: 'monthly', priority: '0.9' },
@@ -92,11 +94,12 @@ export async function onRequest(context) {
       { loc: SITE_ORIGIN + '/services/apparel-artwork', freq: 'monthly', priority: '0.9' },
       { loc: SITE_ORIGIN + '/services/pod-prepress-vector-design', freq: 'monthly', priority: '0.8' },
       { loc: SITE_ORIGIN + '/de/', freq: 'monthly', priority: '0.8' },
-      { loc: SITE_ORIGIN + '/de/verpackungsdruckvorstufe', freq: 'monthly', priority: '0.8' },
-      { loc: SITE_ORIGIN + '/de/manuelle-vektorisierung', freq: 'monthly', priority: '0.8' },
-      { loc: SITE_ORIGIN + '/de/farbseparation', freq: 'monthly', priority: '0.8' },
-      { loc: SITE_ORIGIN + '/de/pod-druckvorstufe', freq: 'monthly', priority: '0.8' },
-      { loc: SITE_ORIGIN + '/de/textildruck-artwork', freq: 'monthly', priority: '0.8' },
+      { loc: SITE_ORIGIN + '/de/leistungen/', freq: 'monthly', priority: '0.8' },
+      { loc: SITE_ORIGIN + '/de/leistungen/verpackungsdruckvorstufe/', freq: 'monthly', priority: '0.8' },
+      { loc: SITE_ORIGIN + '/de/leistungen/manuelle-vektorisierung/', freq: 'monthly', priority: '0.8' },
+      { loc: SITE_ORIGIN + '/de/leistungen/farbseparation/', freq: 'monthly', priority: '0.8' },
+      { loc: SITE_ORIGIN + '/de/leistungen/pod-druckvorstufe/', freq: 'monthly', priority: '0.8' },
+      { loc: SITE_ORIGIN + '/de/leistungen/textildruck-artwork/', freq: 'monthly', priority: '0.8' },
       { loc: SITE_ORIGIN + '/de/pakete', freq: 'monthly', priority: '0.8' },
       { loc: SITE_ORIGIN + '/privacy-policy', freq: 'yearly', priority: '0.3' },
       { loc: SITE_ORIGIN + '/terms-of-service', freq: 'yearly', priority: '0.3' }

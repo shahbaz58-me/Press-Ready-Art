@@ -233,6 +233,10 @@
               aria-labelledby="headerServicesBtn"
               class="hidden pra-nav-dropdown-menu absolute left-0 top-full mt-2 w-80 rounded-[4px] bg-white border border-[#E6EBE8] shadow-lg py-2 z-50"
             >
+              <a role="menuitem" href="/services/" class="flex items-center justify-between gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.06em] border-b border-[#E6EBE8] mb-1 transition-colors text-[#168C54] hover:bg-[#EAF8F0]">
+                <span>All Services</span>
+                <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+              </a>
               <a role="menuitem" href="/services/manual-vector-tracing" class="flex items-start gap-3 px-4 py-2.5 text-sm transition-colors text-[#18221D] hover:bg-[#EAF8F0] hover:text-[#25C079]">
       <span class="w-8 h-8 rounded-lg bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
         <i class="fa-solid fa-bezier-curve text-xs text-[#25C079]"></i>
@@ -283,6 +287,7 @@
           <a href="/packages" aria-current="page" class="text-[#25C079] font-semibold transition-colors py-2 whitespace-nowrap shrink-0">Packages</a>
           <a href="/about" class="text-[#18221D] hover:text-[#25C079] transition-colors py-2 whitespace-nowrap shrink-0">About</a>
           <a href="/blog" class="text-[#18221D] hover:text-[#25C079] transition-colors py-2 whitespace-nowrap shrink-0">Blog</a>
+          <a href="/contact" class="text-[#18221D] hover:text-[#25C079] transition-colors py-2 whitespace-nowrap shrink-0">Contact</a>
         </nav>
 
         <!-- Right: Your Order, Auth Status & Primary Order Now CTA -->
@@ -318,6 +323,7 @@
             <i id="mobileServicesChevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-150" aria-hidden="true"></i>
           </button>
           <div id="mobileServicesSubmenu" class="hidden pl-3 pt-1.5 pb-2.5 space-y-1.5 border-l-2 border-[#E6EBE8] ml-3 mt-1">
+            <a href="/services/" class="mobile-nav-item block py-2 text-xs font-bold text-[#168C54] hover:text-[#25C079]">All Services</a>
             <a href="/services/manual-vector-tracing" class="mobile-nav-item block py-2 text-xs font-medium text-[#18221D] hover:text-[#25C079]">Manual Vector Tracing</a>
             <a href="/services/color-separations" class="mobile-nav-item block py-2 text-xs font-medium text-[#18221D] hover:text-[#25C079]">Color Separations &amp; Prepress</a>
             <a href="/services/custom-packaging-dieline-design" class="mobile-nav-item block py-2 text-xs font-medium text-[#18221D] hover:text-[#25C079]">Packaging Design</a>
@@ -328,6 +334,7 @@
         <a href="/packages" class="mobile-nav-item py-2.5 px-3 rounded-xl bg-[#EAF8F0] text-[#25C079] font-semibold transition-colors" aria-current="page">Packages</a>
         <a href="/about" class="mobile-nav-item py-2.5 px-3 rounded-xl text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079] transition-colors">About</a>
         <a href="/blog" class="mobile-nav-item py-2.5 px-3 rounded-xl text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079] transition-colors">Blog</a>
+        <a href="/contact" class="mobile-nav-item py-2.5 px-3 rounded-xl text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079] transition-colors">Contact</a>
         <a href="/your-order" class="mobile-nav-item py-2.5 px-3 rounded-xl text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079] transition-colors">Your Order</a>
         <div class="pt-2">
           <a href="/#order-form" data-submit-brief-cta class="mobile-nav-item mt-1 inline-flex items-center justify-center px-5 py-2.5 rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-xs">Order Now</a>
@@ -437,7 +444,7 @@
             <p class="mt-1 font-sans text-[11px] text-[#555555] leading-snug">
               Price confirmed based on workload &amp; requirements
             </p>
-            <a href="/?service=custom-packaging-dieline-design&amp;package=packaging-design#order-form" data-package-order-link data-base-order-url="/?service=custom-packaging-dieline-design&amp;package=packaging-design#order-form" class="mt-4 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[4px] bg-[#1dbf73] hover:bg-[#1EAA68] text-white text-xs font-semibold transition-colors whitespace-nowrap">
+            <a href="/services/custom-packaging-dieline-design" data-package-order-link data-base-order-url="/services/custom-packaging-dieline-design" class="mt-4 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[4px] bg-[#1dbf73] hover:bg-[#1EAA68] text-white text-xs font-semibold transition-colors whitespace-nowrap">
               <span>Order Now</span>
               <i class="fa-solid fa-arrow-right text-[11px]" aria-hidden="true"></i>
             </a>
@@ -503,7 +510,7 @@
             <p class="mt-1 font-sans text-[11px] text-[#555555] leading-snug">
               Price confirmed based on workload &amp; requirements
             </p>
-            <a href="/?service=manual-vector-tracing&amp;package=manual-vector-art#order-form" data-package-order-link data-base-order-url="/?service=manual-vector-tracing&amp;package=manual-vector-art#order-form" class="mt-4 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[4px] bg-[#1dbf73] hover:bg-[#1EAA68] text-white text-xs font-semibold transition-colors whitespace-nowrap">
+            <a href="/services/manual-vector-tracing" data-package-order-link data-base-order-url="/services/manual-vector-tracing" class="mt-4 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[4px] bg-[#1dbf73] hover:bg-[#1EAA68] text-white text-xs font-semibold transition-colors whitespace-nowrap">
               <span>Order Now</span>
               <i class="fa-solid fa-arrow-right text-[11px]" aria-hidden="true"></i>
             </a>
@@ -569,7 +576,7 @@
             <p class="mt-1 font-sans text-[11px] text-[#555555] leading-snug">
               Price confirmed based on workload &amp; requirements
             </p>
-            <a href="/?service=color-separations&amp;package=color-separations#order-form" data-package-order-link data-base-order-url="/?service=color-separations&amp;package=color-separations#order-form" class="mt-4 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[4px] bg-[#1dbf73] hover:bg-[#1EAA68] text-white text-xs font-semibold transition-colors whitespace-nowrap">
+            <a href="/services/color-separations" data-package-order-link data-base-order-url="/services/color-separations" class="mt-4 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[4px] bg-[#1dbf73] hover:bg-[#1EAA68] text-white text-xs font-semibold transition-colors whitespace-nowrap">
               <span>Order Now</span>
               <i class="fa-solid fa-arrow-right text-[11px]" aria-hidden="true"></i>
             </a>
@@ -635,7 +642,7 @@
             <p class="mt-1 font-sans text-[11px] text-[#555555] leading-snug">
               Price confirmed based on workload &amp; requirements
             </p>
-            <a href="/?service=apparel-artwork&amp;package=apparel-merch#order-form" data-package-order-link data-base-order-url="/?service=apparel-artwork&amp;package=apparel-merch#order-form" class="mt-4 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[4px] bg-[#1dbf73] hover:bg-[#1EAA68] text-white text-xs font-semibold transition-colors whitespace-nowrap">
+            <a href="/services/apparel-artwork" data-package-order-link data-base-order-url="/services/apparel-artwork" class="mt-4 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[4px] bg-[#1dbf73] hover:bg-[#1EAA68] text-white text-xs font-semibold transition-colors whitespace-nowrap">
               <span>Order Now</span>
               <i class="fa-solid fa-arrow-right text-[11px]" aria-hidden="true"></i>
             </a>
@@ -701,7 +708,7 @@
             <p class="mt-1 font-sans text-[11px] text-[#555555] leading-snug">
               Price confirmed based on workload &amp; requirements
             </p>
-            <a href="/?service=pod-prepress-vector-design&amp;package=pod-prepress#order-form" data-package-order-link data-base-order-url="/?service=pod-prepress-vector-design&amp;package=pod-prepress#order-form" class="mt-4 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[4px] bg-[#1dbf73] hover:bg-[#1EAA68] text-white text-xs font-semibold transition-colors whitespace-nowrap">
+            <a href="/services/pod-prepress-vector-design" data-package-order-link data-base-order-url="/services/pod-prepress-vector-design" class="mt-4 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[4px] bg-[#1dbf73] hover:bg-[#1EAA68] text-white text-xs font-semibold transition-colors whitespace-nowrap">
               <span>Order Now</span>
               <i class="fa-solid fa-arrow-right text-[11px]" aria-hidden="true"></i>
             </a>
@@ -1150,6 +1157,7 @@
         <div>
           <h2 class="font-display text-base font-semibold text-[#18221D] mb-3.5">Services</h2>
           <ul class="space-y-2 text-xs sm:text-sm">
+            <li><a href="/services/" class="text-[#168C54] font-semibold hover:text-[#25C079] transition-colors">All Services</a></li>
             <li><a href="/services/manual-vector-tracing" class="text-[#68736D] hover:text-[#25C079] transition-colors">Manual Vector Tracing</a></li>
             <li><a href="/services/color-separations" class="text-[#68736D] hover:text-[#25C079] transition-colors">Color Separations &amp; Prepress</a></li>
             <li><a href="/services/custom-packaging-dieline-design" class="text-[#68736D] hover:text-[#25C079] transition-colors">Packaging Design</a></li>
@@ -1166,6 +1174,7 @@
             <li><a href="/#how-it-works" class="text-[#68736D] hover:text-[#25C079] transition-colors">How It Works</a></li>
             <li><a href="/packages" class="text-[#68736D] hover:text-[#25C079] transition-colors">Monthly Packages</a></li>
             <li><a href="/blog" class="text-[#68736D] hover:text-[#25C079] transition-colors">Prepress Blog</a></li>
+            <li><a href="/contact" class="text-[#68736D] hover:text-[#25C079] transition-colors">Contact</a></li>
             <li><a href="/#faqs" class="text-[#68736D] hover:text-[#25C079] transition-colors">FAQs</a></li>
           </ul>
         </div>

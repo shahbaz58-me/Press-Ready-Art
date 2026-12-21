@@ -2737,8 +2737,8 @@ test('subtest 50: /packages Interactive Service Price Calculator & 5 Production 
   assert.match(pkgHtml, /Etsy\/Shopify File Prep/);
 
   const orderLinks = pkgHtml.match(/data-package-order-link/g) || [];
-  assert.equal(orderLinks.length, 5, 'Every package card must have an Order Now preselect button');
-  assert.match(pkgHtml, /href="\/\?service=custom-packaging-dieline-design&amp;package=packaging-design#order-form"/);
+  assert.equal(orderLinks.length, 5, 'Every package card must have an Order Now button');
+  assert.match(pkgHtml, /href="\/services\/custom-packaging-dieline-design" data-package-order-link/);
 
   assert.match(packagesHtml, /Recurring artwork support with a dedicated designer\. Choose a plan and order online\./);
   assert.match(packagesHtml, /<h2[^>]*>\s*How to Order\s*<\/h2>/);
@@ -2893,7 +2893,7 @@ test('subtest 52: Single Global <Layout /> navigation, turnaround & payment trus
     {
       file: 'services/pod-prepress-vector-design.html',
       canonical: 'https://pressreadyart.com/services/pod-prepress-vector-design',
-      h1: 'Prepress and Vector Design Service for POD Sellers',
+      h1: 'POD Prepress &amp; Vector Design Service',
       defaultService: 'POD Prepress &amp; Vector Design',
       proofMarker: 'Before &amp; After POD Artwork Prepress Proof',
     },
@@ -3052,8 +3052,11 @@ test('subtest 52: Single Global <Layout /> navigation, turnaround & payment trus
   assert.match(aboutHtml, /NDA/);
 
   // 6. Redirects, robots.txt, and sitemap verification
+  assert.match(sitemapXml, /https:\/\/pressreadyart\.com\/services\//);
   assert.match(sitemapXml, /https:\/\/pressreadyart\.com\/packages/);
   assert.match(sitemapXml, /https:\/\/pressreadyart\.com\/about/);
+  assert.match(sitemapXml, /https:\/\/pressreadyart\.com\/contact/);
+  assert.match(sitemapXml, /https:\/\/pressreadyart\.com\/de\/leistungen\//);
   assert.match(sitemapXml, /https:\/\/pressreadyart\.com\/services\/color-separations/);
   assert.match(sitemapXml, /https:\/\/pressreadyart\.com\/services\/custom-packaging-dieline-design/);
   assert.match(sitemapXml, /https:\/\/pressreadyart\.com\/services\/pod-prepress-vector-design/);
@@ -3095,12 +3098,20 @@ test('subtest 52: Single Global <Layout /> navigation, turnaround & payment trus
   assert.match(deHtml, /href="\/de\/pakete"/);
   assert.match(deHtml, /Monatsplan starten/);
   assert.doesNotMatch(deHtml, /\/#submit-brief|\/#packages|Submit Quick Brief|Order Now|Start a Monthly Plan/);
-  for (const slug of ['verpackungsdruckvorstufe', 'manuelle-vektorisierung', 'farbseparation', 'pod-druckvorstufe', 'textildruck-artwork', 'pakete']) {
-    const pageHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, `public/de/${slug}.html`), 'utf8');
-    assert.match(pageHtml, new RegExp(`<link rel="canonical" href="https://pressreadyart\\.com/de/${slug}" />`));
+  const deHubHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/de/leistungen/index.html'), 'utf8');
+  assert.match(deHubHtml, /<link rel="canonical" href="https:\/\/pressreadyart\.com\/de\/leistungen\/" \/>/);
+  assert.match(deHubHtml, /<html lang="de"/);
+  for (const slug of ['verpackungsdruckvorstufe', 'manuelle-vektorisierung', 'farbseparation', 'pod-druckvorstufe', 'textildruck-artwork']) {
+    const pageHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, `public/de/leistungen/${slug}/index.html`), 'utf8');
+    assert.match(pageHtml, new RegExp(`<link rel="canonical" href="https://pressreadyart\\.com/de/leistungen/${slug}/" />`));
     assert.match(pageHtml, /<html lang="de"/);
     assert.match(pageHtml, /Jetzt bestellen/);
+    assert.match(pageHtml, /href="\/de\/leistungen\/">Leistungen<\/a>/);
   }
+  const dePaketeHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/de/pakete.html'), 'utf8');
+  assert.match(dePaketeHtml, /<link rel="canonical" href="https:\/\/pressreadyart\.com\/de\/pakete" \/>/);
+  assert.match(dePaketeHtml, /<html lang="de"/);
+  assert.match(dePaketeHtml, /Jetzt bestellen/);
   assert.match(serverSrc, /\/germany/);
   assert.match(serverSrc, /\/prepress-services-germany/);
 

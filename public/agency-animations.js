@@ -2139,7 +2139,7 @@ function initServicePriceCalculator() {
     orderLinks.forEach((link) => {
       const baseUrl = link.getAttribute('data-base-order-url');
       if (!baseUrl) return;
-      if (billingCycle === 'bimonthly') {
+      if (billingCycle === 'bimonthly' && baseUrl.includes('#order-form')) {
         link.setAttribute('href', baseUrl.replace('#order-form', '&billing=bimonthly#order-form'));
       } else {
         link.setAttribute('href', baseUrl);

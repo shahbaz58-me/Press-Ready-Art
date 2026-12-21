@@ -157,7 +157,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
   'manual-vector-tracing': {
     slug: 'manual-vector-tracing',
     path: '/services/manual-vector-tracing',
-    deAlternatePath: '/de/manuelle-vektorisierung',
+    deAlternatePath: '/de/leistungen/manuelle-vektorisierung/',
     seoTitle: 'Manual Vector Tracing – 100% Hand-Drawn | Press Ready Art',
     seoDescription:
       'Zero auto-trace Bezier logo redraws with welded cut paths. Get AI, EPS, SVG, PDF & PNG files in 12 hrs for vinyl, CNC & print. Get a 1-hr quote.',
@@ -371,7 +371,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
   'color-separations': {
     slug: 'color-separations',
     path: '/services/color-separations',
-    deAlternatePath: '/de/farbseparation',
+    deAlternatePath: '/de/leistungen/farbseparation/',
     seoTitle: 'Screen Print Color Separations (12-Hr) | Press Ready Art',
     seoDescription:
       'Spot Pantone, simulated process & CMYK separations with choked white underbases and mesh-tuned halftones. Film & RIP-ready in 12 hrs—get a 1-hr quote.',
@@ -580,7 +580,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
   'custom-packaging-dieline-design': {
     slug: 'custom-packaging-dieline-design',
     path: '/services/custom-packaging-dieline-design',
-    deAlternatePath: '/de/verpackungsdruckvorstufe',
+    deAlternatePath: '/de/leistungen/verpackungsdruckvorstufe/',
     seoTitle: 'Custom Packaging Dieline Design & Prepress | Press Ready Art',
     seoDescription:
       'CAD dielines for cartons, boxes & pouches with overprint cut/crease layers, 3mm bleed & PDF/X-1a files. 12-hr turnaround—get a quote in 1 hr.',
@@ -801,7 +801,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
   'apparel-artwork': {
     slug: 'apparel-artwork',
     path: '/services/apparel-artwork',
-    deAlternatePath: '/de/textildruck-artwork',
+    deAlternatePath: '/de/leistungen/textildruck-artwork/',
     seoTitle: 'Apparel Artwork, DTF & Seamless Patterns | Press Ready Art',
     seoDescription:
       'Halo-free 300 DPI apparel graphics, seamless repeats, sublimation AOP & 22-in DTF gang sheets. Delivered in 12 hrs—upload your art for a 1-hr quote.',
@@ -979,11 +979,11 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     relatedHeading: 'Related Apparel & Prepress Workflows',
     relatedLinks: [
       {
-        label: 'DTF File Setup: How to Prepare Print-Ready Artwork',
+        label: 'Color Separations & White Underbase Prepress',
         description:
-          'Technical guide covering 300 DPI sizing, alpha edge cleanup, and minimum line weights for garment transfers.',
-        href: '/blog/dtf-file-setup-guide',
-        type: 'Guide',
+          'Need spot Pantone plates, simulated process halftones, or choked white underbase layers for garment screen printing?',
+        href: '/services/color-separations',
+        type: 'Service',
       },
       {
         label: 'POD Prepress & Vector Design for Storefronts',
@@ -1021,15 +1021,15 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
 
   'pod-prepress-vector-design': {
     slug: 'pod-prepress-vector-design',
-    deAlternatePath: '/de/pod-druckvorstufe',
+    deAlternatePath: '/de/leistungen/pod-druckvorstufe/',
     path: '/services/pod-prepress-vector-design',
-    seoTitle: 'Print-on-Demand Artwork & 300 DPI Prep | Press Ready Art',
+    seoTitle: 'POD Prepress & Vector Design Service | Press Ready Art',
     seoDescription:
       'Fix Printify, Printful & Etsy rejections fast. 300 DPI transparent PNGs, AI/Canva cleanup & POD vector prep in 12 hrs. No minimums—get a 1-hr quote.',
     ogImage: `${SITE_ORIGIN}/assets/vector-engineering.png`,
     breadcrumbLabel: 'POD Prepress & Vector Design',
     eyebrow: 'Print-on-Demand Catalog Production',
-    h1: 'Prepress and Vector Design Service for POD Sellers',
+    h1: 'POD Prepress & Vector Design Service',
     heroSummary:
       'Eliminate fulfillment print rejections, automated low-DPI warnings, and storefront refund headaches on Etsy, Shopify, Printify, Printful, and Merch by Amazon with compliant 300 DPI print files and editable master vectors.',
     preselectedService: 'POD Prepress & Vector Design',
@@ -1200,10 +1200,10 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     relatedHeading: 'Related Prepress Reading & Production Services',
     relatedLinks: [
       {
-        label: 'DTF File Setup: How to Prepare Print-Ready Artwork',
+        label: 'How to Prepare POD Files for Printful & Printify: Prepress Checklist',
         description:
-          'Avoid white adhesive halos and thin-line peeling on dark fulfillment apparel.',
-        href: '/blog/dtf-file-setup-guide',
+          'Step-by-step checklist for 300 DPI transparent PNGs, sRGB color, safe zones, and cleaning AI art before uploading.',
+        href: '/blog/prepress-and-vector-design-service-for-pod-sellers',
         type: 'Guide',
       },
       {
@@ -1237,7 +1237,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
       },
     ],
     schemaServiceType: 'POD Prepress and Vector Design Service',
-    schemaServiceName: 'Prepress and Vector Design Service for POD Sellers',
+    schemaServiceName: 'POD Prepress & Vector Design Service',
   },
 };
 

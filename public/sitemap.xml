@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://pressreadyart.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://pressreadyart.com/services/</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://pressreadyart.com/packages</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://pressreadyart.com/about</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pressreadyart.com/contact</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pressreadyart.com/blog</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://pressreadyart.com/services/manual-vector-tracing</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://pressreadyart.com/services/color-separations</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
@@ -10,11 +12,12 @@
   <url><loc>https://pressreadyart.com/services/apparel-artwork</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://pressreadyart.com/services/pod-prepress-vector-design</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://pressreadyart.com/de/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://pressreadyart.com/de/verpackungsdruckvorstufe</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://pressreadyart.com/de/manuelle-vektorisierung</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://pressreadyart.com/de/farbseparation</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://pressreadyart.com/de/pod-druckvorstufe</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://pressreadyart.com/de/textildruck-artwork</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pressreadyart.com/de/leistungen/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pressreadyart.com/de/leistungen/verpackungsdruckvorstufe/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pressreadyart.com/de/leistungen/manuelle-vektorisierung/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pressreadyart.com/de/leistungen/farbseparation/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pressreadyart.com/de/leistungen/pod-druckvorstufe/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pressreadyart.com/de/leistungen/textildruck-artwork/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://pressreadyart.com/de/pakete</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://pressreadyart.com/privacy-policy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://pressreadyart.com/terms-of-service</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
