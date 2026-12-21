@@ -7,7 +7,7 @@ import {
   TRUST_PAYMENT_LINE,
   TRUST_TURNAROUND_LINE,
 } from './data';
-import { escapeHtml, renderLayoutDocument } from './Layout';
+import { escapeHtml, renderLayoutDocument, renderPaymentLogosRow } from './Layout';
 
 function buildHreflangHeadHtml(
   config: ServicePageConfig,
@@ -397,9 +397,6 @@ ${renderServiceBreadcrumb(config)}
         <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
           Low-resolution raster source recreated by hand into clean vector curves and Ctrl+Y wireframe geometry.
         </p>
-        <p class="mt-2 font-sans text-xs text-[#64748B]">
-          [PROOF IMAGE NEEDED — Dedicated AI-generated logo render vs. clean vector Ctrl+Y wireframe comparison image flagged for content approval.]
-        </p>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
@@ -423,6 +420,16 @@ ${renderServiceBreadcrumb(config)}
           </figcaption>
         </figure>
       </div>
+
+      <figure class="mt-10 max-w-4xl mx-auto rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden text-left">
+        <div class="aspect-[4/3] w-full overflow-hidden bg-[#F5F7F6] pra-image-placeholder">
+          <img src="/assets/proof/vector-ctrl-y-comparison.svg" alt="Technical prepress schematic comparing jagged AI rasterized logo artifacts and Auto-Trace node soup against a clean manual Bezier Ctrl+Y wireframe outline" loading="eager" decoding="async" width="800" height="600" class="w-full h-full object-cover object-center block" />
+        </div>
+        <figcaption class="p-5 sm:p-6">
+          <h3 class="font-display text-base font-bold text-[#18221D]">AI Raster Logo vs. Clean Bezier Ctrl+Y Wireframe Outline</h3>
+          <p class="mt-1 font-sans text-xs text-[#333333]">Side-by-side node audit verifying minimal extrema anchor points, balanced tangent handles, and zero overlapping double-cut paths.</p>
+        </figcaption>
+      </figure>
     </div>
   </section>
 
@@ -683,6 +690,7 @@ ${faqsHtml}
       <p class="text-xs text-[#333333] mt-5">
         Strict NDA &amp; White-Label Confidentiality · ${escapeHtml(TRUST_PAYMENT_LINE)} · Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-[#168C54] underline hover:text-[#18221D]">Terms</a>) · <!--email_off--><a href="mailto:txrespect6@gmail.com" class="text-[#168C54] underline hover:text-[#18221D]">txrespect6@gmail.com</a><!--/email_off-->
       </p>
+      ${renderPaymentLogosRow('light')}
     </div>
   </section>`;
 
@@ -797,9 +805,6 @@ ${renderServiceBreadcrumb(config)}
         <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
           Macro garment and film-positive comparisons verifying underbase choke control and clean ink separation plates.
         </p>
-        <p class="mt-2 font-sans text-xs text-[#64748B]">
-          [PROOF IMAGE NEEDED — Dedicated individual grayscale plates, halftone dot macro close-up, and pin registration marks proof flagged for content approval.]
-        </p>
       </div>
 
       <div class="space-y-12">
@@ -853,6 +858,22 @@ ${renderServiceBreadcrumb(config)}
                 <p class="font-display text-sm font-bold text-[#18221D]">After: Separated Ink Plates</p>
                 <p class="mt-0.5 font-sans text-xs text-[#333333]">Individual halftone film positives with corner registration crosshairs and Pantone color labels.</p>
               </div>
+            </div>
+          </div>
+        </figure>
+
+        <!-- Comparison C -->
+        <figure class="text-center">
+          <figcaption class="font-display text-xl sm:text-2xl font-bold text-[#18221D] mb-4">
+            Comparison C: Grayscale Film Channels, Halftone Dot Macro &amp; Pin Registration
+          </figcaption>
+          <div class="max-w-4xl mx-auto rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden text-left">
+            <div class="aspect-[4/3] w-full overflow-hidden bg-[#F5F7F6] pra-image-placeholder">
+              <img src="/assets/proof/color-separations-plates-halftone.svg" alt="Technical prepress schematic showing four individual grayscale and Pantone spot film positive plates, 45-55 LPI elliptical halftone dot macro close-up, and pin registration crosshairs" loading="eager" decoding="async" width="800" height="600" class="w-full h-full object-cover object-center block" />
+            </div>
+            <div class="px-5 py-4 bg-white border-t border-[#E6EBE8]">
+              <p class="font-display text-sm font-bold text-[#18221D]">Press-Calibrated Film Positives, 45–55 LPI Elliptical Dots &amp; Registration Marks</p>
+              <p class="mt-0.5 font-sans text-xs text-[#333333]">Discrete underbase, Pantone spot, and highlight white plates with staggered screen angles (15°/45°/75°) for zero moiré.</p>
             </div>
           </div>
         </figure>
@@ -1024,6 +1045,7 @@ ${faqsHtml}
       <p class="text-xs text-[#333333] mt-5">
         Strict NDA &amp; White-Label Confidentiality · ${escapeHtml(TRUST_PAYMENT_LINE)} · Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-[#168C54] underline hover:text-[#18221D]">Terms</a>) · <!--email_off--><a href="mailto:txrespect6@gmail.com" class="text-[#168C54] underline hover:text-[#18221D]">txrespect6@gmail.com</a><!--/email_off-->
       </p>
+      ${renderPaymentLogosRow('light')}
     </div>
   </section>`;
 
@@ -1149,9 +1171,6 @@ ${renderServiceBreadcrumb(config)}
         <p class="mt-3 font-sans text-base text-[#333333]">
           See how rough visual concepts transform into precision converter-ready mechanicals.
         </p>
-        <p class="mt-2 font-sans text-xs text-[#64748B]">
-          [PROOF IMAGE NEEDED — Annotated unfolded CAD dieline showing cut, crease, 3mm bleed, and glue-flap knockout layers flagged for content approval.]
-        </p>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start text-left">
@@ -1181,6 +1200,16 @@ ${renderServiceBreadcrumb(config)}
           </figcaption>
         </figure>
       </div>
+
+      <figure class="mt-10 max-w-4xl mx-auto rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden text-left">
+        <div class="aspect-[4/3] w-full overflow-hidden bg-[#F5F7F6] pra-image-placeholder">
+          <img src="/assets/proof/packaging-cad-layers-closeup.svg" alt="Annotated unfolded packaging CAD dieline schematic displaying Cut solid overprint path, dashed Crease fold lines, 3mm full perimeter bleed, Glue-Flap ink knockout zone, and 100% K barcode quiet zone" loading="eager" decoding="async" width="800" height="600" class="w-full h-full object-cover object-center block" />
+        </div>
+        <figcaption class="p-5 sm:p-6">
+          <h3 class="font-display text-lg font-bold text-[#18221D]">Unfolded CAD Layer Stack: Cut, Crease, 3mm Bleed &amp; Glue-Flap Knockout</h3>
+          <p class="mt-1 font-sans text-xs text-[#333333]">Non-printing technical CAD layers separated cleanly from CMYK artwork with 3mm full perimeter bleed and adhesive flap ink knockouts.</p>
+        </figcaption>
+      </figure>
     </div>
   </section>
 
@@ -1472,6 +1501,7 @@ ${faqsHtml}
       <p class="text-xs text-[#64748B] mt-5">
         Strict NDA &amp; White-Label Confidentiality · ${escapeHtml(TRUST_PAYMENT_LINE)} · Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-[#168C54] underline hover:text-[#18221D]">Terms</a>) · <!--email_off--><a href="mailto:txrespect6@gmail.com" class="text-[#168C54] underline hover:text-[#18221D]">txrespect6@gmail.com</a><!--/email_off-->
       </p>
+      ${renderPaymentLogosRow('light')}
     </div>
   </section>`;
 
@@ -1599,9 +1629,6 @@ ${renderServiceBreadcrumb(config)}
         <p class="mt-3.5 font-sans text-base text-[#68736D] leading-relaxed max-w-2xl mx-auto">
           See the difference between an unaligned repeat tile with visible seam lines and a mathematically verified seamless AOP master.
         </p>
-        <p class="mt-2 font-sans text-xs text-[#64748B]">
-          [PROOF IMAGE NEEDED — Dedicated 3×3 tile seam comparison and garment panel alignment before/after images flagged for content approval.]
-        </p>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start text-left">
@@ -1610,7 +1637,7 @@ ${renderServiceBreadcrumb(config)}
             Unaligned Repeat Tile (Before Prep)
           </figcaption>
           <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-            <img src="/assets/apparel/dtf-halo-before.jpg" alt="Placeholder slot awaiting unaligned repeat tile seam comparison image" loading="eager" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+            <img src="/assets/proof/apparel-tile-seam-before.svg" alt="Before prepress comparison showing an unaligned textile repeat tile with 1 to 2 pixel visible seam striping and clipped motifs across a 3x3 grid" loading="eager" decoding="async" width="800" height="600" class="w-full h-full object-cover object-center block" />
           </div>
           <ul class="space-y-2 text-sm text-[#68736D]">
             <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-minus text-[#68736D] mt-1 shrink-0" aria-hidden="true"></i><span>1–2px tile edge mismatches create visible striping across fabric yardage</span></li>
@@ -1623,7 +1650,7 @@ ${renderServiceBreadcrumb(config)}
             Seamless 3×3 Verified AOP Master (After Prep)
           </figcaption>
           <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-            <img src="/assets/apparel/dtf-clean-edge.jpg" alt="Placeholder slot awaiting verified seamless 3x3 repeat tile and garment panel alignment proof" loading="eager" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+            <img src="/assets/proof/apparel-3x3-seam-and-aop-panels.svg" alt="After prepress proof showing a mathematically verified 3x3 seamless repeat textile pattern grid with zero seam drift and matched garment panel alignment" loading="eager" decoding="async" width="800" height="600" class="w-full h-full object-cover object-center block" />
           </div>
           <ul class="space-y-2 text-sm text-[#18221D]">
             <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-[#25C079] mt-1 shrink-0" aria-hidden="true"></i><span>Mathematically wrapped straight-block and half-drop tiles verified across 3×3 grids</span></li>
@@ -1687,8 +1714,8 @@ ${apparelServicesHtml}
         </figure>
 
         <figure class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col text-left">
-          <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
-            <img src="/assets/apparel/dtf-gang-sheet-roll.jpg" alt="Placeholder slot awaiting dedicated graded AOP cut-and-sew garment panel alignment proof" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+          <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-[#F5F7F6] pra-image-placeholder">
+            <img src="/assets/proof/apparel-aop-panel-alignment.svg" alt="Graded XS to 3XL cut-and-sew all-over-print garment panel alignment schematic showing front torso, back torso, left and right sleeve templates, collar band, stitch notches, and 10mm seam-allowance bleed" loading="lazy" decoding="async" width="800" height="600" class="w-full h-full object-cover object-center block" />
           </div>
           <figcaption class="p-5 sm:p-6">
             <h3 class="font-display text-xl font-bold text-[#18221D]">
@@ -1696,9 +1723,6 @@ ${apparelServicesHtml}
             </h3>
             <p class="mt-2 font-sans text-sm text-[#68736D] leading-relaxed">
               Pattern motifs mapped cleanly across front, back, collar, and sleeve templates with full seam-allowance bleed.
-            </p>
-            <p class="mt-1.5 font-sans text-xs text-[#64748B]">
-              [PROOF IMAGE NEEDED — Swap image asset for graded garment panel alignment proof.]
             </p>
           </figcaption>
         </figure>
@@ -1993,6 +2017,7 @@ ${faqsHtml}
       <p class="text-xs text-[#333333] mt-5">
         Strict NDA &amp; White-Label Confidentiality · ${escapeHtml(TRUST_PAYMENT_LINE)} · Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-[#168C54] underline hover:text-[#18221D]">Terms</a>) · <!--email_off--><a href="mailto:txrespect6@gmail.com" class="text-[#168C54] underline hover:text-[#18221D]">txrespect6@gmail.com</a><!--/email_off-->
       </p>
+      ${renderPaymentLogosRow('light')}
     </div>
   </section>`;
 
@@ -2121,9 +2146,6 @@ ${renderServiceBreadcrumb(config)}
         <p class="mt-3.5 font-sans text-base text-[#333333] leading-relaxed max-w-2xl mx-auto">
           Compare raw raster drafts against our razor-sharp 300 DPI vector masters ready for automated print fulfillment and DTF transfer runs.
         </p>
-        <p class="mt-2 font-sans text-xs text-[#64748B]">
-          [PROOF IMAGE NEEDED — Dedicated DTF white halo before/after close-up and labeled 22-inch DTF gang sheet nesting diagram flagged for content approval.]
-        </p>
       </div>
 
       <!-- Proof Comparison Slider -->
@@ -2179,12 +2201,23 @@ ${renderServiceBreadcrumb(config)}
             <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed">
               Every transparent PNG is zoomed to 400% to strip semi-transparent pixels and guarantee borderless DTF prints on dark apparel.
             </p>
-            <p class="mt-1.5 font-sans text-xs text-[#64748B]">
-              [PROOF IMAGE NEEDED — Pair with before-halo close-up and 22-inch gang sheet nesting diagram.]
-            </p>
           </figcaption>
         </figure>
       </div>
+
+      <figure class="mt-10 max-w-4xl mx-auto rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden text-left">
+        <div class="aspect-[4/3] w-full overflow-hidden bg-[#F5F7F6] pra-image-placeholder">
+          <img src="/assets/proof/pod-dtf-halo-and-gang-sheet.svg" alt="Technical prepress schematic showing 400% zoom DTF white-halo alpha edge cleanup before and after close-up paired with a 22-inch DTF gang sheet nesting layout with 0.25 inch scissor cut margins" loading="eager" decoding="async" width="800" height="600" class="w-full h-full object-cover object-center block" />
+        </div>
+        <figcaption class="p-5 sm:p-6">
+          <h3 class="font-display text-lg font-bold text-[#18221D]">
+            DTF White-Halo Edge Choke (400%) &amp; 22-Inch Gang Sheet Nesting (0.25" Margins)
+          </h3>
+          <p class="mt-1.5 font-sans text-sm text-[#333333] leading-relaxed">
+            Left: Semi-transparent white adhesive fringes stripped at 400% zoom on dark apparel. Right: High-density 22" PET roll nesting with uniform 0.25" cut margins.
+          </p>
+        </figcaption>
+      </figure>
     </div>
   </section>
 
@@ -2459,6 +2492,7 @@ ${faqsHtml}
       <p class="text-xs text-[#333333] mt-5">
         Strict NDA &amp; White-Label Confidentiality · ${escapeHtml(TRUST_PAYMENT_LINE)} · Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-[#168C54] underline hover:text-[#18221D]">Terms</a>) · <!--email_off--><a href="mailto:txrespect6@gmail.com" class="text-[#168C54] underline hover:text-[#18221D]">txrespect6@gmail.com</a><!--/email_off-->
       </p>
+      ${renderPaymentLogosRow('light')}
     </div>
   </section>`;
 

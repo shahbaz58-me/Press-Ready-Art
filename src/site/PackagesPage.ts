@@ -1,5 +1,5 @@
 import { SITE_ORIGIN } from './data';
-import { escapeHtml, renderLayoutDocument } from './Layout';
+import { escapeHtml, renderLayoutDocument, renderPaymentLogosRow } from './Layout';
 
 interface CalcSubService {
   id: string;
@@ -688,6 +688,7 @@ ${faqsHtml}
       <p class="mt-5 text-xs text-[#D2DBD6]">
         Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-white underline hover:text-[#25C079]">Terms</a>) · Support: <!--email_off--><a href="mailto:txrespect6@gmail.com" class="text-white underline hover:text-[#25C079]">txrespect6@gmail.com</a><!--/email_off-->
       </p>
+      ${renderPaymentLogosRow('dark')}
     </div>
   </section>`;
 

@@ -3410,3 +3410,125 @@ test('Organization @id + sameAs, publisher @id references across pages, and Serv
   }
 });
 
+test('Zero PROOF IMAGE NEEDED placeholders, dedicated proof SVGs on all 5 service pages, and Stripe/PayPal/Payoneer logos', () => {
+  const proofFiles = [
+    'public/assets/proof/vector-ctrl-y-comparison.svg',
+    'public/assets/proof/color-separations-plates-halftone.svg',
+    'public/assets/proof/packaging-cad-layers-closeup.svg',
+    'public/assets/proof/apparel-tile-seam-before.svg',
+    'public/assets/proof/apparel-3x3-seam-and-aop-panels.svg',
+    'public/assets/proof/apparel-aop-panel-alignment.svg',
+    'public/assets/proof/pod-dtf-halo-and-gang-sheet.svg',
+  ];
+  for (const rel of proofFiles) {
+    assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, rel)), true, `Missing proof SVG: ${rel}`);
+  }
+
+  const paymentFiles = [
+    'public/assets/payments/stripe.svg',
+    'public/assets/payments/paypal.svg',
+    'public/assets/payments/payoneer.svg',
+  ];
+  for (const rel of paymentFiles) {
+    assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, rel)), true, `Missing payment SVG: ${rel}`);
+  }
+
+  const pagesToScan = [
+    'index.html',
+    'packages.html',
+    'services/index.html',
+    'services/manual-vector-tracing.html',
+    'services/color-separations.html',
+    'services/custom-packaging-dieline-design.html',
+    'services/apparel-artwork.html',
+    'services/pod-prepress-vector-design.html',
+    'public/de/index.html',
+    'public/de/leistungen/index.html',
+    'public/de/pakete.html',
+    'public/de/leistungen/verpackungsdruckvorstufe/index.html',
+    'public/de/leistungen/manuelle-vektorisierung/index.html',
+    'public/de/leistungen/farbseparation/index.html',
+    'public/de/leistungen/pod-druckvorstufe/index.html',
+    'public/de/leistungen/textildruck-artwork/index.html',
+  ];
+
+  for (const rel of pagesToScan) {
+    const html = fs.readFileSync(path.join(WORKSPACE_ROOT, rel), 'utf8');
+    assert.doesNotMatch(
+      html,
+      /PROOF IMAGE NEEDED|Proof Placeholder|Placeholder slot/i,
+      `${rel} must contain zero internal proof placeholders`
+    );
+  }
+
+  const serviceProofChecks = [
+    {
+      file: 'services/manual-vector-tracing.html',
+      assets: ['/assets/proof/vector-ctrl-y-comparison.svg'],
+    },
+    {
+      file: 'services/color-separations.html',
+      assets: ['/assets/proof/color-separations-plates-halftone.svg'],
+    },
+    {
+      file: 'services/custom-packaging-dieline-design.html',
+      assets: ['/assets/proof/packaging-cad-layers-closeup.svg'],
+    },
+    {
+      file: 'services/apparel-artwork.html',
+      assets: [
+        '/assets/proof/apparel-tile-seam-before.svg',
+        '/assets/proof/apparel-3x3-seam-and-aop-panels.svg',
+        '/assets/proof/apparel-aop-panel-alignment.svg',
+      ],
+    },
+    {
+      file: 'services/pod-prepress-vector-design.html',
+      assets: ['/assets/proof/pod-dtf-halo-and-gang-sheet.svg'],
+    },
+  ];
+
+  for (const { file, assets } of serviceProofChecks) {
+    const html = fs.readFileSync(path.join(WORKSPACE_ROOT, file), 'utf8');
+    for (const asset of assets) {
+      const escapedAsset = asset.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const imgRegex = new RegExp(`<img[^>]+src="${escapedAsset}"[^>]*>`, 'i');
+      const match = html.match(imgRegex);
+      assert.ok(match, `${file} must render proof SVG ${asset}`);
+      const tag = match[0];
+      const altMatch = tag.match(/alt="([^"]+)"/i);
+      assert.ok(altMatch && altMatch[1].trim().length > 15, `${file} proof SVG ${asset} must have descriptive alt text`);
+      if (!asset.endsWith('apparel-aop-panel-alignment.svg')) {
+        assert.match(tag, /loading="eager"/i, `${file} primary #proof SVG ${asset} must have loading="eager"`);
+      }
+    }
+  }
+
+  const paymentTargetPages = [
+    'index.html',
+    'packages.html',
+    'services/manual-vector-tracing.html',
+    'services/color-separations.html',
+    'services/custom-packaging-dieline-design.html',
+    'services/apparel-artwork.html',
+    'services/pod-prepress-vector-design.html',
+  ];
+
+  for (const rel of paymentTargetPages) {
+    const html = fs.readFileSync(path.join(WORKSPACE_ROOT, rel), 'utf8');
+    for (const brand of [
+      { src: '/assets/payments/stripe.svg', alt: 'Stripe' },
+      { src: '/assets/payments/paypal.svg', alt: 'PayPal' },
+      { src: '/assets/payments/payoneer.svg', alt: 'Payoneer' },
+    ]) {
+      const escapedSrc = brand.src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`<img[^>]+src="${escapedSrc}"[^>]*>`, 'i');
+      const match = html.match(regex);
+      assert.ok(match, `${rel} must render ${brand.alt} payment logo`);
+      assert.match(match[0], new RegExp(`alt="${brand.alt}"`, 'i'));
+      assert.match(match[0], /class="[^"]*h-5 w-auto/, `${rel} ${brand.alt} logo must have fixed 20px height and w-auto`);
+    }
+  }
+});
+
+

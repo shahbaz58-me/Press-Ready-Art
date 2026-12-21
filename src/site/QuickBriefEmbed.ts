@@ -1,5 +1,5 @@
 import { STUDIO_SERVICES_LIST, TRUST_PAYMENT_LINE, TRUST_TURNAROUND_LINE } from './data';
-import { escapeHtml } from './Layout';
+import { escapeHtml, renderPaymentLogosRow } from './Layout';
 
 export interface QuickBriefEmbedProps {
   preselectedService?: string;
@@ -183,6 +183,7 @@ export function renderQuickBriefSection(props: QuickBriefEmbedProps = {}): strin
             <p class="text-xs text-[#333333] text-center leading-relaxed">
               Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-[#168C54] hover:underline font-medium">Terms</a>). Questions? <a href="/contact" class="text-[#168C54] hover:underline font-semibold">Contact us</a> or email <!--email_off--><a href="mailto:txrespect6@gmail.com" class="text-[#168C54] hover:underline font-medium">txrespect6@gmail.com</a><!--/email_off-->.
             </p>
+            ${renderPaymentLogosRow('light')}
             <p class="text-xs text-[#333333] text-center leading-relaxed">
               Sign in with Email, Google, or LinkedIn when prompted to track quotes, invoices, deliverables, and live messages in <a href="/your-order" class="text-[#1dbf73] hover:underline font-semibold">Your Order</a>. <a href="/privacy-policy" class="text-[#1dbf73] hover:underline font-medium">Privacy Policy</a> &middot; <a href="/terms-of-service" class="text-[#1dbf73] hover:underline font-medium">Terms</a>
             </p>

@@ -266,7 +266,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     proof: {
       heading: 'Before & After: Pixelated Source to Crisp Vector',
       subtitle:
-        'Compare a low-resolution raster emblem against a hand-drawn Bezier vector master and Ctrl+Y wireframe outline. [Proof Placeholder: Add dedicated AI-generated logo render vs. clean vector Ctrl+Y wireframe comparison for approval.]',
+        'Compare a low-resolution raster emblem against a hand-drawn Bezier vector master and Ctrl+Y wireframe outline.',
       beforeBadge: 'BEFORE · PIXELATED RASTER SOURCE',
       beforeTitle: 'Low-Resolution Raster Emblem',
       beforeSpecs: [
@@ -480,7 +480,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     proof: {
       heading: 'Before & After: Composite Artwork to Separated Ink Plates',
       subtitle:
-        'Inspect how a composite RGB/AI illustration is decomposed into individual grayscale/spot film separation channels with registration marks and halftone dot detail. [Proof Placeholder: Add individual grayscale plate sheet, halftone dot macro close-up, and pin registration marks proof for approval.]',
+        'Inspect how a composite RGB/AI illustration is decomposed into individual grayscale/spot film separation channels with registration marks and halftone dot detail.',
       beforeBadge: 'BEFORE · UNSEPARATED RGB / AI COMPOSITE',
       beforeTitle: 'Unseparated RGB/AI Composite Illustration',
       beforeSpecs: [
@@ -689,7 +689,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     proof: {
       heading: 'Before & After: Concept Mockup to Unfolded Factory Dieline',
       subtitle:
-        'See how a 3D box concept is engineered into an unfolded, converter-approved mechanical file with spot overprint cut/crease lines, exact panel dimensions, bleed extension, and barcode zones. [Proof Placeholder: Add annotated layer-stack close-up showing cut, crease, 3mm bleed, and glue-flap knockout layers for approval.]',
+        'See how a 3D box concept is engineered into an unfolded, converter-approved mechanical file with spot overprint cut/crease lines, exact panel dimensions, bleed extension, and barcode zones.',
       beforeBadge: 'BEFORE · CONCEPT / AI MOCKUP',
       beforeTitle: 'Unprepared 3D / Concept Packaging',
       beforeSpecs: [
@@ -910,7 +910,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     proof: {
       heading: 'Before & After: Tile Seam & Garment Panel Alignment',
       subtitle:
-        'Compare an unaligned repeat tile with visible seam lines against a mathematically matched seamless repeat swatch and graded AOP panel layout. [Proof Placeholder: Dedicated 3x3 tile seam comparison and garment panel alignment proof images needed for approval.]',
+        'Compare an unaligned repeat tile with visible seam lines against a mathematically matched seamless repeat swatch and graded AOP panel layout.',
       beforeBadge: 'BEFORE · VISIBLE TILE SEAMS',
       beforeTitle: 'Unaligned Repeat Tile & Panel Scale Drift',
       beforeSpecs: [
@@ -1131,7 +1131,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     proof: {
       heading: 'Before & After POD Artwork Prepress Proof',
       subtitle:
-        'Drag the slider to inspect how raw low-resolution storefront artwork is cleaned, upscaled, and formatted into 300 DPI fulfillment-ready exports. [Proof Placeholder: Add dedicated DTF white halo before/after close-up and labeled 22-inch gang sheet nesting diagram for approval.]',
+        'Drag the slider to inspect how raw low-resolution storefront artwork is cleaned, upscaled, and formatted into 300 DPI fulfillment-ready exports.',
       beforeBadge: 'BEFORE · RAW WEB / CANVA FILE',
       beforeTitle: 'Blurry Edges & Unprintable Background',
       beforeSpecs: [

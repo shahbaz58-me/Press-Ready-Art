@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="400% zoom DTF white-halo alpha edge cleanup before and after close-up paired with a 22-inch DTF gang sheet nesting diagram with 0.25 inch cut margins">
+  <defs>
+    <pattern id="checker" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="6" height="6" fill="#E6EBE8"/>
+      <rect x="6" width="6" height="6" fill="#FFFFFF"/>
+      <rect y="6" width="6" height="6" fill="#FFFFFF"/>
+      <rect x="6" y="6" width="6" height="6" fill="#E6EBE8"/>
+    </pattern>
+    <pattern id="darkShirt" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="6" height="6" fill="#18221D"/>
+      <circle cx="3" cy="3" r="0.6" fill="#2A3A32"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="600" fill="#F5F7F6"/>
+
+  <!-- Top Header Strip -->
+  <rect x="24" y="20" width="752" height="44" rx="6" fill="#FFFFFF" stroke="#E6EBE8" stroke-width="1"/>
+  <circle cx="46" cy="42" r="5" fill="#25C079"/>
+  <text x="60" y="46" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#18221D" letter-spacing="0.4">DTF PREPRESS PROOF · 400% WHITE HALO EDGE CHOKE &amp; 22" GANG SHEET NESTING</text>
+  <rect x="626" y="30" width="134" height="24" rx="4" fill="#EAF8F0" stroke="#CFE3D4"/>
+  <text x="693" y="46" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#168C54">300 DPI HARD-ALPHA</text>
+
+  <!-- LEFT PANEL: 400% ZOOM DTF WHITE HALO BEFORE / AFTER -->
+  <rect x="24" y="78" width="366" height="498" rx="10" fill="#FFFFFF" stroke="#E6EBE8" stroke-width="1.2"/>
+  <text x="44" y="104" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#18221D">400% Zoom DTF White-Halo Cleanup</text>
+  <text x="44" y="122" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#68736D">Simulated on dark cotton fabric (#18221D)</text>
+
+  <!-- BEFORE SUB-CARD -->
+  <rect x="44" y="138" width="326" height="196" rx="8" fill="url(#darkShirt)" stroke="#FCA5A5" stroke-width="1.5"/>
+  <rect x="56" y="148" width="164" height="22" rx="4" fill="#FEE2E2"/>
+  <text x="138" y="163" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#B91C1C">BEFORE · FUZZY WHITE HALO</text>
+
+  <!-- Fuzzy halo graphic on dark shirt -->
+  <g transform="translate(207, 240)">
+    <!-- Chalky semi-transparent white fringe -->
+    <path d="M -92 26 L -48 -52 L 0 4 L 48 -52 L 92 26 Z" fill="none" stroke="#FFFFFF" stroke-width="11" opacity="0.45" stroke-linejoin="round"/>
+    <path d="M -92 26 L -48 -52 L 0 4 L 48 -52 L 92 26 Z" fill="none" stroke="#E2E8F0" stroke-width="6" opacity="0.8" stroke-linejoin="round"/>
+    <!-- Inner graphic -->
+    <path d="M -92 26 L -48 -52 L 0 4 L 48 -52 L 92 26 Z" fill="#25C079"/>
+    <!-- Zoom pointer -->
+    <line x1="-54" y1="-48" x2="-112" y2="-28" stroke="#FCA5A5" stroke-width="1.2"/>
+    <text x="-114" y="-12" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" fill="#FCA5A5" font-weight="700" transform="translate(105, -24)">5–15% ALPHA FRINGE</text>
+  </g>
+  <text x="207" y="320" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#F8FAFC">Semi-transparent pixels print chalky white glue borders</text>
+
+  <!-- AFTER SUB-CARD -->
+  <rect x="44" y="352" width="326" height="204" rx="8" fill="url(#darkShirt)" stroke="#25C079" stroke-width="1.5"/>
+  <rect x="56" y="362" width="194" height="22" rx="4" fill="#EAF8F0"/>
+  <text x="153" y="377" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#168C54">AFTER · HARD-ALPHA CHOKE</text>
+
+  <!-- Razor-crisp hard-alpha graphic -->
+  <g transform="translate(207, 458)">
+    <path d="M -92 26 L -48 -52 L 0 4 L 48 -52 L 92 26 Z" fill="#25C079"/>
+    <circle cx="48" cy="-52" r="14" fill="none" stroke="#25C079" stroke-width="1.2" stroke-dasharray="3 2"/>
+    <text x="68" y="-44" font-family="ui-monospace, monospace" font-size="9.5" fill="#6EE7B7" font-weight="700">ZERO HALO EDGE</text>
+  </g>
+  <text x="207" y="542" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#E2E8F0">100% solid edge transparency choked inward cleanly</text>
+
+  <!-- RIGHT PANEL: 22-INCH DTF GANG SHEET NESTING DIAGRAM -->
+  <rect x="410" y="78" width="366" height="498" rx="10" fill="#FFFFFF" stroke="#25C079" stroke-width="1.4"/>
+  <rect x="410" y="78" width="366" height="40" rx="10" fill="#EAF8F0"/>
+  <rect x="410" y="108" width="366" height="10" fill="#EAF8F0"/>
+  <line x1="410" y1="118" x2="776" y2="118" stroke="#CFE3D4"/>
+  <text x="428" y="102" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#168C54">22-INCH DTF GANG SHEET NESTING (0.25" MARGINS)</text>
+
+  <!-- Top Roll Dimension Ruler -->
+  <g stroke="#18221D" stroke-width="1" font-family="ui-monospace, monospace" font-size="10.5" fill="#18221D">
+    <line x1="444" y1="140" x2="742" y2="140"/>
+    <line x1="444" y1="134" x2="444" y2="146"/>
+    <line x1="742" y1="134" x2="742" y2="146"/>
+    <text x="593" y="135" text-anchor="middle" font-weight="700">22.0 INCH PET ROLL WIDTH</text>
+  </g>
+
+  <!-- PET Film Roll Sheet Container -->
+  <rect x="444" y="154" width="298" height="346" rx="4" fill="url(#checker)" stroke="#18221D" stroke-width="1.5"/>
+
+  <!-- Left Height Ruler -->
+  <g stroke="#68736D" stroke-width="0.9" font-family="ui-monospace, monospace" font-size="9.5" fill="#68736D">
+    <line x1="430" y1="154" x2="430" y2="500"/>
+    <line x1="425" y1="154" x2="435" y2="154"/><line x1="425" y1="500" x2="435" y2="500"/>
+    <text x="423" y="327" text-anchor="middle" transform="rotate(-90 423 327)">22" × 60" / 120" ROLL LENGTH</text>
+  </g>
+
+  <!-- Nested Graphics with 0.25" Cut Margin Guides -->
+  <!-- Item 1: Large Front 12x14 -->
+  <g transform="translate(456, 166)">
+    <rect width="164" height="172" rx="4" fill="#FFFFFF" stroke="#25C079" stroke-width="1.5"/>
+    <rect x="-4" y="-4" width="172" height="180" rx="4" fill="none" stroke="#DC2626" stroke-width="0.9" stroke-dasharray="4 3"/>
+    <circle cx="82" cy="78" r="46" fill="#EAF8F0" stroke="#18221D" stroke-width="2"/>
+    <polygon points="82,42 110,98 54,98" fill="#25C079"/>
+    <text x="82" y="148" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#18221D">FRONT · 12" × 14"</text>
+  </g>
+
+  <!-- Item 2: Right Pocket Crest 4x4 -->
+  <g transform="translate(634, 166)">
+    <rect width="94" height="80" rx="4" fill="#FFFFFF" stroke="#25C079" stroke-width="1.5"/>
+    <rect x="-4" y="-4" width="102" height="88" rx="4" fill="none" stroke="#DC2626" stroke-width="0.9" stroke-dasharray="4 3"/>
+    <circle cx="47" cy="34" r="20" fill="#18221D"/>
+    <polygon points="47,20 58,42 36,42" fill="#25C079"/>
+    <text x="47" y="71" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#18221D">CHEST 3.5"</text>
+  </g>
+
+  <!-- Item 3: Right Pocket Crest 2 -->
+  <g transform="translate(634, 258)">
+    <rect width="94" height="80" rx="4" fill="#FFFFFF" stroke="#25C079" stroke-width="1.5"/>
+    <rect x="-4" y="-4" width="102" height="88" rx="4" fill="none" stroke="#DC2626" stroke-width="0.9" stroke-dasharray="4 3"/>
+    <circle cx="47" cy="34" r="20" fill="#18221D"/>
+    <polygon points="47,20 58,42 36,42" fill="#25C079"/>
+    <text x="47" y="71" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#18221D">CHEST 3.5"</text>
+  </g>
+
+  <!-- Item 4: Bottom Left Full Back 11x13 -->
+  <g transform="translate(456, 352)">
+    <rect width="142" height="134" rx="4" fill="#FFFFFF" stroke="#25C079" stroke-width="1.5"/>
+    <rect x="-4" y="-4" width="150" height="142" rx="4" fill="none" stroke="#DC2626" stroke-width="0.9" stroke-dasharray="4 3"/>
+    <rect x="26" y="20" width="90" height="82" rx="6" fill="#18221D"/>
+    <path d="M 42 74 L 71 34 L 100 74 Z" fill="#25C079"/>
+    <text x="71" y="122" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#18221D">BACK · 11" × 13"</text>
+  </g>
+
+  <!-- Item 5 & 6: Neck Tags + Sleeve Prints -->
+  <g transform="translate(612, 352)">
+    <rect width="116" height="58" rx="4" fill="#FFFFFF" stroke="#25C079" stroke-width="1.5"/>
+    <text x="58" y="28" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#18221D">SLEEVE · 3" × 11"</text>
+    <text x="58" y="44" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" fill="#168C54">300 DPI PNG</text>
+  </g>
+  <g transform="translate(612, 422)">
+    <rect width="54" height="64" rx="4" fill="#FFFFFF" stroke="#25C079" stroke-width="1.5"/>
+    <text x="27" y="34" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700" fill="#18221D">NECK</text>
+    <text x="27" y="48" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8" fill="#68736D">2.5"</text>
+    <rect x="62" width="54" height="64" rx="4" fill="#FFFFFF" stroke="#25C079" stroke-width="1.5"/>
+    <text x="89" y="34" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700" fill="#18221D">NECK</text>
+    <text x="89" y="48" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8" fill="#68736D">2.5"</text>
+  </g>
+
+  <!-- 0.25" Cut Margin Legend -->
+  <rect x="444" y="514" width="298" height="44" rx="6" fill="#EAF8F0" stroke="#CFE3D4"/>
+  <line x1="458" y1="536" x2="486" y2="536" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="496" y="532" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#18221D">0.25" SCISSOR CUT MARGINS</text>
+  <text x="496" y="547" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#168C54">Zero overlap · High-yield PET roll nesting</text>
+</svg>

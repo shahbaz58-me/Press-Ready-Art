@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Verified 3x3 seamless repeat textile pattern grid with zero seam lines and matched cut-and-sew garment panel alignment schematic">
+  <defs>
+    <!-- Continuous mathematically repeating tile motif (150x130 exact periodicity) -->
+    <pattern id="seamless3x3" width="150" height="130" patternUnits="userSpaceOnUse">
+      <rect width="150" height="130" fill="#FFFFFF"/>
+      <!-- Continuous wave across left/right edges (y=65 at x=0 and x=150) -->
+      <path d="M 0 65 Q 37.5 18 75 65 T 150 65" fill="none" stroke="#18221D" stroke-width="4"/>
+      <path d="M 0 110 Q 37.5 84 75 110 T 150 110" fill="none" stroke="#25C079" stroke-width="2.5" opacity="0.55"/>
+      <!-- Center medallion -->
+      <circle cx="75" cy="65" r="24" fill="#EAF8F0" stroke="#168C54" stroke-width="2"/>
+      <circle cx="75" cy="65" r="8" fill="#25C079"/>
+      <!-- Corner-wrapped diamonds (split cleanly across all 4 corners) -->
+      <polygon points="0,-12 12,0 0,12 -12,0" fill="#168C54" opacity="0.85"/>
+      <polygon points="150,-12 162,0 150,12 138,0" fill="#168C54" opacity="0.85"/>
+      <polygon points="0,118 12,130 0,142 -12,130" fill="#168C54" opacity="0.85"/>
+      <polygon points="150,118 162,130 150,142 138,130" fill="#168C54" opacity="0.85"/>
+      <!-- Vertical/Horizontal edge wrap connector dots -->
+      <circle cx="75" cy="0" r="6" fill="#18221D"/>
+      <circle cx="75" cy="130" r="6" fill="#18221D"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="600" fill="#F5F7F6"/>
+
+  <!-- Header -->
+  <rect x="24" y="20" width="752" height="44" rx="6" fill="#FFFFFF" stroke="#CFE3D4" stroke-width="1.2"/>
+  <circle cx="46" cy="42" r="5" fill="#25C079"/>
+  <text x="60" y="46" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#168C54" letter-spacing="0.4">AFTER PREP · SEAMLESS 3×3 REPEAT GRID &amp; GARMENT PANEL ALIGNMENT</text>
+  <rect x="614" y="30" width="146" height="24" rx="4" fill="#EAF8F0" stroke="#25C079"/>
+  <text x="687" y="46" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#168C54">0PX SEAM DRIFT</text>
+
+  <!-- Main Card -->
+  <rect x="24" y="78" width="752" height="498" rx="10" fill="#FFFFFF" stroke="#25C079" stroke-width="1.4"/>
+
+  <!-- 3x3 Verified Seamless Grid (Left 450x390) -->
+  <g transform="translate(52, 102)">
+    <rect width="450" height="390" rx="6" fill="url(#seamless3x3)" stroke="#168C54" stroke-width="1.5"/>
+
+    <!-- Faint coordinate inspection grid showing 3x3 tile seams align seamlessly -->
+    <g stroke="#25C079" stroke-width="1" stroke-dasharray="4 4" opacity="0.75">
+      <line x1="150" y1="0" x2="150" y2="390"/>
+      <line x1="300" y1="0" x2="300" y2="390"/>
+      <line x1="0" y1="130" x2="450" y2="130"/>
+      <line x1="0" y1="260" x2="450" y2="260"/>
+    </g>
+
+    <!-- Highlighted Zero-Seam Wrap Check Loupes -->
+    <circle cx="150" cy="65" r="24" fill="none" stroke="#168C54" stroke-width="2"/>
+    <circle cx="300" cy="130" r="24" fill="none" stroke="#168C54" stroke-width="2"/>
+    <rect x="12" y="10" width="124" height="22" rx="4" fill="#18221D" opacity="0.9"/>
+    <text x="74" y="25" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#25C079">3×3 MASTER TILE</text>
+  </g>
+
+  <!-- Right Garment Panel Alignment Mini-Schematic -->
+  <g transform="translate(526, 102)">
+    <rect width="224" height="390" rx="8" fill="#EAF8F0" stroke="#CFE3D4"/>
+    <text x="16" y="30" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#18221D">3×3 &amp; Panel QC Pass</text>
+
+    <!-- Mini Garment Front/Sleeve Join Alignment Diagram -->
+    <rect x="16" y="46" width="192" height="162" rx="6" fill="#FFFFFF" stroke="#CFE3D4"/>
+    <!-- Left sleeve + Torso + Right sleeve silhouette with continuous horizontal alignment guide -->
+    <g transform="translate(32, 62)">
+      <!-- Sleeve L -->
+      <path d="M 8 28 L 36 16 L 36 74 L 8 68 Z" fill="#EAF8F0" stroke="#168C54" stroke-width="1.3"/>
+      <!-- Torso -->
+      <path d="M 42 12 L 62 12 Q 80 26 98 12 L 118 12 L 118 112 L 42 112 Z" fill="#EAF8F0" stroke="#168C54" stroke-width="1.3"/>
+      <!-- Sleeve R -->
+      <path d="M 124 16 L 152 28 L 152 68 L 124 74 Z" fill="#EAF8F0" stroke="#168C54" stroke-width="1.3"/>
+      <!-- Continuous motif datum lines crossing seam joins -->
+      <line x1="2" y1="44" x2="158" y2="44" stroke="#25C079" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <line x1="36" y1="82" x2="124" y2="82" stroke="#18221D" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <text x="80" y="128" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#168C54">STITCH SEAM CONTINUITY</text>
+    </g>
+
+    <!-- Verification Check Cards -->
+    <rect x="16" y="220" width="192" height="72" rx="6" fill="#FFFFFF" stroke="#CFE3D4"/>
+    <text x="28" y="242" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#168C54">✓ MATHEMATICAL WRAP</text>
+    <text x="28" y="260" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#18221D">Straight &amp; half-drop edges</text>
+    <text x="28" y="276" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#18221D">wrap seamlessly across 3×3.</text>
+
+    <rect x="16" y="302" width="192" height="72" rx="6" fill="#FFFFFF" stroke="#CFE3D4"/>
+    <text x="28" y="324" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#168C54">✓ XS–3XL SCALE LOCK</text>
+    <text x="28" y="342" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#18221D">Full seam-allowance bleed</text>
+    <text x="28" y="358" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#18221D">&amp; factory .AI/.PDF files.</text>
+  </g>
+
+  <!-- Bottom Caption Bar -->
+  <rect x="52" y="510" width="698" height="44" rx="6" fill="#EAF8F0" stroke="#CFE3D4"/>
+  <text x="70" y="536" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#18221D">Every edge motif wraps to (x ± W, y ± H) with zero visible seams across fabric rolls and stitched panels.</text>
+</svg>

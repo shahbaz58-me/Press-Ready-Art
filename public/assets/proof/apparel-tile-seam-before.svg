@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Unaligned repeat textile pattern tile before prepress showing visible 2px seam lines and clipped motifs across a 3x3 grid">
+  <rect width="800" height="600" fill="#F5F7F6"/>
+
+  <!-- Header -->
+  <rect x="24" y="20" width="752" height="44" rx="6" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.2"/>
+  <circle cx="46" cy="42" r="5" fill="#DC2626"/>
+  <text x="60" y="46" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#B91C1C" letter-spacing="0.4">BEFORE PREP · UNALIGNED REPEAT TILE · VISIBLE SEAM STRIPING</text>
+  <rect x="614" y="30" width="146" height="24" rx="4" fill="#FEE2E2" stroke="#FCA5A5"/>
+  <text x="687" y="46" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#B91C1C">1–2PX SEAM DRIFT</text>
+
+  <!-- Main Card -->
+  <rect x="24" y="78" width="752" height="498" rx="10" fill="#FFFFFF" stroke="#D2DBD6" stroke-width="1.2"/>
+
+  <!-- 3x3 Broken Grid Showcase (540x390 centered-left) -->
+  <g transform="translate(52, 102)">
+    <!-- Background yardage -->
+    <rect width="450" height="390" rx="6" fill="#F8FAF9" stroke="#D2DBD6"/>
+
+    <!-- Row 1 Tiles (each 150x130, intentionally misaligned across edges) -->
+    <g transform="translate(0, 0)">
+      <rect width="148" height="128" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1"/>
+      <circle cx="74" cy="64" r="34" fill="#EAF8F0" stroke="#68736D" stroke-width="2"/>
+      <path d="M 10 64 Q 44 20 74 64 T 136 64" fill="none" stroke="#18221D" stroke-width="4"/>
+      <path d="M 134 26 L 148 26 L 148 44 L 134 44 Z" fill="#CBD5E1"/>
+    </g>
+    <g transform="translate(152, 4)"><!-- shifted +2px X, +4px Y seam mismatch -->
+      <rect width="146" height="124" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1"/>
+      <circle cx="73" cy="62" r="34" fill="#EAF8F0" stroke="#68736D" stroke-width="2"/>
+      <path d="M 8 76 Q 42 32 72 76 T 136 76" fill="none" stroke="#18221D" stroke-width="4"/>
+      <path d="M 0 18 L 12 18 L 12 36 L 0 36 Z" fill="#CBD5E1"/>
+    </g>
+    <g transform="translate(302, 0)">
+      <rect width="148" height="128" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1"/>
+      <circle cx="74" cy="64" r="34" fill="#EAF8F0" stroke="#68736D" stroke-width="2"/>
+      <path d="M 10 56 Q 44 12 74 56 T 136 56" fill="none" stroke="#18221D" stroke-width="4"/>
+    </g>
+
+    <!-- Row 2 Tiles -->
+    <g transform="translate(0, 132)">
+      <rect width="148" height="126" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1"/>
+      <circle cx="74" cy="63" r="34" fill="#EAF8F0" stroke="#68736D" stroke-width="2"/>
+      <path d="M 10 64 Q 44 20 74 64 T 136 64" fill="none" stroke="#18221D" stroke-width="4"/>
+      <rect x="64" y="0" width="22" height="14" fill="#DC2626" opacity="0.22"/>
+    </g>
+    <g transform="translate(152, 134)">
+      <rect width="146" height="124" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1"/>
+      <circle cx="73" cy="62" r="34" fill="#EAF8F0" stroke="#68736D" stroke-width="2"/>
+      <path d="M 10 74 Q 44 30 74 74 T 136 74" fill="none" stroke="#18221D" stroke-width="4"/>
+    </g>
+    <g transform="translate(302, 132)">
+      <rect width="148" height="126" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1"/>
+      <circle cx="74" cy="63" r="34" fill="#EAF8F0" stroke="#68736D" stroke-width="2"/>
+      <path d="M 10 58 Q 44 14 74 58 T 136 58" fill="none" stroke="#18221D" stroke-width="4"/>
+    </g>
+
+    <!-- Row 3 Tiles -->
+    <g transform="translate(0, 262)">
+      <rect width="148" height="128" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1"/>
+      <circle cx="74" cy="64" r="34" fill="#EAF8F0" stroke="#68736D" stroke-width="2"/>
+      <path d="M 10 64 Q 44 20 74 64 T 136 64" fill="none" stroke="#18221D" stroke-width="4"/>
+    </g>
+    <g transform="translate(152, 264)">
+      <rect width="146" height="126" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1"/>
+      <circle cx="73" cy="63" r="34" fill="#EAF8F0" stroke="#68736D" stroke-width="2"/>
+      <path d="M 10 76 Q 44 32 74 76 T 136 76" fill="none" stroke="#18221D" stroke-width="4"/>
+    </g>
+    <g transform="translate(302, 262)">
+      <rect width="148" height="128" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1"/>
+      <circle cx="74" cy="64" r="34" fill="#EAF8F0" stroke="#68736D" stroke-width="2"/>
+      <path d="M 10 56 Q 44 12 74 56 T 136 56" fill="none" stroke="#18221D" stroke-width="4"/>
+    </g>
+
+    <!-- Highlighted Visible Seam Stripes (Red Vertical & Horizontal Gap Lines) -->
+    <line x1="150" y1="0" x2="150" y2="390" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <line x1="300" y1="0" x2="300" y2="390" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <line x1="0" y1="130" x2="450" y2="130" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <line x1="0" y1="260" x2="450" y2="260" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="6 4"/>
+
+    <!-- Error Zoom Circle at Tile Boundary -->
+    <circle cx="150" cy="68" r="28" fill="#FEF2F2" fill-opacity="0.35" stroke="#DC2626" stroke-width="2"/>
+    <circle cx="300" cy="198" r="26" fill="#FEF2F2" fill-opacity="0.35" stroke="#DC2626" stroke-width="2"/>
+  </g>
+
+  <!-- Right Diagnostics Column -->
+  <g transform="translate(526, 102)">
+    <rect width="224" height="390" rx="8" fill="#FEF2F2" stroke="#FECACA"/>
+    <text x="16" y="30" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#B91C1C">Detected Seam Errors</text>
+
+    <rect x="16" y="48" width="192" height="88" rx="6" fill="#FFFFFF" stroke="#FECACA"/>
+    <text x="28" y="70" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#DC2626">01. VISIBLE SEAM STRIPE</text>
+    <text x="28" y="90" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#4B5563">1–2px gap &amp; brightness</text>
+    <text x="28" y="106" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#4B5563">shift along fabric yardage</text>
+    <text x="28" y="122" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#4B5563">tile boundaries.</text>
+
+    <rect x="16" y="150" width="192" height="88" rx="6" fill="#FFFFFF" stroke="#FECACA"/>
+    <text x="28" y="172" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#DC2626">02. CLIPPED MOTIFS</text>
+    <text x="28" y="192" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#4B5563">Edge paths fail to wrap</text>
+    <text x="28" y="208" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#4B5563">mathematically to opposite</text>
+    <text x="28" y="224" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#4B5563">(W - x, H - y) coordinates.</text>
+
+    <rect x="16" y="252" width="192" height="118" rx="6" fill="#FFFFFF" stroke="#FECACA"/>
+    <text x="28" y="274" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#DC2626">03. AOP SEAM MISMATCH</text>
+    <text x="28" y="294" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#4B5563">Stripes &amp; motifs misalign</text>
+    <text x="28" y="310" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#4B5563">where sleeve, collar &amp;</text>
+    <text x="28" y="326" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#4B5563">side seams stitch together.</text>
+    <text x="28" y="352" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#B91C1C">MILL STATUS: REJECTED</text>
+  </g>
+
+  <!-- Bottom Caption Bar -->
+  <rect x="52" y="510" width="698" height="44" rx="6" fill="#F8FAF9" stroke="#E6EBE8"/>
+  <text x="70" y="536" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#4B5563">Raw AI or cropped tiles show broken wave continuity and seam striping when tiled for rotary textile rolls.</text>
+</svg>
