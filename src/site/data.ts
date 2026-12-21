@@ -1,7 +1,7 @@
 export const SITE_ORIGIN = 'https://pressreadyart.com';
 
 export const TRUST_TURNAROUND_LINE =
-  '24-hour turnaround applies to standard jobs; complex timelines are confirmed with the price.';
+  '12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price.';
 
 export const TRUST_PAYMENT_LINE =
   'Invoices & Secure Payment Links (Payoneer / Stripe / PayPal) sent after quote approval.';
@@ -160,7 +160,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     deAlternatePath: '/de/manuelle-vektorisierung',
     seoTitle: 'Manual Vector Tracing – 100% Hand-Drawn | Press Ready Art',
     seoDescription:
-      'Zero auto-trace Bezier logo redraws with welded cut paths. Get AI, EPS, SVG, PDF & PNG files in 24 hrs for vinyl, CNC & print. Get a 4-hr quote.',
+      'Zero auto-trace Bezier logo redraws with welded cut paths. Get AI, EPS, SVG, PDF & PNG files in 12 hrs for vinyl, CNC & print. Get a 1-hr quote.',
     ogImage: `${SITE_ORIGIN}/assets/vector-engineering.png`,
     breadcrumbLabel: 'Manual Vector Tracing',
     eyebrow: 'HAND-DRAWN BEZIER VECTOR STUDIO',
@@ -170,8 +170,8 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     preselectedService: 'Manual Vector Tracing',
     trustHighlights: [
       '100% Hand-Drawn Bezier Curves',
-      'Quotes in 4 Business Hours',
-      'Standard 24-Hour Turnaround',
+      'Quotes in 1 Hour',
+      'Standard 12-Hour Turnaround',
     ],
     editorialOverview: {
       heading: 'What Manual Vector Tracing Involves in Commercial Production',
@@ -361,7 +361,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
       {
         question: 'How do manual vector tracing and logo redesign requests work inside your Monthly Packages?',
         answer:
-          'Single project briefs receive firm quotes in 4 business hours, while Monthly Retainers include ongoing vector redraws inside your dedicated queue. 24-hour turnaround applies to standard jobs; complex timelines are confirmed with the price.',
+          'Single project orders receive firm quotes within 1 hour, while Monthly Retainers include ongoing vector redraws inside your dedicated queue. 12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price.',
       },
     ],
     schemaServiceType: 'Manual Vector Art Creation & Logo Redesign',
@@ -372,9 +372,9 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     slug: 'color-separations',
     path: '/services/color-separations',
     deAlternatePath: '/de/farbseparation',
-    seoTitle: 'Screen Print Color Separations (24-Hr) | Press Ready Art',
+    seoTitle: 'Screen Print Color Separations (12-Hr) | Press Ready Art',
     seoDescription:
-      'Spot Pantone, simulated process & CMYK separations with choked white underbases and mesh-tuned halftones. Film & RIP-ready in 24 hrs—get a 4-hr quote.',
+      'Spot Pantone, simulated process & CMYK separations with choked white underbases and mesh-tuned halftones. Film & RIP-ready in 12 hrs—get a 1-hr quote.',
     ogImage: `${SITE_ORIGIN}/assets/prepress-separations.png`,
     breadcrumbLabel: 'Color Separations & Prepress',
     eyebrow: 'COMMERCIAL SCREEN PRINT & RIP PREPRESS',
@@ -385,7 +385,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     trustHighlights: [
       'Spot, Simulated Process & Index',
       '1–2px Calibrated Underbase Choke',
-      'Standard 24-Hour Turnaround',
+      'Standard 12-Hour Turnaround',
     ],
     editorialOverview: {
       heading: 'What Screen Printing Color Separation Involves',
@@ -583,7 +583,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     deAlternatePath: '/de/verpackungsdruckvorstufe',
     seoTitle: 'Custom Packaging Dieline Design & Prepress | Press Ready Art',
     seoDescription:
-      'CAD dielines for cartons, boxes & pouches with overprint cut/crease layers, 3mm bleed & PDF/X-1a files. 24-hr turnaround—get a quote in 4 hrs.',
+      'CAD dielines for cartons, boxes & pouches with overprint cut/crease layers, 3mm bleed & PDF/X-1a files. 12-hr turnaround—get a quote in 1 hr.',
     ogImage: `${SITE_ORIGIN}/assets/packaging-dielines.webp`,
     breadcrumbLabel: 'Packaging Design',
     eyebrow: 'STRUCTURAL PACKAGING & CAD DIELINE PREPRESS',
@@ -594,7 +594,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     trustHighlights: [
       'Cut / Crease / Bleed Overprint Layers',
       'AI-to-CAD Production Setup',
-      'Quotes in 4 Business Hours',
+      'Quotes in 1 Hour',
     ],
     editorialOverview: {
       heading: 'What Custom Packaging Dieline Design Covers',
@@ -804,7 +804,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     deAlternatePath: '/de/textildruck-artwork',
     seoTitle: 'Apparel Artwork, DTF & Seamless Patterns | Press Ready Art',
     seoDescription:
-      'Halo-free 300 DPI apparel graphics, seamless repeats, sublimation AOP & 22-in DTF gang sheets. Delivered in 24 hrs—upload your art for a 4-hr quote.',
+      'Halo-free 300 DPI apparel graphics, seamless repeats, sublimation AOP & 22-in DTF gang sheets. Delivered in 12 hrs—upload your art for a 1-hr quote.',
     ogImage: `${SITE_ORIGIN}/assets/merchandise-pattern.webp`,
     breadcrumbLabel: 'Apparel & Merch Artwork',
     eyebrow: 'COMMERCIAL APPAREL & TEXTILE PREPRESS',
@@ -815,7 +815,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     trustHighlights: [
       'True Seamless Textile Repeat Tiles',
       'Sublimation & Cut-and-Sew AOP Panels',
-      'Quotes in 4 Business Hours',
+      'Quotes in 1 Hour',
     ],
     editorialOverview: {
       heading: 'What Apparel Artwork & Seamless Pattern Engineering Covers',
@@ -1025,7 +1025,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     path: '/services/pod-prepress-vector-design',
     seoTitle: 'Print-on-Demand Artwork & 300 DPI Prep | Press Ready Art',
     seoDescription:
-      'Fix Printify, Printful & Etsy rejections fast. 300 DPI transparent PNGs, AI/Canva cleanup & POD vector prep in 24 hrs. No minimums—get a 4-hr quote.',
+      'Fix Printify, Printful & Etsy rejections fast. 300 DPI transparent PNGs, AI/Canva cleanup & POD vector prep in 12 hrs. No minimums—get a 1-hr quote.',
     ogImage: `${SITE_ORIGIN}/assets/vector-engineering.png`,
     breadcrumbLabel: 'POD Prepress & Vector Design',
     eyebrow: 'Print-on-Demand Catalog Production',
@@ -1036,7 +1036,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     trustHighlights: [
       'Printify / Printful / Merch Compliant',
       'Multi-SKU Template Resizing',
-      'Quotes in 4 Business Hours',
+      'Quotes in 1 Hour',
     ],
     editorialOverview: {
       heading: 'Why Print-on-Demand Catalogs Need Dedicated Prepress Engineering',

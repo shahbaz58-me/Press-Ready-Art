@@ -1161,7 +1161,7 @@ test('client interface enforces Email OTP + Google + LinkedIn modal order, remov
   assert.match(privacyPolicyHtml, /Payoneer \/ Stripe \/ PayPal/i);
   assert.match(privacyPolicyHtml, /manually verifies (?:the )?confirmation/i);
   assert.match(termsOfServiceHtml, /Payoneer \/ Stripe \/ PayPal/i);
-  assert.match(termsOfServiceHtml, /Standard 24-Hour Turnaround/i);
+  assert.match(termsOfServiceHtml, /Standard 12-Hour Turnaround/i);
   assert.match(termsOfServiceHtml, /Vector Conversion|Vector Tracing/i);
   assert.match(termsOfServiceHtml, /Digitizing/i);
   assert.match(termsOfServiceHtml, /Revision Policy/i);
@@ -1995,7 +1995,7 @@ test('homepage SEO metadata, hero conversion copy, four service hub cards, and v
   assert.match(indexHtml, /<title>Print-Ready Artwork &amp; Prepress Services \| Press Ready Art<\/title>/);
   assert.match(
     indexHtml,
-    /<meta name="description" content="Manual vector tracing, Pantone color separations, apparel artwork and packaging dielines\. Quotes in 4 business hours and standard 24-hour turnaround\." \/>/
+    /<meta name="description" content="Manual vector tracing, Pantone color separations, apparel artwork and packaging dielines\. Quotes in 1 hour and standard 12-hour turnaround\." \/>/
   );
   assert.match(indexHtml, /<link rel="canonical" href="https:\/\/pressreadyart\.com\/" \/>/);
   assert.match(indexHtml, /<meta property="og:title" content="Print-Ready Artwork &amp; Prepress Services \| Press Ready Art" \/>/);
@@ -2421,7 +2421,7 @@ test('homepage sections order, Knowledge Graph JSON-LD, anchor validity, unique 
   assert.match(indexHtml, /#111111/);
   assert.match(indexHtml, /#1dbf73/);
   assert.match(indexHtml, /bg-\[#e4fef1\]/);
-  assert.match(indexHtml, /Submit Your Project Brief &amp; Get Fixed Pricing in 4 Hours/);
+  assert.match(indexHtml, /Submit Your Order &amp; Get Fixed Pricing in 1 Hour/);
   assert.doesNotMatch(indexHtml, /QUICK &amp; PRODUCTION BRIEF/);
   assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/vector-engineering.png')), true);
 
@@ -2787,10 +2787,10 @@ test('subtest 51: Homepage 4 FAQs JSON-LD parity, Order Form reassurance & turna
 
   assert.match(indexHtml, /Payoneer, Stripe, or PayPal/);
   assert.match(indexHtml, /20% off with 2-month billing/);
-  assert.match(indexHtml, /12-hour Priority Express is available on request/);
+  assert.match(indexHtml, /Priority Express \(6 hours\) is available on request/);
   assert.doesNotMatch(indexHtml, /Growth Studio|Agency Scale|15% savings on quarterly/);
-  assert.match(indexHtml, /No payment now\. Fixed price within 4 business hours\./);
-  assert.match(indexHtml, /24-hour turnaround applies to standard jobs; complex timelines are confirmed with the price\./);
+  assert.match(indexHtml, /No payment now\. Fixed price within 1 hour\./);
+  assert.match(indexHtml, /12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price\./);
   assert.match(portalSrc, /briefTurnaround/);
   assert.match(portalSrc, /briefSelectedPackageInput/);
 });
@@ -2809,21 +2809,21 @@ test('subtest 52: Single Global <Layout /> navigation, turnaround & payment trus
   const redirectsSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/_redirects'), 'utf8');
   const serverSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'server.ts'), 'utf8');
 
-  // 1. Synchronized 24-hour turnaround SLA badge, copy & payment trust messaging everywhere
-  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/24.svg')), true);
-  assert.match(indexHtml, /src="\/assets\/24\.svg"/);
-  assert.match(cssSrc, /url\("\/assets\/24\.svg"\)/);
-  assert.match(indexHtml, /24-hour turnaround applies to standard jobs; complex timelines are confirmed with the price\./);
+  // 1. Synchronized 12-hour turnaround SLA badge, copy & payment trust messaging everywhere
+  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/12.svg')), true);
+  assert.match(indexHtml, /src="\/assets\/12\.svg"/);
+  assert.match(cssSrc, /url\("\/assets\/12\.svg"\)/);
+  assert.match(indexHtml, /12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price\./);
   assert.match(indexHtml, /Invoices &amp; Secure Payment Links \(Payoneer \/ Stripe \/ PayPal\) sent after quote approval\./);
-  assert.match(aboutHtml, /24-hour turnaround applies to standard jobs; complex timelines are confirmed with the price\./);
-  assert.match(tosHtml, /Standard 24-Hour Turnaround/i);
-  assert.match(llmsTxt, /standard 24-hour turnaround/i);
+  assert.match(aboutHtml, /12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price\./);
+  assert.match(tosHtml, /Standard 12-Hour Turnaround/i);
+  assert.match(llmsTxt, /standard 12-hour turnaround/i);
 
-  assert.equal(TURNAROUND_WINDOW_MS, 24 * 60 * 60 * 1000);
+  assert.equal(TURNAROUND_WINDOW_MS, 12 * 60 * 60 * 1000);
   const initialTimer = computeTurnaroundCountdownState(0, 1_700_000_000_000);
-  assert.equal(initialTimer.hours, 24);
-  assert.equal(initialTimer.badgeText, '24h 00m left');
-  const expiredTimer = computeTurnaroundCountdownState(1_000, 1_000 + 24 * 60 * 60 * 1000 + 1);
+  assert.equal(initialTimer.hours, 12);
+  assert.equal(initialTimer.badgeText, '12h 00m left');
+  const expiredTimer = computeTurnaroundCountdownState(1_000, 1_000 + 12 * 60 * 60 * 1000 + 1);
   assert.equal(expiredTimer.exceeded, true);
   assert.equal(expiredTimer.badgeText, 'In Final QA');
 
@@ -2857,7 +2857,7 @@ test('subtest 52: Single Global <Layout /> navigation, turnaround & payment trus
     assert.match(headerHtml, /href="\/your-order"/);
     assert.match(headerHtml, /Order Now/);
     assert.doesNotMatch(html, /Legal Summary/);
-    assert.match(html, /class="site-footer[\s\S]*?24-hour turnaround applies to standard jobs; complex timelines are confirmed with the price\./);
+    assert.match(html, /class="site-footer[\s\S]*?12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price\./);
   }
 
   // 3. Dedicated Service Pages (700+ words, Before/After proof, 4 FAQs, preselected Quick Brief, Service + FAQPage JSON-LD)

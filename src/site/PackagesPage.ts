@@ -123,7 +123,7 @@ export const PACKAGES_FAQS: PackageFaqItem[] = [
   {
     question: 'How are orders accepted?',
     answer:
-      'Submit your brief and reference files with Order Now. You receive your fixed price and scope within 4 business hours, and once you approve and pay the invoice via Payoneer, Stripe, or PayPal, your order is accepted and enters production.',
+      'Submit your order and reference files with Order Now. You receive your fixed price and scope within 1 hour, and once you approve and pay the invoice via Payoneer, Stripe, or PayPal, your order is accepted and enters production.',
   },
   {
     question: 'How does chat work?',
@@ -310,11 +310,11 @@ ${subRowsHtml}
     {
       num: '03',
       title: 'Price and scope',
-      desc: 'Receive price and scope within 4 business hours.',
-      mockup: `            <div class="rounded-[4px] border border-[#DCE4DF] bg-[#F8FAF9] p-3 text-left" role="img" aria-label="Quote and scope card showing fixed price within 4 business hours">
+      desc: 'Receive price and scope within 1 hour.',
+      mockup: `            <div class="rounded-[4px] border border-[#DCE4DF] bg-[#F8FAF9] p-3 text-left" role="img" aria-label="Quote and scope card showing fixed price within 1 hour">
               <div class="flex items-center justify-between text-[10px] font-semibold text-[#168C54] uppercase tracking-wider mb-1.5">
                 <span>Quote Ready</span>
-                <span class="text-[#111111] normal-case font-semibold">Within 4 hrs</span>
+                <span class="text-[#111111] normal-case font-semibold">Within 1 hr</span>
               </div>
               <div class="rounded-[2px] bg-white border border-[#E6EBE8] p-2">
                 <p class="font-display text-sm font-bold text-[#111111] leading-none">Fixed Price</p>
@@ -668,7 +668,7 @@ ${faqsHtml}
         Ready to Start Your Monthly Plan?
       </h2>
       <p class="mt-3 font-sans text-sm sm:text-base text-[#D2DBD6] max-w-2xl mx-auto leading-relaxed">
-        Send your brief and files now. Receive your fixed price and scope within 4 business hours.
+        Send your order and files now. Receive your fixed price and scope within 1 hour.
       </p>
       <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
         <a href="/#order-form" class="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-[4px] bg-[#1dbf73] hover:bg-[#1EAA68] text-white text-sm font-semibold transition-colors whitespace-nowrap">

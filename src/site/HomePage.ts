@@ -97,7 +97,7 @@ const HOME_FAQS = [
   {
     question: 'How fast do I receive a quote and final press-ready files?',
     answer:
-      'For one-off briefs, you receive a fixed-price project quote and scope confirmation within 4 business hours. 24-hour turnaround applies to standard jobs; complex timelines are confirmed with the price. 12-hour Priority Express is available on request.',
+      'For one-off orders, you receive a fixed-price project quote and scope confirmation within 1 hour. 12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price. Priority Express (6 hours) is available on request.',
   },
   {
     question: 'How do payments, invoices, and Monthly Packages work?',
@@ -114,7 +114,7 @@ const HOME_FAQS = [
 export function renderHomePageHtml(): string {
   const seoTitle = 'Print-Ready Artwork & Prepress Services | Press Ready Art';
   const seoDescription =
-    'Manual vector tracing, Pantone color separations, apparel artwork and packaging dielines. Quotes in 4 business hours and standard 24-hour turnaround.';
+    'Manual vector tracing, Pantone color separations, apparel artwork and packaging dielines. Quotes in 1 hour and standard 12-hour turnaround.';
 
   const headJsonLd = {
     '@context': 'https://schema.org',
@@ -149,7 +149,7 @@ export function renderHomePageHtml(): string {
         url: `${SITE_ORIGIN}/`,
         image: `${SITE_ORIGIN}/assets/vector-engineering.png`,
         description:
-          'Expert manual vector tracing, color separations, packaging design, and apparel artwork preparation with quotes in 4 business hours and standard 24-hour turnaround.',
+          'Expert manual vector tracing, color separations, packaging design, and apparel artwork preparation with quotes in 1 hour and standard 12-hour turnaround.',
         priceRange: 'From $200/mo & per-project quotes',
         areaServed: ['US', 'GB', 'EU', 'Worldwide'],
         provider: { '@id': `${SITE_ORIGIN}/#organization` },
@@ -395,7 +395,7 @@ ${renderQuickBriefSection()}
             Review &amp; quote
           </h3>
           <p class="mt-2.5 font-sans text-sm text-[#68736D] leading-relaxed">
-            Receive fixed pricing in 4 business hours plus invoice links (Payoneer / Stripe / PayPal).
+            Receive fixed pricing in 1 hour plus invoice links (Payoneer / Stripe / PayPal).
           </p>
         </div>
 

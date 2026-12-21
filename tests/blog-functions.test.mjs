@@ -228,7 +228,7 @@ test('all published posts including POD commercial post render on blog index, ar
     assert.match(blogHtml, /prepress-and-vector-design-service-for-pod-sellers/);
     assert.match(blogHtml, /href="\/about"/);
     assert.match(blogHtml, /href="\/services\/color-separations"/);
-    assert.match(blogHtml, /Quotes in 4 Business Hours · Standard 24-Hour Turnaround/);
+    assert.match(blogHtml, /Quotes in 1 Hour · Standard 12-Hour Turnaround/);
     assert.match(blogHtml, /Payoneer \/ Stripe \/ PayPal/);
 
     const sitemapResp = await sitemapRequest({

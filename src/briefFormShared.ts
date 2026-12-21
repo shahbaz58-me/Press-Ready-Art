@@ -442,7 +442,7 @@ export function resolveBriefNumberOfRevisions(docData: Record<string, unknown>):
   return '';
 }
 
-export const TURNAROUND_WINDOW_MS = 24 * 60 * 60 * 1000;
+export const TURNAROUND_WINDOW_MS = 12 * 60 * 60 * 1000;
 
 export interface TurnaroundCountdownState {
   isActiveOrder: boolean;
@@ -469,9 +469,9 @@ export function computeTurnaroundCountdownState(
       exceeded: false,
       startMs: nowMs,
       remainingMs: TURNAROUND_WINDOW_MS,
-      hours: 24,
+      hours: 12,
       minutes: 0,
-      badgeText: '24h 00m left',
+      badgeText: '12h 00m left',
     };
   }
   const elapsedMs = Math.max(0, nowMs - startMs);
@@ -489,7 +489,7 @@ export function computeTurnaroundCountdownState(
   }
   const totalMinutes =
     remainingMs >= TURNAROUND_WINDOW_MS
-      ? 24 * 60
+      ? 12 * 60
       : Math.max(1, Math.floor(remainingMs / 60_000));
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
@@ -518,12 +518,12 @@ export function applyTurnaroundBadgeElement(
       'px-2 py-0.5 rounded-full border border-[#fde68a] bg-[#fffbeb] text-[#92400e] text-[10px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0';
     el.innerHTML =
       '<i class="fa-solid fa-shield-halved text-[9px] text-[#d97706]" aria-hidden="true"></i><span>In Final QA</span>';
-    el.title = '24-hour standard turnaround window exceeded — order is in Final QA';
+    el.title = '12-hour standard turnaround window exceeded — order is in Final QA';
   } else {
     el.className =
       'px-2 py-0.5 rounded-full border border-[#BAE6FD] bg-[#F0F9FF] text-[#0369A1] text-[10px] font-mono font-semibold tabular-nums inline-flex items-center gap-1 whitespace-nowrap shrink-0';
     el.innerHTML = `<i class="fa-regular fa-clock text-[9px] text-[#009FE3]" aria-hidden="true"></i><span>${state.badgeText}</span>`;
-    el.title = `24-hour standard turnaround timer: ${state.badgeText}`;
+    el.title = `12-hour standard turnaround timer: ${state.badgeText}`;
   }
 }
 

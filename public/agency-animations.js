@@ -955,7 +955,7 @@ function initSubmitBriefCtaScroll() {
       if (banner) banner.classList.add('hidden');
       const turnaroundSelect = document.getElementById('briefTurnaround');
       if (turnaroundSelect) {
-        turnaroundSelect.value = 'Standard (24 Hours)';
+        turnaroundSelect.value = 'Standard (12 Hours)';
         turnaroundSelect.dispatchEvent(new Event('change', { bubbles: true }));
       }
     });
@@ -1635,7 +1635,7 @@ function initLegalQuickModal() {
           <div data-legal-panel="terms" class="hidden space-y-3">
             <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
               <p class="font-bold text-[#111827]">1. Quote-to-Pay Production Workflow</p>
-              <p>Quotes in 4 business hours. 24-hour turnaround applies to standard jobs; complex timelines are confirmed with the price. Invoices &amp; Secure Payment Links (Payoneer / Stripe / PayPal) are sent after quote approval before production begins.</p>
+              <p>Quotes in 1 hour. 12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price. Invoices &amp; Secure Payment Links (Payoneer / Stripe / PayPal) are sent after quote approval before production begins.</p>
             </div>
             <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
               <p class="font-bold text-[#111827]">2. Proof Preview &amp; Revisions</p>

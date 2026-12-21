@@ -122,7 +122,7 @@ export function renderPrivacyPolicyPageHtml(): string {
             <h2 class="font-display text-lg sm:text-xl font-bold text-[#18221D]">3. Payment Instructions &amp; Verification</h2>
           </div>
           <p>
-            Press Ready Art follows a quote-to-pay process. After reviewing your project brief, our team confirms the quote within 4 business hours and provides invoices and secure payment links (Payoneer / Stripe / PayPal) through <a href="/your-order" class="text-[#168C54] underline hover:text-[#18221D]">Your Order</a> after quote approval.
+            Press Ready Art follows a quote-to-pay process. After reviewing your order, our team confirms the quote within 1 hour and provides invoices and secure payment links (Payoneer / Stripe / PayPal) through <a href="/your-order" class="text-[#168C54] underline hover:text-[#18221D]">Your Order</a> after quote approval.
           </p>
           <ul class="list-disc pl-5 space-y-1.5 text-[15px] text-[#333333]">
             <li><strong>External Checkout &amp; Invoice Links:</strong> Card or bank credentials are processed directly by Payoneer, Stripe, or PayPal via secure payment links sent after quote approval, never stored on Press Ready Art servers.</li>
@@ -252,7 +252,7 @@ export function renderTermsOfServicePageHtml(): string {
           </p>
           <ol class="list-decimal pl-5 space-y-2 text-[15px] text-[#333333]">
             <li><strong>Brief Submission:</strong> The client submits artwork references, print method details, dimensions, and specifications through the project brief or client portal.</li>
-            <li><strong>Feasibility &amp; Quote:</strong> Our production team reviews the artwork and specifications within 4 business hours, confirming project scope, fixed pricing, standard 24-hour turnaround (or confirmed schedule for complex custom scopes), and revision terms.</li>
+            <li><strong>Feasibility &amp; Quote:</strong> Our production team reviews the artwork and specifications within 1 hour, confirming project scope, fixed pricing, standard 12-hour turnaround (or confirmed schedule for complex custom scopes), and revision terms.</li>
             <li><strong>Payment Instructions:</strong> Invoices &amp; secure payment links (Payoneer / Stripe / PayPal) are sent after quote approval through <a href="/your-order" class="text-[#168C54] underline hover:text-[#18221D]">Your Order</a>. Payment takes place via external checkout; this site does not store card or bank credentials.</li>
             <li><strong>Payment Verification &amp; Production:</strong> Clients can submit a transaction reference or payment proof in Your Order. Our team manually verifies payment before production proceeds and final files can be released.</li>
           </ol>
@@ -290,7 +290,7 @@ export function renderTermsOfServicePageHtml(): string {
           <ul class="list-disc pl-5 space-y-1.5 text-[15px] text-[#333333]">
             <li><strong>Included Revisions:</strong> Unless otherwise specified in the quote, standard orders include revision allowances (e.g., 2 revision rounds or unlimited as designated in your order terms) to refine curve accuracy, pantone assignments, or alignment.</li>
             <li><strong>Scope Adjustments vs. Redesigns:</strong> Revisions cover adjustments within the scope of the original brief. Introducing fundamentally new artwork, altering the core design concept, or switching print methods requires a revised quote.</li>
-            <li><strong>Turnaround on Revisions:</strong> Revision requests are typically turned around within 4 to 12 hours depending on complexity.</li>
+            <li><strong>Turnaround on Revisions:</strong> Revision requests are typically turned around within 2 to 6 hours depending on complexity.</li>
           </ul>
         </section>
 

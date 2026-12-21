@@ -9,7 +9,7 @@ import { escapeHtml, renderLayoutDocument } from './Layout';
 export function renderAboutPageHtml(): string {
   const seoTitle = 'About Press Ready Art | B2B Prepress & Vector Art Studio';
   const seoDescription =
-    'Learn about Press Ready Art, a B2B prepress and manual vector art studio established in 2022. NDA-protected, 4-hour quotes, and 24-hour print-ready delivery.';
+    'Learn about Press Ready Art, a B2B prepress and manual vector art studio established in 2022. NDA-protected, 1-hour quotes, and 12-hour print-ready delivery.';
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -56,7 +56,7 @@ export function renderAboutPageHtml(): string {
       step: '01',
       title: 'Spec & Scope Audit',
       detail:
-        'Within 4 business hours, our lead prepress engineer reviews your source files, print method, dimensions, and substrate tolerances to issue a fixed quote.',
+        'Within 1 hour, our lead prepress engineer reviews your source files, print method, dimensions, and substrate tolerances to issue a fixed quote.',
     },
     {
       step: '02',
@@ -80,7 +80,7 @@ export function renderAboutPageHtml(): string {
       step: '05',
       title: '5-Format Delivery',
       detail:
-        'Completed .AI, .EPS, .SVG, .PDF, and .PNG masters upload into Your Order within our standard 24-hour window with unlimited spec-aligned revisions.',
+        'Completed .AI, .EPS, .SVG, .PDF, and .PNG masters upload into Your Order within our standard 12-hour window with unlimited spec-aligned revisions.',
     },
   ];
 

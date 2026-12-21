@@ -985,7 +985,7 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   }
 }
 
-/* ==================== 24 HOUR TURNAROUND BADGE PULSE, HOVER SCALE & LIGHT SWEEP ==================== */
+/* ==================== 12 HOUR TURNAROUND BADGE PULSE, HOVER SCALE & LIGHT SWEEP ==================== */
 .pra-24-badge-hover {
   display: inline-flex;
   align-items: center;
@@ -1011,8 +1011,8 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  -webkit-mask-image: url("/assets/24.svg");
-  mask-image: url("/assets/24.svg");
+  -webkit-mask-image: url("/assets/12.svg");
+  mask-image: url("/assets/12.svg");
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-position: center;

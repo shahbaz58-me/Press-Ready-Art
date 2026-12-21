@@ -449,7 +449,7 @@ function pageShell(meta, body, jsonLd, extraScripts) {
     '<li><a href="/#faqs">FAQs</a></li>',
     '</ul></div>',
     '<div><h2>Turnaround &amp; Billing</h2><ul>',
-    '<li>Quotes in 4 Business Hours · Standard 24-Hour Turnaround</li>',
+    '<li>Quotes in 1 Hour · Standard 12-Hour Turnaround</li>',
     '<li>Invoices &amp; Secure Payment Links (Payoneer / Stripe / PayPal) sent after quote approval.</li>',
     '<li>Strict NDA &amp; White-Label Confidentiality</li>',
     '<li>5 Production Formats Included</li>',

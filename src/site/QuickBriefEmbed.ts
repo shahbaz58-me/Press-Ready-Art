@@ -9,8 +9,8 @@ export interface QuickBriefEmbedProps {
 }
 
 export const BRIEF_TURNAROUND_OPTIONS = [
-  'Standard (24 Hours)',
-  'Priority Express (12 Hours)',
+  'Standard (12 Hours)',
+  'Priority Express (6 Hours)',
   'Monthly Retainer Queue',
 ] as const;
 
@@ -18,7 +18,7 @@ export function renderQuickBriefSection(props: QuickBriefEmbedProps = {}): strin
   const preselected = (props.preselectedService || '').trim();
   const eyebrow = props.eyebrow || 'QUICK & PRODUCTION BRIEF';
   const heading =
-    props.heading || 'Submit Your Project Brief & Get Fixed Pricing in 4 Hours';
+    props.heading || 'Submit Your Order & Get Fixed Pricing in 1 Hour';
   const subheading =
     props.subheading ||
     `Upload your source files and printer specifications—${TRUST_PAYMENT_LINE}`;
@@ -62,7 +62,7 @@ export function renderQuickBriefSection(props: QuickBriefEmbedProps = {}): strin
             </div>
             <span class="pra-24-badge-hover shrink-0">
               <span class="pra-24-badge">
-                <img src="/assets/24.svg" alt="Standard 24-hour turnaround" loading="lazy" decoding="async" width="2599" height="1733" class="pra-24-badge__img h-[56px] sm:h-[64px] w-auto object-contain" />
+                <img src="/assets/12.svg" alt="Standard 12-hour turnaround" loading="lazy" decoding="async" width="1000" height="375" class="pra-24-badge__img h-[56px] sm:h-[64px] w-auto object-contain" />
               </span>
             </span>
           </div>
@@ -175,7 +175,7 @@ export function renderQuickBriefSection(props: QuickBriefEmbedProps = {}): strin
               <i id="submitBtnIcon" class="fa-solid fa-paper-plane text-xs" aria-hidden="true"></i>
             </button>
             <p class="text-xs font-semibold text-[#18221D] text-center leading-relaxed">
-              No payment now. Fixed price within 4 business hours.
+              No payment now. Fixed price within 1 hour.
             </p>
             <p class="text-xs text-[#333333] text-center leading-relaxed">
               Sign in with Email, Google, or LinkedIn when prompted to track quotes, invoices, deliverables, and live messages in <a href="/your-order" class="text-[#1dbf73] hover:underline font-semibold">Your Order</a>. <a href="/privacy-policy" class="text-[#1dbf73] hover:underline font-medium">Privacy Policy</a> &middot; <a href="/terms-of-service" class="text-[#1dbf73] hover:underline font-medium">Terms</a>

@@ -244,7 +244,7 @@ function ensurePreflightModalDom(): void {
 
           <!-- Recommendation Note -->
           <div id="praPreflightAdvice" class="p-3.5 rounded-xl bg-[#e4fef1] border border-[#b9dfc9] text-xs text-[#0f3325] leading-relaxed">
-            Your file is in excellent condition. Our team can generate production separations, dielines, or format adaptations within 24 hours.
+            Your file is in excellent condition. Our team can generate production separations, dielines, or format adaptations within 12 hours.
           </div>
 
           <!-- Action Buttons -->
@@ -425,7 +425,7 @@ function displayReport(report: PreflightReport): void {
   if (adviceEl) {
     if (report.qualityScorePercent >= 85) {
       adviceEl.className = 'p-3.5 rounded-xl bg-[#e4fef1] border border-[#b9dfc9] text-xs text-[#0f3325] leading-relaxed';
-      adviceEl.textContent = 'Your file is in excellent condition. Our studio team can convert it to screen-print separations, packaging dielines, or multi-SKU variants within 24 hours.';
+      adviceEl.textContent = 'Your file is in excellent condition. Our studio team can convert it to screen-print separations, packaging dielines, or multi-SKU variants within 12 hours.';
     } else if (report.qualityScorePercent >= 60) {
       adviceEl.className = 'p-3.5 rounded-xl bg-[#fffbeb] border border-[#fde68a] text-xs text-[#78350f] leading-relaxed';
       adviceEl.textContent = 'Notice: This file has resolution or edge alpha issues that may cause printing artifacts. Submit a brief to have our prepress team manually vectorize and clean it.';
