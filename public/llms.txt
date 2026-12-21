@@ -1,18 +1,18 @@
 # Press Ready Art
 
-> Press Ready Art is a specialized B2B prepress, manual vector tracing, color separation, and packaging dieline studio serving print shops, design agencies, and print-on-demand (POD) brands across the USA, UK, Europe, and Dubai.
+> Specialist B2B prepress, manual vector tracing, color separation, apparel artwork, POD prepress, and packaging dieline studio.
 
-### Production Standards & Deliverables
-- Manual Pen Tool vector reconstruction using clean Bezier paths (no automated image tracing).
-- Every completed order includes editable AI, EPS, SVG, Press-Ready PDF (PDF/X-1a), and 300 DPI Transparent PNG files.
-- 100% White-Label and strict NDA compliance for commercial print shops, packaging converters, and agencies.
+## Services
+- [Manual Vector Tracing](https://pressreadyart.com/services/manual-vector-tracing): Hand-drawn Bezier vector redraws, logo cleanup, and cut paths.
+- [Color Separations](https://pressreadyart.com/services/color-separations): Pantone, simulated process, CMYK, and index separations for screen printing and DTF.
+- [Packaging Design & CAD Dielines](https://pressreadyart.com/services/custom-packaging-dieline-design): Print-ready mechanical artwork, finish layers, and custom CAD dielines.
+- [Apparel & Merch Artwork](https://pressreadyart.com/services/apparel-artwork): T-shirt graphics, seamless repeat patterns, sublimation AOP, and DTF gang sheets.
+- [POD Prepress & Vector Design](https://pressreadyart.com/services/pod-prepress-vector-design): 300 DPI file prep and template sizing for Etsy, Shopify, Printify, and Printful.
+- [Monthly Prepress & Artwork Packages](https://pressreadyart.com/packages): Recurring monthly plans with a dedicated designer and 20% off 2-month billing.
 
-## Core Services
-- [Manual Vector Tracing & Artwork Cleanup](https://pressreadyart.com/services/manual-vector-tracing): Manual vector reconstruction and artwork cleanup for print production.
-- [Color Separations & Prepress](https://pressreadyart.com/services/color-separations): CMYK and Pantone separations, screen-print halftones, and DTF artwork preparation.
-- [Packaging Design & Print-Ready Artwork](https://pressreadyart.com/services/custom-packaging-dieline-design): Complete packaging design and print-ready mechanical artwork for boxes, labels, pouches, bags, sleeves, hang tags, and custom CAD dielines.
-- [Apparel Graphics & Seamless Pattern Design](https://pressreadyart.com/services/apparel-artwork): Apparel, sublimation, all-over-print, and textile repeat artwork preparation.
-- [POD Prepress & Vector Design](https://pressreadyart.com/services/pod-prepress-vector-design): Outsourced prepress and 300 DPI file cleanup for Print-on-Demand sellers.
+## Company
+- [Home](https://pressreadyart.com/): Main studio overview, order brief form, workflow, quotes in 4 business hours, and standard 24-hour turnaround.
 - [About & Production Standards](https://pressreadyart.com/about): Studio workflow, Bezier QC checklist, NDA confidentiality, and billing standards.
-- [Print-Ready Artwork & Prepress Services](https://pressreadyart.com/): Main portal for manual vector redraws, CMYK/Pantone color separations, DTF artwork cleanup, apparel graphics, and packaging dielines with quotes in 4 business hours and standard 24-hour turnaround.
-- [Submit Project Brief](https://pressreadyart.com/#submit-brief): Direct brief submission portal for vector tracing, color separations, packaging dielines, and bulk prepress orders with zero minimum order requirements.
+- [Blog](https://pressreadyart.com/blog): Guides on vector artwork, color separations, packaging dielines, and prepress.
+- [Privacy Policy](https://pressreadyart.com/privacy-policy): Data handling, client file confidentiality, and privacy terms.
+- [Terms of Service](https://pressreadyart.com/terms-of-service): Project scope, billing, revisions, and delivery terms.

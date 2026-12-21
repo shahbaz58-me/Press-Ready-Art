@@ -9,18 +9,25 @@ import {
 } from './data';
 import { escapeHtml, renderLayoutDocument } from './Layout';
 
-function buildHreflangHeadHtml(config: ServicePageConfig): string {
-  const enUrl = `${SITE_ORIGIN}${config.path}`;
-  const lines = [
-    `  <link rel="alternate" hreflang="en-US" href="${escapeHtml(enUrl)}" />`,
-  ];
-  if (config.deAlternatePath) {
-    lines.push(
-      `  <link rel="alternate" hreflang="de-DE" href="${escapeHtml(`${SITE_ORIGIN}${config.deAlternatePath}`)}" />`
+function buildHreflangHeadHtml(
+  config: ServicePageConfig,
+  heroPreload?: { href: string; type?: string }
+): string {
+  const tags: string[] = [];
+  if (heroPreload) {
+    tags.push(
+      `  <link rel="preload" as="image" href="${escapeHtml(heroPreload.href)}"${
+        heroPreload.type ? ` type="${escapeHtml(heroPreload.type)}"` : ''
+      } fetchpriority="high" />`
     );
   }
-  lines.push(`  <link rel="alternate" hreflang="x-default" href="${escapeHtml(enUrl)}" />`);
-  return lines.join('\n');
+  if (config.deAlternatePath) {
+    const enUrl = `${SITE_ORIGIN}${config.path}`;
+    tags.push(`  <link rel="alternate" hreflang="en" href="${escapeHtml(enUrl)}" />`);
+    tags.push(`  <link rel="alternate" hreflang="de" href="${escapeHtml(`${SITE_ORIGIN}${config.deAlternatePath}`)}" />`);
+    tags.push(`  <link rel="alternate" hreflang="x-default" href="${escapeHtml(enUrl)}" />`);
+  }
+  return tags.join('\n');
 }
 
 function buildServiceJsonLd(config: ServicePageConfig) {
@@ -42,12 +49,6 @@ function buildServiceJsonLd(config: ServicePageConfig) {
           '@id': `${SITE_ORIGIN}/#organization`,
           name: 'Press Ready Art',
           url: SITE_ORIGIN,
-        },
-        offers: {
-          '@type': 'Offer',
-          availability: 'https://schema.org/InStock',
-          priceCurrency: 'USD',
-          description: `${TRUST_TURNAROUND_LINE}. ${TRUST_PAYMENT_LINE}`,
         },
       },
       {
@@ -264,8 +265,8 @@ ${relatedLinksListHtml}
 }
 
 function renderManualVectorTracingPage(config: ServicePageConfig): string {
-  const briefHref = `/#submit-brief?service=${encodeURIComponent(config.slug)}`;
-  const packagesHref = '/#packages';
+  const briefHref = `/#order-form?service=${encodeURIComponent(config.slug)}`;
+  const packagesHref = '/packages';
   const jsonLd = buildServiceJsonLd(config);
   const faqsHtml = renderFaqsMarkup(config);
 
@@ -349,7 +350,7 @@ function renderManualVectorTracingPage(config: ServicePageConfig): string {
         </p>
         <div class="flex flex-wrap items-center gap-3.5 pt-2">
           <a href="${escapeHtml(briefHref)}" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
-            <span>Submit Brief</span>
+            <span>Order Now</span>
             <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
           </a>
           <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
@@ -394,11 +395,7 @@ ${vectorServicesHtml}
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
         <figure class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center">
           <div class="aspect-[4/3] w-full overflow-hidden bg-white pra-image-placeholder">
-            <picture class="block w-full h-full">
-              <source srcset="/assets/before-1.avif" type="image/avif" />
-              <source srcset="/assets/before-1.webp" type="image/webp" />
-              <img src="/assets/Before%201.png" alt="Low-resolution raster graphic with jagged edges and compression artifacts before manual vector reconstruction" loading="lazy" decoding="async" width="795" height="488" class="w-full h-full object-cover object-center block" />
-            </picture>
+            <img src="/assets/before-1.webp" alt="Low-resolution raster graphic with jagged edges and compression artifacts before manual vector reconstruction" loading="lazy" decoding="async" width="795" height="488" class="w-full h-full object-cover object-center block" />
           </div>
           <figcaption class="p-5 sm:p-6 text-center">
             <h3 class="font-display text-lg font-bold text-[#18221D]">Automated Image-Trace Limitations</h3>
@@ -438,11 +435,7 @@ ${vectorServicesHtml}
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
         <figure class="text-center space-y-3">
           <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-            <picture class="block w-full h-full">
-              <source srcset="/assets/before-1.avif" type="image/avif" />
-              <source srcset="/assets/before-1.webp" type="image/webp" />
-              <img src="/assets/Before%201.png" alt="${escapeHtml(config.proof.beforeImageAlt)}" loading="lazy" decoding="async" width="795" height="488" class="w-full h-full object-cover object-center block" />
-            </picture>
+            <img src="/assets/before-1.webp" alt="${escapeHtml(config.proof.beforeImageAlt)}" loading="lazy" decoding="async" width="795" height="488" class="w-full h-full object-cover object-center block" />
           </div>
           <figcaption>
             <h3 class="font-display text-base font-bold text-[#18221D]">Original Pixelated Artwork</h3>
@@ -452,11 +445,7 @@ ${vectorServicesHtml}
 
         <figure class="text-center space-y-3">
           <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-            <picture class="block w-full h-full">
-              <source srcset="/assets/after-1-480.avif 480w, /assets/after-1.avif 795w" sizes="(max-width: 1024px) 100vw, 620px" type="image/avif" />
-              <source srcset="/assets/after-1-480.webp 480w, /assets/after-1.webp 795w" sizes="(max-width: 1024px) 100vw, 620px" type="image/webp" />
-              <img src="/assets/After%201.png" alt="${escapeHtml(config.proof.afterImageAlt)}" loading="lazy" decoding="async" width="795" height="488" class="w-full h-full object-cover object-center block" />
-            </picture>
+            <img src="/assets/after-1.webp" alt="${escapeHtml(config.proof.afterImageAlt)}" loading="lazy" decoding="async" width="795" height="488" class="w-full h-full object-cover object-center block" />
           </div>
           <figcaption>
             <h3 class="font-display text-base font-bold text-[#18221D]">Professionally Recreated Vector Artwork</h3>
@@ -618,7 +607,10 @@ ${vectorServicesHtml}
         <a href="/services/color-separations" class="underline hover:text-[#25C079]">Color Separations</a>
         <a href="/services/apparel-artwork" class="underline hover:text-[#25C079]">Apparel Artwork</a>
         <a href="/services/custom-packaging-dieline-design" class="underline hover:text-[#25C079]">Packaging Prepress</a>
+        <a href="/services/pod-prepress-vector-design" class="underline hover:text-[#25C079]">POD Vector Prep</a>
         <a href="/about" class="underline hover:text-[#25C079]">Studio Standards</a>
+        <span class="text-[#D2DBD6]" aria-hidden="true">|</span>
+        <a href="https://www.w3.org/TR/SVG2/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#25C079]">W3C SVG 2 Spec</a>
       </div>
     </div>
   </section>
@@ -648,11 +640,11 @@ ${faqsHtml}
         Ready to Rebuild Your Logo or Artwork in Clean Vector?
       </h2>
       <p class="mt-3.5 font-sans text-base text-[#333333] max-w-xl mx-auto leading-relaxed">
-        Quotes in 4 business hours with 24-hour standard delivery. Upload your raster logo, sketch, or AI concept for hand-drawn Bezier vector files.
+        Quotes in 4 business hours. 24-hour turnaround applies to standard jobs; complex timelines are confirmed with the price.
       </p>
       <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
         <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
-          <span>Submit Brief</span>
+          <span>Order Now</span>
           <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
         </a>
         <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
@@ -675,13 +667,14 @@ ${faqsHtml}
     jsonLd,
     mainHtml,
     hasQuickBriefOnPage: false,
-    extraHeadHtml: buildHreflangHeadHtml(config),
+    deAlternatePath: config.deAlternatePath,
+    extraHeadHtml: buildHreflangHeadHtml(config, { href: '/assets/Vector%20Tracing.jpg', type: 'image/jpeg' }),
   });
 }
 
 function renderColorSeparationsPage(config: ServicePageConfig): string {
-  const briefHref = `/#submit-brief?service=${encodeURIComponent(config.slug)}`;
-  const packagesHref = '/#packages';
+  const briefHref = `/#order-form?service=${encodeURIComponent(config.slug)}`;
+  const packagesHref = '/packages';
   const jsonLd = buildServiceJsonLd(config);
   const faqsHtml = renderFaqsMarkup(config);
 
@@ -707,7 +700,7 @@ function renderColorSeparationsPage(config: ServicePageConfig): string {
     {
       image: '/assets/separations/cmyk.jpg',
       alt: 'CMYK four-color process and opaque white underbase separation film sheets on light table',
-      title: 'CMYK Process & DTF Underbase Channels',
+      title: 'CMYK Process & Underbase Channels',
       description: 'Four-color process plates and choked white underbase layers.',
     },
   ];
@@ -753,7 +746,7 @@ function renderColorSeparationsPage(config: ServicePageConfig): string {
         </p>
         <div class="flex flex-wrap items-center gap-3.5 pt-2">
           <a href="${escapeHtml(briefHref)}" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
-            <span>Submit Brief</span>
+            <span>Order Now</span>
             <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
           </a>
           <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
@@ -931,11 +924,19 @@ ${separationMethodsHtml}
         </div>
       </div>
 
-      <div class="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#333333]">
+      <p class="mt-8 max-w-3xl mx-auto font-sans text-sm text-[#333333] leading-relaxed text-center">
+        Every separated job is delivered with documented screen mesh counts (110–305 mesh), halftone LPI and angle tables, flash-cure sequence notes, and trapped underbase tolerances calibrated for plastisol, water-based, and discharge ink systems so your press operators go straight to film output without re-separating artwork.
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#333333]">
         <span class="font-semibold text-[#18221D]">Related Workflows:</span>
+        <a href="/services/manual-vector-tracing" class="underline hover:text-[#25C079]">Manual Vector Tracing</a>
         <a href="/services/apparel-artwork" class="underline hover:text-[#25C079]">Apparel Artwork</a>
+        <a href="/services/pod-prepress-vector-design" class="underline hover:text-[#25C079]">POD Prepress</a>
         <a href="/blog/dtf-file-setup-guide" class="underline hover:text-[#25C079]">DTF Setup Guide</a>
         <a href="/about" class="underline hover:text-[#25C079]">Studio Standards</a>
+        <span class="text-[#D2DBD6]" aria-hidden="true">|</span>
+        <a href="https://www.pantone.com/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#25C079]">Pantone Color Systems</a>
       </div>
     </div>
   </section>
@@ -965,7 +966,7 @@ ${faqsHtml}
         Ready to Optimize Your Next Screen Print Press Run?
       </h2>
       <p class="mt-3.5 font-sans text-base text-[#333333] max-w-xl mx-auto leading-relaxed">
-        Quotes in 4 business hours with 24-hour standard delivery for your screen print pressroom.
+        Quotes in 4 business hours. 24-hour turnaround applies to standard jobs; complex timelines are confirmed with the price.
       </p>
       <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
         <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
@@ -992,7 +993,8 @@ ${faqsHtml}
     jsonLd,
     mainHtml,
     hasQuickBriefOnPage: false,
-    extraHeadHtml: buildHreflangHeadHtml(config),
+    deAlternatePath: config.deAlternatePath,
+    extraHeadHtml: buildHreflangHeadHtml(config, { href: '/assets/Color%20Sepration.jpg', type: 'image/jpeg' }),
   });
 }
 
@@ -1028,8 +1030,8 @@ function renderPackagingItemPicture(item: PackagingServiceCatalogItem): string {
 }
 
 function renderPackagingDielinesPage(config: ServicePageConfig): string {
-  const briefHref = '/#submit-brief?service=packaging-dielines';
-  const packagesHref = '/#packages';
+  const briefHref = '/#order-form?service=packaging-dielines';
+  const packagesHref = '/packages';
   const jsonLd = buildServiceJsonLd(config);
   const faqsHtml = renderFaqsMarkup(config);
 
@@ -1038,8 +1040,8 @@ function renderPackagingDielinesPage(config: ServicePageConfig): string {
           <div class="relative aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
 ${renderPackagingItemPicture(item)}
             <div class="absolute inset-0 bg-transparent opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto transition-opacity duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] flex flex-col items-center justify-end p-3.5 gap-2">
-              <a href="${escapeHtml(briefHref)}" aria-label="Get a free quote for ${escapeHtml(item.title)}" class="w-full max-w-[196px] inline-flex items-center justify-center gap-1.5 py-2 px-3.5 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-sans font-semibold text-xs tracking-tight whitespace-nowrap focus-visible:outline-2 focus-visible:outline-white">
-                <span>Get a Free Quote</span>
+              <a href="${escapeHtml(briefHref)}" aria-label="Order Now for ${escapeHtml(item.title)}" class="w-full max-w-[196px] inline-flex items-center justify-center gap-1.5 py-2 px-3.5 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-sans font-semibold text-xs tracking-tight whitespace-nowrap focus-visible:outline-2 focus-visible:outline-white">
+                <span>Order Now</span>
                 <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
               </a>
             </div>
@@ -1059,6 +1061,7 @@ ${renderPackagingItemPicture(item)}
   <section class="relative w-full max-w-[1600px] mx-auto h-[500px] overflow-hidden flex items-center">
     <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F5F7F6]">
       <picture class="block w-full h-full">
+        <source srcset="/assets/packing-design.webp" type="image/webp" />
         <source srcset="/assets/Packing Design.jpg" type="image/jpeg" />
         <img src="/assets/Packing Design.jpg" alt="Custom packaging dieline and box mockup suite" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
       </picture>
@@ -1077,7 +1080,7 @@ ${renderPackagingItemPicture(item)}
         </p>
         <div class="flex flex-wrap items-center gap-3.5 pt-2">
           <a href="${escapeHtml(briefHref)}" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
-            <span>Get a Free Quote</span>
+            <span>Order Now</span>
             <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
           </a>
           <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
@@ -1150,7 +1153,7 @@ ${packagingServicesHtml}
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
         <div class="p-6 rounded-2xl bg-white border border-[#E6EBE8]">
           <div class="w-10 h-10 rounded-xl bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center mb-4">
-            <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+            <i class="fa-solid fa-cube text-sm"></i>
           </div>
           <h3 class="font-display text-lg font-bold text-[#18221D]">Unfolded AI Mockups</h3>
           <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed">
@@ -1372,6 +1375,8 @@ ${packagingServicesHtml}
         <a href="/services/manual-vector-tracing" class="underline hover:text-[#25C079]">Manual Vector Tracing</a>
         <a href="/services/color-separations" class="underline hover:text-[#25C079]">Color Separations</a>
         <a href="/about" class="underline hover:text-[#25C079]">Studio Standards</a>
+        <span class="text-[#D2DBD6]" aria-hidden="true">|</span>
+        <a href="https://gwg.org/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#25C079]">Ghent Workgroup PDF/X Standards</a>
       </div>
     </div>
   </section>
@@ -1409,7 +1414,7 @@ ${faqsHtml}
       </p>
       <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
         <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
-          <span>Get a Free Quote</span>
+          <span>Order Now</span>
           <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
         </a>
         <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
@@ -1432,13 +1437,14 @@ ${faqsHtml}
     jsonLd,
     mainHtml,
     hasQuickBriefOnPage: false,
-    extraHeadHtml: buildHreflangHeadHtml(config),
+    deAlternatePath: config.deAlternatePath,
+    extraHeadHtml: buildHreflangHeadHtml(config, { href: '/assets/packing-design.webp', type: 'image/webp' }),
   });
 }
 
 function renderApparelArtworkPage(config: ServicePageConfig): string {
-  const briefHref = `/#submit-brief?service=${encodeURIComponent(config.slug)}`;
-  const packagesHref = '/#packages';
+  const briefHref = `/#order-form?service=${encodeURIComponent(config.slug)}`;
+  const packagesHref = '/packages';
   const jsonLd = buildServiceJsonLd(config);
   const faqsHtml = renderFaqsMarkup(config);
 
@@ -1520,7 +1526,7 @@ function renderApparelArtworkPage(config: ServicePageConfig): string {
         </p>
         <div class="flex flex-wrap items-center gap-3.5 pt-2">
           <a href="${escapeHtml(briefHref)}" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
-            <span>Submit Brief</span>
+            <span>Order Now</span>
             <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
           </a>
           <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
@@ -1874,8 +1880,10 @@ ${apparelServicesHtml}
             <span class="font-semibold">Related Workflows:</span>
             <div class="flex flex-wrap items-center gap-3">
               <a href="/services/manual-vector-tracing" class="underline hover:text-[#25C079]">Manual Vector Tracing</a>
+              <a href="/services/color-separations" class="underline hover:text-[#25C079]">Color Separations</a>
               <a href="/services/pod-prepress-vector-design" class="underline hover:text-[#25C079]">POD Prepress</a>
               <a href="/blog/dtf-file-setup-guide" class="underline hover:text-[#25C079]">DTF Setup Guide</a>
+              <a href="/about" class="underline hover:text-[#25C079]">Studio Standards</a>
             </div>
           </div>
         </div>
@@ -1918,7 +1926,7 @@ ${faqsHtml}
       </p>
       <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
         <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
-          <span>Submit Brief</span>
+          <span>Order Now</span>
           <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
         </a>
         <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
@@ -1941,13 +1949,14 @@ ${faqsHtml}
     jsonLd,
     mainHtml,
     hasQuickBriefOnPage: false,
-    extraHeadHtml: buildHreflangHeadHtml(config),
+    deAlternatePath: config.deAlternatePath,
+    extraHeadHtml: buildHreflangHeadHtml(config, { href: '/assets/POD%20Press.jpg', type: 'image/jpeg' }),
   });
 }
 
 function renderPodPrepressPage(config: ServicePageConfig): string {
-  const briefHref = `/#submit-brief?service=${encodeURIComponent(config.slug)}`;
-  const packagesHref = '/#packages';
+  const briefHref = `/#order-form?service=${encodeURIComponent(config.slug)}`;
+  const packagesHref = '/packages';
   const jsonLd = buildServiceJsonLd(config);
   const faqsHtml = renderFaqsMarkup(config);
   const { proof } = config;
@@ -2030,7 +2039,7 @@ function renderPodPrepressPage(config: ServicePageConfig): string {
         </p>
         <div class="flex flex-wrap items-center gap-3.5 pt-2">
           <a href="${escapeHtml(briefHref)}" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
-            <span>Submit Quick Brief</span>
+            <span>Order Now</span>
             <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
           </a>
           <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
@@ -2081,16 +2090,16 @@ ${podServicesHtml}
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
         <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
           <div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
-              <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#EAF8F0] border border-[#E6EBE8] text-[#168C54] text-xs font-semibold">
+              <i class="fa-solid fa-font text-[11px]" aria-hidden="true"></i> Typography Check
             </span>
-            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Warped AI Text &amp; Muddy Artifacts</h3>
+            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Clean Text &amp; Crisp Tone Prep</h3>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
-              Generative art tools create warped lettering and muddy tones that look blotchy on fulfillment tees.
+              We inspect every draft for warped lettering and muddy midtones before sending artwork to fulfillment.
             </p>
           </div>
           <div class="mt-5 pt-4 border-t border-[#E6EBE8]">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
               <i class="fa-solid fa-circle-check text-[11px] text-[#25C079]" aria-hidden="true"></i> Engineered Solution
             </span>
             <h4 class="mt-2 font-display text-base font-bold text-[#18221D]">Manual Typography &amp; Vector Redraw</h4>
@@ -2102,16 +2111,16 @@ ${podServicesHtml}
 
         <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
           <div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
-              <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#EAF8F0] border border-[#E6EBE8] text-[#168C54] text-xs font-semibold">
+              <i class="fa-solid fa-layer-group text-[11px]" aria-hidden="true"></i> Transparency Check
             </span>
-            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Square Background Box Clutter</h3>
+            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Zero Background Box Edges</h3>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
-              Consumer Canva exports leave opaque rectangular backgrounds that ruin colored shirts and hoodies.
+              All consumer Canva or AI backgrounds are cleanly removed so graphics blend naturally on colored blanks.
             </p>
           </div>
           <div class="mt-5 pt-4 border-t border-[#E6EBE8]">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
               <i class="fa-solid fa-circle-check text-[11px] text-[#25C079]" aria-hidden="true"></i> Engineered Solution
             </span>
             <h4 class="mt-2 font-display text-base font-bold text-[#18221D]">100% Clean Alpha Transparency</h4>
@@ -2123,16 +2132,16 @@ ${podServicesHtml}
 
         <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
           <div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
-              <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#EAF8F0] border border-[#E6EBE8] text-[#168C54] text-xs font-semibold">
+              <i class="fa-solid fa-crop-simple text-[11px]" aria-hidden="true"></i> Ratio Check
             </span>
-            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Multi-SKU Ratio Cropping</h3>
+            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Multi-SKU Safe Zone Fitting</h3>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
-              Pasting one tee ratio onto mugs, tote bags, or posters cuts off essential artwork details.
+              Each product ratio—from tees to mugs, totes, and posters—is sized individually so key details stay centered.
             </p>
           </div>
           <div class="mt-5 pt-4 border-t border-[#E6EBE8]">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
               <i class="fa-solid fa-circle-check text-[11px] text-[#25C079]" aria-hidden="true"></i> Engineered Solution
             </span>
             <h4 class="mt-2 font-display text-base font-bold text-[#18221D]">Template-Calibrated Safe Margins</h4>
@@ -2144,12 +2153,12 @@ ${podServicesHtml}
 
         <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
           <div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
-              <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#EAF8F0] border border-[#E6EBE8] text-[#168C54] text-xs font-semibold">
+              <i class="fa-solid fa-bezier-curve text-[11px]" aria-hidden="true"></i> Resolution Check
             </span>
-            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Trapped in Low-Resolution Rasters</h3>
+            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Scalable Master Preparation</h3>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
-              Viral listings cannot scale to wholesale screen printing or packaging without vectors.
+              Winning listings are rebuilt from low-res rasters into scalable files ready for wholesale print runs.
             </p>
           </div>
           <div class="mt-5 pt-4 border-t border-[#E6EBE8]">
@@ -2184,17 +2193,9 @@ ${podServicesHtml}
       <!-- Proof Comparison Slider -->
       <figure class="max-w-4xl mx-auto mb-14">
         <div class="pra-before-after rounded-2xl overflow-hidden bg-white" data-before-after-slider style="--pra-compare-position: 50%">
-          <picture>
-            <source srcset="/assets/after-1-480.avif 480w, /assets/after-1.avif 795w" sizes="(max-width: 1024px) 100vw, 1000px" type="image/avif" />
-            <source srcset="/assets/after-1-480.webp 480w, /assets/after-1.webp 795w" sizes="(max-width: 1024px) 100vw, 1000px" type="image/webp" />
-            <img src="${escapeHtml(proof.afterImage)}" alt="${escapeHtml(proof.afterImageAlt)}" loading="lazy" decoding="async" width="795" height="488" class="pra-before-after__image pra-before-after__image--after" />
-          </picture>
+          <img src="${escapeHtml(proof.afterImage)}" alt="${escapeHtml(proof.afterImageAlt)}" loading="lazy" decoding="async" width="795" height="488" class="pra-before-after__image pra-before-after__image--after" />
           <div class="pra-before-after__before">
-            <picture>
-              <source srcset="/assets/before-1.avif" type="image/avif" />
-              <source srcset="/assets/before-1.webp" type="image/webp" />
-              <img src="${escapeHtml(proof.beforeImage)}" alt="${escapeHtml(proof.beforeImageAlt)}" loading="lazy" decoding="async" width="795" height="488" class="pra-before-after__image pra-before-after__image--before" />
-            </picture>
+            <img src="${escapeHtml(proof.beforeImage)}" alt="${escapeHtml(proof.beforeImageAlt)}" loading="lazy" decoding="async" width="795" height="488" class="pra-before-after__image pra-before-after__image--before" />
           </div>
           <button type="button" class="pra-before-after__handle" role="slider" aria-label="Compare before raster and after clean vector proof" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 percent before, 50 percent after">
             <span class="pra-before-after__arrows" aria-hidden="true">
@@ -2338,7 +2339,10 @@ ${podServicesHtml}
             <div class="flex flex-wrap items-center gap-3">
               <a href="/services/manual-vector-tracing" class="underline hover:text-[#25C079]">Manual Vector Tracing</a>
               <a href="/services/apparel-artwork" class="underline hover:text-[#25C079]">Apparel Artwork</a>
+              <a href="/services/color-separations" class="underline hover:text-[#25C079]">Color Separations</a>
               <a href="/blog/dtf-file-setup-guide" class="underline hover:text-[#25C079]">DTF Setup Guide</a>
+              <a href="/about" class="underline hover:text-[#25C079]">Studio Standards</a>
+              <a href="https://help.printful.com/hc/en-us" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#25C079]">Printful File Guide</a>
             </div>
           </div>
         </div>
@@ -2381,7 +2385,7 @@ ${faqsHtml}
       </p>
       <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
         <a href="${escapeHtml(briefHref)}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
-          <span>Submit Quick Brief</span>
+          <span>Order Now</span>
           <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
         </a>
         <a href="${escapeHtml(packagesHref)}" data-secondary-cta class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
@@ -2404,7 +2408,8 @@ ${faqsHtml}
     jsonLd,
     mainHtml,
     hasQuickBriefOnPage: false,
-    extraHeadHtml: buildHreflangHeadHtml(config),
+    deAlternatePath: config.deAlternatePath,
+    extraHeadHtml: buildHreflangHeadHtml(config, { href: '/assets/POD%20Press.jpg', type: 'image/jpeg' }),
   });
 }
 

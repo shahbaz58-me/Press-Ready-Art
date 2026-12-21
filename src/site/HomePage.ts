@@ -29,6 +29,7 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     summary:
       'Hand-drawn Bezier vector tracing, logo cleanup, custom vector illustrations & CNC/vinyl cut paths.',
     image: '/assets/vector/trace.jpg',
+    webp: '/assets/vector/trace.webp',
     width: 1200,
     height: 896,
     alt: 'Hand-drawn Bezier vector tracing and logo reconstruction in Adobe Illustrator',
@@ -41,6 +42,7 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     summary:
       'Spot Pantone, simulated process, CMYK & halftones engineered for screen printing presses & DTF RIP.',
     image: '/assets/separations/cmyk-film-plates.jpg',
+    webp: '/assets/separations/cmyk-film-plates.webp',
     width: 1200,
     height: 896,
     alt: 'CMYK halftone film separation plates arranged on a light table beside a Pantone formula guide',
@@ -67,101 +69,22 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     summary:
       'Garment decoration graphics, seamless repeat textile patterns, sublimation AOP layouts & 22" DTF gang sheets.',
     image: '/assets/apparel/pod-multi-sku-collection.jpg',
+    webp: '/assets/apparel/pod-multi-sku-collection.webp',
     width: 1200,
     height: 896,
     alt: 'Matching botanical crest graphic printed across a folded sage cotton tee, ceramic mug, framed wall art, and matte phone case',
   },
-];
-
-interface CalcSubService {
-  id: string;
-  name: string;
-  addMin: number;
-  addMax: number;
-}
-
-interface CalcPackageTier {
-  name: string;
-  iconClass: string;
-  titleHtml: string;
-  baseMin: number;
-  baseMax: number;
-  minMonthly: number;
-  items: CalcSubService[];
-}
-
-const CALCULATOR_PACKAGES: CalcPackageTier[] = [
   {
-    name: 'Packaging Design',
-    iconClass: 'fa-solid fa-box',
-    titleHtml: 'Packaging Design',
-    baseMin: 290,
-    baseMax: 360,
-    minMonthly: 350,
-    items: [
-      { id: 'pkg_box_design', name: 'Retail & Folding Carton Design', addMin: 210, addMax: 340 },
-      { id: 'pkg_product_label', name: 'Product, Bottle & Jar Label Design', addMin: 160, addMax: 240 },
-      { id: 'pkg_pouch_flexible', name: 'Stand-Up Pouch & Mylar Bag Packaging', addMin: 110, addMax: 160 },
-      { id: 'pkg_food_beverage', name: 'Food, Beverage & Specialty Coffee Packaging', addMin: 160, addMax: 240 },
-      { id: 'pkg_cosmetic_skincare', name: 'Cosmetic, Skincare & Wellness Packaging', addMin: 160, addMax: 240 },
-      { id: 'pkg_supplement_pharma', name: 'Supplement & Pharma Label/Carton Prep', addMin: 160, addMax: 240 },
-      { id: 'pkg_bag_carry', name: 'E-Commerce Mailers, Sleeves & Carry Bags', addMin: 140, addMax: 210 },
-      { id: 'pkg_custom_dieline', name: 'Custom CAD Dielines & Multi-SKU Rollouts', addMin: 110, addMax: 160 },
-    ],
-  },
-  {
-    name: 'Manual Vector Art Creation',
-    iconClass: 'fa-solid fa-bezier-curve',
-    titleHtml: 'Manual Vector Art Creation',
-    baseMin: 190,
-    baseMax: 260,
-    minMonthly: 250,
-    items: [
-      { id: 'vec_simple', name: 'Manual Raster-to-Vector Logo Tracing', addMin: 70, addMax: 100 },
-      { id: 'vec_standard', name: 'Logo Redesign & Brand Mark Cleanup', addMin: 110, addMax: 150 },
-      { id: 'vec_sketch_to_vector', name: 'AI-Generated Art to Clean Vector Redraw', addMin: 90, addMax: 130 },
-      { id: 'vec_complex', name: 'Complex Emblem, Crest & Mascot Vectors', addMin: 160, addMax: 220 },
-      { id: 'vec_typography', name: 'Typography Reconstruction & Path Welding', addMin: 60, addMax: 90 },
-      { id: 'vec_cut_paths', name: 'Vinyl, CNC & Laser Cut-Ready Single Paths', addMin: 95, addMax: 140 },
-      { id: 'vec_embroidery_base', name: 'Embroidery Digitizing Vector Base Prep', addMin: 110, addMax: 160 },
-      { id: 'vec_signage_wrap', name: 'Large-Format Signage & Vehicle Wrap Vectors', addMin: 160, addMax: 240 },
-    ],
-  },
-  {
-    name: 'Color Separation & Print Preparation',
-    iconClass: 'fa-solid fa-palette',
-    titleHtml: 'Color Separation<br />&amp; Print Preparation',
-    baseMin: 140,
-    baseMax: 210,
-    minMonthly: 200,
-    items: [
-      { id: 'sep_spot_1_8', name: 'Spot Color Separations (1–8 Pantone Inks)', addMin: 65, addMax: 130 },
-      { id: 'sep_simulated', name: 'Simulated Process Halftone Separations', addMin: 160, addMax: 240 },
-      { id: 'sep_index', name: 'Index Color Separations (Zero-Moiré Grid)', addMin: 140, addMax: 210 },
-      { id: 'sep_cmyk', name: 'CMYK Process & Dark-Garment Underbase Prep', addMin: 95, addMax: 140 },
-      { id: 'sep_underbase', name: 'White Underbase Choke (1–2px) & Ink Trapping', addMin: 60, addMax: 90 },
-      { id: 'sep_halftone_lpi', name: 'Mesh-Calibrated Halftone LPI & Screen Angles', addMin: 75, addMax: 110 },
-      { id: 'sep_film_positives', name: 'RIP-Ready Film Positives & Registration Marks', addMin: 70, addMax: 100 },
-      { id: 'sep_dcs_press_files', name: 'Multi-Channel DCS 2.0, PSD & AI Press Files', addMin: 90, addMax: 135 },
-    ],
-  },
-  {
-    name: 'Apparel & Merchandise Artwork Preparation',
-    iconClass: 'fa-solid fa-shirt',
-    titleHtml: 'Apparel &amp; Merchandise<br />Artwork Preparation',
-    baseMin: 190,
-    baseMax: 260,
-    minMonthly: 250,
-    items: [
-      { id: 'app_dtf_transparent', name: 'DTF & DTG 300 DPI Transparent PNG Prep', addMin: 60, addMax: 90 },
-      { id: 'app_halo_cleanup', name: 'DTF White-Halo & Semi-Transparent Edge Cleanup', addMin: 60, addMax: 90 },
-      { id: 'app_gang_sheet', name: '22" DTF Gang-Sheet Layout & Tight Nesting', addMin: 85, addMax: 125 },
-      { id: 'app_sizing_placement', name: 'POD Garment Placement & Multi-Size Scaling', addMin: 65, addMax: 95 },
-      { id: 'app_custom_graphics', name: 'Custom T-Shirt, Hoodie & Streetwear Graphics', addMin: 120, addMax: 180 },
-      { id: 'app_seamless_pattern', name: 'Seamless Repeat Textile Patterns (AOP)', addMin: 150, addMax: 220 },
-      { id: 'app_sublimation_aop', name: 'Sublimation & Cut-and-Sew Panel Templates', addMin: 120, addMax: 175 },
-      { id: 'app_vintage_halftone', name: 'Vintage Halftone & Distressed Merch Textures', addMin: 90, addMax: 135 },
-    ],
+    slug: 'pod-prepress-vector-design',
+    href: '/services/pod-prepress-vector-design',
+    badge: '05 · POD Prepress',
+    title: 'POD Prepress & Vector Design',
+    summary:
+      '300 DPI transparent PNGs, background removal, upscaling & template sizing for Etsy, Shopify, Printify & Printful.',
+    image: '/assets/merchandise-pattern-768.webp',
+    width: 768,
+    height: 512,
+    alt: 'Print-on-demand apparel, drinkware, tote bags, and hats prepared for storefront fulfillment',
   },
 ];
 
@@ -169,17 +92,17 @@ const HOME_FAQS = [
   {
     question: 'What types of businesses and print workflows does Press Ready Art support?',
     answer:
-      'Press Ready Art serves commercial screen print shops, Print-on-Demand (POD) and DTF apparel brands, CPG packaging converters, sign/vinyl fabricators, and creative agencies. We support manual Bezier vector tracing, Spot/Simulated Process/Index/CMYK screen separations, custom CAD packaging dielines, and 300 DPI halo-free DTF/DTG and seamless textile prep.',
+      'Press Ready Art serves commercial screen print shops, Print-on-Demand (POD) and DTF apparel brands, CPG packaging converters, sign/vinyl fabricators, and creative agencies. We support manual Bezier vector tracing, Spot/Simulated Process/Index/CMYK screen separations, custom CAD packaging dielines, garment/DTF prep, and multi-SKU POD template compliance.',
   },
   {
     question: 'How fast do I receive a quote and final press-ready files?',
     answer:
-      'For one-off briefs, you receive a fixed-price project quote and scope confirmation within 4 business hours. Approved briefs and active Monthly Retainer queue requests follow a standard 24-hour turnaround window, with priority 12-hour express queues available on Growth Studio and Agency Scale retainers.',
+      'For one-off briefs, you receive a fixed-price project quote and scope confirmation within 4 business hours. 24-hour turnaround applies to standard jobs; complex timelines are confirmed with the price. 12-hour Priority Express is available on request.',
   },
   {
     question: 'How do payments, invoices, and Monthly Packages work?',
     answer:
-      'After reviewing your brief or retainer selection, we send a transparent invoice and secure payment link via Payoneer, Stripe, or PayPal inside Your Order. Monthly Retainer Packages include predictable monthly artwork credits (with 15% savings on quarterly billing), and unused briefs stay organized cleanly in your client portal.',
+      'After reviewing your brief or retainer selection, we send a transparent invoice and secure payment link via Payoneer, Stripe, or PayPal inside Your Order. Monthly Packages include recurring artwork capacity with 20% off with 2-month billing, and all briefs stay organized in your client portal.',
   },
   {
     question: 'How are our proprietary logos, packaging dielines, and client files kept confidential?',
@@ -227,44 +150,48 @@ export function renderHomePageHtml(): string {
         image: `${SITE_ORIGIN}/assets/vector-engineering.png`,
         description:
           'Expert manual vector tracing, color separations, packaging design, and apparel artwork preparation with quotes in 4 business hours and standard 24-hour turnaround.',
-        priceRange: '$350–$1,490/mo & per-project quotes in 4 business hours',
+        priceRange: 'From $200/mo & per-project quotes',
         areaServed: ['US', 'GB', 'EU', 'Worldwide'],
         provider: { '@id': `${SITE_ORIGIN}/#organization` },
-        offers: [
-          {
-            '@type': 'Offer',
-            name: 'Manual Vector Tracing & Logo Redesign',
-            url: `${SITE_ORIGIN}/services/manual-vector-tracing`,
-          },
-          {
-            '@type': 'Offer',
-            name: 'Screen Printing & DTF Color Separations',
-            url: `${SITE_ORIGIN}/services/color-separations`,
-          },
-          {
-            '@type': 'Offer',
-            name: 'Custom Packaging Design and CAD Dielines',
-            url: `${SITE_ORIGIN}/services/custom-packaging-dieline-design`,
-          },
-          {
-            '@type': 'Offer',
-            name: 'Apparel Artwork & Seamless Pattern Design',
-            url: `${SITE_ORIGIN}/services/apparel-artwork`,
-          },
-          {
-            '@type': 'Offer',
-            name: 'POD Prepress & Vector Design Service',
-            url: `${SITE_ORIGIN}/services/pod-prepress-vector-design`,
-          },
-          ...CALCULATOR_PACKAGES.map((pkg) => ({
-            '@type': 'Offer',
-            name: `${pkg.name} Monthly Package`,
-            price: String(pkg.minMonthly),
-            priceCurrency: 'USD',
-            description: `From $${pkg.minMonthly}/mo`,
-            url: `${SITE_ORIGIN}/#packages`,
-          })),
-        ],
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: 'Prepress & Artwork Services',
+          itemListElement: [
+            {
+              '@type': 'Service',
+              name: 'Manual Vector Tracing & Logo Redesign',
+              url: `${SITE_ORIGIN}/services/manual-vector-tracing`,
+            },
+            {
+              '@type': 'Service',
+              name: 'Screen Printing & DTF Color Separations',
+              url: `${SITE_ORIGIN}/services/color-separations`,
+            },
+            {
+              '@type': 'Service',
+              name: 'Custom Packaging Design and CAD Dielines',
+              url: `${SITE_ORIGIN}/services/custom-packaging-dieline-design`,
+            },
+            {
+              '@type': 'Service',
+              name: 'Apparel Artwork & Seamless Pattern Design',
+              url: `${SITE_ORIGIN}/services/apparel-artwork`,
+            },
+            {
+              '@type': 'Service',
+              name: 'POD Prepress & Vector Design Service',
+              url: `${SITE_ORIGIN}/services/pod-prepress-vector-design`,
+            },
+          ],
+        },
+        offers: {
+          '@type': 'Offer',
+          name: 'Monthly Prepress & Artwork Packages',
+          price: '200',
+          priceCurrency: 'USD',
+          description: 'Recurring monthly plans starting from $200/mo with 20% off 2-month billing.',
+          url: `${SITE_ORIGIN}/packages`,
+        },
       },
       {
         '@type': 'WebSite',
@@ -294,7 +221,7 @@ export function renderHomePageHtml(): string {
 
 
   const serviceSpokesHtml = HOME_SERVICE_SPOKES.map(
-    (card) => `        <a href="${escapeHtml(card.href)}" class="group pra-service-spoke-card rounded-[4px] bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-stretch text-left h-full transition-colors focus-visible:outline-2 focus-visible:outline-[#1dbf73]">
+    (card, idx) => `        <a href="${escapeHtml(card.href)}" class="group pra-service-spoke-card ${idx < 3 ? 'lg:col-span-2' : 'lg:col-span-3'} rounded-[4px] bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-stretch text-left h-full transition-colors focus-visible:outline-2 focus-visible:outline-[#1dbf73]">
           <div class="relative aspect-[4/3] w-full overflow-hidden shrink-0 bg-[#F5F7F6] pra-image-placeholder">
             <picture class="block w-full h-full">
               ${card.avif ? `<source srcset="${escapeHtml(card.avif)}" type="image/avif" />` : ''}
@@ -319,54 +246,6 @@ export function renderHomePageHtml(): string {
         </a>`
   ).join('\n');
 
-  const calculatorCardsHtml = CALCULATOR_PACKAGES.map((pkg, pIdx) => {
-    const subRowsHtml = pkg.items
-      .map(
-        (sub) => `            <label class="pra-calc-row select-none">
-              <input type="checkbox" data-service-id="${escapeHtml(sub.id)}" data-name="${escapeHtml(sub.name)}" data-add-min="${sub.addMin}" data-add-max="${sub.addMax}" class="pra-calc-checkbox" />
-              <span>${escapeHtml(sub.name)}</span>
-            </label>`
-      )
-      .join('\n');
-
-    return `        <article class="pra-calc-card bg-white border border-[#E6EBE8] rounded-[4px] p-6 sm:p-7 flex flex-col justify-between" data-package-name="${escapeHtml(pkg.name)}" data-base-min="${pkg.baseMin}" data-base-max="${pkg.baseMax}" data-min-monthly="${pkg.minMonthly}">
-          <div>
-            <div class="mb-4 text-left">
-              <span class="pra-calc-tag inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] text-[11px] font-bold tracking-[0.06em] uppercase">
-                <i class="${escapeHtml(pkg.iconClass)} text-[10px]" aria-hidden="true"></i>
-                <span>Package ${pIdx + 1}</span>
-              </span>
-            </div>
-
-            <h3 class="font-display text-lg font-bold text-[#111111] leading-snug text-left md:min-h-[3.25rem]">
-              ${pkg.titleHtml}
-            </h3>
-
-            <div class="border-t border-[#E5EFE7] my-4"></div>
-
-            <div class="space-y-0.5">
-${subRowsHtml}
-            </div>
-          </div>
-
-          <div class="mt-5 pt-4 border-t border-[#E5EFE7] text-center">
-            <div class="flex flex-col items-center justify-center gap-1">
-              <p class="pra-card-price font-display text-xl font-bold text-[#111111] tracking-tight tabular-nums">
-                From $${pkg.minMonthly} <span class="font-sans text-xs font-medium text-[#555555] align-middle">/ mo</span>
-              </p>
-              <span class="pra-card-discount-badge hidden"></span>
-            </div>
-            <p class="pra-card-price-label mt-1 font-sans text-xs font-bold text-[#111111]">Estimated Monthly Price</p>
-            <div class="pra-card-meta hidden mt-1.5 items-center justify-center gap-2 text-xs font-semibold text-[#1dbf73]">
-              <span class="pra-card-count">0 selected</span>
-            </div>
-            <p class="mt-1 font-sans text-[11px] text-[#555555] leading-snug">
-              Price confirmed based on workload &amp; requirements
-            </p>
-          </div>
-        </article>`;
-  }).join('\n\n');
-
   const faqsHtml = HOME_FAQS.map(
     (faq, idx) => `        <!-- FAQ 0${idx + 1} -->
         <div class="faq-item border-b border-[#E5E7EB] last:border-b-0 bg-transparent">
@@ -388,8 +267,10 @@ ${subRowsHtml}
         </div>`
   ).join('\n\n');
 
-  const extraHeadHtml = `  <link rel="alternate" hreflang="en-US" href="https://pressreadyart.com/" />
-  <link rel="alternate" hreflang="de-DE" href="https://pressreadyart.com/de/" />
+  const extraHeadHtml = `  <link rel="preload" as="image" href="/assets/after-1.webp" type="image/webp" fetchpriority="high" />
+  <script>if(window.location.hash==='#packages'){window.location.replace('/packages');}</script>
+  <link rel="alternate" hreflang="en" href="https://pressreadyart.com/" />
+  <link rel="alternate" hreflang="de" href="https://pressreadyart.com/de/" />
   <link rel="alternate" hreflang="x-default" href="https://pressreadyart.com/" />`;
 
   const mainHtml = `  <!-- ==================== 01. HERO SECTION WITH BEFORE/AFTER SLIDER ==================== -->
@@ -409,13 +290,13 @@ ${subRowsHtml}
 
           <!-- Action Row -->
           <div class="mt-9 flex flex-wrap items-center gap-4">
-            <a href="#submit-brief" data-submit-brief-cta class="px-7 py-3.5 rounded-[4px] font-sans font-semibold text-sm bg-[#1dbf73] hover:bg-[#1EAA68] text-white inline-flex items-center justify-center gap-2.5 transition-colors whitespace-nowrap shrink-0">
-              <span>Submit Quick Brief</span>
+            <a href="#order-form" data-submit-brief-cta class="px-7 py-3.5 rounded-[4px] font-sans font-semibold text-sm bg-[#1dbf73] hover:bg-[#1EAA68] text-white inline-flex items-center justify-center gap-2.5 transition-colors whitespace-nowrap shrink-0">
+              <span>Order Now</span>
               <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
             </a>
-            <a href="#packages" data-secondary-cta class="px-7 py-3.5 rounded-[4px] font-sans font-semibold text-sm text-[#18221D] bg-transparent border border-[#18221D] inline-flex items-center justify-center gap-2.5 transition-colors whitespace-nowrap shrink-0">
+            <a href="/packages" data-secondary-cta class="px-7 py-3.5 rounded-[4px] font-sans font-semibold text-sm text-[#18221D] bg-transparent border border-[#18221D] inline-flex items-center justify-center gap-2.5 transition-colors whitespace-nowrap shrink-0">
               <span>Start a Monthly Plan</span>
-              <i class="fa-solid fa-arrow-down text-xs text-[#1dbf73]" aria-hidden="true"></i>
+              <i class="fa-solid fa-arrow-right text-xs text-[#1dbf73]" aria-hidden="true"></i>
             </a>
             <a href="#services" class="px-1 py-2 font-sans font-semibold text-xs sm:text-sm text-[#168C54] hover:text-[#18221D] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0">
               <span>Explore Our Services</span>
@@ -426,20 +307,12 @@ ${subRowsHtml}
 
         <!-- Before / After Slider (Right 6 Cols) -->
         <div class="lg:col-span-6 order-1 lg:order-2">
-          <div class="pra-before-after" data-before-after-slider style="--pra-compare-position: 50%">
-            <picture>
-              <source srcset="/assets/after-1.avif" type="image/avif" />
-              <source srcset="/assets/after-1.webp" type="image/webp" />
-              <img src="/assets/After%201.png" alt="Clean hand-drawn Bezier vector master artwork" width="795" height="488" fetchpriority="high" decoding="async" class="pra-before-after__image pra-before-after__image--after" />
-            </picture>
+          <div class="pra-before-after" data-before-after-slider data-slider-start="80" data-slider-min="20" data-slider-max="80" data-slider-dir="-1" style="--pra-compare-position: 80%">
+            <img src="/assets/before-1.webp" alt="Pixelated low-resolution raster source artwork" width="795" height="488" fetchpriority="high" decoding="async" class="pra-before-after__image pra-before-after__image--after" />
             <div class="pra-before-after__before">
-              <picture>
-                <source srcset="/assets/before-1.avif" type="image/avif" />
-                <source srcset="/assets/before-1.webp" type="image/webp" />
-                <img src="/assets/Before%201.png" alt="Pixelated low-resolution raster source artwork" width="795" height="488" fetchpriority="high" decoding="async" class="pra-before-after__image pra-before-after__image--before" />
-              </picture>
+              <img src="/assets/after-1.webp" alt="Clean hand-drawn Bezier vector master artwork" width="795" height="488" fetchpriority="high" decoding="async" class="pra-before-after__image pra-before-after__image--before" />
             </div>
-            <button type="button" class="pra-before-after__handle" role="slider" aria-label="Compare before raster and after clean vector artwork" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 percent before, 50 percent after">
+            <button type="button" class="pra-before-after__handle" role="slider" aria-label="Compare before raster and after clean vector artwork" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" aria-valuetext="80 percent after, 20 percent before">
               <span class="pra-before-after__arrows" aria-hidden="true">
                 <i class="fa-solid fa-chevron-left"></i>
                 <i class="fa-solid fa-chevron-right"></i>
@@ -452,7 +325,7 @@ ${subRowsHtml}
     </div>
   </section>
 
-  <!-- ==================== 02. 4 SPECIALIZED SERVICE SPOKES ==================== -->
+  <!-- ==================== 02. 5 SPECIALIZED SERVICE SPOKES ==================== -->
   <section id="services" class="py-20 sm:py-28 lg:py-32 bg-[#F4F4F4] relative z-20 scroll-mt-20">
     <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
 
@@ -461,20 +334,20 @@ ${subRowsHtml}
           Specialized Service Spokes
         </span>
         <h2 class="mt-4 font-display text-3xl sm:text-4xl lg:text-[48px] font-bold tracking-[-0.034em] leading-[1.08] text-[#111111]">
-          Our 4 Core Production &amp; Prepress Disciplines
+          Our 5 Core Production &amp; Prepress Disciplines
         </h2>
         <p class="mt-5 font-sans font-normal text-base sm:text-[17px] text-[#68736D] leading-[1.65]">
           Explore our dedicated studio departments engineered for print shops, apparel decorators, packaging converters, and merch brands.
         </p>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch reveal-on-scroll">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6 items-stretch reveal-on-scroll">
 ${serviceSpokesHtml}
       </div>
 
       <p class="mt-12 text-center font-sans text-xs sm:text-sm text-[#68736D]">
-        Also explore:
-        <a href="/services/pod-prepress-vector-design" class="font-semibold text-[#111111] underline underline-offset-4 decoration-[#D2DBD6] hover:decoration-[#1dbf73] hover:text-[#168C54] transition-colors">POD Prepress &amp; Vector Design</a>
+        Explore more:
+        <a href="/packages" class="font-semibold text-[#111111] underline underline-offset-4 decoration-[#D2DBD6] hover:decoration-[#1dbf73] hover:text-[#168C54] transition-colors">Monthly Packages</a>
         <span aria-hidden="true" class="mx-2.5 text-[#D2DBD6]">·</span>
         <a href="/about" class="font-semibold text-[#111111] underline underline-offset-4 decoration-[#D2DBD6] hover:decoration-[#1dbf73] hover:text-[#168C54] transition-colors">About &amp; Studio Standards</a>
         <span aria-hidden="true" class="mx-2.5 text-[#D2DBD6]">·</span>
@@ -495,7 +368,7 @@ ${renderQuickBriefSection()}
           How It Works
         </h2>
         <p class="mt-4 font-sans font-normal text-base sm:text-[17px] text-[#68736D] leading-[1.65] max-w-2xl mx-auto">
-          Quotes in 4 Business Hours · Standard 24-Hour Turnaround. We audit your source artwork and press template first so every quote and deliverable matches factory expectations.
+          We audit your source artwork and press template first so every quote and deliverable matches factory expectations.
         </p>
       </div>
 
@@ -561,7 +434,7 @@ ${renderQuickBriefSection()}
             Receive your files
           </h3>
           <p class="mt-2.5 font-sans text-sm text-[#68736D] leading-relaxed">
-            Download all 5 press-ready formats (.AI, .EPS, .SVG, .PDF, .PNG) within 24 hours.
+            Download all 5 press-ready formats (.AI, .EPS, .SVG, .PDF, .PNG) once approved.
           </p>
         </div>
       </div>
@@ -569,68 +442,8 @@ ${renderQuickBriefSection()}
     </div>
   </section>
 
-  <!-- ==================== 05. MONTHLY PACKAGES / SERVICE CALCULATOR ==================== -->
-  <section id="packages" class="pra-calc-section py-20 sm:py-28 lg:py-32 bg-[#F4F4F4] relative z-20 scroll-mt-20">
-    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
-
-      <div class="max-w-3xl mx-auto text-center mb-14 reveal-on-scroll">
-        <h2 class="font-display text-3xl sm:text-4xl lg:text-[48px] font-bold tracking-[-0.034em] leading-[1.08] text-[#111111]">
-          Interactive Monthly Packages
-        </h2>
-        <p class="mt-4 font-sans font-normal text-base sm:text-[17px] text-[#68736D] leading-[1.65] max-w-2xl mx-auto">
-          Select any combination of recurring prepress workflows below to calculate an instant monthly estimate (starting from $200/month by category) and confirm volume on WhatsApp.
-        </p>
-
-        <!-- Billing Toggle -->
-        <div class="mt-8 flex justify-center">
-          <div id="billingCycleToggle" class="pra-billing-toggle inline-flex items-center gap-1 p-1 rounded-[4px] bg-white border border-[#D2DBD6]" role="group" aria-label="Billing cycle">
-            <button type="button" class="pra-billing-btn is-active" data-billing-btn="monthly" aria-pressed="true">
-              Monthly
-            </button>
-            <button type="button" class="pra-billing-btn" data-billing-btn="bimonthly" aria-pressed="false">
-              <span>2-Month Billing</span>
-              <span class="pra-billing-btn-save">20% Off</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Service Price Calculator Component Grid -->
-      <div id="serviceCalculatorGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 items-stretch reveal-on-scroll">
-${calculatorCardsHtml}
-      </div>
-
-      <!-- Floating Bottom Bar for Calculator -->
-      <div id="calcFloatingBar" class="pra-calc-floating-bar hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-4xl bg-white/95 backdrop-blur-md border border-[#D2DBD6] rounded-[4px] p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div class="text-center sm:text-left">
-          <p id="calcFloatingSummary" class="font-display text-base font-bold text-[#111111]"></p>
-          <p id="calcFloatingSublabel" class="font-sans text-xs text-[#68736D] mt-0.5"></p>
-        </div>
-        <div class="flex items-center gap-2.5 w-full sm:w-auto">
-          <button type="button" id="calcFloatingClearBtn" class="px-4 py-2.5 rounded-[4px] border border-[#D2DBD6] text-xs font-semibold text-[#111111] transition-colors cursor-pointer">
-            Clear
-          </button>
-          <a id="calcFloatingWhatsAppBtn" href="https://api.whatsapp.com/send?phone=923100666795" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none px-6 py-2.5 rounded-[4px] bg-[#1dbf73] hover:bg-[#1EAA68] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors">
-            <i class="fa-brands fa-whatsapp text-sm" aria-hidden="true"></i>
-            <span>Discuss on WhatsApp</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- Shared Scope & WhatsApp CTA Below Grid -->
-      <div class="mt-12 text-center reveal-on-scroll">
-        <p id="calcSharedScopeNote" class="hidden font-sans font-normal text-[15px] text-[#68736D] leading-relaxed mb-4"></p>
-        <a id="calcSharedWhatsAppBtn" href="https://api.whatsapp.com/send?phone=923100666795" target="_blank" rel="noopener noreferrer" class="pra-calc-cta-btn inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-[4px] bg-[#1dbf73] hover:bg-[#1EAA68] text-white text-sm font-semibold transition-all">
-          <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
-          <span>Discuss Selected Monthly Plan on WhatsApp</span>
-        </a>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ==================== 07. FAQS ==================== -->
-  <section id="faqs" class="py-20 sm:py-28 lg:py-32 bg-[#F4F4F4] relative z-20 scroll-mt-20">
+  <!-- ==================== 05. FAQS ==================== -->
+  <section id="faqs" class="py-20 sm:py-28 lg:py-32 bg-white relative z-20 scroll-mt-20">
     <div id="faq" class="scroll-mt-24"></div>
     <script id="faqJsonLd" type="application/ld+json">
 ${safeJsonLd(faqJsonLd)}
@@ -684,6 +497,7 @@ ${faqsHtml}
     jsonLd: headJsonLd,
     mainHtml,
     hasQuickBriefOnPage: true,
+    deAlternatePath: '/de/',
     extraHeadHtml,
   });
 }

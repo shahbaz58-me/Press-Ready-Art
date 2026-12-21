@@ -768,8 +768,7 @@ function initBlurUpImages() {
    ========================================================================== */
 function scrollToQuickBriefSection() {
   const target =
-    document.getElementById('quick-brief') ||
-    document.getElementById('submit-brief') ||
+    document.getElementById('order-form') ||
     document.getElementById('contact');
   if (!target) return false;
   target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -863,15 +862,17 @@ function applyServiceParamPreselection() {
 function selectRetainerPackageInBrief(packageKey, billingCycle) {
   if (typeof document === 'undefined') return;
   const PACKAGE_NAMES = {
-    'starter-production': 'Starter Production',
-    'growth-studio': 'Growth Studio',
-    'agency-scale': 'Agency & Print-Shop Scale',
+    'packaging-design': 'Packaging Design',
+    'manual-vector-art': 'Manual Vector Art',
+    'color-separations': 'Color Separations',
+    'apparel-merch': 'Apparel & Merch',
+    'pod-prepress': 'POD Prepress',
   };
   const cleanKey = String(packageKey || '').trim().toLowerCase();
   const packageName = PACKAGE_NAMES[cleanKey] || String(packageKey || '').trim();
   if (!packageName) return;
 
-  const billingText = billingCycle === 'quarterly' ? 'Quarterly (Save 15%)' : 'Monthly';
+  const billingText = billingCycle === 'bimonthly' ? '2-Month Billing (20% Off)' : 'Monthly';
   const fullPackageLabel = `${packageName} (${billingText})`;
 
   const hiddenInput = document.getElementById('briefSelectedPackageInput');
@@ -905,6 +906,7 @@ function selectRetainerPackageInBrief(packageKey, billingCycle) {
 function applyPackageParamPreselection() {
   if (typeof window === 'undefined' || !window.location) return;
   let packageParam = null;
+  let billingParam = 'monthly';
   try {
     const search = window.location.search || '';
     const match = search.match(/[?&]package=([^&#]+)/);
@@ -917,11 +919,15 @@ function applyPackageParamPreselection() {
         packageParam = decodeURIComponent(hashMatch[1]);
       }
     }
+    const billingMatch = (search + '&' + (window.location.hash || '')).match(/[?&]billing=([^&#]+)/);
+    if (billingMatch && decodeURIComponent(billingMatch[1]).toLowerCase() === 'bimonthly') {
+      billingParam = 'bimonthly';
+    }
   } catch (e) {
     // ignore
   }
   if (!packageParam) return;
-  selectRetainerPackageInBrief(packageParam, 'monthly');
+  selectRetainerPackageInBrief(packageParam, billingParam);
 }
 
 function initSubmitBriefCtaScroll() {
@@ -960,7 +966,7 @@ function initSubmitBriefCtaScroll() {
 
   const hash = (typeof window !== 'undefined' && window.location && window.location.hash) || '';
   const search = (typeof window !== 'undefined' && window.location && window.location.search) || '';
-  const isBriefHash = hash.startsWith('#submit-brief') || hash.startsWith('#quick-brief');
+  const isBriefHash = hash.startsWith('#order-form');
   const hasServiceParam = search.includes('service=') || hash.includes('service=');
   const hasPackageParam = search.includes('package=') || hash.includes('package=');
 
@@ -1629,7 +1635,7 @@ function initLegalQuickModal() {
           <div data-legal-panel="terms" class="hidden space-y-3">
             <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
               <p class="font-bold text-[#111827]">1. Quote-to-Pay Production Workflow</p>
-              <p>Quotes in 4 Business Hours &middot; Standard 24-Hour Turnaround. Invoices &amp; Secure Payment Links (Payoneer / Stripe / PayPal) are sent after quote approval before production begins.</p>
+              <p>Quotes in 4 business hours. 24-hour turnaround applies to standard jobs; complex timelines are confirmed with the price. Invoices &amp; Secure Payment Links (Payoneer / Stripe / PayPal) are sent after quote approval before production begins.</p>
             </div>
             <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
               <p class="font-bold text-[#111827]">2. Proof Preview &amp; Revisions</p>
@@ -1741,8 +1747,14 @@ function initBeforeAfterSlider() {
     const handle = slider.querySelector('.pra-before-after__handle');
     if (!handle) return;
 
-    let position = 50;
-    let direction = 1;
+    const parseNum = (val, fallback) => {
+      const n = Number(val);
+      return Number.isFinite(n) ? n : fallback;
+    };
+    const minPos = Math.min(100, Math.max(0, parseNum(slider.dataset.sliderMin, 10)));
+    const maxPos = Math.min(100, Math.max(minPos, parseNum(slider.dataset.sliderMax, 90)));
+    let position = Math.min(100, Math.max(0, parseNum(slider.dataset.sliderStart, 50)));
+    let direction = parseNum(slider.dataset.sliderDir, 1) < 0 ? -1 : 1;
     let dragging = false;
     let pointerDownActive = false;
     let keyboardFocused = false;
@@ -1819,7 +1831,7 @@ function initBeforeAfterSlider() {
       event.preventDefault();
       keyboardFocused = true;
       position = clamp(next);
-      direction = position >= 90 ? -1 : 1;
+      direction = position >= maxPos ? -1 : position <= minPos ? 1 : direction;
       render();
       lastInteraction = performance.now();
     });
@@ -1832,8 +1844,8 @@ function initBeforeAfterSlider() {
 
       if (!pauseAuto() && time - lastInteraction > 900) {
         position += direction * delta * 0.022;
-        if (position >= 90) { position = 90; direction = -1; }
-        if (position <= 10) { position = 10; direction = 1; }
+        if (position >= maxPos) { position = maxPos; direction = -1; }
+        if (position <= minPos) { position = minPos; direction = 1; }
         render();
       }
       frameId = window.requestAnimationFrame(animate);
@@ -2122,6 +2134,17 @@ function initServicePriceCalculator() {
     const cardEntries = collectCardEntries();
     updateCardSummaries(cardEntries);
     updateSharedCTA(cardEntries);
+
+    const orderLinks = container.querySelectorAll('[data-package-order-link]');
+    orderLinks.forEach((link) => {
+      const baseUrl = link.getAttribute('data-base-order-url');
+      if (!baseUrl) return;
+      if (billingCycle === 'bimonthly') {
+        link.setAttribute('href', baseUrl.replace('#order-form', '&billing=bimonthly#order-form'));
+      } else {
+        link.setAttribute('href', baseUrl);
+      }
+    });
   }
 
   billingBtns.forEach((btn) => {

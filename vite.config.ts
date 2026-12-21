@@ -13,6 +13,7 @@ export default defineConfig(() => {
           main: path.resolve(__dirname, 'index.html'),
           brief: path.resolve(__dirname, 'brief.html'),
           about: path.resolve(__dirname, 'about.html'),
+          packages: path.resolve(__dirname, 'packages.html'),
           serviceManualVector: path.resolve(__dirname, 'services/manual-vector-tracing.html'),
           serviceColorSeparations: path.resolve(__dirname, 'services/color-separations.html'),
           servicePackagingDielines: path.resolve(__dirname, 'services/custom-packaging-dieline-design.html'),

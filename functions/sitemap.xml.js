@@ -74,7 +74,7 @@ function buildUrlEntry(item) {
 
 export async function onRequest(context) {
   if (context.request.method !== 'GET' && context.request.method !== 'HEAD') {
-    return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD', 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' } });
+    return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD', 'Strict-Transport-Security': 'max-age=31536000' } });
   }
 
   try {
@@ -83,6 +83,7 @@ export async function onRequest(context) {
     // a substitute: it would falsely imply every page changed on every request.
     const fixedUrls = [
       { loc: SITE_ORIGIN + '/', freq: 'weekly', priority: '1.0' },
+      { loc: SITE_ORIGIN + '/packages', freq: 'monthly', priority: '0.9' },
       { loc: SITE_ORIGIN + '/about', freq: 'monthly', priority: '0.8' },
       { loc: SITE_ORIGIN + '/blog', freq: 'daily', priority: '0.8' },
       { loc: SITE_ORIGIN + '/services/manual-vector-tracing', freq: 'monthly', priority: '0.9' },
@@ -91,10 +92,11 @@ export async function onRequest(context) {
       { loc: SITE_ORIGIN + '/services/apparel-artwork', freq: 'monthly', priority: '0.9' },
       { loc: SITE_ORIGIN + '/services/pod-prepress-vector-design', freq: 'monthly', priority: '0.8' },
       { loc: SITE_ORIGIN + '/de/', freq: 'monthly', priority: '0.8' },
-      { loc: SITE_ORIGIN + '/de/services/verpackungsdruckvorstufe', freq: 'monthly', priority: '0.7' },
-      { loc: SITE_ORIGIN + '/de/services/manuelle-vektorisierung', freq: 'monthly', priority: '0.7' },
-      { loc: SITE_ORIGIN + '/de/services/farbseparation-druckvorstufe', freq: 'monthly', priority: '0.7' },
-      { loc: SITE_ORIGIN + '/de/services/textildruck-artwork', freq: 'monthly', priority: '0.7' },
+      { loc: SITE_ORIGIN + '/de/verpackungsdruckvorstufe', freq: 'monthly', priority: '0.8' },
+      { loc: SITE_ORIGIN + '/de/manuelle-vektorisierung', freq: 'monthly', priority: '0.8' },
+      { loc: SITE_ORIGIN + '/de/farbseparation', freq: 'monthly', priority: '0.8' },
+      { loc: SITE_ORIGIN + '/de/textildruck-artwork', freq: 'monthly', priority: '0.8' },
+      { loc: SITE_ORIGIN + '/de/pakete', freq: 'monthly', priority: '0.8' },
       { loc: SITE_ORIGIN + '/privacy-policy', freq: 'yearly', priority: '0.3' },
       { loc: SITE_ORIGIN + '/terms-of-service', freq: 'yearly', priority: '0.3' }
     ];
@@ -141,13 +143,13 @@ export async function onRequest(context) {
         'Cache-Control': 'no-store, max-age=0',
         'CDN-Cache-Control': 'no-store',
         'X-Content-Type-Options': 'nosniff',
-        'Strict-Transport-Security': 'max-age=31536000; includeSubDomains'
+        'Strict-Transport-Security': 'max-age=31536000'
       }
     });
   } catch {
     return new Response('Sitemap temporarily unavailable', {
       status: 503,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' }
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'Strict-Transport-Security': 'max-age=31536000' }
     });
   }
 }

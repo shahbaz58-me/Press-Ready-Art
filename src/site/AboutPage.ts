@@ -165,11 +165,11 @@ export function renderAboutPageHtml(): string {
           </p>
 
           <div class="pt-3 flex flex-wrap items-center gap-4">
-            <a href="/#submit-brief" class="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 min-h-[46px] rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
-              <span>Submit Quick Brief</span>
+            <a href="/#order-form" class="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 min-h-[46px] rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
+              <span>Order Now</span>
               <span aria-hidden="true">&rarr;</span>
             </a>
-            <a href="/#packages" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-7 py-3.5 min-h-[46px] rounded-[4px] bg-transparent border border-[#18221D] text-sm font-semibold text-[#18221D] transition-colors">
+            <a href="/packages" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-7 py-3.5 min-h-[46px] rounded-[4px] bg-transparent border border-[#18221D] text-sm font-semibold text-[#18221D] transition-colors">
               <span>Start a Monthly Plan</span>
               <i class="fa-solid fa-box-archive text-xs text-[#25C079]" aria-hidden="true"></i>
             </a>
@@ -205,6 +205,14 @@ export function renderAboutPageHtml(): string {
               <div class="py-3.5 flex items-baseline justify-between gap-4">
                 <dt class="text-[#333333] font-medium shrink-0">Delivery Formats</dt>
                 <dd class="font-mono text-xs text-[#18221D] font-semibold text-right">.AI &middot; .EPS &middot; .SVG &middot; .PDF &middot; .PNG</dd>
+              </div>
+              <div class="py-3.5 flex items-baseline justify-between gap-4">
+                <dt class="text-[#333333] font-medium shrink-0">Client Reviews</dt>
+                <dd class="text-right">
+                  <a href="https://www.trustpilot.com/review/pressreadyart.com" target="_blank" rel="noopener noreferrer" class="text-[#168C54] hover:text-[#18221D] underline font-semibold transition-colors">
+                    Verified on Trustpilot
+                  </a>
+                </dd>
               </div>
             </dl>
           </div>
@@ -356,11 +364,11 @@ ${qcChecklistHtml}
             Core Prepress &amp; Vector Engineering Services
           </h2>
           <p class="text-sm sm:text-[15px] text-[#68736D] leading-relaxed">
-            Explore technical tolerances, before-and-after proof blocks, and print-ready deliverables across our four core prepress disciplines.
+            Explore technical tolerances, before-and-after proof blocks, and print-ready deliverables across our five core prepress disciplines.
           </p>
           <div class="pt-3">
-            <a href="/#submit-brief" class="inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
-              <span>Submit Quick Brief</span>
+            <a href="/#order-form" class="inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
+              <span>Order Now</span>
               <span aria-hidden="true">&rarr;</span>
             </a>
           </div>

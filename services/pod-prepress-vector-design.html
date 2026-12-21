@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en-US" class="scroll-smooth" data-pra-client="true" data-pra-public="true">
+<html lang="en" class="scroll-smooth" data-pra-client="true" data-pra-public="true">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Print-on-Demand Artwork &amp; 300 DPI Prep | Press Ready Art</title>
   <meta name="description" content="Fix Printify, Printful &amp; Etsy rejections fast. 300 DPI transparent PNGs, AI/Canva cleanup &amp; POD vector prep in 24 hrs. No minimums—get a 4-hr quote." />
   <link rel="canonical" href="https://pressreadyart.com/services/pod-prepress-vector-design" />
-  <meta name="robots" content="index, follow" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta property="og:site_name" content="Press Ready Art" />
   <meta property="og:title" content="Print-on-Demand Artwork &amp; 300 DPI Prep | Press Ready Art" />
   <meta property="og:description" content="Fix Printify, Printful &amp; Etsy rejections fast. 300 DPI transparent PNGs, AI/Canva cleanup &amp; POD vector prep in 24 hrs. No minimums—get a 4-hr quote." />
@@ -44,12 +44,6 @@
         "@id": "https://pressreadyart.com/#organization",
         "name": "Press Ready Art",
         "url": "https://pressreadyart.com"
-      },
-      "offers": {
-        "@type": "Offer",
-        "availability": "https://schema.org/InStock",
-        "priceCurrency": "USD",
-        "description": "Quotes in 4 Business Hours · Standard 24-Hour Turnaround. Invoices & Secure Payment Links (Payoneer / Stripe / PayPal) sent after quote approval."
       }
     },
     {
@@ -58,10 +52,10 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Can you clean up and upscale AI-generated or Canva designs for Printify and Printful?",
+          "name": "Can you clean up and upscale Canva or low-res designs for Printify and Printful?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. We fix warped AI lettering, redraw low-resolution graphics as crisp Bezier vectors, strip opaque rectangular backgrounds cleanly, and export 300 DPI transparent PNGs sized directly to Printify, Printful, and Etsy product templates."
+            "text": "Yes. We strip opaque rectangular backgrounds cleanly, upscale low-resolution storefront graphics, and export 300 DPI transparent PNGs sized directly to Printify, Printful, and Etsy product templates."
           }
         },
         {
@@ -125,8 +119,7 @@
   <link rel="stylesheet" href="/src/index.css" />
   <link rel="stylesheet" href="/agency-styles.css" />
   <link rel="stylesheet" href="/brand-system.css" />
-    <link rel="alternate" hreflang="en-US" href="https://pressreadyart.com/services/pod-prepress-vector-design" />
-  <link rel="alternate" hreflang="x-default" href="https://pressreadyart.com/services/pod-prepress-vector-design" />
+    <link rel="preload" as="image" href="/assets/POD%20Press.jpg" type="image/jpeg" fetchpriority="high" />
 </head>
 <body id="top" class="bg-[#F5F7F6] text-[#18221D] font-sans antialiased selection:bg-[#25C079] selection:text-white overflow-x-clip min-h-screen flex flex-col">
 
@@ -213,12 +206,12 @@
     </a>
             </div>
           </div>
-          <a href="/#packages" class="text-[#18221D] hover:text-[#25C079] transition-colors py-2 whitespace-nowrap shrink-0">Packages</a>
+          <a href="/packages" class="text-[#18221D] hover:text-[#25C079] transition-colors py-2 whitespace-nowrap shrink-0">Packages</a>
           <a href="/about" class="text-[#18221D] hover:text-[#25C079] transition-colors py-2 whitespace-nowrap shrink-0">About</a>
           <a href="/blog" class="text-[#18221D] hover:text-[#25C079] transition-colors py-2 whitespace-nowrap shrink-0">Blog</a>
         </nav>
 
-        <!-- Right: Your Order, Auth Status & Primary Submit Brief CTA -->
+        <!-- Right: Your Order, Auth Status & Primary Order Now CTA -->
         <div class="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
           <a href="/your-order" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs xl:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors text-[#18221D] hover:text-[#25C079]">
             <i class="fa-regular fa-folder-open text-xs text-[#25C079]" aria-hidden="true"></i>
@@ -227,8 +220,8 @@
           <div data-portal-notif-slot class="relative flex items-center"></div>
           <div class="hidden sm:flex items-center gap-3 shrink-0">
             <div data-portal-auth-slot class="flex items-center"></div>
-            <a href="/#submit-brief" data-submit-brief-cta class="inline-flex items-center justify-center px-5 h-10 rounded-[4px] font-sans font-semibold text-xs bg-[#25C079] hover:bg-[#1EAA68] text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#25C079]">
-        Submit Brief
+            <a href="/#order-form" data-submit-brief-cta class="inline-flex items-center justify-center px-5 h-10 rounded-[4px] font-sans font-semibold text-xs bg-[#25C079] hover:bg-[#1EAA68] text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#25C079]">
+        Order Now
       </a>
           </div>
           <div class="flex lg:hidden items-center shrink-0">
@@ -258,12 +251,12 @@
             <a href="/services/pod-prepress-vector-design" aria-current="page" class="mobile-nav-item block py-2 text-xs font-medium text-[#25C079] font-semibold">POD Prepress &amp; Vector Design</a>
           </div>
         </div>
-        <a href="/#packages" class="mobile-nav-item py-2.5 px-3 rounded-xl text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079] transition-colors">Packages</a>
+        <a href="/packages" class="mobile-nav-item py-2.5 px-3 rounded-xl text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079] transition-colors">Packages</a>
         <a href="/about" class="mobile-nav-item py-2.5 px-3 rounded-xl text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079] transition-colors">About</a>
         <a href="/blog" class="mobile-nav-item py-2.5 px-3 rounded-xl text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079] transition-colors">Blog</a>
         <a href="/your-order" class="mobile-nav-item py-2.5 px-3 rounded-xl text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079] transition-colors">Your Order</a>
         <div class="pt-2">
-          <a href="/#submit-brief" data-submit-brief-cta class="mobile-nav-item mt-1 inline-flex items-center justify-center px-5 py-2.5 rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-xs">Submit Brief</a>
+          <a href="/#order-form" data-submit-brief-cta class="mobile-nav-item mt-1 inline-flex items-center justify-center px-5 py-2.5 rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-xs">Order Now</a>
         </div>
         <div class="pt-4 mt-2 border-t border-[#E6EBE8] flex flex-wrap items-center justify-between gap-4">
           <div class="flex items-center gap-3">
@@ -301,11 +294,11 @@
           Eliminate fulfillment print rejections, automated low-DPI warnings, and storefront refund headaches on Etsy, Shopify, Printify, Printful, and Merch by Amazon with compliant 300 DPI print files and editable master vectors.
         </p>
         <div class="flex flex-wrap items-center gap-3.5 pt-2">
-          <a href="/#submit-brief?service=pod-prepress-vector-design" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
-            <span>Submit Quick Brief</span>
+          <a href="/#order-form?service=pod-prepress-vector-design" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
+            <span>Order Now</span>
             <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
           </a>
-          <a href="/#packages" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
+          <a href="/packages" data-secondary-cta class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
             <span>Start a Monthly Plan</span>
             <i class="fa-solid fa-box-archive text-xs text-[#25C079]" aria-hidden="true"></i>
           </a>
@@ -418,16 +411,16 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
         <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
           <div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
-              <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#EAF8F0] border border-[#E6EBE8] text-[#168C54] text-xs font-semibold">
+              <i class="fa-solid fa-font text-[11px]" aria-hidden="true"></i> Typography Check
             </span>
-            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Warped AI Text &amp; Muddy Artifacts</h3>
+            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Clean Text &amp; Crisp Tone Prep</h3>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
-              Generative art tools create warped lettering and muddy tones that look blotchy on fulfillment tees.
+              We inspect every draft for warped lettering and muddy midtones before sending artwork to fulfillment.
             </p>
           </div>
           <div class="mt-5 pt-4 border-t border-[#E6EBE8]">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
               <i class="fa-solid fa-circle-check text-[11px] text-[#25C079]" aria-hidden="true"></i> Engineered Solution
             </span>
             <h4 class="mt-2 font-display text-base font-bold text-[#18221D]">Manual Typography &amp; Vector Redraw</h4>
@@ -439,16 +432,16 @@
 
         <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
           <div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
-              <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#EAF8F0] border border-[#E6EBE8] text-[#168C54] text-xs font-semibold">
+              <i class="fa-solid fa-layer-group text-[11px]" aria-hidden="true"></i> Transparency Check
             </span>
-            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Square Background Box Clutter</h3>
+            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Zero Background Box Edges</h3>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
-              Consumer Canva exports leave opaque rectangular backgrounds that ruin colored shirts and hoodies.
+              All consumer Canva or AI backgrounds are cleanly removed so graphics blend naturally on colored blanks.
             </p>
           </div>
           <div class="mt-5 pt-4 border-t border-[#E6EBE8]">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
               <i class="fa-solid fa-circle-check text-[11px] text-[#25C079]" aria-hidden="true"></i> Engineered Solution
             </span>
             <h4 class="mt-2 font-display text-base font-bold text-[#18221D]">100% Clean Alpha Transparency</h4>
@@ -460,16 +453,16 @@
 
         <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
           <div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
-              <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#EAF8F0] border border-[#E6EBE8] text-[#168C54] text-xs font-semibold">
+              <i class="fa-solid fa-crop-simple text-[11px]" aria-hidden="true"></i> Ratio Check
             </span>
-            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Multi-SKU Ratio Cropping</h3>
+            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Multi-SKU Safe Zone Fitting</h3>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
-              Pasting one tee ratio onto mugs, tote bags, or posters cuts off essential artwork details.
+              Each product ratio—from tees to mugs, totes, and posters—is sized individually so key details stay centered.
             </p>
           </div>
           <div class="mt-5 pt-4 border-t border-[#E6EBE8]">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] text-xs font-semibold">
               <i class="fa-solid fa-circle-check text-[11px] text-[#25C079]" aria-hidden="true"></i> Engineered Solution
             </span>
             <h4 class="mt-2 font-display text-base font-bold text-[#18221D]">Template-Calibrated Safe Margins</h4>
@@ -481,12 +474,12 @@
 
         <div class="rounded-2xl bg-white border border-[#E6EBE8] p-6 text-left flex flex-col justify-between">
           <div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FEE2E2] text-[#DC2626] text-xs font-semibold">
-              <i class="fa-solid fa-triangle-exclamation text-[11px]" aria-hidden="true"></i> Production Challenge
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#EAF8F0] border border-[#E6EBE8] text-[#168C54] text-xs font-semibold">
+              <i class="fa-solid fa-bezier-curve text-[11px]" aria-hidden="true"></i> Resolution Check
             </span>
-            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Trapped in Low-Resolution Rasters</h3>
+            <h3 class="mt-3 font-display text-base font-bold text-[#18221D]">Scalable Master Preparation</h3>
             <p class="mt-1 font-sans text-xs sm:text-sm text-[#333333] leading-relaxed">
-              Viral listings cannot scale to wholesale screen printing or packaging without vectors.
+              Winning listings are rebuilt from low-res rasters into scalable files ready for wholesale print runs.
             </p>
           </div>
           <div class="mt-5 pt-4 border-t border-[#E6EBE8]">
@@ -521,17 +514,9 @@
       <!-- Proof Comparison Slider -->
       <figure class="max-w-4xl mx-auto mb-14">
         <div class="pra-before-after rounded-2xl overflow-hidden bg-white" data-before-after-slider style="--pra-compare-position: 50%">
-          <picture>
-            <source srcset="/assets/after-1-480.avif 480w, /assets/after-1.avif 795w" sizes="(max-width: 1024px) 100vw, 1000px" type="image/avif" />
-            <source srcset="/assets/after-1-480.webp 480w, /assets/after-1.webp 795w" sizes="(max-width: 1024px) 100vw, 1000px" type="image/webp" />
-            <img src="/assets/After%201.png" alt="Clean vector redraw and 300 DPI POD fulfillment-ready artwork master" loading="lazy" decoding="async" width="795" height="488" class="pra-before-after__image pra-before-after__image--after" />
-          </picture>
+          <img src="/assets/after-1.webp" alt="Clean 300 DPI POD fulfillment-ready artwork master" loading="lazy" decoding="async" width="795" height="488" class="pra-before-after__image pra-before-after__image--after" />
           <div class="pra-before-after__before">
-            <picture>
-              <source srcset="/assets/before-1.avif" type="image/avif" />
-              <source srcset="/assets/before-1.webp" type="image/webp" />
-              <img src="/assets/Before%201.png" alt="Unclean raw POD raster artwork before prepress cleanup and vector reconstruction" loading="lazy" decoding="async" width="795" height="488" class="pra-before-after__image pra-before-after__image--before" />
-            </picture>
+            <img src="/assets/before-1.webp" alt="Unclean raw POD raster artwork before prepress cleanup and 300 DPI formatting" loading="lazy" decoding="async" width="795" height="488" class="pra-before-after__image pra-before-after__image--before" />
           </div>
           <button type="button" class="pra-before-after__handle" role="slider" aria-label="Compare before raster and after clean vector proof" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 percent before, 50 percent after">
             <span class="pra-before-after__arrows" aria-hidden="true">
@@ -675,7 +660,10 @@
             <div class="flex flex-wrap items-center gap-3">
               <a href="/services/manual-vector-tracing" class="underline hover:text-[#25C079]">Manual Vector Tracing</a>
               <a href="/services/apparel-artwork" class="underline hover:text-[#25C079]">Apparel Artwork</a>
+              <a href="/services/color-separations" class="underline hover:text-[#25C079]">Color Separations</a>
               <a href="/blog/dtf-file-setup-guide" class="underline hover:text-[#25C079]">DTF Setup Guide</a>
+              <a href="/about" class="underline hover:text-[#25C079]">Studio Standards</a>
+              <a href="https://help.printful.com/hc/en-us" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#25C079]">Printful File Guide</a>
             </div>
           </div>
         </div>
@@ -702,7 +690,7 @@
         <div class="faq-item border-b border-[#E5E7EB] last:border-b-0 bg-transparent transition-colors" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
           <h3 class="m-0">
             <button type="button" class="faq-trigger w-full py-5 px-2 text-left flex items-center justify-between gap-4 font-display font-semibold text-base sm:text-[17px] text-[#18221D] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1dbf73]" aria-expanded="false" aria-controls="service-faq-panel-1">
-              <span itemprop="name">Can you clean up and upscale AI-generated or Canva designs for Printify and Printful?</span>
+              <span itemprop="name">Can you clean up and upscale Canva or low-res designs for Printify and Printful?</span>
               <span class="faq-icon w-8 h-8 rounded-lg bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center shrink-0" aria-hidden="true">
                 <i class="fa-solid fa-plus text-xs"></i>
               </span>
@@ -711,7 +699,7 @@
           <div id="service-faq-panel-1" class="faq-panel grid grid-rows-[0fr] transition-[grid-template-rows] duration-200 ease-out" aria-hidden="true" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
             <div class="overflow-hidden">
               <p class="px-2 pb-5 text-sm sm:text-[15px] text-[#18221D] leading-relaxed text-left" itemprop="text">
-                Yes. We fix warped AI lettering, redraw low-resolution graphics as crisp Bezier vectors, strip opaque rectangular backgrounds cleanly, and export 300 DPI transparent PNGs sized directly to Printify, Printful, and Etsy product templates.
+                Yes. We strip opaque rectangular backgrounds cleanly, upscale low-resolution storefront graphics, and export 300 DPI transparent PNGs sized directly to Printify, Printful, and Etsy product templates.
               </p>
             </div>
           </div>
@@ -781,14 +769,14 @@
         Ready for Fulfillment-Ready POD Files?
       </h2>
       <p class="mt-4 text-base text-[#333333] max-w-xl mx-auto leading-relaxed">
-        Quotes in 4 Business Hours · Standard 24-Hour Turnaround. Submit your artwork or start a monthly plan for ongoing prepress support.
+        24-hour turnaround applies to standard jobs; complex timelines are confirmed with the price.. Submit your artwork or start a monthly plan for ongoing prepress support.
       </p>
       <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-        <a href="/#submit-brief?service=pod-prepress-vector-design" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
-          <span>Submit Quick Brief</span>
+        <a href="/#order-form?service=pod-prepress-vector-design" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-sm transition-colors">
+          <span>Order Now</span>
           <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
         </a>
-        <a href="/#packages" data-secondary-cta class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
+        <a href="/packages" data-secondary-cta class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white hover:bg-[#F5F7F6] border border-[#D2DBD6] hover:border-[#E6EBE8] text-[#18221D] font-semibold text-sm transition-colors">
           <span>Start a Monthly Plan</span>
           <i class="fa-solid fa-box-archive text-xs text-[#25C079]" aria-hidden="true"></i>
         </a>
@@ -838,7 +826,7 @@
           <ul class="space-y-2 text-xs sm:text-sm">
             <li><a href="/about" class="text-[#68736D] hover:text-[#25C079] transition-colors">About &amp; Standards</a></li>
             <li><a href="/#how-it-works" class="text-[#68736D] hover:text-[#25C079] transition-colors">How It Works</a></li>
-            <li><a href="/#packages" class="text-[#68736D] hover:text-[#25C079] transition-colors">Monthly Packages</a></li>
+            <li><a href="/packages" class="text-[#68736D] hover:text-[#25C079] transition-colors">Monthly Packages</a></li>
             <li><a href="/blog" class="text-[#68736D] hover:text-[#25C079] transition-colors">Prepress Blog</a></li>
             <li><a href="/#faqs" class="text-[#68736D] hover:text-[#25C079] transition-colors">FAQs</a></li>
           </ul>
@@ -848,7 +836,7 @@
         <div>
           <h2 class="font-display text-base font-semibold text-[#18221D] mb-3.5">Turnaround &amp; Billing</h2>
           <ul class="space-y-2.5 text-xs sm:text-sm text-[#68736D]">
-            <li class="flex items-start gap-2"><i class="fa-solid fa-clock text-[#25C079] mt-1 shrink-0" aria-hidden="true"></i><span>Quotes in 4 Business Hours · Standard 24-Hour Turnaround</span></li>
+            <li class="flex items-start gap-2"><i class="fa-solid fa-clock text-[#25C079] mt-1 shrink-0" aria-hidden="true"></i><span>24-hour turnaround applies to standard jobs; complex timelines are confirmed with the price.</span></li>
             <li class="flex items-start gap-2"><i class="fa-solid fa-file-invoice-dollar text-[#25C079] mt-1 shrink-0" aria-hidden="true"></i><span>Invoices &amp; Secure Payment Links (Payoneer / Stripe / PayPal) sent after quote approval.</span></li>
             <li class="flex items-start gap-2"><i class="fa-solid fa-shield-halved text-[#25C079] mt-1 shrink-0" aria-hidden="true"></i><span>Strict NDA &amp; White-Label Confidentiality</span></li>
             <li class="flex items-start gap-2"><i class="fa-solid fa-check-double text-[#25C079] mt-1 shrink-0" aria-hidden="true"></i><span>5 Production Formats Included</span></li>
@@ -861,8 +849,8 @@
           <p class="text-[#68736D] text-xs sm:text-sm leading-relaxed">
             Submit specs, approve proofs, and download deliverables inside <a href="/your-order" class="text-[#25C079] hover:underline font-semibold">Your Order</a>.
           </p>
-          <a href="/#submit-brief" data-submit-brief-cta class="footer-action inline-flex items-center justify-center px-6 py-2.5 rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white text-xs font-semibold transition-colors">
-            Submit Brief
+          <a href="/#order-form" data-submit-brief-cta class="footer-action inline-flex items-center justify-center px-6 py-2.5 rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white text-xs font-semibold transition-colors">
+            Order Now
           </a>
         </div>
       </div>
@@ -873,8 +861,6 @@
           <a href="/your-order" class="text-[#68736D] hover:text-[#25C079] transition-colors">Your Order</a>
           <a href="/privacy-policy" class="text-[#68736D] hover:text-[#25C079] transition-colors">Privacy Policy</a>
           <a href="/terms-of-service" class="text-[#68736D] hover:text-[#25C079] transition-colors">Terms of Service</a>
-          <button type="button" data-open-legal-modal="privacy" class="text-[#68736D] hover:text-[#25C079] transition-colors cursor-pointer">Legal Summary</button>
-          <a href="/de/" lang="de-DE" hreflang="de-DE" aria-label="Switch language to German" class="text-[#25C079] hover:underline font-semibold transition-colors">Deutsch (DE)</a>
           <a href="#top" class="text-[#68736D] hover:text-[#25C079] inline-flex items-center gap-1.5 transition-colors">
             <span>Back to top</span>
             <i class="fa-solid fa-arrow-up text-[10px]" aria-hidden="true"></i>

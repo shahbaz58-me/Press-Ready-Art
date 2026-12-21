@@ -26,8 +26,9 @@ export interface LayoutHeaderFooterOptions {
 
 export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
   const { currentPath, hasQuickBriefOnPage = false, isPortalPage = false } = opts;
-  const briefCtaHref = hasQuickBriefOnPage ? '#quick-brief' : '/#submit-brief';
+  const briefCtaHref = hasQuickBriefOnPage ? '#order-form' : '/#order-form';
   const isHome = currentPath === '/' || currentPath === '' || currentPath === '/index.html';
+  const isPackages = currentPath === '/packages';
   const isAbout = currentPath === '/about';
   const isBlog = currentPath.startsWith('/blog');
   const isService = currentPath.startsWith('/services');
@@ -69,18 +70,18 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
   const primaryCtaDesktop = isPortalPage
     ? `<button type="button" data-open-brief-modal class="inline-flex items-center justify-center gap-2 px-5 h-10 rounded-[4px] font-sans font-semibold text-xs bg-[#25C079] hover:bg-[#1EAA68] text-white transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#25C079]">
         <i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i>
-        <span>Submit Brief</span>
+        <span>Order Now</span>
       </button>`
     : `<a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="inline-flex items-center justify-center px-5 h-10 rounded-[4px] font-sans font-semibold text-xs bg-[#25C079] hover:bg-[#1EAA68] text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#25C079]">
-        Submit Brief
+        Order Now
       </a>`;
 
   const primaryCtaMobile = isPortalPage
     ? `<button type="button" data-open-brief-modal class="mobile-nav-item mt-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-xs cursor-pointer">
         <i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i>
-        <span>Submit Brief</span>
+        <span>Order Now</span>
       </button>`
-    : `<a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="mobile-nav-item mt-1 inline-flex items-center justify-center px-5 py-2.5 rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-xs">Submit Brief</a>`;
+    : `<a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="mobile-nav-item mt-1 inline-flex items-center justify-center px-5 py-2.5 rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-xs">Order Now</a>`;
 
   return `  <!-- ==================== HEADER & NAVIGATION ==================== -->
   <header class="site-header sticky top-0 left-0 right-0 z-50 transition-all duration-300 backdrop-blur-xl bg-white/95 border-b border-[#E6EBE8]">
@@ -119,12 +120,12 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
               ${dropdownLinksDesktop}
             </div>
           </div>
-          <a href="/#packages" class="text-[#18221D] hover:text-[#25C079] transition-colors py-2 whitespace-nowrap shrink-0">Packages</a>
+          <a href="/packages"${isPackages ? ' aria-current="page"' : ''} class="${linkCls(isPackages)}">Packages</a>
           <a href="/about"${isAbout ? ' aria-current="page"' : ''} class="${linkCls(isAbout)}">About</a>
           <a href="/blog"${isBlog ? ' aria-current="page"' : ''} class="${linkCls(isBlog)}">Blog</a>
         </nav>
 
-        <!-- Right: Your Order, Auth Status & Primary Submit Brief CTA -->
+        <!-- Right: Your Order, Auth Status & Primary Order Now CTA -->
         <div class="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
           <a href="/your-order"${isOrder ? ' aria-current="page"' : ''} class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs xl:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
             isOrder ? 'text-[#25C079]' : 'text-[#18221D] hover:text-[#25C079]'
@@ -160,7 +161,7 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
             ${dropdownLinksMobile}
           </div>
         </div>
-        <a href="/#packages" class="mobile-nav-item py-2.5 px-3 rounded-xl text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079] transition-colors">Packages</a>
+        <a href="/packages" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isPackages ? 'bg-[#EAF8F0] text-[#25C079] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079]'} transition-colors"${isPackages ? ' aria-current="page"' : ''}>Packages</a>
         <a href="/about" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isAbout ? 'bg-[#EAF8F0] text-[#25C079] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079]'} transition-colors">About</a>
         <a href="/blog" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isBlog ? 'bg-[#EAF8F0] text-[#25C079] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079]'} transition-colors">Blog</a>
         <a href="/your-order" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isOrder ? 'bg-[#EAF8F0] text-[#25C079] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079]'} transition-colors">Your Order</a>
@@ -182,8 +183,11 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
   </header>`;
 }
 
-export function renderSiteFooter(opts: { hasQuickBriefOnPage?: boolean } = {}): string {
-  const briefCtaHref = opts.hasQuickBriefOnPage ? '#quick-brief' : '/#submit-brief';
+export function renderSiteFooter(opts: { hasQuickBriefOnPage?: boolean; deAlternatePath?: string } = {}): string {
+  const briefCtaHref = opts.hasQuickBriefOnPage ? '#order-form' : '/#order-form';
+  const deSwitcherHtml = opts.deAlternatePath
+    ? `\n          <a href="${escapeHtml(opts.deAlternatePath)}" lang="de" hreflang="de" aria-label="Switch language to German" class="text-[#25C079] hover:underline font-semibold transition-colors">Deutsch (DE)</a>`
+    : '';
   const serviceLinks = SERVICE_DROPDOWN_ITEMS.map(
     (item) =>
       `<li><a href="${escapeHtml(item.href)}" class="text-[#68736D] hover:text-[#25C079] transition-colors">${escapeHtml(item.label)}</a></li>`
@@ -223,7 +227,7 @@ export function renderSiteFooter(opts: { hasQuickBriefOnPage?: boolean } = {}): 
           <ul class="space-y-2 text-xs sm:text-sm">
             <li><a href="/about" class="text-[#68736D] hover:text-[#25C079] transition-colors">About &amp; Standards</a></li>
             <li><a href="/#how-it-works" class="text-[#68736D] hover:text-[#25C079] transition-colors">How It Works</a></li>
-            <li><a href="/#packages" class="text-[#68736D] hover:text-[#25C079] transition-colors">Monthly Packages</a></li>
+            <li><a href="/packages" class="text-[#68736D] hover:text-[#25C079] transition-colors">Monthly Packages</a></li>
             <li><a href="/blog" class="text-[#68736D] hover:text-[#25C079] transition-colors">Prepress Blog</a></li>
             <li><a href="/#faqs" class="text-[#68736D] hover:text-[#25C079] transition-colors">FAQs</a></li>
           </ul>
@@ -247,7 +251,7 @@ export function renderSiteFooter(opts: { hasQuickBriefOnPage?: boolean } = {}): 
             Submit specs, approve proofs, and download deliverables inside <a href="/your-order" class="text-[#25C079] hover:underline font-semibold">Your Order</a>.
           </p>
           <a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="footer-action inline-flex items-center justify-center px-6 py-2.5 rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white text-xs font-semibold transition-colors">
-            Submit Brief
+            Order Now
           </a>
         </div>
       </div>
@@ -257,9 +261,7 @@ export function renderSiteFooter(opts: { hasQuickBriefOnPage?: boolean } = {}): 
         <div class="flex flex-wrap items-center gap-5">
           <a href="/your-order" class="text-[#68736D] hover:text-[#25C079] transition-colors">Your Order</a>
           <a href="/privacy-policy" class="text-[#68736D] hover:text-[#25C079] transition-colors">Privacy Policy</a>
-          <a href="/terms-of-service" class="text-[#68736D] hover:text-[#25C079] transition-colors">Terms of Service</a>
-          <button type="button" data-open-legal-modal="privacy" class="text-[#68736D] hover:text-[#25C079] transition-colors cursor-pointer">Legal Summary</button>
-          <a href="/de/" lang="de-DE" hreflang="de-DE" aria-label="Switch language to German" class="text-[#25C079] hover:underline font-semibold transition-colors">Deutsch (DE)</a>
+          <a href="/terms-of-service" class="text-[#68736D] hover:text-[#25C079] transition-colors">Terms of Service</a>${deSwitcherHtml}
           <a href="#top" class="text-[#68736D] hover:text-[#25C079] inline-flex items-center gap-1.5 transition-colors">
             <span>Back to top</span>
             <i class="fa-solid fa-arrow-up text-[10px]" aria-hidden="true"></i>
@@ -284,12 +286,13 @@ export interface LayoutPageProps {
   isPortalPage?: boolean;
   extraHeadHtml?: string;
   scriptsHtml?: string;
+  deAlternatePath?: string;
 }
 
 export function renderLayoutDocument(props: LayoutPageProps): string {
   const canonicalUrl = `${SITE_ORIGIN}${props.canonicalPath}`;
   const ogImage = props.ogImage || `${SITE_ORIGIN}/assets/vector-engineering.png`;
-  const robots = props.robots || 'index, follow';
+  const robots = props.robots || 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
   const jsonLdScript = props.jsonLd
     ? `<script data-page-jsonld type="application/ld+json">\n${safeJsonLd(props.jsonLd)}\n  </script>`
     : '';
@@ -297,7 +300,7 @@ export function renderLayoutDocument(props: LayoutPageProps): string {
   <script type="module" src="/src/publicEntry.ts"></script>`;
 
   return `<!DOCTYPE html>
-<html lang="en-US" class="scroll-smooth" data-pra-client="true" data-pra-public="true">
+<html lang="en" class="scroll-smooth" data-pra-client="true" data-pra-public="true">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -357,7 +360,7 @@ ${renderSiteHeader({
 ${props.mainHtml}
   </main>
 
-${renderSiteFooter({ hasQuickBriefOnPage: props.hasQuickBriefOnPage })}
+${renderSiteFooter({ hasQuickBriefOnPage: props.hasQuickBriefOnPage, deAlternatePath: props.deAlternatePath })}
 
 ${props.scriptsHtml || defaultScripts}
 </body>

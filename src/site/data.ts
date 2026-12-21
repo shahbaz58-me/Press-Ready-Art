@@ -1,7 +1,7 @@
 export const SITE_ORIGIN = 'https://pressreadyart.com';
 
 export const TRUST_TURNAROUND_LINE =
-  'Quotes in 4 Business Hours · Standard 24-Hour Turnaround';
+  '24-hour turnaround applies to standard jobs; complex timelines are confirmed with the price.';
 
 export const TRUST_PAYMENT_LINE =
   'Invoices & Secure Payment Links (Payoneer / Stripe / PayPal) sent after quote approval.';
@@ -12,14 +12,7 @@ export const STUDIO_SERVICES_LIST = [
   'Packaging Design',
   'Apparel & Merch Artwork',
   'POD Prepress & Vector Design',
-  'Sublimation for Print',
-  'AI generated to DTF',
-  'Merchandise Design',
-  'Custom Artwork',
-  'Print Production Ready',
-  'Seamless Pattern Design',
-  'Artwork Cleanup',
-  'Pending Confirmation',
+  'Other / Not sure',
 ] as const;
 
 export interface NavDropdownItem {
@@ -164,7 +157,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
   'manual-vector-tracing': {
     slug: 'manual-vector-tracing',
     path: '/services/manual-vector-tracing',
-    deAlternatePath: '/de/services/manuelle-vektorisierung',
+    deAlternatePath: '/de/manuelle-vektorisierung',
     seoTitle: 'Manual Vector Tracing – 100% Hand-Drawn | Press Ready Art',
     seoDescription:
       'Zero auto-trace Bezier logo redraws with welded cut paths. Get AI, EPS, SVG, PDF & PNG files in 24 hrs for vinyl, CNC & print. Get a 4-hr quote.',
@@ -195,7 +188,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
         title: 'Bloat & Double-Cut Paths',
         detail:
           'Auto-Trace generates micro-anchor clusters and stacked hairline shapes that cause vinyl cutters, CNC routers, and laser beds to stall, shred substrate, or over-cut corners.',
-        iconClass: 'fa-solid fa-triangle-exclamation',
+        iconClass: 'fa-solid fa-bezier-curve',
       },
       {
         title: 'Distorted Typography & Curves',
@@ -280,9 +273,9 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
         'Welded closed compound paths with zero stray overlapping shapes',
         'Infinite-scale master delivered in .AI, .EPS, .SVG, .PDF, and .PNG',
       ],
-      beforeImage: '/assets/Before%201.png',
+      beforeImage: '/assets/before-1.webp',
       beforeImageAlt: 'Low-resolution pixelated raster emblem before manual vector tracing',
-      afterImage: '/assets/After%201.png',
+      afterImage: '/assets/after-1.webp',
       afterImageAlt: 'Clean vector redraw and Ctrl+Y wireframe outline after manual Bezier reconstruction',
       mode: 'slider',
     },
@@ -368,7 +361,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
       {
         question: 'How do manual vector tracing and logo redesign requests work inside your Monthly Packages?',
         answer:
-          'Single project briefs receive firm quotes in 4 business hours, while Monthly Retainers include ongoing vector redraws with predictable 24-hour standard turnaround inside your dedicated queue.',
+          'Single project briefs receive firm quotes in 4 business hours, while Monthly Retainers include ongoing vector redraws inside your dedicated queue. 24-hour turnaround applies to standard jobs; complex timelines are confirmed with the price.',
       },
     ],
     schemaServiceType: 'Manual Vector Art Creation & Logo Redesign',
@@ -378,7 +371,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
   'color-separations': {
     slug: 'color-separations',
     path: '/services/color-separations',
-    deAlternatePath: '/de/services/farbseparation-druckvorstufe',
+    deAlternatePath: '/de/farbseparation',
     seoTitle: 'Screen Print Color Separations (24-Hr) | Press Ready Art',
     seoDescription:
       'Spot Pantone, simulated process & CMYK separations with choked white underbases and mesh-tuned halftones. Film & RIP-ready in 24 hrs—get a 4-hr quote.',
@@ -513,9 +506,9 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
           'High-contrast band merch, vintage wash, and tonal portrait prints engineered in 4 to 10 clean ink hits for soft plastisol, water-based, or discharge runs.',
       },
       {
-        title: 'Film & DTF RIP Operators',
+        title: 'Film & Screen RIP Operators',
         detail:
-          'Color-corrected CMYK+W artwork and choked underbase channels tuned for AccuRIP, Separation Studio, FilmMaker, and DTF RIP queues.',
+          'Color-corrected spot, simulated process, and CMYK+W artwork with choked underbase channels tuned for AccuRIP, Separation Studio, and FilmMaker RIP queues.',
       },
       {
         title: 'Multi-Station Press Production',
@@ -587,7 +580,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
   'custom-packaging-dieline-design': {
     slug: 'custom-packaging-dieline-design',
     path: '/services/custom-packaging-dieline-design',
-    deAlternatePath: '/de/services/verpackungsdruckvorstufe',
+    deAlternatePath: '/de/verpackungsdruckvorstufe',
     seoTitle: 'Custom Packaging Dieline Design & Prepress | Press Ready Art',
     seoDescription:
       'CAD dielines for cartons, boxes & pouches with overprint cut/crease layers, 3mm bleed & PDF/X-1a files. 24-hr turnaround—get a quote in 4 hrs.',
@@ -786,9 +779,9 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
           'Yes. Share your product length, width, height, substrate thickness, and closure style—we engineer a custom CAD dieline from scratch with calibrated flap orientations, glue tabs, and 3mm bleed.',
       },
       {
-        question: 'Can you convert an AI-generated packaging mockup into a factory-ready CAD dieline?',
+        question: 'Can you convert a concept packaging mockup into a factory-ready CAD dieline?',
         answer:
-          'Yes. We reconstruct flat AI or 3D packaging concepts into unfolded vector CAD dielines in Adobe Illustrator, rebuild blurred type and graphics as clean vector paths, and output calibrated CMYK or Pantone press plates.',
+          'Yes. We reconstruct flat 2D or 3D packaging concepts into unfolded structural CAD dielines in Adobe Illustrator, rebuild blurred type and panels cleanly, and output calibrated CMYK or Pantone press plates.',
       },
       {
         question: 'How do you set up cut/crease overprint layers, bleed, glue flaps, and foil/spot-UV plates?',
@@ -808,7 +801,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
   'apparel-artwork': {
     slug: 'apparel-artwork',
     path: '/services/apparel-artwork',
-    deAlternatePath: '/de/services/textildruck-artwork',
+    deAlternatePath: '/de/textildruck-artwork',
     seoTitle: 'Apparel Artwork, DTF & Seamless Patterns | Press Ready Art',
     seoDescription:
       'Halo-free 300 DPI apparel graphics, seamless repeats, sublimation AOP & 22-in DTF gang sheets. Delivered in 24 hrs—upload your art for a 4-hr quote.',
@@ -1019,7 +1012,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
       {
         question: 'What is the difference between Apparel Artwork and POD Prepress & Vector Design?',
         answer:
-          'Apparel Artwork focuses on commercial garment decoration, seamless repeat textile yardage, sublimation cut-and-sew panels, and DTF gang-sheet layouts for clothing brands and decorators. POD Prepress & Vector Design focuses on Print-on-Demand storefront compliance across Etsy, Shopify, Printify, Printful, and Merch by Amazon multi-product catalogs.',
+          'Apparel Artwork focuses on commercial garment decoration, seamless repeat textile yardage, sublimation cut-and-sew panels, and DTF gang-sheet layouts for clothing brands and decorators. POD Prepress & Vector Design focuses on Print-on-Demand storefront compliance and multi-product catalog resizing.',
       },
     ],
     schemaServiceType: 'Apparel Artwork, Sublimation AOP & Seamless Pattern Design',
@@ -1059,7 +1052,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
         title: 'AI Generation Clutter & Broken Text',
         detail:
           'Generative art tools create warped lettering, muddy dark tones that print blotchy on fulfillment printers, and solid backgrounds that look like sticker rectangles on heather shirts.',
-        iconClass: 'fa-solid fa-triangle-exclamation',
+        iconClass: 'fa-solid fa-wand-magic-sparkles',
       },
       {
         title: 'Format Mismatches Across Multi-SKU Catalogs',
@@ -1079,10 +1072,10 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
       'We rebuild winning POD graphics into editable vectors and export multi-product print bundles formatted cleanly to Printify, Printful, Gooten, or Merch by Amazon template specs.',
     mechanisms: [
       {
-        code: '01 · AI & CANVA CLEANUP',
-        title: 'Generative Text Repair & Vector Reconstruction',
+        code: '01 · BACKGROUND & EDGE CLEANUP',
+        title: 'Background Removal, Upscaling & Print Sizing',
         detail:
-          'Garbled AI lettering and pixelated exports are redrawn cleanly with crisp typography and Bezier geometry ready for unlimited storefront scaling.',
+          'Opaque rectangular backgrounds and low-resolution exports are cleaned, upscaled to 300 DPI, and prepared cleanly for storefront fulfillment uploads.',
       },
       {
         code: '02 · FULFILLMENT COMPLIANCE',
@@ -1129,25 +1122,25 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     proof: {
       heading: 'Before & After POD Artwork Prepress Proof',
       subtitle:
-        'Drag the slider to inspect how raw raster or AI-generated POD artwork is reconstructed into sharp vector precision and 300 DPI fulfillment-ready exports.',
-      beforeBadge: 'BEFORE · RAW AI / WEB FILE',
+        'Drag the slider to inspect how raw low-resolution storefront artwork is cleaned, upscaled, and formatted into 300 DPI fulfillment-ready exports.',
+      beforeBadge: 'BEFORE · RAW WEB / CANVA FILE',
       beforeTitle: 'Blurry Edges & Unprintable Background',
       beforeSpecs: [
-        'Low-DPI pixelation with warped AI lettering and uneven borders',
-        'Semi-transparent halo pixels triggering edge haze on dark fulfillment tees',
+        'Low-DPI pixelation with soft lettering and uneven borders',
+        'Opaque or fuzzy borders triggering upload warnings on dark fulfillment tees',
         'Single square export unsuited for hoodies, mugs, and wide-format posters',
       ],
       afterBadge: 'AFTER · POD MASTER BUNDLE',
-      afterTitle: 'Clean Vector + Multi-Product 300 DPI Exports',
+      afterTitle: 'Clean Multi-Product 300 DPI Exports',
       afterSpecs: [
-        '100% hand-traced Bezier source (.AI/.EPS/.SVG) with crisp brand type',
+        'Clean high-resolution masters with sharp storefront-ready typography',
         'True transparent 300 DPI PNGs compliant with Printify, Printful & Merch specs',
         'Dark & light garment variants packaged with clear SKU naming',
       ],
-      beforeImage: '/assets/Before%201.png',
-      beforeImageAlt: 'Unclean raw POD raster artwork before prepress cleanup and vector reconstruction',
-      afterImage: '/assets/After%201.png',
-      afterImageAlt: 'Clean vector redraw and 300 DPI POD fulfillment-ready artwork master',
+      beforeImage: '/assets/before-1.webp',
+      beforeImageAlt: 'Unclean raw POD raster artwork before prepress cleanup and 300 DPI formatting',
+      afterImage: '/assets/after-1.webp',
+      afterImageAlt: 'Clean 300 DPI POD fulfillment-ready artwork master',
       mode: 'slider',
     },
     useCasesHeading: 'Built for High-Volume POD Stores & Merch Creators',
@@ -1215,16 +1208,16 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
       {
         label: 'Apparel Artwork, AOP Layouts & Seamless Patterns',
         description:
-          'Need cut-and-sew textile repeats, sublimation panels, or 22-inch DTF gang sheets? Explore dedicated apparel engineering.',
+          'Need cut-and-sew textile repeats, sublimation panels, or commercial garment print prep? Explore dedicated apparel engineering.',
         href: '/services/apparel-artwork',
         type: 'Service',
       },
     ],
     faqs: [
       {
-        question: 'Can you clean up and upscale AI-generated or Canva designs for Printify and Printful?',
+        question: 'Can you clean up and upscale Canva or low-res designs for Printify and Printful?',
         answer:
-          'Yes. We fix warped AI lettering, redraw low-resolution graphics as crisp Bezier vectors, strip opaque rectangular backgrounds cleanly, and export 300 DPI transparent PNGs sized directly to Printify, Printful, and Etsy product templates.',
+          'Yes. We strip opaque rectangular backgrounds cleanly, upscale low-resolution storefront graphics, and export 300 DPI transparent PNGs sized directly to Printify, Printful, and Etsy product templates.',
       },
       {
         question: 'Can you resize one winning graphic across t-shirts, hoodies, mugs, and wall posters?',
@@ -1267,7 +1260,7 @@ export const CORE_HOMEPAGE_SERVICE_CARDS = [
     title: 'Color Separations & Print Prepress',
     summary:
       'Spot color, simulated process, and CMYK separations calibrated for accurate press registration.',
-    specs: ['Pantone Solid Coated Matching', 'Choked White Underbase Plates', 'Screen & DTF RIP Ready'],
+    specs: ['Pantone Solid Coated Matching', 'Choked White Underbase Plates', 'Screen & Film RIP Ready'],
     image: '/assets/prepress-separations.png',
     webp: '/assets/prepress-separations-768.webp',
     alt: "Pantone color fan deck overlapping a CMYK registration print proof sheet with a black printer's loupe magnifier",

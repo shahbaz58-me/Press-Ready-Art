@@ -7,6 +7,9 @@ const assets = [
   { source: 'public/agency-styles.css', output: 'dist/agency-styles.css', loader: 'css' },
   { source: 'public/brand-system.css', output: 'dist/brand-system.css', loader: 'css' },
   { source: 'public/blog.css', output: 'dist/blog.css', loader: 'css' },
+  { source: 'public/de-styles.css', output: 'dist/de-styles.css', loader: 'css' },
+  { source: 'public/de-site.js', output: 'dist/de-site.js', loader: 'js' },
+  { source: 'public/de-packages.js', output: 'dist/de-packages.js', loader: 'js' },
 ];
 
 for (const asset of assets) {

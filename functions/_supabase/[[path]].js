@@ -18,7 +18,7 @@ function jsonError(message, status, requestId) {
       status,
       headers: {
         'Cache-Control': 'no-store',
-        'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+        'Strict-Transport-Security': 'max-age=31536000',
         'X-Request-ID': requestId,
       },
     }
@@ -42,20 +42,20 @@ export async function onRequest({ request }) {
     !isStorageApiRequest &&
     !isAdminLoginFunctionRequest
   ) {
-    return new Response('Not found', { status: 404, headers: { 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' } });
+    return new Response('Not found', { status: 404, headers: { 'Strict-Transport-Security': 'max-age=31536000' } });
   }
 
   const allowedMethods = new Set(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']);
   if (!allowedMethods.has(request.method)) {
     return new Response('Method not allowed', {
       status: 405,
-      headers: { Allow: 'GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS', 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' },
+      headers: { Allow: 'GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS', 'Strict-Transport-Security': 'max-age=31536000' },
     });
   }
 
   const upstreamUrl = new URL(`${upstreamPath}${incomingUrl.search}`, SUPABASE_UPSTREAM_ORIGIN);
   if (upstreamUrl.origin !== SUPABASE_UPSTREAM_ORIGIN) {
-    return new Response('Forbidden', { status: 403, headers: { 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' } });
+    return new Response('Forbidden', { status: 403, headers: { 'Strict-Transport-Security': 'max-age=31536000' } });
   }
 
   const headers = new Headers(request.headers);
@@ -87,7 +87,7 @@ export async function onRequest({ request }) {
 
     const responseHeaders = new Headers(upstreamResponse.headers);
     responseHeaders.set('Cache-Control', 'no-store');
-    responseHeaders.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    responseHeaders.set('Strict-Transport-Security', 'max-age=31536000');
     responseHeaders.set('X-Request-ID', requestId);
     responseHeaders.set('Server-Timing', `supabase_upstream;dur=${Date.now() - startedAt}`);
 

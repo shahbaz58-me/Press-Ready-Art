@@ -308,11 +308,11 @@ function ensurePreflightModalDom(): void {
     if (briefTrigger) {
       briefTrigger.click();
     } else {
-      const formEl = document.getElementById('submit-brief') || document.getElementById('projectBriefForm');
+      const formEl = document.getElementById('order-form') || document.getElementById('projectBriefForm');
       if (formEl) {
         formEl.scrollIntoView({ behavior: 'smooth' });
       } else {
-        window.location.href = '/#submit-brief';
+        window.location.href = '/#order-form';
       }
     }
   });

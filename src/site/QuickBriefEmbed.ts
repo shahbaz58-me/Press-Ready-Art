@@ -21,7 +21,7 @@ export function renderQuickBriefSection(props: QuickBriefEmbedProps = {}): strin
     props.heading || 'Submit Your Project Brief & Get Fixed Pricing in 4 Hours';
   const subheading =
     props.subheading ||
-    `Quotes in 4 Business Hours · Standard 24–Hour Turnaround. Upload your source files and printer specifications—${TRUST_PAYMENT_LINE}`;
+    `Upload your source files and printer specifications—${TRUST_PAYMENT_LINE}`;
 
   const selectOptions = [
     `<option value=""${preselected ? '' : ' selected'}>Select a service (optional)</option>`,
@@ -39,9 +39,8 @@ export function renderQuickBriefSection(props: QuickBriefEmbedProps = {}): strin
   const initialLabelText = preselected || 'Select a service (optional)';
   const initialLabelColorClass = preselected ? 'text-[#111111] font-semibold' : 'text-[#333333]';
 
-  return `  <!-- ==================== CENTRALIZED QUICK BRIEF SUBMISSION FORM ==================== -->
-  <section id="quick-brief" class="py-20 sm:py-28 lg:py-32 bg-[#e4fef1] text-[#333333] relative z-20 scroll-mt-20">
-    <div id="submit-brief" class="scroll-mt-24"></div>
+  return `  <!-- ==================== CENTRALIZED ORDER FORM ==================== -->
+  <section id="order-form" class="py-20 sm:py-28 lg:py-32 bg-[#e4fef1] text-[#333333] relative z-20 scroll-mt-20">
     <div id="contact" class="scroll-mt-24"></div>
     <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
 
@@ -59,7 +58,7 @@ export function renderQuickBriefSection(props: QuickBriefEmbedProps = {}): strin
           <div class="mb-7 pb-6 border-b border-[#E6EBE8] flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
             <div>
               <h3 class="font-display text-xl font-bold tracking-[-0.02em] text-[#111111]">Project Specifications &amp; File Upload</h3>
-              <p class="font-sans font-normal text-sm text-[#68736D] leading-relaxed mt-1">Quotes in 4 Business Hours · Standard 24–Hour Turnaround</p>
+              <p class="font-sans font-normal text-sm text-[#68736D] leading-relaxed mt-1">${escapeHtml(TRUST_TURNAROUND_LINE)}</p>
             </div>
             <span class="pra-24-badge-hover shrink-0">
               <span class="pra-24-badge">
@@ -172,9 +171,12 @@ export function renderQuickBriefSection(props: QuickBriefEmbedProps = {}): strin
             </div>
 
             <button id="submitBriefBtn" type="submit" class="w-full py-4 rounded-[4px] font-sans font-semibold text-sm bg-[#1dbf73] hover:bg-[#1EAA68] text-white flex items-center justify-center gap-2.5 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#1dbf73]">
-              <span id="submitBtnText">Submit Quick Brief</span>
+              <span id="submitBtnText">Order Now</span>
               <i id="submitBtnIcon" class="fa-solid fa-paper-plane text-xs" aria-hidden="true"></i>
             </button>
+            <p class="text-xs font-semibold text-[#18221D] text-center leading-relaxed">
+              No payment now. Fixed price within 4 business hours.
+            </p>
             <p class="text-xs text-[#333333] text-center leading-relaxed">
               Sign in with Email, Google, or LinkedIn when prompted to track quotes, invoices, deliverables, and live messages in <a href="/your-order" class="text-[#1dbf73] hover:underline font-semibold">Your Order</a>. <a href="/privacy-policy" class="text-[#1dbf73] hover:underline font-medium">Privacy Policy</a> &middot; <a href="/terms-of-service" class="text-[#1dbf73] hover:underline font-medium">Terms</a>
             </p>
