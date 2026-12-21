@@ -3531,4 +3531,100 @@ test('Zero PROOF IMAGE NEEDED placeholders, dedicated proof SVGs on all 5 servic
   }
 });
 
+test('All footer links across all HTML templates point to valid routes/anchors with zero broken paths', () => {
+  const allHtmlTemplates = [
+    'index.html',
+    'about.html',
+    'brief.html',
+    'admin.html',
+    'contact.html',
+    'packages.html',
+    'privacy.html',
+    'privacy-policy.html',
+    'terms-of-service.html',
+    'services/index.html',
+    'services/manual-vector-tracing.html',
+    'services/color-separations.html',
+    'services/custom-packaging-dieline-design.html',
+    'services/apparel-artwork.html',
+    'services/pod-prepress-vector-design.html',
+    'public/404.html',
+    'public/de/index.html',
+    'public/de/pakete.html',
+    'public/de/leistungen/index.html',
+    'public/de/leistungen/farbseparation/index.html',
+    'public/de/leistungen/pod-druckvorstufe/index.html',
+    'public/de/leistungen/verpackungsdruckvorstufe/index.html',
+    'public/de/leistungen/manuelle-vektorisierung/index.html',
+    'public/de/leistungen/textildruck-artwork/index.html',
+  ];
+
+  const getIds = (html: string): Set<string> =>
+    new Set([...html.matchAll(/\bid="([^"]+)"/gi)].map((m) => m[1]));
+
+  const resolveRouteToFile = (routePath: string): string | null => {
+    const clean = routePath.split('#')[0].split('?')[0];
+    if (clean === '' || clean === '/') return 'index.html';
+    if (clean === '/blog') return 'functions/blog/[[slug]].js';
+    if (clean === '/your-order') return 'brief.html';
+    if (clean === '/de/') return 'public/de/index.html';
+    if (clean === '/de/pakete') return 'public/de/pakete.html';
+    if (clean === '/de/leistungen/') return 'public/de/leistungen/index.html';
+    if (clean.startsWith('/de/leistungen/') && clean.endsWith('/')) {
+      const candidate = path.join('public', clean.slice(1), 'index.html');
+      return fs.existsSync(path.join(WORKSPACE_ROOT, candidate)) ? candidate : null;
+    }
+    const rel = clean.replace(/^\//, '');
+    const candidates = [
+      rel,
+      `${rel}.html`,
+      path.join(rel, 'index.html'),
+      path.join('public', rel),
+      path.join('public', `${rel}.html`),
+      path.join('public', rel, 'index.html'),
+    ];
+    for (const candidate of candidates) {
+      const full = path.join(WORKSPACE_ROOT, candidate);
+      if (fs.existsSync(full) && fs.statSync(full).isFile()) return candidate;
+    }
+    return null;
+  };
+
+  for (const rel of allHtmlTemplates) {
+    const html = fs.readFileSync(path.join(WORKSPACE_ROOT, rel), 'utf8');
+    const footerMatch = html.match(/<footer[\s\S]*?<\/footer>/i);
+    assert.ok(footerMatch, `${rel} must contain a <footer> element`);
+    const hrefs = [...footerMatch[0].matchAll(/href="([^"]+)"/gi)].map((m) => m[1]);
+    const localIds = getIds(html);
+
+    for (const href of hrefs) {
+      assert.equal(
+        href.startsWith('/') || href.startsWith('#'),
+        true,
+        `${rel} footer link "${href}" must be a root-relative path or local hash anchor`
+      );
+      if (href.startsWith('#')) {
+        assert.equal(
+          localIds.has(href.slice(1)),
+          true,
+          `${rel} footer anchor "${href}" must exist on the page`
+        );
+      } else {
+        const [pathname, hash] = href.split('#');
+        const target = resolveRouteToFile(pathname || '/');
+        assert.ok(target, `${rel} footer link "${href}" must resolve to a valid route or file`);
+        if (hash && target !== 'functions/blog/[[slug]].js') {
+          const targetHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, target), 'utf8');
+          assert.equal(
+            getIds(targetHtml).has(hash),
+            true,
+            `${rel} footer hash link "${href}" must match an existing id in ${target}`
+          );
+        }
+      }
+    }
+  }
+});
+
+
 
