@@ -876,12 +876,14 @@ h6 {
 
 .cover-image {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: min(100%, 780px);
+  height: auto;
   max-height: 540px;
-  object-fit: cover;
-  border-radius: 14px;
-  margin: 12px 0 38px;
-  background: var(--surface-soft);
+  object-fit: contain;
+  border-radius: 4px;
+  margin: 18px 0 32px;
+  background: #FFFFFF;
   border: 1px solid var(--line);
 }
 
@@ -974,7 +976,7 @@ h6 {
 }
 
 .article-content pre {
-  background: var(--footer-bg);
+  background: #18221D;
   color: #F8FAFC;
   padding: 18px;
   border-radius: 12px;
@@ -1011,7 +1013,9 @@ h6 {
   display: block;
   width: 100%;
   max-width: 100%;
+  box-sizing: border-box;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border-collapse: collapse;
   margin: 24px 0;
   background: #FFFFFF;
@@ -1405,8 +1409,7 @@ h6 {
 
 .card-media-link,
 .card-image,
-.card-placeholder,
-.cover-image {
+.card-placeholder {
   aspect-ratio: 4 / 3;
   background: var(--surface-bg);
   border: none;

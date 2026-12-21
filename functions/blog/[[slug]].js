@@ -75,30 +75,46 @@ function isSafeBlogLinkUrl(rawUrl) {
   }
 }
 
-function renderInlineMarkdown(value) {
-  let text = escapeHtml(value);
-  const codeTokens = [];
+function applyInlineFormatting(text) {
+  let out = text;
+  out = out.replace(/&lt;u&gt;([\s\S]+?)&lt;\/u&gt;/g, '<u>$1</u>');
+  out = out.replace(/==([^=\n]+)==/g, '<mark>$1</mark>');
+  out = out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  out = out.replace(/(^|[\s(>])__([^_\n]+?)__(?=$|[\s).,!?:;<])/g, '$1<strong>$2</strong>');
+  out = out.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  out = out.replace(/(^|[\s(>])_([^_\n]+?)_(?=$|[\s).,!?:;<])/g, '$1<em>$2</em>');
+  out = out.replace(/~~(.+?)~~/g, '<del>$1</del>');
+  return out;
+}
 
-  text = text.replace(/\x60([^\x60]+)\x60/g, function (_match, code) {
+function renderInlineMarkdown(value) {
+  let text = escapeHtml(String(value == null ? '' : value).replace(/\u0000/g, ''));
+  const codeTokens = [];
+  const linkTokens = [];
+
+  text = text.replace(/\x60([^\x60\n]+)\x60/g, function (_match, code) {
     const index = codeTokens.push('<code>' + code + '</code>') - 1;
-    return '@@CODE_' + index + '@@';
+    return '\u0000CODE' + index + '\u0000';
   });
 
   text = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_match, label, url) {
-    if (!isSafeBlogLinkUrl(url)) return label;
-    const isExternal = /^https?:\/\//i.test(url);
-    const attrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
-    return '<a href="' + url + '"' + attrs + '>' + label + '</a>';
+    const formattedLabel = applyInlineFormatting(label);
+    let replacement = formattedLabel;
+    if (isSafeBlogLinkUrl(url)) {
+      const isExternal = /^https?:\/\//i.test(url);
+      const attrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+      replacement = '<a href="' + url + '"' + attrs + '>' + formattedLabel + '</a>';
+    }
+    const index = linkTokens.push(replacement) - 1;
+    return '\u0000LINK' + index + '\u0000';
   });
 
-  text = text.replace(/&lt;u&gt;([\s\S]+?)&lt;\/u&gt;/g, '<u>$1</u>');
-  text = text.replace(/==([^=\n]+)==/g, '<mark>$1</mark>');
-  text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  text = text.replace(/__(.+?)__/g, '<strong>$1</strong>');
-  text = text.replace(/\*(.+?)\*/g, '<em>$1</em>');
-  text = text.replace(/_(.+?)_/g, '<em>$1</em>');
-  text = text.replace(/~~(.+?)~~/g, '<del>$1</del>');
-  text = text.replace(/@@CODE_(\d+)@@/g, function (_match, index) {
+  text = applyInlineFormatting(text);
+
+  text = text.replace(/\u0000LINK(\d+)\u0000/g, function (_match, index) {
+    return linkTokens[Number(index)] || '';
+  });
+  text = text.replace(/\u0000CODE(\d+)\u0000/g, function (_match, index) {
     return codeTokens[Number(index)] || '';
   });
   return text;
@@ -135,7 +151,8 @@ function isMarkdownTableSeparator(line) {
   });
 }
 
-function renderMarkdown(markdown) {
+function renderMarkdown(markdown, options) {
+  const demoteH1 = Boolean(options && options.demoteH1);
   const lines = String(markdown || '').replace(/\r\n?/g, '\n').split('\n');
   const output = [];
   let paragraph = [];
@@ -264,7 +281,8 @@ function renderMarkdown(markdown) {
     if (heading) {
       flushParagraph();
       flushList();
-      const level = heading[1].length;
+      const rawLevel = heading[1].length;
+      const level = demoteH1 && rawLevel === 1 ? 2 : rawLevel;
       output.push('<h' + level + '>' + renderInlineMarkdown(heading[2]) + '</h' + level + '>');
       continue;
     }
@@ -376,7 +394,8 @@ const EDITORIAL_SEO_OVERRIDES = {
     seo_title: 'How to Prepare POD Files for Printful & Printify',
     seo_description: 'Step-by-step checklist for preparing POD artwork for Printful and Printify. Fix 300 DPI sizing, sRGB color, transparency, and AI art before uploading.',
     excerpt: 'A practical prepress checklist for preparing artwork for Printful, Printify, and Etsy—covering 300 DPI PNG specs, transparent edges, AI image cleanup, and bleed.',
-    content_markdown: POD_CHECKLIST_MARKDOWN
+    content_markdown: POD_CHECKLIST_MARKDOWN,
+    hide_cover_banner: true
   }
 };
 
@@ -929,8 +948,8 @@ function renderArticle(post) {
   const title = post.seo_title || post.title;
   const description = post.seo_description || post.excerpt || 'Practical print production guidance from Press Ready Art.';
   const image = safeImageUrl(post.featured_image_url);
-  const cover = image
-    ? '<img class="cover-image" src="' + escapeHtml(image) + '" alt="' + escapeHtml(post.title) + '">'
+  const cover = image && !post.hide_cover_banner
+    ? '<img class="cover-image" src="' + escapeHtml(image) + '" alt="' + escapeHtml(post.title) + '" loading="eager" decoding="async">'
     : '';
   const tags = Array.isArray(post.tags) ? post.tags.filter(Boolean).slice(0, 12) : [];
   const tagMarkup = tags.length
@@ -993,7 +1012,7 @@ function renderArticle(post) {
     (post.updated_at ? '<span>Updated ' + escapeHtml(formatDate(post.updated_at)) + '</span>' : '') + '</div>' +
     tagMarkup + '</section>' +
     cover +
-    '<div class="article-layout"><article class="article-content">' + renderMarkdown(cleanMarkdown) + calloutMarkup + '</article>' +
+    '<div class="article-layout"><article class="article-content">' + renderMarkdown(cleanMarkdown, { demoteH1: true }) + calloutMarkup + '</article>' +
     '<aside class="sidebar-card"><h2>Prepare your files before they reach the press.</h2>' +
     '<p>Get specialist help with vector reconstruction, color separations, packaging dielines and print production setup.</p><a class="sidebar-service-link" href="' + serviceRoute + '">Explore ' + escapeHtml(serviceLabel) + '</a><a href="/#order-form">Submit your order</a></aside></div>' +
     '</main>';

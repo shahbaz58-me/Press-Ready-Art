@@ -3456,8 +3456,8 @@ test('Zero PROOF IMAGE NEEDED placeholders, dedicated proof SVGs on all 5 servic
     const html = fs.readFileSync(path.join(WORKSPACE_ROOT, rel), 'utf8');
     assert.doesNotMatch(
       html,
-      /PROOF IMAGE NEEDED|Proof Placeholder|Placeholder slot/i,
-      `${rel} must contain zero internal proof placeholders`
+      /PROOF IMAGE NEEDED|Proof Placeholder|Placeholder slot|@CODE|@@CODE/i,
+      `${rel} must contain zero internal proof placeholders or raw @CODE tokens`
     );
   }
 

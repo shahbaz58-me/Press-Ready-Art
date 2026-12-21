@@ -503,3 +503,81 @@ test('blog index SSR HTML omits empty-state text when published posts exist and 
   assert.match(blogCss, /\.empty-state\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/);
 });
 
+test('POD prepress post and multi-backtick lines render clean <code> spans with zero @CODE tokens or clipped poster banner', async () => {
+  const podPost = {
+    ...publishedPost,
+    id: 'post-pod-live',
+    title: 'Prepress and Vector Design Service for POD Sellers',
+    slug: 'prepress-and-vector-design-service-for-pod-sellers',
+    featured_image_url: 'https://gjafmjbsnkkoofxhybky.supabase.co/storage/v1/object/public/blog-media/featured/25f27193-08be-4de0-937b-9e1dd85f46dd.jpg',
+    category: 'POD',
+    tags: ['pod', 'print-on-demand']
+  };
+
+  await withMockedSupabase([podPost], async () => {
+    const response = await blogRequest({
+      request: new Request('https://pressreadyart.com/blog/prepress-and-vector-design-service-for-pod-sellers'),
+      params: { slug: 'prepress-and-vector-design-service-for-pod-sellers' },
+      env: {}
+    });
+    assert.equal(response.status, 200);
+    const html = await response.text();
+
+    assert.equal((html.match(/<h1\b/gi) || []).length, 1);
+    assert.match(html, /<h1>How to Prepare POD Files for Printful &amp; Printify: Prepress Checklist<\/h1>/);
+    assert.doesNotMatch(html, /class="cover-image"/);
+
+    assert.match(html, /<code>4500 x 5400 px<\/code> for a <code>15 x 18 in<\/code>/);
+    assert.match(html, /<code>2:3<\/code>, <code>3:4<\/code>, <code>4:5<\/code>, <code>ISO A-series<\/code>/);
+    assert.match(html, /<code>1000 px<\/code> PNG inside Photoshop to <code>4500 px<\/code>/);
+    assert.match(html, /<code>#111111<\/code>/);
+    assert.match(html, /<code>0\.04 in<\/code> \(roughly <code>12 px<\/code> at 300 DPI\)/);
+    assert.match(html, /<table><thead><tr><th>Check<\/th><th>Recommended Target<\/th><th>Why It Matters<\/th><\/tr><\/thead>/);
+
+    assert.doesNotMatch(html, /@CODE|@@CODE|\u0000/);
+    assert.doesNotMatch(html, /PROOF IMAGE NEEDED|Proof Placeholder/i);
+  });
+});
+
+test('all published posts enforce single H1, safe snake_case links, bold anchors, and non-cropped cover styling', async () => {
+  const edgePost = {
+    ...publishedPost,
+    id: 'post-edge',
+    title: 'AI Packaging Design to Print Ready Files',
+    slug: 'ai-packaging-design-print-ready-files',
+    content_markdown: [
+      '# Extra Body Heading That Must Demote',
+      '',
+      'Use [**Print On Demand**](https://pressreadyart.com/some_file_path) and [guide](/blog/my_dieline_v2) with `300 DPI` and `PNG-24` and `01_White_Base` layers plus _true italic_ emphasis.'
+    ].join('\n')
+  };
+
+  await withMockedSupabase([edgePost], async () => {
+    const response = await blogRequest({
+      request: new Request('https://pressreadyart.com/blog/ai-packaging-design-print-ready-files'),
+      params: { slug: 'ai-packaging-design-print-ready-files' },
+      env: {}
+    });
+    assert.equal(response.status, 200);
+    const html = await response.text();
+
+    assert.equal((html.match(/<h1\b/gi) || []).length, 1);
+    assert.match(html, /<h2>Extra Body Heading That Must Demote<\/h2>/);
+    assert.match(html, /class="cover-image"/);
+    assert.match(html, /<a href="https:\/\/pressreadyart\.com\/some_file_path" target="_blank" rel="noopener noreferrer"><strong>Print On Demand<\/strong><\/a>/);
+    assert.match(html, /<a href="\/blog\/my_dieline_v2">guide<\/a>/);
+    assert.match(html, /<code>300 DPI<\/code> and <code>PNG-24<\/code> and <code>01_White_Base<\/code>/);
+    assert.match(html, /<em>true italic<\/em>/);
+    assert.doesNotMatch(html, /@CODE|@@CODE|\u0000/);
+  });
+
+  const blogCss = fs.readFileSync(path.resolve('public/blog.css'), 'utf8');
+  const coverBlock = blogCss.match(/\.cover-image\s*\{[^}]+\}/);
+  assert.ok(coverBlock, '.cover-image CSS block must exist');
+  assert.match(coverBlock[0], /object-fit:\s*contain/);
+  assert.doesNotMatch(blogCss, /\.cover-image\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*3/);
+  assert.doesNotMatch(blogCss, /\.card-placeholder,\s*\.cover-image/);
+  assert.match(blogCss, /\.article-content pre\s*\{[^}]*background:\s*#18221D/);
+});
+
+
