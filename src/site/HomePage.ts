@@ -28,11 +28,9 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     title: 'Manual Vector Tracing',
     summary:
       'Hand-drawn Bezier vector tracing, logo cleanup, custom vector illustrations & CNC/vinyl cut paths.',
-    image: '/assets/vector-engineering.png',
-    webp: '/assets/vector-engineering-640.webp',
-    avif: '/assets/vector-engineering-640.avif',
-    width: 997,
-    height: 678,
+    image: '/assets/vector/trace.jpg',
+    width: 1200,
+    height: 896,
     alt: 'Hand-drawn Bezier vector tracing and logo reconstruction in Adobe Illustrator',
   },
   {
@@ -42,12 +40,10 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     title: 'Color Separations & Prepress',
     summary:
       'Spot Pantone, simulated process, CMYK & halftones engineered for screen printing presses & DTF RIP.',
-    image: '/assets/prepress-separations.png',
-    webp: '/assets/prepress-separations-768.webp',
-    avif: '/assets/prepress-separations-768.avif',
-    width: 1470,
-    height: 1000,
-    alt: 'Commercial screen printing Pantone color separations and press prep loupe verification',
+    image: '/assets/separations/cmyk-film-plates.jpg',
+    width: 1200,
+    height: 896,
+    alt: 'CMYK halftone film separation plates arranged on a light table beside a Pantone formula guide',
   },
   {
     slug: 'custom-packaging-dieline-design',
@@ -56,12 +52,12 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     title: 'Packaging Design',
     summary:
       'Factory-ready CAD dielines, cut/crease overprint layers, 3mm bleed & print setup across 10 packaging types.',
-    image: '/assets/packaging-dielines.webp',
-    webp: '/assets/packaging-dielines-768.webp',
-    avif: '/assets/packaging-dielines-768.avif',
-    width: 1470,
-    height: 1000,
-    alt: 'Custom folding carton packaging mockups and unfolded structural CAD dieline',
+    image: '/assets/packaging/box-design.jpg',
+    webp: '/assets/packaging/box-design-600.webp',
+    avif: '/assets/packaging/box-design-600.avif',
+    width: 1200,
+    height: 896,
+    alt: 'Custom folding carton packaging box designs arranged on a clean studio table',
   },
   {
     slug: 'apparel-artwork',
@@ -70,12 +66,10 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     title: 'Apparel & Merch Artwork',
     summary:
       'Garment decoration graphics, seamless repeat textile patterns, sublimation AOP layouts & 22" DTF gang sheets.',
-    image: '/assets/merchandise-pattern.webp',
-    webp: '/assets/merchandise-pattern-768.webp',
-    avif: '/assets/merchandise-pattern-768.avif',
-    width: 1470,
-    height: 1000,
-    alt: 'Print-ready apparel graphics, garment merchandise layouts, and seamless textile repeat patterns',
+    image: '/assets/apparel/pod-multi-sku-collection.jpg',
+    width: 1200,
+    height: 896,
+    alt: 'Matching botanical crest graphic printed across a folded sage cotton tee, ceramic mug, framed wall art, and matte phone case',
   },
 ];
 

@@ -2402,10 +2402,10 @@ test('homepage sections order, Knowledge Graph JSON-LD, anchor validity, unique 
   const servicesMarkup = indexHtml.slice(servicesIdx, briefIdx);
   assert.match(servicesMarkup, /bg-white/);
   assert.match(servicesMarkup, /text-center/);
-  assert.match(servicesMarkup, /\/assets\/vector-engineering\.png/);
-  assert.match(servicesMarkup, /\/assets\/prepress-separations\.png/);
-  assert.match(servicesMarkup, /\/assets\/packaging-dielines\.webp/);
-  assert.match(servicesMarkup, /\/assets\/merchandise-pattern\.webp/);
+  assert.match(servicesMarkup, /\/assets\/vector\/trace\.jpg/);
+  assert.match(servicesMarkup, /\/assets\/separations\/cmyk-film-plates\.jpg/);
+  assert.match(servicesMarkup, /\/assets\/packaging\/box-design\.jpg/);
+  assert.match(servicesMarkup, /\/assets\/apparel\/pod-multi-sku-collection\.jpg/);
 
   const ldMatch = indexHtml.match(/<script\s+data-page-jsonld\s+type="application\/ld\+json">([\s\S]*?)<\/script>/);
   assert.ok(ldMatch, 'Homepage Knowledge Graph JSON-LD exists');
