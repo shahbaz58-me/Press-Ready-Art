@@ -123,7 +123,7 @@ export const PACKAGES_FAQS: PackageFaqItem[] = [
   {
     question: 'How are orders accepted?',
     answer:
-      'Submit your order and reference files with Order Now. You receive your fixed price and scope within 1 hour, and once you approve and pay the invoice via Payoneer, Stripe, or PayPal, your order is accepted and enters production.',
+      'Submit your order and reference files with Order Now. You receive your fixed price and scope within 1 hour [SLA TO CONFIRM: business-hour vs. 24/7 clock], and once you approve and pay the invoice via Payoneer, Stripe, or PayPal, your order is accepted and enters production.',
   },
   {
     question: 'How does chat work?',
@@ -143,9 +143,9 @@ export const PACKAGES_FAQS: PackageFaqItem[] = [
 ];
 
 export function renderPackagesPageHtml(): string {
-  const seoTitle = 'Monthly Prepress & Artwork Packages | Press Ready Art';
+  const seoTitle = 'Outsourced Prepress Monthly Retainer & Packages | Press Ready Art';
   const seoDescription =
-    'Monthly plans for packaging, vector tracing, color separations, apparel and POD artwork, with a dedicated designer. Order online.';
+    'Outsourced prepress monthly retainer and prepress packages for packaging, vector tracing, color separations, apparel, and POD artwork. Order online.';
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -310,11 +310,11 @@ ${subRowsHtml}
     {
       num: '03',
       title: 'Price and scope',
-      desc: 'Receive price and scope within 1 hour.',
-      mockup: `            <div class="rounded-[4px] border border-[#DCE4DF] bg-[#F8FAF9] p-3 text-left" role="img" aria-label="Quote and scope card showing fixed price within 1 hour">
+      desc: 'Receive fixed price and scope within 1 hour [SLA TO CONFIRM].',
+      mockup: `            <div class="rounded-[4px] border border-[#DCE4DF] bg-[#F8FAF9] p-3 text-left" role="img" aria-label="Quote and scope card showing fixed price and scope within 1 hour">
               <div class="flex items-center justify-between text-[10px] font-semibold text-[#168C54] uppercase tracking-wider mb-1.5">
                 <span>Quote Ready</span>
-                <span class="text-[#111111] normal-case font-semibold">Within 1 hr</span>
+                <span class="text-[#111111] normal-case font-semibold">Within 1 hr*</span>
               </div>
               <div class="rounded-[2px] bg-white border border-[#E6EBE8] p-2">
                 <p class="font-display text-sm font-bold text-[#111111] leading-none">Fixed Price</p>
@@ -403,7 +403,7 @@ ${subRowsHtml}
           Monthly Plans
         </span>
         <h1 class="mt-4 font-display text-3xl sm:text-5xl lg:text-[54px] font-bold tracking-[-0.036em] leading-[1.06] text-[#111111]">
-          Monthly Prepress &amp; Artwork Packages
+          Outsourced Prepress Monthly Retainer &amp; Packages
         </h1>
         <p class="mt-5 font-sans font-normal text-base sm:text-[17px] text-[#68736D] leading-[1.68] max-w-2xl mx-auto">
           Recurring artwork support with a dedicated designer. Choose a plan and order online.
@@ -422,7 +422,7 @@ ${subRowsHtml}
           </div>
         </div>
         <p class="mt-4 text-xs sm:text-[13px] text-[#4B5563] leading-relaxed max-w-2xl mx-auto">
-          Monthly plans on this page are recurring plans billed only after you confirm scope and approve your invoice. For a single project, use the homepage order form for a one-time payment. Questions? <a href="/contact" class="text-[#168C54] font-semibold hover:underline">Contact us</a> or email <a href="mailto:txrespect6@gmail.com" class="text-[#168C54] font-medium hover:underline">txrespect6@gmail.com</a>.
+          Monthly plans on this page are recurring plans billed only after you confirm scope and approve your invoice. For a single project, use the homepage order form for a one-time payment. Questions? <a href="/contact" class="text-[#168C54] font-semibold hover:underline">Contact us</a> or email <!--email_off--><a href="mailto:txrespect6@gmail.com" class="text-[#168C54] font-medium hover:underline">txrespect6@gmail.com</a><!--/email_off-->.
         </p>
       </div>
 
@@ -474,7 +474,7 @@ ${calculatorCardsHtml}
           Order Workflow
         </span>
         <h2 class="mt-3 font-display text-2xl sm:text-4xl font-bold tracking-[-0.025em] text-[#111111]">
-          How to Order
+          How Monthly Prepress Plans Work
         </h2>
         <p class="mt-3 font-sans text-sm sm:text-base text-[#4B5563] leading-relaxed">
           From initial brief to final download, every monthly plan follows five clear steps.
@@ -671,7 +671,7 @@ ${faqsHtml}
         Ready to Start Your Monthly Plan?
       </h2>
       <p class="mt-3 font-sans text-sm sm:text-base text-[#D2DBD6] max-w-2xl mx-auto leading-relaxed">
-        Send your order and files now. Receive your fixed price and scope within 1 hour.
+        Send your order and files now. Receive your fixed price and scope within 1 hour [SLA TO CONFIRM]. Standard turnaround: 12 hours (complex timelines confirmed with quote).
       </p>
       <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
         <a href="/#order-form" class="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-[4px] bg-[#1dbf73] hover:bg-[#1EAA68] text-white text-sm font-semibold transition-colors whitespace-nowrap">
@@ -683,6 +683,9 @@ ${faqsHtml}
           <span>WhatsApp +92 310 0666795</span>
         </a>
       </div>
+      <p class="mt-5 text-xs text-[#D2DBD6]">
+        Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-white underline hover:text-[#25C079]">Terms</a>) · Support: <!--email_off--><a href="mailto:txrespect6@gmail.com" class="text-white underline hover:text-[#25C079]">txrespect6@gmail.com</a><!--/email_off-->
+      </p>
     </div>
   </section>`;
 

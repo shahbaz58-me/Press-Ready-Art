@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { transform } from 'esbuild';
@@ -12,12 +13,14 @@ const assets = [
   { source: 'public/de-packages.js', output: 'dist/de-packages.js', loader: 'js' },
 ];
 
+const assetHashes = {};
 for (const asset of assets) {
   const source = await readFile(asset.source, 'utf8');
   const options = { loader: asset.loader, minify: true, legalComments: 'none' };
   if (asset.loader === 'js') options.target = 'es2020';
   const result = await transform(source, options);
   await writeFile(asset.output, result.code, 'utf8');
+  assetHashes[asset.output] = createHash('sha256').update(result.code).digest('hex').slice(0, 8);
   console.log('Minified ' + asset.source + ' -> ' + asset.output);
 }
 
@@ -54,7 +57,7 @@ export function minifyHtml(source) {
     return token;
   });
 
-  out = out.replace(/<!--(?!\s*\[if\b)[\s\S]*?-->/g, '');
+  out = out.replace(/<!--(?!\s*\[if\b|\s*\/?email_off\s*-->)[\s\S]*?-->/gi, '');
   out = out.replace(/\s+/g, ' ');
 
   let prev;
@@ -83,10 +86,17 @@ async function collectHtmlFiles(dir) {
   return results;
 }
 
+const agencyJsVersion = assetHashes['dist/agency-animations.js'];
 const htmlFiles = await collectHtmlFiles('dist');
 for (const target of htmlFiles) {
   const raw = await readFile(target, 'utf8');
-  const minified = minifyHtml(raw);
+  let minified = minifyHtml(raw);
+  if (agencyJsVersion) {
+    minified = minified.replace(
+      /src="\/agency-animations\.js(?:\?v=[^"]+)?"/g,
+      `src="/agency-animations.js?v=${agencyJsVersion}"`
+    );
+  }
   await writeFile(target, minified, 'utf8');
   console.log(`Minified ${target} (${raw.length} -> ${minified.length} bytes)`);
 }

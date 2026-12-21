@@ -56,7 +56,7 @@ export function renderAboutPageHtml(): string {
       step: '01',
       title: 'Spec & Scope Audit',
       detail:
-        'Within 1 hour, our lead prepress engineer reviews your source files, print method, dimensions, and substrate tolerances to issue a fixed quote.',
+        'Within 1 hour [SLA TO CONFIRM: business-hour vs. 24/7 clock], our lead prepress engineer reviews your source files, print method, dimensions, and substrate tolerances to issue a fixed quote & scope.',
     },
     {
       step: '02',

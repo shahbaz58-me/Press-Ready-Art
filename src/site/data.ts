@@ -158,15 +158,15 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     slug: 'manual-vector-tracing',
     path: '/services/manual-vector-tracing',
     deAlternatePath: '/de/leistungen/manuelle-vektorisierung/',
-    seoTitle: 'Manual Vector Tracing – 100% Hand-Drawn | Press Ready Art',
+    seoTitle: 'AI Logo to Vector Redraw Service | Press Ready Art',
     seoDescription:
-      'Zero auto-trace Bezier logo redraws with welded cut paths. Get AI, EPS, SVG, PDF & PNG files in 12 hrs for vinyl, CNC & print. Get a 1-hr quote.',
+      'AI-generated logo to vector redraw & manual vector tracing for startup founders, sign makers & agencies. Clean Bezier AI, EPS, SVG, PDF in 12 hrs.',
     ogImage: `${SITE_ORIGIN}/assets/vector-engineering.png`,
     breadcrumbLabel: 'Manual Vector Tracing',
     eyebrow: 'HAND-DRAWN BEZIER VECTOR STUDIO',
-    h1: 'Manual Vector Art Creation & Logo Redesign Services',
+    h1: 'AI Logo to Vector Redraw & Manual Vector Tracing',
     heroSummary:
-      'We manually redraw low-resolution logos, AI-generated graphics, and hand sketches into symmetrical, infinite-scale vector master files—with zero Auto-Trace artifacts.',
+      'When an AI-generated logo won’t print—warped text, broken geometry, jagged Auto-Trace nodes, or blurred pixels—we manually redraw every curve by hand for startup founders, sign makers, and agencies. Verified in Ctrl+Y Outline View with zero Auto-Trace artifacts.',
     preselectedService: 'Manual Vector Tracing',
     trustHighlights: [
       '100% Hand-Drawn Bezier Curves',
@@ -258,7 +258,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     proof: {
       heading: 'Before & After: Pixelated Source to Crisp Vector',
       subtitle:
-        'Compare a low-resolution raster emblem against a hand-drawn Bezier vector master and Ctrl+Y wireframe outline.',
+        'Compare a low-resolution raster emblem against a hand-drawn Bezier vector master and Ctrl+Y wireframe outline. [Proof Placeholder: Add dedicated AI-generated logo render vs. clean vector Ctrl+Y wireframe comparison for approval.]',
       beforeBadge: 'BEFORE · PIXELATED RASTER SOURCE',
       beforeTitle: 'Low-Resolution Raster Emblem',
       beforeSpecs: [
@@ -361,7 +361,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
       {
         question: 'How do manual vector tracing and logo redesign requests work inside your Monthly Packages?',
         answer:
-          'Single project orders receive firm quotes within 1 hour, while Monthly Retainers include ongoing vector redraws inside your dedicated queue. 12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price.',
+          'Single project orders receive firm quote & scope confirmation within 1 hour [SLA TO CONFIRM: business-hour vs. 24/7 clock], while Monthly Retainers include ongoing vector redraws inside your dedicated queue. 12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price.',
       },
     ],
     schemaServiceType: 'Manual Vector Art Creation & Logo Redesign',
@@ -372,15 +372,15 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     slug: 'color-separations',
     path: '/services/color-separations',
     deAlternatePath: '/de/leistungen/farbseparation/',
-    seoTitle: 'Screen Print Color Separations (12-Hr) | Press Ready Art',
+    seoTitle: 'Simulated Process Color Separation | Press Ready Art',
     seoDescription:
-      'Spot Pantone, simulated process & CMYK separations with choked white underbases and mesh-tuned halftones. Film & RIP-ready in 12 hrs—get a 1-hr quote.',
+      'Simulated process color separation service for screen print shops & contract printers. Spot Pantone, index & CMYK plates with choked white underbases.',
     ogImage: `${SITE_ORIGIN}/assets/prepress-separations.png`,
     breadcrumbLabel: 'Color Separations & Prepress',
     eyebrow: 'COMMERCIAL SCREEN PRINT & RIP PREPRESS',
-    h1: 'Press-Ready Color Separation Services',
+    h1: 'Simulated Process & Spot Color Separation Service',
     heroSummary:
-      'Spot Color, Simulated Process, Index, and CMYK separations engineered with choked white underbases and mesh-calibrated halftones—ready for film output or RIP software.',
+      'Stop fighting muddy ink, halftone moiré, and constant press adjustments. Built for screen print shops and contract printers, our simulated process, Spot Pantone, index, and CMYK color separations include choked white underbases and mesh-calibrated halftones ready for film output.',
     preselectedService: 'Color Separation & Prepress',
     trustHighlights: [
       'Spot, Simulated Process & Index',
@@ -472,7 +472,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     proof: {
       heading: 'Before & After: Composite Artwork to Separated Ink Plates',
       subtitle:
-        'Inspect how a composite RGB/AI illustration is decomposed into individual grayscale/spot film separation channels with registration marks and halftone dot detail.',
+        'Inspect how a composite RGB/AI illustration is decomposed into individual grayscale/spot film separation channels with registration marks and halftone dot detail. [Proof Placeholder: Add individual grayscale plate sheet, halftone dot macro close-up, and pin registration marks proof for approval.]',
       beforeBadge: 'BEFORE · UNSEPARATED RGB / AI COMPOSITE',
       beforeTitle: 'Unseparated RGB/AI Composite Illustration',
       beforeSpecs: [
@@ -581,15 +581,15 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     slug: 'custom-packaging-dieline-design',
     path: '/services/custom-packaging-dieline-design',
     deAlternatePath: '/de/leistungen/verpackungsdruckvorstufe/',
-    seoTitle: 'Custom Packaging Dieline Design & Prepress | Press Ready Art',
+    seoTitle: 'AI Mockup to Print-Ready CAD Dieline | Press Ready Art',
     seoDescription:
-      'CAD dielines for cartons, boxes & pouches with overprint cut/crease layers, 3mm bleed & PDF/X-1a files. 12-hr turnaround—get a quote in 1 hr.',
+      'Convert AI packaging mockups to print-ready CAD dielines for DTC founders, CPG brands & converters. Cut/crease layers, 3mm bleed & PDF/X-1a in 12 hrs.',
     ogImage: `${SITE_ORIGIN}/assets/packaging-dielines.webp`,
     breadcrumbLabel: 'Packaging Design',
     eyebrow: 'STRUCTURAL PACKAGING & CAD DIELINE PREPRESS',
-    h1: 'Custom Packaging Design & Print-Ready Dieline Prepress',
+    h1: 'AI Packaging Mockup to Print-Ready CAD Dieline',
     heroSummary:
-      'We engineer factory-ready CAD dielines and print-ready artwork for boxes, labels, pouches, and retail packaging—built to commercial press specifications.',
+      'Factories reject packaging files missing 3mm bleed, separated cut/crease overprint layers, or glue-flap ink knockouts. We turn AI packaging mockups into factory-ready CAD dielines for DTC founders, CPG and supplement brands, and packaging converters.',
     preselectedService: 'Packaging Design',
     trustHighlights: [
       'Cut / Crease / Bleed Overprint Layers',
@@ -681,7 +681,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     proof: {
       heading: 'Before & After: Concept Mockup to Unfolded Factory Dieline',
       subtitle:
-        'See how a 3D box concept is engineered into an unfolded, converter-approved mechanical file with spot overprint cut/crease lines, exact panel dimensions, bleed extension, and barcode zones.',
+        'See how a 3D box concept is engineered into an unfolded, converter-approved mechanical file with spot overprint cut/crease lines, exact panel dimensions, bleed extension, and barcode zones. [Proof Placeholder: Add annotated layer-stack close-up showing cut, crease, 3mm bleed, and glue-flap knockout layers for approval.]',
       beforeBadge: 'BEFORE · CONCEPT / AI MOCKUP',
       beforeTitle: 'Unprepared 3D / Concept Packaging',
       beforeSpecs: [
@@ -802,15 +802,15 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     slug: 'apparel-artwork',
     path: '/services/apparel-artwork',
     deAlternatePath: '/de/leistungen/textildruck-artwork/',
-    seoTitle: 'Apparel Artwork, DTF & Seamless Patterns | Press Ready Art',
+    seoTitle: 'Seamless Repeat Pattern AOP Prep | Press Ready Art',
     seoDescription:
-      'Halo-free 300 DPI apparel graphics, seamless repeats, sublimation AOP & 22-in DTF gang sheets. Delivered in 12 hrs—upload your art for a 1-hr quote.',
+      'Seamless repeat pattern AOP prep service for cut-and-sew, streetwear & sportswear brands. Zero tile seams, graded panel alignment & 300 DPI masters.',
     ogImage: `${SITE_ORIGIN}/assets/merchandise-pattern.webp`,
     breadcrumbLabel: 'Apparel & Merch Artwork',
     eyebrow: 'COMMERCIAL APPAREL & TEXTILE PREPRESS',
-    h1: 'Apparel Artwork, AOP Layouts & Seamless Pattern Design',
+    h1: 'Seamless Repeat Pattern & AOP Apparel Prep Service',
     heroSummary:
-      'Engineered garment graphics, mathematically matched seamless repeat textile patterns, dye-sublimation cut-and-sew panels, and production 22-inch DTF gang sheets built for apparel brands and textile decorators.',
+      'Visible tile seams, scale drift across garment panels, and clipped motifs at stitch lines ruin cut-and-sew runs. Our seamless repeat pattern and all-over-print (AOP) prep service builds mathematically aligned textile tiles and graded panel layouts for streetwear, sportswear, and cut-and-sew brands.',
     preselectedService: 'Apparel & Merch Artwork',
     trustHighlights: [
       'True Seamless Textile Repeat Tiles',
@@ -820,13 +820,13 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     editorialOverview: {
       heading: 'What Apparel Artwork & Seamless Pattern Engineering Covers',
       paragraphs: [
-        'Commercial garment and textile production demands far more than flat chest illustrations. Sublimation sportswear, cut-and-sew yardage fabrics, distressed vintage wash tees, and contract heat-transfer rolls all follow strict physical fabric geometry—accounting for seam allowances, shrinkage bleed, pattern repeat offsets, and film nesting density.',
-        'Our apparel prepress specialists construct production-ready textile artwork and garment graphics directly inside Adobe Illustrator and Photoshop. Whether your mill requires a half-drop seamless botanical repeat or your heat-press department runs 22-inch DTF transfer rolls across multiple garment zones, every file arrives dimensioned for floor production.',
+        'Commercial garment and textile production demands far more than flat chest illustrations. Sublimation sportswear, cut-and-sew yardage fabrics, distressed vintage wash tees, and multi-panel hoodies all follow strict physical fabric geometry—accounting for seam allowances, shrinkage bleed, pattern repeat offsets, and graded size continuity.',
+        'Our apparel prepress specialists construct production-ready textile artwork and garment graphics directly inside Adobe Illustrator and Photoshop. Whether your mill requires a half-drop seamless botanical repeat or graded XS–3XL cut-and-sew sublimation panels, every file arrives dimensioned for floor production.',
       ],
     },
     problemHeading: 'Why Unprepped Apparel Graphics Fail on Fabric & Sublimation Lines',
     problemIntro:
-      'Designs exported at generic web settings distort at cut-and-sew seams, leave visible tile lines across printed fabric yardage, and waste costly transfer film and sublimation paper.',
+      'Designs exported at generic web settings create visible tile seams across fabric yardage, scale drift between graded garment panels, and chopped motifs at cut-and-sew stitch lines.',
     problems: [
       {
         title: 'Broken Textile Repeat Seams & Tile Grids',
@@ -841,15 +841,15 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
         iconClass: 'fa-solid fa-scissors',
       },
       {
-        title: 'Halo Edges & Wasted 22-Inch DTF Film',
+        title: 'Scale Drift Across Graded Sizes (XS–3XL)',
         detail:
-          'Feathered alpha shadows create chalky white adhesive rings on dark cotton, while loosely packed individual PNGs drive up transfer roll waste.',
+          'Uncompensated artwork stretches unevenly between youth, small, and oversized panels, breaking visual rhythm across sleeve joins and side seams.',
         iconClass: 'fa-solid fa-border-style',
       },
     ],
     mechanismHeading: 'Production-Engineered Garment & Textile Preparation',
     mechanismIntro:
-      'Every apparel and textile deliverable is checked against garment zones, 3x3 repeat tiling grids, factory tech packs, and 400% alpha edge thresholds.',
+      'Every apparel and textile deliverable is checked against garment zones, 3x3 repeat tiling grids, factory tech packs, and graded seam-allowance bleeds.',
     mechanisms: [
       {
         code: '01 · SEAMLESS PATTERNS',
@@ -870,57 +870,57 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
           'Proportioned left-chest crests, oversized back prints, sleeve graphics, woven/printed neck labels, and breathable distressed halftone treatments.',
       },
       {
-        code: '04 · DTF GANG SHEETS',
-        title: 'High-Density 22" DTF Roll Nesting & Halo Removal',
+        code: '04 · TECH-PACK SCALING',
+        title: 'Graded Panel Alignment & Print-Zone Spec Sheets',
         detail:
-          'Hard-alpha 300 DPI edge cleanup paired with tight 22" × 24" to 22" × 120" transfer roll layouts maintaining clean 0.25" trim clearance.',
+          'Consistent motif density across XS–3XL size grades with organized seam-allowance bleeds, stitch notches, and placement-labeled factory tech packs.',
       },
     ],
     filePrepSpecs: {
       heading: 'Garment Tech Pack & Textile File Requirements',
       paragraphs: [
-        'Provide your cut-and-sew factory pattern templates (.AI, .PDF, or .DXF), yardage repeat width specs, or target garment placement dimensions alongside source illustrations or moodboards. Let us know your decoration workflow (sublimation, rotary textile print, DTG, or DTF transfer rolls) and fabric blend so color gamut and bleed rules align with production.',
+        'Provide your cut-and-sew factory pattern templates (.AI, .PDF, or .DXF), yardage repeat width specs, or target garment placement dimensions alongside source illustrations or moodboards. Let us know your decoration workflow (sublimation, rotary textile print, or cut-and-sew yardage) and fabric blend so color gamut and bleed rules align with production.',
       ],
       bullets: [
         'Seamless Repeat Specs: Target tile dimensions (e.g., 12" × 12" or 24" × 24" at 300 DPI), repeat style (full drop, half-drop, brick), and color count.',
         'Sublimation & AOP Sizing: Graded garment panel PDFs with seam-allowance zones marked and ICC color profile notes.',
-        'DTF Roll Output: Exact roll width (typically 22 inches) and length, desired quantities per graphic, and dark vs. light fabric colorway splits.',
+        'Tech-Pack Placement Output: Front, back, sleeve, pocket, and woven neck-tag dimensions matched across graded blank sizes.',
       ],
     },
     qcMistakes: {
       heading: 'Common Apparel Prepress Mistakes & Production QC',
       paragraphs: [
-        'Apparel runs fail when fine distress textures dip below minimum film-transfer dot thresholds (0.5mm), soft drop shadows generate opaque white glue halos on black hoodies, or repeat pattern edges slip during tile mirroring.',
-        'Our apparel QC step tests seamless swatches inside a live 3x3 offset tile check, inspects transparent edges at 400% zoom over black and white mattes, and verifies seam bleed across every sublimation panel before uploading deliverables.',
+        'Apparel runs fail when repeat pattern edges slip during tile mirroring, motif scale drifts inconsistently across graded sleeve and torso panels, or stitch clearances omit factory seam-allowance bleed.',
+        'Our apparel QC step tests seamless swatches inside a live 3x3 offset tile check, checks pattern continuity across front/back/sleeve joins, and verifies seam bleed across every sublimation panel before uploading deliverables.',
       ],
       bullets: [
         'Seamless edges verified horizontally and vertically across 3x3 repeat previews with zero seam lines or clipped motifs.',
-        'Minimum stroke and distress weights maintained cleanly so DTF adhesive holds reliably through commercial wash cycles.',
+        'Consistent motif scale and directional flow verified across XS–3XL graded garment panels and pocket joins.',
         'Organized placement-labeled folders (Front, Back, Sleeve, Neck Tag, Seamless Swatch) for immediate factory handoff.',
       ],
     },
     proof: {
-      heading: 'Before & After: DTF Edge Cleanup & Dark-Garment Precision',
+      heading: 'Before & After: Tile Seam & Garment Panel Alignment',
       subtitle:
-        'Compare an uncleaned graphic with fuzzy semi-transparent alpha fringes against a hard-alpha 300 DPI garment-ready export and precision zone layout.',
-      beforeBadge: 'BEFORE · FUZZY ALPHA HALO',
-      beforeTitle: 'Uncleaned Low-DPI / Feathered Graphic on Dark Cotton',
+        'Compare an unaligned repeat tile with visible seam lines against a mathematically matched seamless repeat swatch and graded AOP panel layout. [Proof Placeholder: Dedicated 3x3 tile seam comparison and garment panel alignment proof images needed for approval.]',
+      beforeBadge: 'BEFORE · VISIBLE TILE SEAMS',
+      beforeTitle: 'Unaligned Repeat Tile & Panel Scale Drift',
       beforeSpecs: [
-        'Feathered alpha edges triggering chalky white adhesive halo on dark garments',
-        'Uncompensated print zones lacking 0.5mm minimum stroke durability',
-        'Unnested loose files wasting transfer film and sublimation paper',
+        '1–2px tile edge mismatches creating striping across fabric yardage',
+        'Motifs cut unevenly across collar, raglan sleeve, and side seams',
+        'Inconsistent artwork scale between S, M, L, and XL garment panels',
       ],
-      afterBadge: 'AFTER · 300 DPI APPAREL READY',
-      afterTitle: 'Hard-Alpha 300 DPI Graphic & Production Textile Master',
+      afterBadge: 'AFTER · SEAMLESS AOP MASTER',
+      afterTitle: 'Seamless 3×3 Verified Repeat & Graded AOP Panels',
       afterSpecs: [
-        '100% hard-alpha crisp silhouette with zero semi-transparent white fringe',
+        'Mathematically wrapped straight-block and half-drop seamless tiles',
         'Exact garment placement sizing (chest, back, sleeve, neck label, AOP panel)',
-        'Editable vector .AI/.EPS swatches, seamless tiles, and 22" DTF gang sheets',
+        'Editable vector .AI/.EPS swatches and full-bleed cut-and-sew panel PDFs',
       ],
       beforeImage: '/assets/merchandise-pattern.webp',
       beforeImageAlt: 'Print-ready apparel graphics, garment decoration, and seamless textile pattern examples',
       afterImage: '/assets/merchandise-pattern.webp',
-      afterImageAlt: 'Hard-alpha apparel artwork and seamless repeat textile production assets',
+      afterImageAlt: 'Seamless repeat textile pattern and graded AOP panel alignment production assets',
       mode: 'split',
     },
     useCasesHeading: 'Apparel & Textile Workflows We Support Daily',
@@ -931,9 +931,9 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
           'Complete graphic suites across chest prints, oversized backs, woven neck tags, and graded all-over-print hoodie and jersey panels.',
       },
       {
-        title: 'DTF Heat-Transfer & Roll Decorators',
+        title: 'Streetwear & Capsule Collection Brands',
         detail:
-          'Hard-alpha 300 DPI transparent PNGs and tightly nested 22" × 60" or 22" × 120" gang-sheet PDFs/PNGs maximizing press-floor yield.',
+          'Cohesive graphic placement suites across chest prints, oversized backs, woven neck tags, and balanced colorways scaled cleanly for factory blanks.',
       },
       {
         title: 'Sportswear & Sublimation Houses',
@@ -951,9 +951,9 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
       'Every apparel project arrives clearly labeled by garment zone, size grade, or repeat tile spec for immediate mill or floor production.',
     deliverables: [
       {
-        format: '.PNG (300 DPI Halo-Free Transparent)',
+        format: '.PNG (300 DPI Seamless Repeat Tile)',
         description:
-          'Crisp, hard-alpha transparent files exported at exact physical print dimensions for DTF, DTG, and heat transfers.',
+          'Edge-verified 300 DPI straight-block and half-drop pattern tiles exported at exact mill repeat dimensions.',
       },
       {
         format: '.AI (Vector & Pattern Swatch Master)',
@@ -963,7 +963,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
       {
         format: '.EPS (Commercial Garment Master)',
         description:
-          'Universal vector artwork compatible with vinyl cutters, heat-transfer vendors, and factory tech packs.',
+          'Universal vector artwork compatible with factory tech packs, vinyl cutters, and garment suppliers.',
       },
       {
         format: '.SVG (Scalable Merch Asset)',
@@ -971,9 +971,9 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
           'Clean vector file for embroidery digitization handoff, woven labels, and promotional gear.',
       },
       {
-        format: '.PDF (Press-Ready Gang Sheet / AOP)',
+        format: '.PDF (Press-Ready AOP Panel Pack)',
         description:
-          'Full-scale 22-inch roll sheets or graded cut-and-sew sublimation panel PDFs with seam bleed guides.',
+          'Graded cut-and-sew sublimation panel PDFs with seam-allowance bleed guides and placement spec notes.',
       },
     ],
     relatedHeading: 'Related Apparel & Prepress Workflows',
@@ -986,23 +986,23 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
         type: 'Service',
       },
       {
-        label: 'POD Prepress & Vector Design for Storefronts',
+        label: 'POD Prepress & Multi-SKU Fulfillment Prep',
         description:
-          'Selling across Etsy, Shopify, Printify, or Printful? Explore multi-SKU POD template preparation.',
+          'Need Printful/Printify 300 DPI sizing, dark-garment transfer prep, or multi-SKU catalog resizing? Visit our dedicated POD prepress service.',
         href: '/services/pod-prepress-vector-design',
         type: 'Service',
       },
     ],
     faqs: [
       {
-        question: 'How do you eliminate white halos on dark garments for DTF and direct garment transfers?',
+        question: 'How do you prevent visible tile seams in straight-block and half-drop repeat patterns?',
         answer:
-          'Garment transfer RIP software deposits white underbase adhesive behind every semi-transparent pixel down to 1% opacity. We inspect your alpha channel at 400% zoom over black fabric, strip feathered glows, and apply a clean inward edge choke so dark shirts and hoodies press cleanly with zero white outline.',
+          'Every seamless pattern tile is built mathematically in vector or 300 DPI raster layers and verified inside a live 3x3 offset repeat grid horizontally and vertically so zero seam lines, brightness shifts, or clipped motifs appear across fabric yardage.',
       },
       {
-        question: 'Can you build 22-inch DTF gang sheets and scale graphics across chest, sleeve, and neck-label zones?',
+        question: 'How do you eliminate scale drift across graded cut-and-sew AOP garment sizes?',
         answer:
-          'Yes. Send your individual graphics and print quantities, and we nest multi-size 22-inch DTF gang sheets (22"×24" up to 22"×120" rolls) with uniform 0.25-inch cut gaps alongside standalone exports sized for left chest (3.5"–4"), oversized back (12"×16"), sleeve, and inside neck tag placements.',
+          'Send your graded factory templates (XS–3XL in .AI, .PDF, or .DXF) and we lock motif density, directional alignment, and seam-allowance bleed independently across front, back, collar, and sleeve panels so every size stitches cleanly.',
       },
       {
         question: 'How do you verify seamless textile repeat patterns and cut-and-sew AOP templates?',
@@ -1010,9 +1010,9 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
           'Every seamless pattern tile—whether straight block or half-drop—is tested across a full 3x3 offset repeat grid in both editable vector (.AI/.EPS) and 300 DPI .PNG/.PSD formats. For All-Over-Print cut-and-sew hoodies, leggings, and jerseys, we map artwork inside exact factory seam-allowance bleeds.',
       },
       {
-        question: 'What is the difference between Apparel Artwork and POD Prepress & Vector Design?',
+        question: 'Which file formats do you deliver for textile mills, sublimation houses, and cut-and-sew factories?',
         answer:
-          'Apparel Artwork focuses on commercial garment decoration, seamless repeat textile yardage, sublimation cut-and-sew panels, and DTF gang-sheet layouts for clothing brands and decorators. POD Prepress & Vector Design focuses on Print-on-Demand storefront compliance and multi-product catalog resizing.',
+          'Every order ships with edge-verified 300 DPI .PNG seamless repeat tiles, layered Adobe Illustrator (.AI) and .EPS live pattern swatches, scalable .SVG merch assets, and press-ready .PDF graded AOP panel packs with seam-allowance bleed guides.',
       },
     ],
     schemaServiceType: 'Apparel Artwork, Sublimation AOP & Seamless Pattern Design',
@@ -1023,15 +1023,15 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     slug: 'pod-prepress-vector-design',
     deAlternatePath: '/de/leistungen/pod-druckvorstufe/',
     path: '/services/pod-prepress-vector-design',
-    seoTitle: 'POD Prepress & Vector Design Service | Press Ready Art',
+    seoTitle: 'DTF Halo Removal & POD Prepress | Press Ready Art',
     seoDescription:
-      'Fix Printify, Printful & Etsy rejections fast. 300 DPI transparent PNGs, AI/Canva cleanup & POD vector prep in 12 hrs. No minimums—get a 1-hr quote.',
+      'DTF white halo removal file prep & 22-inch DTF gang sheet layout service for POD brands, Etsy/Shopify sellers & DTF shops. Printful/Printify ready.',
     ogImage: `${SITE_ORIGIN}/assets/vector-engineering.png`,
     breadcrumbLabel: 'POD Prepress & Vector Design',
-    eyebrow: 'Print-on-Demand Catalog Production',
-    h1: 'POD Prepress & Vector Design Service',
+    eyebrow: 'DTF & Print-on-Demand Catalog Production',
+    h1: 'DTF White Halo Removal, Gang Sheets & POD Prepress',
     heroSummary:
-      'Eliminate fulfillment print rejections, automated low-DPI warnings, and storefront refund headaches on Etsy, Shopify, Printify, Printful, and Merch by Amazon with compliant 300 DPI print files and editable master vectors.',
+      'Tired of fuzzy white borders on dark shirts, wasted transfer film, or Printful and Printify rejections? Built for POD brand owners, Etsy and Shopify sellers, and DTF shops, we deliver DTF white halo removal, 22-inch DTF gang sheet layouts, and 300 DPI transparent PNGs ready to print.',
     preselectedService: 'POD Prepress & Vector Design',
     trustHighlights: [
       'Printify / Printful / Merch Compliant',
@@ -1039,32 +1039,32 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
       'Quotes in 1 Hour',
     ],
     editorialOverview: {
-      heading: 'Why Print-on-Demand Catalogs Need Dedicated Prepress Engineering',
+      heading: 'Why POD Stores & DTF Shops Need Dedicated Prepress Engineering',
       paragraphs: [
-        'Most Print-on-Demand rejections and customer returns happen not because a concept lacks demand, but because consumer exports from Canva or AI image tools break under fulfillment automation. Opaque rectangular backgrounds, misspelled generative text, washed-out RGB neon shifts, and stretched square graphics cropped onto mug wraps or framed posters trigger automatic fulfillment holds and poor buyer reviews.',
-        'Our POD Prepress and Vector Design service acts as an ongoing technical prepress desk for Etsy, Shopify, Merch by Amazon, Printify, and Printful sellers—turning rough ideas and AI drafts into SKU-named, ratio-matched 300 DPI print packages backed by clean vector source ownership.',
+        'Most Print-on-Demand rejections and customer returns happen not because a concept lacks demand, but because consumer exports from Canva or AI image tools break under fulfillment automation and DTF RIP software. Semi-transparent anti-aliased edges print as chalky white adhesive halos on dark shirts, poorly nested film rolls waste transfer budget, and stretched square graphics get cropped onto mug wraps or framed posters.',
+        'Our DTF and POD Prepress service acts as an ongoing technical prepress desk for POD brand owners, Etsy and Shopify sellers, Merch by Amazon catalogs, and commercial DTF shops—delivering DTF white halo removal, 22-inch DTF gang sheet layouts, and SKU-named 300 DPI print packages backed by clean vector source ownership.',
       ],
     },
-    problemHeading: 'Why Print-on-Demand Sellers Lose Margin to File Rejections',
+    problemHeading: 'Why POD Sellers & DTF Shops Lose Margin to File Rejections',
     problemIntro:
-      'Uploading unprepped graphics directly to POD fulfillment providers leads to automated DPI warnings, chalky adhesive borders on dark shirts, and cropped product artwork across your store.',
+      'Uploading unprepped graphics directly to POD fulfillment providers or DTF printers leads to fuzzy white borders on dark shirts, Printful and Printify upload rejections, wasted transfer film, and cropped product artwork.',
     problems: [
       {
-        title: 'AI Generation Clutter & Broken Text',
+        title: 'Fuzzy White Borders & Semi-Transparent DTF Halos',
         detail:
-          'Generative art tools create warped lettering, muddy dark tones that print blotchy on fulfillment printers, and solid backgrounds that look like sticker rectangles on heather shirts.',
+          'Feathered edges and low-opacity fringe pixels trigger white underbase ink bleed during DTF transfer printing, leaving chalky borders around artwork on black and navy cotton.',
         iconClass: 'fa-solid fa-wand-magic-sparkles',
       },
       {
-        title: 'Format Mismatches Across Multi-SKU Catalogs',
+        title: 'Printful/Printify Rejections & Multi-SKU Format Mismatches',
         detail:
-          'A single 4500 × 5400 px tee graphic breaks when pushed onto mugs, spiral notebooks, tote bags, or framed posters without ratio-matched safe zones and bleeds.',
+          'A single 4500 × 5400 px tee graphic breaks when pushed onto mugs, spiral notebooks, tote bags, or framed posters without ratio-matched safe zones, 300 DPI scale, and transparent backgrounds.',
         iconClass: 'fa-solid fa-cubes',
       },
       {
-        title: 'Unscalable Low-Resolution Best Sellers',
+        title: 'Wasted 22" DTF Film & Unscalable Low-Res Best Sellers',
         detail:
-          'When a raster design goes viral, brands cannot expand into wholesale bulk runs, woven patches, or retail packaging without clean layered AI/EPS/SVG masters.',
+          'Unoptimized gang sheet spacing burns expensive PET roll footage, while raster-only designs cannot scale cleanly into wholesale runs, woven patches, or retail packaging.',
         iconClass: 'fa-solid fa-arrow-up-right-dots',
       },
     ],
@@ -1073,22 +1073,22 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
       'We rebuild winning POD graphics into editable vectors and export multi-product print bundles formatted cleanly to Printify, Printful, Gooten, or Merch by Amazon template specs.',
     mechanisms: [
       {
-        code: '01 · BACKGROUND & EDGE CLEANUP',
-        title: 'Background Removal, Upscaling & Print Sizing',
+        code: '01 · DTF HALO REMOVAL',
+        title: 'DTF White Halo Removal & Alpha Edge Cleanup',
         detail:
-          'Opaque rectangular backgrounds and low-resolution exports are cleaned, upscaled to 300 DPI, and prepared cleanly for storefront fulfillment uploads.',
+          'Semi-transparent outer glow and anti-aliased fringe pixels are stripped at 400% zoom with a crisp inward edge choke so dark shirts print with zero fuzzy white borders.',
       },
       {
-        code: '02 · FULFILLMENT COMPLIANCE',
-        title: 'Exact 300 DPI Transparent PNGs & Light/Dark Variants',
+        code: '02 · 22" DTF GANG SHEETS',
+        title: '22-Inch DTF Gang Sheet Layout & Nesting',
         detail:
-          'We remove opaque background boxes, purge edge halos, and deliver matched black-ink vs. white-ink colorway exports named clearly by garment shade.',
+          'High-density 22" × 24" to 22" × 120" PET transfer roll layouts with uniform 0.25" cut spacing to maximize sheet yield and eliminate film waste.',
       },
       {
         code: '03 · MULTI-SKU RESIZING',
-        title: 'Ratio Adaptation for Tees, Mugs, Posters & Cases',
+        title: 'Printful, Printify & Multi-SKU Template Sizing',
         detail:
-          'Receive print-ready exports formatted to exact provider templates—such as 4500 × 5400 px Merch/Printful tees, 11oz/15oz wrap mugs, and standard poster ratios.',
+          'Exact 300 DPI transparent PNGs and light/dark variants formatted to 4500 × 5400 px Merch/Printful tees, 11oz/15oz wrap mugs, and standard poster ratios.',
       },
       {
         code: '04 · BRANDING EXTRAS',
@@ -1098,32 +1098,32 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
       },
     ],
     filePrepSpecs: {
-      heading: 'POD Provider Spec Sheet & Intake Checklist',
+      heading: 'DTF Transfer & POD Provider Spec Sheet Checklist',
       paragraphs: [
-        'Share your rough draft, Canva link/export, AI concept image, or existing low-res seller file along with the target POD network and product types in your brief. Specifying which garment colors (such as black/navy vs. white/heather gray) you list lets us supply optimized light and dark ink exports together.',
+        'Share your rough draft, Canva link/export, AI concept image, or existing low-res seller file along with the target POD network or DTF gang sheet roll length in your brief. Specifying which garment colors (such as black/navy vs. white/heather gray) you list lets us deliver hard-alpha halo-free dark and light exports together.',
       ],
       bullets: [
+        'DTF White Halo & Gang Sheet Specs: Roll width (22" × 24" up to 22" × 120"), target cut spacing (0.25" default), and dark-garment alpha edge choke requirements.',
         'Platform & Template Size: Printify, Printful, Merch by Amazon (4500 × 5400 px), Redbubble, or custom SKU pixel dimensions.',
         'Garment & Hard-Goods Breakdown: Standard apparel prints vs. drinkware wraps, phone cases, tote bags, or wall-art aspect ratios.',
-        'Typography & Colorway Edits: Any text corrections, niche/city name swaps, or seasonal color variations needed across SKU batches.',
       ],
     },
     qcMistakes: {
-      heading: 'Common POD Fulfillment Errors & Quality Verification',
+      heading: 'Common DTF Halo, Gang Sheet & POD Fulfillment Errors',
       paragraphs: [
-        'Uploading a design with 5% semi-transparent outer glow or off-white fringe passes a casual monitor preview yet prints as an unsightly gray haze on black hoodies. Likewise, reusing one apparel ratio on 18x24 posters or wraparound ceramic mugs pushes key text straight into trim danger zones.',
-        'Every POD deliverable is verified on simulated dark and light garment backgrounds at 300 DPI physical print scale, checked against sRGB POD upload gamuts, and packaged with clear SKU filenames plus editable .AI/.EPS/.SVG masters so you own every winning asset outright.',
+        'Uploading a design with 5% semi-transparent outer glow or off-white fringe passes a casual monitor preview yet triggers white adhesive halos on black hoodies during DTF transfer printing. Likewise, loose gang sheet spacing wastes 22-inch PET film rolls, and reusing one apparel ratio on 18x24 posters or wraparound ceramic mugs pushes key text straight into trim danger zones.',
+        'Every DTF and POD deliverable is inspected at 400% zoom over simulated dark and light garment backgrounds at 300 DPI physical print scale, checked against sRGB upload gamuts, and packaged with clear SKU filenames plus editable .AI/.EPS/.SVG masters so you own every winning asset outright.',
       ],
       bullets: [
-        '100% hard transparent perimeter with zero leftover background matte boxes or semi-transparent outer haze.',
-        'Readable high-contrast ink separation between dark-garment and light-garment product variants.',
+        '100% hard-alpha transparent perimeter with inward edge choke stripping fuzzy white borders on dark cotton.',
+        'High-density 22" DTF gang sheet nesting verified for clean 0.25" scissor cut margins and zero overlapping graphics.',
         'Full editable vector ownership retained so bestselling POD listings can transition effortlessly to wholesale print runs.',
       ],
     },
     proof: {
       heading: 'Before & After POD Artwork Prepress Proof',
       subtitle:
-        'Drag the slider to inspect how raw low-resolution storefront artwork is cleaned, upscaled, and formatted into 300 DPI fulfillment-ready exports.',
+        'Drag the slider to inspect how raw low-resolution storefront artwork is cleaned, upscaled, and formatted into 300 DPI fulfillment-ready exports. [Proof Placeholder: Add dedicated DTF white halo before/after close-up and labeled 22-inch gang sheet nesting diagram for approval.]',
       beforeBadge: 'BEFORE · RAW WEB / CANVA FILE',
       beforeTitle: 'Blurry Edges & Unprintable Background',
       beforeSpecs: [
@@ -1144,12 +1144,17 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
       afterImageAlt: 'Clean 300 DPI POD fulfillment-ready artwork master',
       mode: 'slider',
     },
-    useCasesHeading: 'Built for High-Volume POD Stores & Merch Creators',
+    useCasesHeading: 'Built for High-Volume POD Stores, DTF Shops & Merch Creators',
     useCases: [
       {
         title: 'Etsy & Shopify POD Apparel Stores',
         detail:
-          'Turn Canva or AI concept batches into sharp, halo-free 300 DPI transparent PNGs that match your storefront mockups on real garments.',
+          'Turn Canva or AI concept batches into sharp, halo-free 300 DPI transparent PNGs that pass Printful and Printify checks and match storefront mockups.',
+      },
+      {
+        title: 'DTF Print Shops & Transfer Suppliers',
+        detail:
+          '400% zoom DTF white halo removal and high-density 22-inch DTF gang sheet layouts packed with uniform 0.25" cut margins to maximize film yield.',
       },
       {
         title: 'Merch by Amazon & Redbubble Catalogs',
@@ -1157,24 +1162,24 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
           'Exact 4500 × 5400 px sRGB transparent deliverables plus dark/light ink swaps so listings pass automated upload checks cleanly.',
       },
       {
-        title: 'Multi-Product Fulfillment Scaling',
-        detail:
-          'Adapt winning artwork ratios cleanly across ceramic mugs, phone cases, canvas wraps, stickers, and branded polybag inserts.',
-      },
-      {
         title: 'Graduating POD Hits to Bulk Production',
         detail:
           'Convert top-selling storefront PNGs into full editable vector masters whenever you move inventory from on-demand to wholesale runs.',
       },
     ],
-    deliverablesHeading: 'Complete POD & Vector Deliverable Package',
+    deliverablesHeading: 'Complete DTF, POD & Vector Deliverable Package',
     deliverablesIntro:
-      'Every order delivers full editable vector ownership alongside ready-to-upload high-DPI transparent fulfillment exports.',
+      'Every order delivers full editable vector ownership alongside ready-to-print 300 DPI transparent PNGs and nested 22-inch DTF gang sheets.',
     deliverables: [
       {
-        format: '.PNG (300 DPI Transparent POD Ready)',
+        format: '.PNG (300 DPI Hard-Alpha & POD Ready)',
         description:
-          'Pixel-exact Printify, Printful, and Merch by Amazon dimensions with verified transparent backgrounds.',
+          'Pixel-exact Printify, Printful, and Merch by Amazon dimensions with verified hard-alpha transparency for dark garments.',
+      },
+      {
+        format: '.PDF / .PNG (22" DTF Gang Sheet Roll)',
+        description:
+          'Space-optimized 22" × 24" to 22" × 120" transfer gang sheets with 0.25" scissor cut spacing and zero overlapping art.',
       },
       {
         format: '.AI (Editable Adobe Illustrator)',
@@ -1190,11 +1195,6 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
         format: '.SVG (Vector Asset)',
         description:
           'Scalable vector file compatible with stickers, decals, and automated product customizers.',
-      },
-      {
-        format: '.PDF (Press-Ready CMYK / Print)',
-        description:
-          'High-resolution PDF formatted for POD posters, greeting cards, packaging inserts, and sticker sheets.',
       },
     ],
     relatedHeading: 'Related Prepress Reading & Production Services',
@@ -1216,19 +1216,19 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     ],
     faqs: [
       {
+        question: 'How do you remove fuzzy white halos on dark shirts for DTF printing?',
+        answer:
+          'We inspect every graphic at 400% zoom over a simulated dark garment layer, strip all semi-transparent outer glow and anti-aliased fringe pixels, and apply an inward hard-alpha edge choke so dark shirts transfer cleanly with zero chalky border.',
+      },
+      {
+        question: 'Can you build ready-to-print 22-inch DTF gang sheet layouts?',
+        answer:
+          'Yes. Send your graphic batch with target widths and quantities, and we nest everything tightly across 22" × 24" up to 22" × 120" transfer rolls with uniform 0.25" cut spacing to minimize PET film waste.',
+      },
+      {
         question: 'Can you clean up and upscale Canva or low-res designs for Printify and Printful?',
         answer:
           'Yes. We strip opaque rectangular backgrounds cleanly, upscale low-resolution storefront graphics, and export 300 DPI transparent PNGs sized directly to Printify, Printful, and Etsy product templates.',
-      },
-      {
-        question: 'Can you resize one winning graphic across t-shirts, hoodies, mugs, and wall posters?',
-        answer:
-          'Yes. Instead of letting POD software stretch or crop one square image unevenly, we adapt safe margins, typography placement, and aspect ratios individually across apparel zones (such as 4500 × 5400 px), 11oz/15oz wrap mugs, phone cases, and framed poster sizes.',
-      },
-      {
-        question: 'Do you provide separate colorways for dark and light garment listings?',
-        answer:
-          'Yes. Tell us which shirt and hoodie colors you list in your store (for example black and navy alongside white and ash gray), and we deliver matched light-ink and dark-ink transparent PNG variants cleanly labeled by SKU.',
       },
       {
         question: 'Do I own full commercial rights to the source vectors when scaling beyond POD?',
@@ -1282,10 +1282,10 @@ export const CORE_HOMEPAGE_SERVICE_CARDS = [
     slug: 'apparel-artwork',
     href: '/services/apparel-artwork',
     badge: '04 · Apparel & Textiles',
-    title: 'Apparel Graphics, DTF & Seamless Patterns',
+    title: 'Apparel Artwork, AOP & Seamless Patterns',
     summary:
-      'Halftone-optimized DTF transfers, screen print graphics, and print-ready repeat textile patterns.',
-    specs: ['Zero White Halo Edge Cleanup', '22" DTF Gang-Sheet Nesting', 'True Seamless Repeat Tiles'],
+      'Seamless repeat pattern tiles, cut-and-sew sublimation panels, and graded garment artwork.',
+    specs: ['3×3 Verified Repeat Tiles', 'Cut-and-Sew AOP Panels', 'Graded XS–3XL Alignment'],
     image: '/assets/merchandise-pattern.webp',
     webp: '/assets/merchandise-pattern-768.webp',
     alt: 'White t-shirt, baseball cap, and seamless tropical botanical repeat pattern swatch',

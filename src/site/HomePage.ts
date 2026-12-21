@@ -18,6 +18,7 @@ interface HomeServiceCard {
   width: number;
   height: number;
   alt: string;
+  ctaLabel: string;
 }
 
 const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
@@ -27,12 +28,13 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     badge: '01 · Vector Studio',
     title: 'Manual Vector Tracing',
     summary:
-      'Hand-drawn Bezier vector tracing, logo cleanup, custom vector illustrations & CNC/vinyl cut paths.',
+      'AI-generated logo to vector redraws, hand-drawn Bezier tracing, logo cleanup & CNC/vinyl cut paths.',
     image: '/assets/vector/trace.jpg',
     webp: '/assets/vector/trace.webp',
     width: 1200,
     height: 896,
     alt: 'Hand-drawn Bezier vector tracing and logo reconstruction in Adobe Illustrator',
+    ctaLabel: 'Manual Vector Tracing',
   },
   {
     slug: 'color-separations',
@@ -40,12 +42,13 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     badge: '02 · Press Separations',
     title: 'Color Separations & Prepress',
     summary:
-      'Spot Pantone, simulated process, CMYK & halftones engineered for screen printing presses & DTF RIP.',
+      'Simulated process, spot Pantone, index & CMYK color separations engineered for screen printing presses & RIP film.',
     image: '/assets/separations/cmyk-film-plates.jpg',
     webp: '/assets/separations/cmyk-film-plates.webp',
     width: 1200,
     height: 896,
     alt: 'CMYK halftone film separation plates arranged on a light table beside a Pantone formula guide',
+    ctaLabel: 'Color Separations',
   },
   {
     slug: 'custom-packaging-dieline-design',
@@ -53,13 +56,14 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     badge: '03 · CAD Dielines',
     title: 'Packaging Design',
     summary:
-      'Factory-ready CAD dielines, cut/crease overprint layers, 3mm bleed & print setup across 10 packaging types.',
+      'AI mockups to factory-ready CAD dielines, cut/crease overprint layers, 3mm bleed & print setup across 10 packaging types.',
     image: '/assets/packaging/box-design.jpg',
     webp: '/assets/packaging/box-design-600.webp',
     avif: '/assets/packaging/box-design-600.avif',
     width: 1200,
     height: 896,
     alt: 'Custom folding carton packaging box designs arranged on a clean studio table',
+    ctaLabel: 'Packaging Dieline Prep',
   },
   {
     slug: 'apparel-artwork',
@@ -67,12 +71,13 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     badge: '04 · Apparel & AOP',
     title: 'Apparel & Merch Artwork',
     summary:
-      'Garment decoration graphics, seamless repeat textile patterns, sublimation AOP layouts & 22" DTF gang sheets.',
+      'Cut-and-sew garment graphics, seamless repeat textile patterns & graded sublimation AOP panel layouts.',
     image: '/assets/apparel/pod-multi-sku-collection.jpg',
     webp: '/assets/apparel/pod-multi-sku-collection.webp',
     width: 1200,
     height: 896,
     alt: 'Matching botanical crest graphic printed across a folded sage cotton tee, ceramic mug, framed wall art, and matte phone case',
+    ctaLabel: 'Apparel & AOP Prep',
   },
   {
     slug: 'pod-prepress-vector-design',
@@ -80,11 +85,12 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     badge: '05 · POD Prepress',
     title: 'POD Prepress & Vector Design',
     summary:
-      '300 DPI transparent PNGs, background removal, upscaling & template sizing for Etsy, Shopify, Printify & Printful.',
+      'DTF white halo removal, 22" DTF gang sheet layouts, 300 DPI transparent PNGs & sizing for Etsy, Shopify, Printify & Printful.',
     image: '/assets/merchandise-pattern-768.webp',
     width: 768,
     height: 512,
     alt: 'Print-on-demand apparel, drinkware, tote bags, and hats prepared for storefront fulfillment',
+    ctaLabel: 'POD & DTF Prepress',
   },
 ];
 
@@ -97,7 +103,7 @@ const HOME_FAQS = [
   {
     question: 'How fast do I receive a quote and final press-ready files?',
     answer:
-      'For one-off orders, you receive a fixed-price project quote and scope confirmation within 1 hour. 12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price. Priority Express (6 hours) is available on request.',
+      'For one-off orders, you receive a fixed-price quote and scope confirmation within 1 hour [SLA TO CONFIRM: business-hour vs. 24/7 clock]. 12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price. Priority Express (6 hours) is available on request.',
   },
   {
     question: 'How do payments, invoices, and Monthly Packages work?',
@@ -112,9 +118,9 @@ const HOME_FAQS = [
 ];
 
 export function renderHomePageHtml(): string {
-  const seoTitle = 'Print-Ready Artwork & Prepress Services | Press Ready Art';
+  const seoTitle = 'B2B Prepress & Print-Ready Artwork Studio | Press Ready Art';
   const seoDescription =
-    'Manual vector tracing, Pantone color separations, apparel artwork and packaging dielines. Quotes in 1 hour and standard 12-hour turnaround.';
+    'B2B prepress studio for POD brands, DTF/screen print shops, packaging creators & agencies. Vector redraws, separations, dielines & AOP prep in 12 hrs.';
 
   const headJsonLd = {
     '@context': 'https://schema.org',
@@ -164,7 +170,7 @@ export function renderHomePageHtml(): string {
             },
             {
               '@type': 'Service',
-              name: 'Screen Printing & DTF Color Separations',
+              name: 'Screen Printing Color Separations',
               url: `${SITE_ORIGIN}/services/color-separations`,
             },
             {
@@ -239,7 +245,7 @@ export function renderHomePageHtml(): string {
               </p>
             </div>
             <span class="mt-6 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em] text-[#168C54] transition-colors">
-              <span>Explore Service</span>
+              <span>${escapeHtml(card.ctaLabel)}</span>
               <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
             </span>
           </div>
@@ -285,7 +291,7 @@ export function renderHomePageHtml(): string {
           </h1>
 
           <p class="mt-6 font-sans font-normal text-base sm:text-[17px] text-[#68736D] leading-[1.68] max-w-[54ch]">
-            We help screen printers, packaging converters, DTF shops, and design agencies eliminate pre-flight errors. Get clean hand-drawn vector redraws, factory CAD dielines, and press-calibrated color separations.
+            Built for POD brands, DTF and screen print shops, packaging creators, and agencies to eliminate pre-flight rejections. Get hand-drawn vector redraws, press-calibrated color separations, factory CAD dielines, seamless AOP prep, and gang-sheet files.
           </p>
 
           <!-- Action Row -->
@@ -303,6 +309,12 @@ export function renderHomePageHtml(): string {
               <i class="fa-solid fa-arrow-right text-[11px]" aria-hidden="true"></i>
             </a>
           </div>
+          <p class="mt-4 font-sans text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+            Fixed quote &amp; scope within 1 hour [SLA TO CONFIRM]. Standard turnaround: 12 hours (complex timelines confirmed with quote).
+            <a href="/terms-of-service" class="text-[#168C54] underline underline-offset-2 font-medium ml-1">Revisions &amp; Terms</a>
+            <span aria-hidden="true" class="mx-1.5 text-[#D2DBD6]">·</span>
+            <!--email_off--><a href="mailto:txrespect6@gmail.com" class="text-[#168C54] underline underline-offset-2 font-medium">txrespect6@gmail.com</a><!--/email_off-->
+          </p>
         </div>
 
         <!-- Before / After Slider (Right 6 Cols) -->
@@ -347,7 +359,7 @@ ${serviceSpokesHtml}
 
       <p class="mt-12 text-center font-sans text-xs sm:text-sm text-[#68736D]">
         Explore more:
-        <a href="/packages" class="font-semibold text-[#111111] underline underline-offset-4 decoration-[#D2DBD6] hover:decoration-[#1dbf73] hover:text-[#168C54] transition-colors">Monthly Packages</a>
+        <a href="/packages" class="font-semibold text-[#111111] underline underline-offset-4 decoration-[#D2DBD6] hover:decoration-[#1dbf73] hover:text-[#168C54] transition-colors">View prepress packages</a>
         <span aria-hidden="true" class="mx-2.5 text-[#D2DBD6]">·</span>
         <a href="/about" class="font-semibold text-[#111111] underline underline-offset-4 decoration-[#D2DBD6] hover:decoration-[#1dbf73] hover:text-[#168C54] transition-colors">About &amp; Studio Standards</a>
         <span aria-hidden="true" class="mx-2.5 text-[#D2DBD6]">·</span>
@@ -395,7 +407,7 @@ ${renderQuickBriefSection()}
             Review &amp; quote
           </h3>
           <p class="mt-2.5 font-sans text-sm text-[#68736D] leading-relaxed">
-            Receive fixed pricing in 1 hour plus invoice links (Payoneer / Stripe / PayPal).
+            Receive fixed price &amp; scope in 1 hour [SLA TO CONFIRM] plus invoice links (Payoneer / Stripe / PayPal).
           </p>
         </div>
 

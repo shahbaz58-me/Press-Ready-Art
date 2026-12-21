@@ -603,7 +603,7 @@ function pageShell(meta, body, jsonLd, extraScripts) {
     '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">',
     '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media=\'all\'">',
     '<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>',
-    ld, '<link rel="stylesheet" href="/blog.css">', '<link rel="stylesheet" href="/brand-system.css">', '</head><body id="top">',
+    ld, '<link rel="stylesheet" href="/blog.css?v=2">', '<link rel="stylesheet" href="/brand-system.css">', '</head><body id="top">',
     navHeader,
     body,
     footer,
@@ -949,21 +949,35 @@ function renderArticle(post) {
   let serviceRoute = '/services/manual-vector-tracing';
   let serviceLabel = 'Manual Vector Tracing';
   const slugLower = String(post.slug || '').toLowerCase();
-  if (catLower.includes('pod') || slugLower.includes('pod')) {
+  if (
+    catLower.includes('pod') ||
+    slugLower.includes('pod') ||
+    catLower.includes('dtf') ||
+    slugLower.includes('dtf') ||
+    tagsStr.includes('dtf') ||
+    tagsStr.includes('gang sheet') ||
+    tagsStr.includes('white halo')
+  ) {
     serviceRoute = '/services/pod-prepress-vector-design';
-    serviceLabel = 'POD Prepress & Vector Design';
+    serviceLabel = 'POD Prepress, DTF Halo Removal & 22" Gang Sheets';
   } else if (catLower.includes('packag') || tagsStr.includes('dieline') || tagsStr.includes('box')) {
     serviceRoute = '/services/custom-packaging-dieline-design';
-    serviceLabel = 'Packaging Design';
+    serviceLabel = 'AI Packaging Mockup to CAD Dieline Prep';
   } else if (catLower.includes('separat') || tagsStr.includes('pantone') || tagsStr.includes('screen')) {
     serviceRoute = '/services/color-separations';
-    serviceLabel = 'Color Separations & Prepress';
-  } else if (catLower.includes('apparel') || tagsStr.includes('dtf') || tagsStr.includes('tshirt') || tagsStr.includes('pattern')) {
+    serviceLabel = 'Simulated Process & Spot Color Separations';
+  } else if (
+    catLower.includes('apparel') ||
+    tagsStr.includes('tshirt') ||
+    tagsStr.includes('pattern') ||
+    tagsStr.includes('aop') ||
+    tagsStr.includes('sublimation')
+  ) {
     serviceRoute = '/services/apparel-artwork';
-    serviceLabel = 'Apparel & Merch Artwork';
+    serviceLabel = 'Seamless Repeat Pattern & AOP Apparel Prep';
   } else if (tagsStr.includes('pod')) {
     serviceRoute = '/services/pod-prepress-vector-design';
-    serviceLabel = 'POD Prepress & Vector Design';
+    serviceLabel = 'POD Prepress, DTF Halo Removal & 22" Gang Sheets';
   }
 
   const calloutMarkup = '<div class="service-cta-callout"><p>Need press-calibrated master files for this production standard?</p><a href="' + serviceRoute + '">Explore ' + escapeHtml(serviceLabel) + ' &rarr;</a></div>';

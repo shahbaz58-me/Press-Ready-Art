@@ -57,7 +57,7 @@ test('blog index returns server-rendered published article cards and collection 
     assert.match(html, /name=\"robots\" content=\"index,follow,max-image-preview:large\"/);
     assert.match(html, /Preparing Artwork for Production/);
     assert.match(html, /resource-intro/);
-    assert.match(html, /href="\/blog\.css"/);
+    assert.match(html, /href="\/blog\.css(?:\?v=[^"]+)?"/);
     assert.match(html, /href="\/blog\/preparing-artwork-for-production"/);
     assert.match(html, /"@type":"CollectionPage"/);
     assert.match(html, /"@type":"BreadcrumbList"/);

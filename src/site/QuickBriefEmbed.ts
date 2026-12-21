@@ -18,7 +18,7 @@ export function renderQuickBriefSection(props: QuickBriefEmbedProps = {}): strin
   const preselected = (props.preselectedService || '').trim();
   const eyebrow = props.eyebrow || 'QUICK & PRODUCTION BRIEF';
   const heading =
-    props.heading || 'Submit Your Order & Get Fixed Pricing in 1 Hour';
+    props.heading || 'Submit Your Order & Get Fixed Quote & Scope in 1 Hour';
   const subheading =
     props.subheading ||
     `Upload your source files and printer specifications—${TRUST_PAYMENT_LINE}`;
@@ -175,13 +175,13 @@ export function renderQuickBriefSection(props: QuickBriefEmbedProps = {}): strin
               <i id="submitBtnIcon" class="fa-solid fa-paper-plane text-xs" aria-hidden="true"></i>
             </button>
             <p class="text-xs font-semibold text-[#18221D] text-center leading-relaxed">
-              No payment now. Fixed price within 1 hour.
+              No payment now. Fixed quote &amp; scope within 1 hour [SLA TO CONFIRM: business-hour vs. 24/7 clock]. Standard turnaround: 12 hours (complex timelines confirmed with quote).
             </p>
             <p class="text-xs text-[#18221D] bg-[#EAF8F0] border border-[#CFE3D4] rounded-[4px] px-3 py-2 text-center leading-relaxed">
               One-time payment. No recurring subscription is created unless you explicitly choose a monthly plan.
             </p>
             <p class="text-xs text-[#333333] text-center leading-relaxed">
-              Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-[#168C54] hover:underline font-medium">Terms</a>). Questions? <a href="/contact" class="text-[#168C54] hover:underline font-semibold">Contact us</a> or email <a href="mailto:txrespect6@gmail.com" class="text-[#168C54] hover:underline font-medium">txrespect6@gmail.com</a>.
+              Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-[#168C54] hover:underline font-medium">Terms</a>). Questions? <a href="/contact" class="text-[#168C54] hover:underline font-semibold">Contact us</a> or email <!--email_off--><a href="mailto:txrespect6@gmail.com" class="text-[#168C54] hover:underline font-medium">txrespect6@gmail.com</a><!--/email_off-->.
             </p>
             <p class="text-xs text-[#333333] text-center leading-relaxed">
               Sign in with Email, Google, or LinkedIn when prompted to track quotes, invoices, deliverables, and live messages in <a href="/your-order" class="text-[#1dbf73] hover:underline font-semibold">Your Order</a>. <a href="/privacy-policy" class="text-[#1dbf73] hover:underline font-medium">Privacy Policy</a> &middot; <a href="/terms-of-service" class="text-[#1dbf73] hover:underline font-medium">Terms</a>

@@ -700,6 +700,50 @@ html[data-pra-client="true"] #detailMessageForm label[for]:hover {
     min-height: 44px;
   }
 
+  /* Task 2: Minimum 16px body copy & 1.5 line-height on mobile (no desktop change) */
+  html[data-pra-client="true"] main :is(p, li, dd) {
+    font-size: max(16px, 1rem);
+    line-height: 1.5;
+  }
+
+  html[data-pra-client="true"] main figcaption p {
+    font-size: max(16px, 1rem);
+    line-height: 1.5;
+  }
+
+  /* Task 2: Mobile-only WCAG AA (>=4.5:1) contrast fixes for muted slate & light emerald text */
+  html[data-pra-client="true"] main :is(.text-\[\#64748B\], .text-\[\#68736D\]) {
+    color: #4B5563 !important;
+  }
+
+  html[data-pra-client="true"] main :is(a, span, p, div).text-\[\#168C54\],
+  html[data-pra-client="true"] footer :is(a, span).text-\[\#25C079\],
+  html[data-pra-client="true"] main :is(a, span).text-\[\#25C079\]:not([aria-hidden="true"]) {
+    color: #0F6B3F !important;
+  }
+
+  html[data-pra-client="true"] main a.text-\[\#1dbf73\] {
+    color: #0F6B3F !important;
+  }
+
+  /* Task 2: Minimum 44x44px tap targets for mobile buttons and navigation links */
+  html[data-pra-client="true"] :is(header, .site-header) :is(.nav-cta, [data-submit-brief-cta], [data-open-brief-modal]),
+  html[data-pra-client="true"] main a.inline-flex,
+  html[data-pra-client="true"] main button:not(.pra-before-after__handle),
+  html[data-pra-client="true"] .pra-calc-row {
+    min-height: 44px !important;
+    min-width: 44px;
+  }
+
+  html[data-pra-client="true"] main nav[aria-label="Breadcrumb"] a,
+  html[data-pra-client="true"] footer nav a,
+  html[data-pra-client="true"] footer a[href^="mailto:"],
+  html[data-pra-client="true"] footer a[href^="https://api.whatsapp.com"] {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
   /* Safe-area aware modal overlays & touch scrolling on all phone heights / landscape */
   html[data-pra-client="true"] [role="dialog"] {
     padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
@@ -883,8 +927,8 @@ html[data-pra-observer="ready"] .pra-legal-reveal.is-exited {
 .pra-before-after.is-dragging * { cursor: ew-resize !important; }
 @media (max-width: 640px) {
   .pra-before-after { border-radius: 1.15rem; }
-  .pra-before-after__handle { width: 28px; height: 28px; }
-  .pra-before-after__arrows { gap: 3px; font-size: 8px; }
+  .pra-before-after__handle { width: 44px; height: 44px; }
+  .pra-before-after__arrows { gap: 4px; font-size: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pra-before-after, .pra-before-after * { scroll-behavior: auto !important; }
