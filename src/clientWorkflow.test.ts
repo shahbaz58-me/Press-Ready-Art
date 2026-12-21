@@ -3122,6 +3122,117 @@ test('subtest 52: Single Global <Layout /> navigation, turnaround & payment trus
   assert.match(jsSrc, /initSubmitBriefCtaScroll\(\);/);
 });
 
+test('P0/P1 regression: /services/ and /contact built outputs are unique, homepage form has only 6 clean options, and payment transparency copy is present', () => {
+  const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
+  const distIndexPath = path.join(WORKSPACE_ROOT, 'dist/index.html');
+  const distServicesPath = path.join(WORKSPACE_ROOT, 'dist/services/index.html');
+  const distContactPath = path.join(WORKSPACE_ROOT, 'dist/contact.html');
+  const jsSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-animations.js'), 'utf8');
+  const packagesHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'packages.html'), 'utf8');
+  const quickBriefSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/site/QuickBriefEmbed.ts'), 'utf8');
 
+  const extractTitle = (html: string) =>
+    (html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || '').replace(/\s+/g, ' ').trim();
+  const extractH1 = (html: string) =>
+    (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const extractMainStart = (html: string) =>
+    (html.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1] || html)
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 200);
 
+  // Source-level checks always run; dist-level checks run when dist/ exists (always after npm run build)
+  const servicesSrcHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'services/index.html'), 'utf8');
+  const contactSrcHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'contact.html'), 'utf8');
+  assert.equal(
+    extractTitle(servicesSrcHtml),
+    'Prepress &amp; Vector Art Services | All Services | Press Ready Art'
+  );
+  assert.equal(
+    extractTitle(contactSrcHtml),
+    'Contact Press Ready Art | Get a Quote in 1 Hour'
+  );
+  assert.notEqual(extractTitle(servicesSrcHtml), extractTitle(indexHtml));
+  assert.notEqual(extractTitle(contactSrcHtml), extractTitle(indexHtml));
+  assert.notEqual(extractH1(servicesSrcHtml), extractH1(indexHtml));
+  assert.notEqual(extractH1(contactSrcHtml), extractH1(indexHtml));
 
+  if (fs.existsSync(distIndexPath) && fs.existsSync(distServicesPath) && fs.existsSync(distContactPath)) {
+    const distIndex = fs.readFileSync(distIndexPath, 'utf8');
+    const distServices = fs.readFileSync(distServicesPath, 'utf8');
+    const distContact = fs.readFileSync(distContactPath, 'utf8');
+
+    assert.notEqual(distServices, distIndex, 'dist/services/index.html must not equal dist/index.html');
+    assert.notEqual(distContact, distIndex, 'dist/contact.html must not equal dist/index.html');
+    assert.equal(
+      extractTitle(distServices),
+      'Prepress &amp; Vector Art Services | All Services | Press Ready Art'
+    );
+    assert.equal(
+      extractTitle(distContact),
+      'Contact Press Ready Art | Get a Quote in 1 Hour'
+    );
+    assert.notEqual(extractTitle(distServices), extractTitle(distIndex));
+    assert.notEqual(extractTitle(distContact), extractTitle(distIndex));
+    assert.notEqual(extractH1(distServices), extractH1(distIndex));
+    assert.notEqual(extractH1(distContact), extractH1(distIndex));
+    assert.notEqual(extractMainStart(distServices), extractMainStart(distIndex));
+    assert.notEqual(extractMainStart(distContact), extractMainStart(distIndex));
+    assert.doesNotMatch(distServices, /Your Outsourced Prepress &amp; Vector Art Department/);
+    assert.doesNotMatch(distContact, /Your Outsourced Prepress &amp; Vector Art Department/);
+  }
+
+  // Homepage #briefProduct dropdown must contain only the 6 clean customer-facing options
+  const expectedOptions = [
+    'Manual Vector Tracing',
+    'Color Separation & Prepress',
+    'Packaging Design',
+    'Apparel & Merch Artwork',
+    'POD Prepress & Vector Design',
+    'Other / Not sure',
+  ];
+  const selectMatch = indexHtml.match(/<select[^>]*id="briefProduct"[^>]*>([\s\S]*?)<\/select>/i);
+  assert.ok(selectMatch, 'Homepage #briefProduct select must exist');
+  const optionLabels = [...selectMatch[1].matchAll(/<option\s+value="([^"]*)"[^>]*>([\s\S]*?)<\/option>/gi)]
+    .filter((m) => m[1] !== '')
+    .map((m) => m[2].replace(/&amp;/g, '&').trim());
+  assert.deepEqual(optionLabels, expectedOptions);
+
+  const forbiddenInternalLabels = [
+    'Pending Confirmation',
+    'Merchandise Design',
+    'Custom Artwork',
+    'Print Production Ready',
+    'Sublimation for Print',
+    'AI generated to DTF',
+    'Seamless Pattern Design',
+    'Artwork Cleanup',
+  ];
+  for (const label of forbiddenInternalLabels) {
+    assert.equal(selectMatch[1].includes(label), false, `Forbidden option "${label}" leaked into index.html #briefProduct`);
+  }
+
+  // Runtime JS STUDIO_SERVICES array must stay locked to the exact same 6 options
+  const studioArrMatch = jsSrc.match(/const STUDIO_SERVICES = \[([\s\S]*?)\];/);
+  assert.ok(studioArrMatch, 'STUDIO_SERVICES array must exist in public/agency-animations.js');
+  const studioItems = [...studioArrMatch[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(studioItems, expectedOptions);
+  for (const label of forbiddenInternalLabels) {
+    assert.equal(studioArrMatch[1].includes(label), false, `Forbidden option "${label}" leaked into STUDIO_SERVICES`);
+  }
+
+  // Transparency copy near homepage Order Now button, service quick brief embed, and /packages
+  const transparencyLine = 'One-time payment. No recurring subscription is created unless you explicitly choose a monthly plan.';
+  const submitBtnIdx = indexHtml.indexOf('id="submitBriefBtn"');
+  assert.ok(submitBtnIdx > -1, 'Homepage #submitBriefBtn must exist');
+  const nearbyHomepageText = indexHtml.slice(submitBtnIdx, submitBtnIdx + 1600);
+  assert.ok(nearbyHomepageText.includes(transparencyLine), 'Homepage transparency copy must appear near #submitBriefBtn');
+  assert.ok(nearbyHomepageText.includes('href="/contact"'), 'Homepage /contact link must appear near #submitBriefBtn');
+  assert.ok(nearbyHomepageText.includes('txrespect6@gmail.com'), 'Homepage support email must appear near #submitBriefBtn');
+  assert.ok(quickBriefSrc.includes(transparencyLine), 'QuickBriefEmbed transparency copy must be present');
+  assert.ok(packagesHtml.includes('recurring') && packagesHtml.includes('one-time'), '/packages must clarify recurring plans vs one-time homepage orders');
+  assert.ok(packagesHtml.includes('href="/contact"') && packagesHtml.includes('txrespect6@gmail.com'), '/packages must include /contact link and support email');
+});

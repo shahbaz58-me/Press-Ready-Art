@@ -12,14 +12,7 @@ const STUDIO_SERVICES = [
   'Packaging Design',
   'Apparel & Merch Artwork',
   'POD Prepress & Vector Design',
-  'Sublimation for Print',
-  'AI generated to DTF',
-  'Merchandise Design',
-  'Custom Artwork',
-  'Print Production Ready',
-  'Seamless Pattern Design',
-  'Artwork Cleanup',
-  'Pending Confirmation'
+  'Other / Not sure'
 ];
 
 function runStudioMotionBootstrap() {

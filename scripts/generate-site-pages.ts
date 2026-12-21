@@ -18,6 +18,8 @@ import {
 import { renderPackagesPageHtml } from '../src/site/PackagesPage';
 import { renderServicePageHtml } from '../src/site/ServicePageTemplate';
 import { renderServicesHubPageHtml } from '../src/site/ServicesHubPage';
+// @ts-ignore
+import { buildStaticSitemapXml } from '../functions/sitemap.xml.js';
 
 async function generate() {
   const rootDir = process.cwd();
@@ -79,6 +81,10 @@ async function generate() {
 
   // Remove legacy /de/services/* duplicate HTML directory so 301 redirects always fire
   await rm(deLegacyServicesDir, { recursive: true, force: true });
+
+  // Regenerate public/sitemap.xml from the single source of truth in functions/sitemap.xml.js
+  await writeFile(path.join(rootDir, 'public', 'sitemap.xml'), buildStaticSitemapXml(), 'utf8');
+  console.log('Generated public/sitemap.xml');
 }
 
 generate().catch((error) => {

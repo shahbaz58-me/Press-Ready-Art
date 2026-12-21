@@ -764,7 +764,7 @@ h6 {
 }
 
 .empty-state[hidden] {
-  display: none;
+  display: none !important;
 }
 
 .empty-state p {

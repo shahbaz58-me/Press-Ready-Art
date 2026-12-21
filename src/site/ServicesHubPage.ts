@@ -59,7 +59,7 @@ const SERVICE_HUB_CARDS: Array<{
 ];
 
 export function renderServicesHubPageHtml(): string {
-  const seoTitle = 'Prepress & Vector Artwork Services | Press Ready Art';
+  const seoTitle = 'Prepress & Vector Art Services | All Services | Press Ready Art';
   const seoDescription =
     'Explore all five specialist B2B prepress services: manual vector tracing, color separations, packaging dielines, apparel artwork, and POD prepress.';
   const canonicalPath = '/services/';

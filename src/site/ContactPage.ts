@@ -7,7 +7,7 @@ import {
 import { escapeHtml, renderLayoutDocument } from './Layout';
 
 export function renderContactPageHtml(): string {
-  const seoTitle = 'Contact Press Ready Art | Prepress Quotes & Support';
+  const seoTitle = 'Contact Press Ready Art | Get a Quote in 1 Hour';
   const seoDescription =
     'Contact Press Ready Art for manual vector tracing, color separations, packaging dielines, or order support. Quotes in 1 hour, 12-hour standard turnaround.';
 

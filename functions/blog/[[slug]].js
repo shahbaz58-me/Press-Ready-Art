@@ -748,9 +748,11 @@ function renderBlogIndex(posts, requestUrl) {
     '<section class="guides-section" aria-label="Published print production articles">' +
     '<div id="blogArticleGrid" class="article-grid"' + (pagedPosts.length ? '' : ' hidden') + '>' + cardsHtml + '</div>' +
     '<div id="blogEmptyState" class="empty-state"' + (pagedPosts.length ? ' hidden' : '') + '>' +
-    '<strong>' + (posts.length ? 'No matching guides found.' : 'New articles are on the way.') + '</strong>' +
-    '<p>' + (posts.length ? 'Try a different prepress keyword or clear your active topic and category filters.' : 'Our print production resource library is being prepared. Please check back soon.') + '</p>' +
-    (posts.length ? '<a href="/blog" id="blogEmptyResetBtn" class="filter-reset-btn">View all published guides</a>' : '') +
+    (pagedPosts.length
+      ? ''
+      : '<strong>' + (posts.length ? 'No matching guides found.' : 'New articles are on the way.') + '</strong>' +
+        '<p>' + (posts.length ? 'Try a different prepress keyword or clear your active topic and category filters.' : 'Our print production resource library is being prepared. Please check back soon.') + '</p>' +
+        (posts.length ? '<a href="/blog" id="blogEmptyResetBtn" class="filter-reset-btn">View all published guides</a>' : '')) +
     '</div>' +
 
     '<!-- SECTION 03 – PAGINATION -->' +
@@ -831,6 +833,7 @@ function renderBlogIndex(posts, requestUrl) {
     'var s=(state.page-1)*PAGE_SIZE;var e=Math.min(s+PAGE_SIZE,total);var slice=filtered.slice(s,e);',
     'gridEl.replaceChildren();slice.forEach(function(p,i){gridEl.appendChild(createCard(p,i));});',
     'gridEl.hidden=slice.length===0;emptyEl.hidden=slice.length>0;',
+    'if(slice.length===0&&!emptyEl.firstChild){var esStrong=document.createElement("strong");esStrong.textContent=allPosts.length?"No matching guides found.":"New articles are on the way.";var esP=document.createElement("p");esP.textContent=allPosts.length?"Try a different prepress keyword or clear your active topic and category filters.":"Our print production resource library is being prepared. Please check back soon.";emptyEl.appendChild(esStrong);emptyEl.appendChild(esP);if(allPosts.length){var esA=document.createElement("a");esA.href="/blog";esA.id="blogEmptyResetBtn";esA.className="filter-reset-btn";esA.textContent="View all published guides";esA.addEventListener("click",resetAll);emptyEl.appendChild(esA);}}',
     'var hasF=Boolean(state.q.trim()||state.category||state.topic);',
     'if(resetBtn)resetBtn.hidden=!hasF;',
     'var summary=total===0?"Showing 0 guides":"Showing "+(s+1)+"–"+e+" of "+total+" published "+(total===1?"guide":"guides");',

@@ -72,39 +72,46 @@ function buildUrlEntry(item) {
     '<changefreq>' + item.freq + '</changefreq><priority>' + item.priority + '</priority></url>';
 }
 
+// Single source of truth for fixed canonical, indexable URLs (reused to generate public/sitemap.xml).
+// Fixed pages deliberately omit lastmod because there are no reliable per-page modification timestamps.
+export const FIXED_SITEMAP_URLS = [
+  { loc: SITE_ORIGIN + '/', freq: 'weekly', priority: '1.0' },
+  { loc: SITE_ORIGIN + '/services/', freq: 'monthly', priority: '0.9' },
+  { loc: SITE_ORIGIN + '/packages', freq: 'monthly', priority: '0.9' },
+  { loc: SITE_ORIGIN + '/about', freq: 'monthly', priority: '0.8' },
+  { loc: SITE_ORIGIN + '/contact', freq: 'monthly', priority: '0.7' },
+  { loc: SITE_ORIGIN + '/blog', freq: 'daily', priority: '0.8' },
+  { loc: SITE_ORIGIN + '/services/manual-vector-tracing', freq: 'monthly', priority: '0.9' },
+  { loc: SITE_ORIGIN + '/services/color-separations', freq: 'monthly', priority: '0.9' },
+  { loc: SITE_ORIGIN + '/services/custom-packaging-dieline-design', freq: 'monthly', priority: '0.9' },
+  { loc: SITE_ORIGIN + '/services/apparel-artwork', freq: 'monthly', priority: '0.9' },
+  { loc: SITE_ORIGIN + '/services/pod-prepress-vector-design', freq: 'monthly', priority: '0.8' },
+  { loc: SITE_ORIGIN + '/de/', freq: 'monthly', priority: '0.8' },
+  { loc: SITE_ORIGIN + '/de/leistungen/', freq: 'monthly', priority: '0.8' },
+  { loc: SITE_ORIGIN + '/de/leistungen/verpackungsdruckvorstufe/', freq: 'monthly', priority: '0.8' },
+  { loc: SITE_ORIGIN + '/de/leistungen/manuelle-vektorisierung/', freq: 'monthly', priority: '0.8' },
+  { loc: SITE_ORIGIN + '/de/leistungen/farbseparation/', freq: 'monthly', priority: '0.8' },
+  { loc: SITE_ORIGIN + '/de/leistungen/pod-druckvorstufe/', freq: 'monthly', priority: '0.8' },
+  { loc: SITE_ORIGIN + '/de/leistungen/textildruck-artwork/', freq: 'monthly', priority: '0.8' },
+  { loc: SITE_ORIGIN + '/de/pakete', freq: 'monthly', priority: '0.8' },
+  { loc: SITE_ORIGIN + '/privacy-policy', freq: 'yearly', priority: '0.3' },
+  { loc: SITE_ORIGIN + '/terms-of-service', freq: 'yearly', priority: '0.3' }
+];
+
+export function buildStaticSitemapXml() {
+  return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    FIXED_SITEMAP_URLS.map(function (item) { return '  ' + buildUrlEntry(item); }).join('\n') +
+    '\n</urlset>\n';
+}
+
 export async function onRequest(context) {
   if (context.request.method !== 'GET' && context.request.method !== 'HEAD') {
     return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD', 'Strict-Transport-Security': 'max-age=31536000' } });
   }
 
   try {
-    // Fixed pages deliberately omit lastmod because this runtime does not have
-    // reliable per-page modification timestamps. Never publish today's date as
-    // a substitute: it would falsely imply every page changed on every request.
-    const fixedUrls = [
-      { loc: SITE_ORIGIN + '/', freq: 'weekly', priority: '1.0' },
-      { loc: SITE_ORIGIN + '/services/', freq: 'monthly', priority: '0.9' },
-      { loc: SITE_ORIGIN + '/packages', freq: 'monthly', priority: '0.9' },
-      { loc: SITE_ORIGIN + '/about', freq: 'monthly', priority: '0.8' },
-      { loc: SITE_ORIGIN + '/contact', freq: 'monthly', priority: '0.7' },
-      { loc: SITE_ORIGIN + '/blog', freq: 'daily', priority: '0.8' },
-      { loc: SITE_ORIGIN + '/services/manual-vector-tracing', freq: 'monthly', priority: '0.9' },
-      { loc: SITE_ORIGIN + '/services/color-separations', freq: 'monthly', priority: '0.9' },
-      { loc: SITE_ORIGIN + '/services/custom-packaging-dieline-design', freq: 'monthly', priority: '0.9' },
-      { loc: SITE_ORIGIN + '/services/apparel-artwork', freq: 'monthly', priority: '0.9' },
-      { loc: SITE_ORIGIN + '/services/pod-prepress-vector-design', freq: 'monthly', priority: '0.8' },
-      { loc: SITE_ORIGIN + '/de/', freq: 'monthly', priority: '0.8' },
-      { loc: SITE_ORIGIN + '/de/leistungen/', freq: 'monthly', priority: '0.8' },
-      { loc: SITE_ORIGIN + '/de/leistungen/verpackungsdruckvorstufe/', freq: 'monthly', priority: '0.8' },
-      { loc: SITE_ORIGIN + '/de/leistungen/manuelle-vektorisierung/', freq: 'monthly', priority: '0.8' },
-      { loc: SITE_ORIGIN + '/de/leistungen/farbseparation/', freq: 'monthly', priority: '0.8' },
-      { loc: SITE_ORIGIN + '/de/leistungen/pod-druckvorstufe/', freq: 'monthly', priority: '0.8' },
-      { loc: SITE_ORIGIN + '/de/leistungen/textildruck-artwork/', freq: 'monthly', priority: '0.8' },
-      { loc: SITE_ORIGIN + '/de/pakete', freq: 'monthly', priority: '0.8' },
-      { loc: SITE_ORIGIN + '/privacy-policy', freq: 'yearly', priority: '0.3' },
-      { loc: SITE_ORIGIN + '/terms-of-service', freq: 'yearly', priority: '0.3' }
-    ];
-
+    const fixedUrls = FIXED_SITEMAP_URLS;
     const posts = await fetchPublishedPosts(context.env, SITEMAP_MAX_URLS - fixedUrls.length);
     const seen = new Set();
     const entries = [];

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import fs from 'node:fs';
+import path from 'node:path';
 import { onRequest as blogRequest } from '../functions/blog/[[slug]].js';
-import { onRequest as sitemapRequest } from '../functions/sitemap.xml.js';
+import { FIXED_SITEMAP_URLS, onRequest as sitemapRequest } from '../functions/sitemap.xml.js';
 
 const publishedPost = {
   id: 'post-1',
@@ -450,3 +452,44 @@ test('sitemap fails closed if published blog entries exceed the sitemap protocol
     globalThis.fetch = originalFetch;
   }
 });
+
+test('public/sitemap.xml matches FIXED_SITEMAP_URLS single source of truth with zero legacy flat /de/ or dead DTF URLs', () => {
+  const staticXml = fs.readFileSync(path.resolve('public/sitemap.xml'), 'utf8');
+  const staticLocs = [...staticXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  const expectedLocs = FIXED_SITEMAP_URLS.map((entry) => entry.loc);
+
+  assert.deepEqual(staticLocs, expectedLocs);
+  assert.equal(staticLocs.length, 21);
+  assert.equal(staticLocs.some((loc) => loc.includes('dtf-file-setup-guide')), false);
+
+  const flatLegacyGerman = [
+    'https://pressreadyart.com/de/verpackungsdruckvorstufe',
+    'https://pressreadyart.com/de/manuelle-vektorisierung',
+    'https://pressreadyart.com/de/farbseparation',
+    'https://pressreadyart.com/de/pod-druckvorstufe',
+    'https://pressreadyart.com/de/textildruck-artwork',
+  ];
+  for (const legacyUrl of flatLegacyGerman) {
+    assert.equal(staticLocs.includes(legacyUrl), false, `Legacy flat German URL ${legacyUrl} must not appear in sitemap`);
+  }
+});
+
+test('blog index SSR HTML omits empty-state text when published posts exist and CSS enforces hidden display:none', async () => {
+  await withMockedSupabase([publishedPost], async () => {
+    const response = await blogRequest({
+      request: new Request('https://pressreadyart.com/blog'),
+      params: {},
+      env: {}
+    });
+    const html = await response.text();
+    assert.equal(response.status, 200);
+    const markupWithoutScripts = html.replace(/<script[\s\S]*?<\/script>/gi, '');
+    assert.equal(markupWithoutScripts.includes('No matching guides found.'), false);
+    assert.equal(html.includes('POSTS.length'), false);
+    assert.match(html, /<div id="blogEmptyState" class="empty-state" hidden><\/div>/);
+  });
+
+  const blogCss = fs.readFileSync(path.resolve('public/blog.css'), 'utf8');
+  assert.match(blogCss, /\.empty-state\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/);
+});
+
