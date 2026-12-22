@@ -1,6 +1,18 @@
 {
   "version": 1,
   "include": [
+    "/",
+    "/about",
+    "/contact",
+    "/packages",
+    "/your-order",
+    "/brief",
+    "/privacy-policy",
+    "/terms-of-service",
+    "/services/",
+    "/services/*",
+    "/de/",
+    "/de/*",
     "/_supabase/*",
     "/blog",
     "/blog/*",
