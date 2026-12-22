@@ -64,6 +64,38 @@ jobs:
             return "$failed"
           }
 
+          check_about_response() {
+            local url="$1"
+            local body headers status
+            body="$(mktemp)"
+            headers="$(mktemp)"
+
+            if ! status="$(curl --silent --show-error --connect-timeout 15 --max-time 45 \
+              -H 'Cache-Control: no-cache, no-store' \
+              -H 'Pragma: no-cache' \
+              --dump-header "$headers" --output "$body" --write-out '%{http_code}' "$url")"; then
+              status="curl-error"
+            fi
+
+            echo "ABOUT DIAGNOSTIC URL: $url"
+            echo "HTTP status: $status"
+            grep -iE '^(HTTP/|age:|cache-control:|cf-cache-status:|etag:|last-modified:|location:|server:)' "$headers" || true
+            grep -ioE '<title[^>]*>[^<]+' "$body" | head -1 || true
+
+            if [[ "$status" != "200" ]] ||
+               ! grep -Fq 'data-pra-ga4' "$body" ||
+               ! grep -Fq 'G-PJY6ZE4B3T' "$body" ||
+               ! grep -Fq 'googletagmanager.com/gtag/js?id=G-PJY6ZE4B3T' "$body"; then
+              echo "::error::Cache-busted About response does not contain the active GA4 tag."
+              rm -f "$body" "$headers"
+              return 1
+            fi
+
+            echo "PASS: About route contains active GA4 tag"
+            rm -f "$body" "$headers"
+            return 0
+          }
+
           # Dynamic blog routes remain covered by the existing Pages Function.
           check_ga4_tag "https://pressreadyart.com/blog" || failures=$((failures + 1))
           check_ga4_tag "https://pressreadyart.com/blog/ai-packaging-design-print-ready-files" || failures=$((failures + 1))
@@ -71,6 +103,8 @@ jobs:
           # Static HTML pages are instrumented during the production build.
           check_ga4_tag "https://pressreadyart.com/" || failures=$((failures + 1))
           check_ga4_tag "https://pressreadyart.com/about" || failures=$((failures + 1))
+          check_about_response "https://pressreadyart.com/about?ga4_verify=cache-bust-01" || failures=$((failures + 1))
+          check_about_response "https://pressreadyart.com/about.html?ga4_verify=cache-bust-01" || failures=$((failures + 1))
           check_ga4_tag "https://pressreadyart.com/services/manual-vector-tracing" || failures=$((failures + 1))
           check_ga4_tag "https://pressreadyart.com/de/" || failures=$((failures + 1))
           check_ga4_tag "https://pressreadyart.com/your-order" || failures=$((failures + 1))
@@ -80,4 +114,4 @@ jobs:
             exit 1
           fi
 
-          echo "GA4 tag verification passed on all seven production routes."
+          echo "GA4 tag verification passed on all production routes."
