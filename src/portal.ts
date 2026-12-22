@@ -6529,9 +6529,9 @@ function initClientPortalDashboard(): void {
       pinEl.setAttribute('aria-label', `Edit Pin ${pin.number}: ${pin.comment}`);
       pinEl.addEventListener('click', (e) => {
         e.stopPropagation();
-        const next = window.prompt(`Edit annotation for Pin #${pin.number}:`, pin.comment);
-        if (next !== null && next.trim()) {
-          pin.comment = next.trim();
+        const updated = window.prompt(`Edit note for Pin #${pin.number}:`, pin.comment);
+        if (updated !== null && updated.trim()) {
+          pin.comment = updated.trim().slice(0, 200);
           renderProofPins();
         }
       });
@@ -6541,7 +6541,7 @@ function initClientPortalDashboard(): void {
       if (proofPinsItemsList) {
         const chip = document.createElement('div');
         chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:py-1 rounded-lg bg-white border border-[#b9dfc9] text-xs text-[#111827] shadow-xs';
-        
+
         const numSpan = document.createElement('span');
         numSpan.className = 'w-5 h-5 sm:w-4 sm:h-4 rounded-full bg-[#1dbf73] text-white text-[10px] font-bold flex items-center justify-center shrink-0';
         numSpan.textContent = String(pin.number);
@@ -6598,17 +6598,18 @@ function initClientPortalDashboard(): void {
     const xPercent = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
     const yPercent = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
 
-    const note = window.prompt(`Add annotation pin #${activeProofPins.length + 1} at this spot:\n(e.g., Fix vector curve, lighten background, or Pantone spot color)`);
-    if (note && note.trim()) {
-      activeProofPins.push({
-        id: `pin-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        number: activeProofPins.length + 1,
-        xPercent,
-        yPercent,
-        comment: note.trim().slice(0, 200),
-      });
-      renderProofPins();
-    }
+    const note = window.prompt(
+      `Pin #${activeProofPins.length + 1} at (${Math.round(xPercent)}%, ${Math.round(yPercent)}%)\nEnter adjustment note (e.g., "Fix vector curve", "Pantone 186 C"):`
+    );
+    if (!note || !note.trim()) return;
+    activeProofPins.push({
+      id: `pin-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      number: activeProofPins.length + 1,
+      xPercent,
+      yPercent,
+      comment: note.trim().slice(0, 200),
+    });
+    renderProofPins();
   });
 
   proofClearPinsBtn?.addEventListener('click', () => {

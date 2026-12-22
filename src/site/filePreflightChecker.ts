@@ -251,7 +251,7 @@ function ensurePreflightModalDom(): void {
           <div class="pt-2 flex flex-col sm:flex-row items-center gap-2.5">
             <button type="button" id="praPreflightFixBtn" class="w-full sm:flex-1 py-2.5 px-4 rounded-full btn-emerald-gradient text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-2">
               <i class="fa-solid fa-arrow-right text-[10px]"></i>
-              <span>Fix &amp; Prepare File with Press Ready Art</span>
+              <span>Fix This File — Start Order Now</span>
             </button>
             <button type="button" id="praPreflightAnotherBtn" class="w-full sm:w-auto py-2.5 px-4 rounded-full bg-white hover:bg-[#e4fef1] border border-[#cfe3d4] text-xs font-semibold text-[#111111] cursor-pointer">
               Check Another File
@@ -303,7 +303,6 @@ function ensurePreflightModalDom(): void {
 
   document.getElementById('praPreflightFixBtn')?.addEventListener('click', () => {
     closePreflightModal();
-    // Scroll to quick brief form or open brief modal
     const briefTrigger = document.querySelector('[data-open-brief-modal]') as HTMLElement | null;
     if (briefTrigger) {
       briefTrigger.click();
@@ -348,7 +347,7 @@ function runFileAnalysis(file: File): void {
         estimatedColorMode: 'Vector Spot / Pantone Candidate',
         qualityScorePercent: 100,
       });
-    }, 450);
+    }, 350);
     return;
   }
 
@@ -364,7 +363,7 @@ function runFileAnalysis(file: File): void {
     img.onerror = () => {
       analyzingEl?.classList.add('hidden');
       dropzone?.classList.remove('hidden');
-      window.alert('Could not parse image data. Please ensure it is a valid artwork file.');
+      window.alert('Could not parse image data. Please upload a valid PNG, JPG, WEBP, SVG, AI, EPS, or PDF artwork file.');
     };
     img.src = e.target?.result as string;
   };
