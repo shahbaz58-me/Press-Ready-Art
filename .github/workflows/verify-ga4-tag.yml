@@ -11,61 +11,73 @@ permissions:
 jobs:
   ga4-tag:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
-      - name: Wait for production deployment to settle
-        run: sleep 30
+      - name: Allow production deployment to settle
+        run: sleep 90
 
-      - name: Verify the active GA4 tag is present on public HTML routes
+      - name: Verify the active GA4 tag on dynamic and static public HTML
         shell: bash
         run: |
-          set -euo pipefail
+          set -uo pipefail
+          failures=0
 
           check_ga4_tag() {
             local url="$1"
-            local body status
+            local body status failed
             body="$(mktemp)"
+            failed=0
 
-            status="$(curl --silent --show-error --connect-timeout 15 --max-time 45 \
-              --output "$body" --write-out '%{http_code}' "$url")"
+            if ! status="$(curl --silent --show-error --connect-timeout 15 --max-time 45 \
+              --output "$body" --write-out '%{http_code}' "$url")"; then
+              status="curl-error"
+            fi
 
             echo "URL: $url"
             echo "HTTP status: $status"
 
             if [[ "$status" != "200" ]]; then
               echo "::error::Expected HTTP 200 for $url"
-              cat "$body" || true
-              rm -f "$body"
-              return 1
+              failed=1
             fi
 
             if ! grep -Fq 'data-pra-ga4' "$body"; then
               echo "::error::GA4 bootstrap marker is missing from $url"
-              rm -f "$body"
-              return 1
+              failed=1
             fi
 
             if ! grep -Fq 'G-PJY6ZE4B3T' "$body"; then
               echo "::error::Active GA4 Measurement ID is missing from $url"
-              rm -f "$body"
-              return 1
+              failed=1
             fi
 
             if ! grep -Fq 'googletagmanager.com/gtag/js?id=G-PJY6ZE4B3T' "$body"; then
               echo "::error::Google tag loader URL is missing from $url"
-              rm -f "$body"
-              return 1
+              failed=1
             fi
 
-            echo "PASS: active GA4 tag found"
+            if [[ "$failed" -eq 0 ]]; then
+              echo "PASS: active GA4 tag found"
+            fi
+
             rm -f "$body"
+            return "$failed"
           }
 
-          check_ga4_tag "https://pressreadyart.com/"
-          check_ga4_tag "https://pressreadyart.com/about"
-          check_ga4_tag "https://pressreadyart.com/services/manual-vector-tracing"
-          check_ga4_tag "https://pressreadyart.com/de/"
-          check_ga4_tag "https://pressreadyart.com/blog"
-          check_ga4_tag "https://pressreadyart.com/your-order"
+          # Test a route already covered by the original Functions allowlist first.
+          check_ga4_tag "https://pressreadyart.com/blog" || failures=$((failures + 1))
+          check_ga4_tag "https://pressreadyart.com/blog/why-ai-generated-packaging-designs-get-rejected-by-printers" || failures=$((failures + 1))
 
-          echo "GA4 tag verification passed for all sampled public routes."
+          # Then check static routes that were added to the Functions allowlist.
+          check_ga4_tag "https://pressreadyart.com/" || failures=$((failures + 1))
+          check_ga4_tag "https://pressreadyart.com/about" || failures=$((failures + 1))
+          check_ga4_tag "https://pressreadyart.com/services/manual-vector-tracing" || failures=$((failures + 1))
+          check_ga4_tag "https://pressreadyart.com/de/" || failures=$((failures + 1))
+          check_ga4_tag "https://pressreadyart.com/your-order" || failures=$((failures + 1))
+
+          if [[ "$failures" -gt 0 ]]; then
+            echo "::error::$failures route(s) did not return the expected GA4 tag."
+            exit 1
+          fi
+
+          echo "GA4 tag verification passed on all seven production routes."
