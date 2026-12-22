@@ -1,0 +1,71 @@
+name: Verify GA4 Measurement Tag
+
+on:
+  push:
+    branches:
+      - Client-Panel
+
+permissions:
+  contents: read
+
+jobs:
+  ga4-tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Wait for production deployment to settle
+        run: sleep 30
+
+      - name: Verify the active GA4 tag is present on public HTML routes
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          check_ga4_tag() {
+            local url="$1"
+            local body status
+            body="$(mktemp)"
+
+            status="$(curl --silent --show-error --connect-timeout 15 --max-time 45 \
+              --output "$body" --write-out '%{http_code}' "$url")"
+
+            echo "URL: $url"
+            echo "HTTP status: $status"
+
+            if [[ "$status" != "200" ]]; then
+              echo "::error::Expected HTTP 200 for $url"
+              cat "$body" || true
+              rm -f "$body"
+              return 1
+            fi
+
+            if ! grep -Fq 'data-pra-ga4' "$body"; then
+              echo "::error::GA4 bootstrap marker is missing from $url"
+              rm -f "$body"
+              return 1
+            fi
+
+            if ! grep -Fq 'G-PJY6ZE4B3T' "$body"; then
+              echo "::error::Active GA4 Measurement ID is missing from $url"
+              rm -f "$body"
+              return 1
+            fi
+
+            if ! grep -Fq 'googletagmanager.com/gtag/js?id=G-PJY6ZE4B3T' "$body"; then
+              echo "::error::Google tag loader URL is missing from $url"
+              rm -f "$body"
+              return 1
+            fi
+
+            echo "PASS: active GA4 tag found"
+            rm -f "$body"
+          }
+
+          check_ga4_tag "https://pressreadyart.com/"
+          check_ga4_tag "https://pressreadyart.com/about"
+          check_ga4_tag "https://pressreadyart.com/services/manual-vector-tracing"
+          check_ga4_tag "https://pressreadyart.com/de/"
+          check_ga4_tag "https://pressreadyart.com/blog"
+          check_ga4_tag "https://pressreadyart.com/your-order"
+
+          echo "GA4 tag verification passed for all sampled public routes."
