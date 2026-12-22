@@ -64,11 +64,11 @@ jobs:
             return "$failed"
           }
 
-          # Test a route already covered by the original Functions allowlist first.
+          # Dynamic blog routes remain covered by the existing Pages Function.
           check_ga4_tag "https://pressreadyart.com/blog" || failures=$((failures + 1))
-          check_ga4_tag "https://pressreadyart.com/blog/why-ai-generated-packaging-designs-get-rejected-by-printers" || failures=$((failures + 1))
+          check_ga4_tag "https://pressreadyart.com/blog/ai-packaging-design-print-ready-files" || failures=$((failures + 1))
 
-          # Then check static routes that were added to the Functions allowlist.
+          # Static HTML pages are instrumented during the production build.
           check_ga4_tag "https://pressreadyart.com/" || failures=$((failures + 1))
           check_ga4_tag "https://pressreadyart.com/about" || failures=$((failures + 1))
           check_ga4_tag "https://pressreadyart.com/services/manual-vector-tracing" || failures=$((failures + 1))
