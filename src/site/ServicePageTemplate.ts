@@ -1202,8 +1202,8 @@ ${renderServiceBreadcrumb(config)}
       </div>
 
       <figure class="mt-10 max-w-4xl mx-auto rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden text-left">
-        <div class="aspect-[4/3] w-full overflow-hidden bg-[#F5F7F6] pra-image-placeholder">
-          <img src="/assets/proof/packaging-cad-layers-closeup.svg" alt="Annotated unfolded packaging CAD dieline schematic displaying Cut solid overprint path, dashed Crease fold lines, 3mm full perimeter bleed, Glue-Flap ink knockout zone, and 100% K barcode quiet zone" loading="eager" decoding="async" width="800" height="600" class="w-full h-full object-cover object-center block" />
+        <div class="aspect-[4/3] w-full overflow-hidden bg-[#F8FAF9] pra-image-placeholder">
+          <img src="/assets/proof/packaging-cad-layers-closeup.svg" alt="Annotated unfolded packaging CAD dieline schematic displaying Cut solid overprint path, dashed Crease fold lines, 3mm full perimeter bleed, Glue-Flap ink knockout zone, and 100% K barcode quiet zone" loading="eager" decoding="async" width="800" height="600" class="w-full h-full object-contain object-center block" />
         </div>
         <figcaption class="p-5 sm:p-6">
           <h3 class="font-display text-lg font-bold text-[#18221D]">Unfolded CAD Layer Stack: Cut, Crease, 3mm Bleed &amp; Glue-Flap Knockout</h3>

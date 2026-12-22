@@ -1,138 +1,184 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Unfolded CAD packaging dieline schematic showing Cut, Crease, 3mm Bleed, and Glue-Flap Knockout technical layers">
   <defs>
-    <pattern id="glueHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#D97706" stroke-width="1.5" opacity="0.65"/>
+    <pattern id="draftGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="0.85" fill="#DFE7E3"/>
     </pattern>
+    <pattern id="glueHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#D97706" stroke-width="1.25" opacity="0.48"/>
+    </pattern>
+    <!-- Single exact outer mechanical contour (Reverse Tuck-End carton) -->
+    <path id="cartonCutPath" d="
+      M 96 226
+      L 96 186
+      L 108 148
+      L 204 148
+      L 216 186
+      L 216 226
+      L 222 186
+      L 274 186
+      L 280 226
+      L 400 226
+      L 406 186
+      L 458 186
+      L 464 226
+      L 464 416
+      L 458 456
+      L 406 456
+      L 400 416
+      L 400 456
+      L 388 494
+      L 292 494
+      L 280 456
+      L 280 416
+      L 274 456
+      L 222 456
+      L 216 416
+      L 96 416
+      L 68 404
+      L 68 238
+      Z
+    "/>
   </defs>
 
-  <rect width="800" height="600" fill="#F5F7F6"/>
+  <!-- Outer background -->
+  <rect width="800" height="600" fill="#F8FAF9"/>
 
-  <!-- Top Header Strip -->
-  <rect x="24" y="20" width="752" height="44" rx="6" fill="#FFFFFF" stroke="#E6EBE8" stroke-width="1"/>
-  <circle cx="46" cy="42" r="5" fill="#25C079"/>
-  <text x="60" y="46" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#18221D" letter-spacing="0.4">CONVERTER CAD DIELINE LAYER STACK · CUT · CREASE · 3MM BLEED · GLUE KNOCKOUT</text>
-  <rect x="632" y="30" width="128" height="24" rx="4" fill="#EAF8F0" stroke="#CFE3D4"/>
-  <text x="696" y="46" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#168C54">PDF/X-1A + .AI</text>
+  <!-- Subtle top header bar -->
+  <text x="32" y="42" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#18221D" letter-spacing="-0.01em">Reverse Tuck-End Carton — Unfolded 2D CAD</text>
+  <text x="768" y="42" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#168C54" letter-spacing="0.04em">PDF/X-1A · .AI</text>
+  <line x1="32" y1="58" x2="768" y2="58" stroke="#E6EBE8" stroke-width="1"/>
 
-  <!-- Main CAD Viewport -->
-  <rect x="24" y="78" width="516" height="498" rx="10" fill="#FFFFFF" stroke="#E6EBE8" stroke-width="1.2"/>
-  <text x="44" y="104" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#18221D">Unfolded Tuck-End Carton Mechanical (Top-View 2D CAD)</text>
+  <!-- Left drafting board -->
+  <rect x="32" y="76" width="504" height="490" rx="10" fill="#FFFFFF" stroke="#E6EBE8" stroke-width="1"/>
+  <rect x="33" y="77" width="502" height="488" rx="9" fill="url(#draftGrid)"/>
 
-  <!-- Dimension Guides -->
-  <g stroke="#68736D" stroke-width="0.9" font-family="ui-monospace, monospace" font-size="10" fill="#68736D">
-    <line x1="112" y1="126" x2="232" y2="126"/>
-    <line x1="112" y1="121" x2="112" y2="131"/><line x1="232" y1="121" x2="232" y2="131"/>
-    <text x="172" y="121" text-anchor="middle">90.0 mm</text>
-
-    <line x1="232" y1="126" x2="302" y2="126"/>
-    <line x1="302" y1="121" x2="302" y2="131"/>
-    <text x="267" y="121" text-anchor="middle">48.0 mm</text>
-
-    <line x1="302" y1="126" x2="422" y2="126"/>
-    <line x1="422" y1="121" x2="422" y2="131"/>
-    <text x="362" y="121" text-anchor="middle">90.0 mm</text>
+  <!-- Top dimension ruler aligned cleanly with panels -->
+  <g stroke="#9AA59F" stroke-width="1" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#68736D">
+    <line x1="96" y1="118" x2="464" y2="118"/>
+    <line x1="96" y1="113" x2="96" y2="123"/>
+    <line x1="216" y1="113" x2="216" y2="123"/>
+    <line x1="280" y1="113" x2="280" y2="123"/>
+    <line x1="400" y1="113" x2="400" y2="123"/>
+    <line x1="464" y1="113" x2="464" y2="123"/>
+    <text x="156" y="109" text-anchor="middle" stroke="none">90 mm</text>
+    <text x="248" y="109" text-anchor="middle" stroke="none">48 mm</text>
+    <text x="340" y="109" text-anchor="middle" stroke="none">90 mm</text>
+    <text x="432" y="109" text-anchor="middle" stroke="none">48 mm</text>
   </g>
 
-  <!-- 3mm External Bleed Perimeter (#25C079 dashed) -->
-  <path d="M 104 188 L 104 142 L 240 142 L 240 188 L 430 188 L 430 226 L 502 226 L 502 444 L 430 444 L 430 482 L 302 482 L 302 528 L 232 528 L 232 482 L 104 482 L 104 444 L 68 444 L 68 226 L 104 226 Z"
-        fill="#EAF8F0" fill-opacity="0.45" stroke="#25C079" stroke-width="1.4" stroke-dasharray="5 3"/>
+  <!-- Uniform 3mm bleed outer tint (rendered from exact same geometry for zero misalignment) -->
+  <use href="#cartonCutPath" fill="none" stroke="#25C079" stroke-width="20" stroke-linejoin="round" stroke-opacity="0.16"/>
+  <use href="#cartonCutPath" fill="none" stroke="#25C079" stroke-width="20" stroke-linejoin="round" stroke-opacity="0.65"/>
+  <use href="#cartonCutPath" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linejoin="round"/>
+  <use href="#cartonCutPath" fill="none" stroke="#EAF8F0" stroke-width="18" stroke-linejoin="round"/>
 
-  <!-- Glue Flap (Left Wing) with Ink & Varnish Knockout Hatch -->
-  <polygon points="78,242 112,232 112,438 78,428" fill="url(#glueHatch)" stroke="#DC2626" stroke-width="1.6"/>
-  <text x="95" y="335" text-anchor="middle" transform="rotate(-90 95 335)" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#B45309">GLUE FLAP (NO INK)</text>
+  <!-- White carton fill -->
+  <use href="#cartonCutPath" fill="#FFFFFF" stroke="none"/>
 
-  <!-- Top Tuck Flap & Dust Flaps -->
-  <path d="M 112 232 L 112 196 L 122 150 L 222 150 L 232 196 L 232 232" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.6"/>
-  <path d="M 232 232 L 238 198 L 296 198 L 302 232" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.6"/>
-  <path d="M 422 232 L 428 198 L 486 198 L 492 232" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.6"/>
-
-  <!-- Main Carton Body Cut Outline (Solid Overprint Red) -->
-  <rect x="112" y="232" width="380" height="206" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.6"/>
-
-  <!-- Bottom Flaps -->
-  <path d="M 112 438 L 118 472 L 226 472 L 232 438" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.6"/>
-  <path d="M 302 438 L 302 474 L 312 520 L 412 520 L 422 474 L 422 438" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.6"/>
-
-  <!-- CREASE LINES (Dashed Teal/Green Overprint) -->
-  <g stroke="#168C54" stroke-width="1.5" stroke-dasharray="6 4">
-    <!-- Vertical folds -->
-    <line x1="112" y1="232" x2="112" y2="438"/>
-    <line x1="232" y1="232" x2="232" y2="438"/>
-    <line x1="302" y1="232" x2="302" y2="438"/>
-    <line x1="422" y1="232" x2="422" y2="438"/>
-    <!-- Horizontal folds -->
-    <line x1="112" y1="232" x2="492" y2="232"/>
-    <line x1="112" y1="196" x2="232" y2="196"/>
-    <line x1="112" y1="438" x2="492" y2="438"/>
-    <line x1="302" y1="474" x2="422" y2="474"/>
+  <!-- Glue flap knockout area (left wing) -->
+  <polygon points="68,238 96,226 96,416 68,404" fill="#FFFBEB"/>
+  <polygon points="68,238 96,226 96,416 68,404" fill="url(#glueHatch)"/>
+  <g transform="translate(82 321) rotate(-90)">
+    <rect x="-34" y="-8.5" width="68" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+    <text x="0" y="3.2" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="700" fill="#B45309" letter-spacing="0.06em">GLUE FLAP</text>
   </g>
 
-  <!-- Safe Inner Margin Guides (3mm inset inside Front Panel) -->
-  <rect x="122" y="242" width="100" height="186" fill="none" stroke="#0284C7" stroke-width="0.9" stroke-dasharray="2 3"/>
-  <text x="172" y="328" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#18221D">FRONT PANEL</text>
-  <text x="172" y="344" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#0284C7">3mm Safe Margin</text>
+  <!-- Internal Crease / Fold Lines ONLY (never overlapping outer red cut path) -->
+  <g stroke="#168C54" stroke-width="1.35" stroke-dasharray="5 3.5" fill="none">
+    <!-- Vertical internal panel folds -->
+    <line x1="96" y1="226" x2="96" y2="416"/>
+    <line x1="216" y1="226" x2="216" y2="416"/>
+    <line x1="280" y1="226" x2="280" y2="416"/>
+    <line x1="400" y1="226" x2="400" y2="416"/>
+    <!-- Horizontal flap hinge folds -->
+    <line x1="96" y1="226" x2="464" y2="226"/>
+    <line x1="96" y1="186" x2="216" y2="186"/>
+    <line x1="96" y1="416" x2="464" y2="416"/>
+    <line x1="280" y1="456" x2="400" y2="456"/>
+  </g>
 
-  <text x="267" y="335" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#68736D">SIDE</text>
+  <!-- Outer Die-Cut Path (crisp solid technical red) -->
+  <use href="#cartonCutPath" fill="none" stroke="#DC2626" stroke-width="1.5" stroke-linejoin="round"/>
 
-  <!-- Back Panel + 100% K Barcode Quiet Zone -->
-  <text x="362" y="280" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#18221D">BACK PANEL</text>
-  <rect x="326" y="352" width="72" height="44" rx="2" fill="#FFFFFF" stroke="#18221D" stroke-width="1"/>
+  <!-- Safe inset margin on Front Panel -->
+  <rect x="108" y="238" width="96" height="166" rx="2" fill="none" stroke="#0284C7" stroke-width="0.9" stroke-dasharray="2.5 3"/>
+
+  <!-- Clean Panel Typography -->
+  <text x="156" y="317" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#18221D" letter-spacing="0.06em">FRONT</text>
+  <text x="156" y="333" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" fill="#0284C7">3 mm safe zone</text>
+
+  <text x="248" y="325" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="600" fill="#8A948E" letter-spacing="0.08em">SIDE</text>
+
+  <text x="340" y="276" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#18221D" letter-spacing="0.06em">BACK</text>
+
+  <!-- Clean 100% K Barcode with quiet zone -->
+  <rect x="302" y="340" width="76" height="44" rx="2" fill="#FFFFFF" stroke="#CBD5CE" stroke-width="1"/>
   <g fill="#18221D">
-    <rect x="334" y="358" width="2" height="24"/><rect x="338" y="358" width="4" height="24"/><rect x="345" y="358" width="1.5" height="24"/>
-    <rect x="350" y="358" width="3" height="24"/><rect x="356" y="358" width="2" height="24"/><rect x="361" y="358" width="4" height="24"/>
-    <rect x="368" y="358" width="1.5" height="24"/><rect x="373" y="358" width="3.5" height="24"/><rect x="380" y="358" width="2" height="24"/>
-    <rect x="385" y="358" width="3" height="24"/>
+    <rect x="311" y="347" width="1.5" height="24"/>
+    <rect x="314.5" y="347" width="1.5" height="24"/>
+    <rect x="319" y="347" width="3" height="24"/>
+    <rect x="324" y="347" width="1.5" height="24"/>
+    <rect x="328" y="347" width="2.5" height="24"/>
+    <rect x="333" y="347" width="1.5" height="24"/>
+    <rect x="337" y="347" width="3.5" height="24"/>
+    <rect x="343" y="347" width="1.5" height="24"/>
+    <rect x="347" y="347" width="2" height="24"/>
+    <rect x="351.5" y="347" width="3" height="24"/>
+    <rect x="357" y="347" width="1.5" height="24"/>
+    <rect x="361" y="347" width="3" height="24"/>
+    <rect x="366" y="347" width="1.5" height="24"/>
+    <rect x="369" y="347" width="1.5" height="24"/>
   </g>
-  <text x="362" y="391" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8" font-weight="700" fill="#18221D">100% K BARCODE</text>
+  <text x="340" y="380" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7" font-weight="600" fill="#4B5563" letter-spacing="0.06em">100% K BARCODE</text>
 
-  <text x="457" y="335" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#68736D">SIDE</text>
+  <text x="432" y="325" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="600" fill="#8A948E" letter-spacing="0.08em">SIDE</text>
 
-  <!-- 3mm Bleed Callout Tag -->
-  <rect x="332" y="150" width="154" height="24" rx="4" fill="#EAF8F0" stroke="#25C079"/>
-  <text x="409" y="166" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#168C54">+3.0 MM FULL BLEED</text>
-
-  <!-- RIGHT PANEL: LAYER STACK LEGEND -->
-  <rect x="556" y="78" width="220" height="498" rx="10" fill="#FFFFFF" stroke="#25C079" stroke-width="1.4"/>
-  <rect x="556" y="78" width="220" height="40" rx="10" fill="#EAF8F0"/>
-  <rect x="556" y="108" width="220" height="10" fill="#EAF8F0"/>
-  <line x1="556" y1="118" x2="776" y2="118" stroke="#CFE3D4"/>
-  <text x="572" y="102" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#168C54">CAD OVERPRINT LAYERS</text>
-
-  <!-- Layer Rows -->
-  <g transform="translate(572, 138)">
-    <!-- Layer 1: Cut -->
-    <rect width="188" height="72" rx="6" fill="#F8FAF9" stroke="#E6EBE8"/>
-    <line x1="14" y1="24" x2="54" y2="24" stroke="#DC2626" stroke-width="2.5"/>
-    <text x="64" y="28" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#18221D">DIE-CUT PATH</text>
-    <text x="14" y="48" font-family="ui-monospace, monospace" font-size="10" fill="#4B5563">Spot Overprint Stroke</text>
-    <text x="14" y="62" font-family="ui-monospace, monospace" font-size="10" fill="#DC2626">Non-printing technical cut</text>
-
-    <!-- Layer 2: Crease -->
-    <rect y="84" width="188" height="72" rx="6" fill="#F8FAF9" stroke="#E6EBE8"/>
-    <line x1="14" y1="108" x2="54" y2="108" stroke="#168C54" stroke-width="2.5" stroke-dasharray="6 4"/>
-    <text x="64" y="112" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#18221D">CREASE / FOLD</text>
-    <text x="14" y="132" font-family="ui-monospace, monospace" font-size="10" fill="#4B5563">Dashed Spot Overprint</text>
-    <text x="14" y="146" font-family="ui-monospace, monospace" font-size="10" fill="#168C54">Verified panel orientation</text>
-
-    <!-- Layer 3: Bleed -->
-    <rect y="168" width="188" height="72" rx="6" fill="#F8FAF9" stroke="#E6EBE8"/>
-    <rect x="14" y="184" width="40" height="16" rx="2" fill="#EAF8F0" stroke="#25C079" stroke-width="1.4" stroke-dasharray="4 2"/>
-    <text x="64" y="196" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#18221D">3MM BLEED</text>
-    <text x="14" y="216" font-family="ui-monospace, monospace" font-size="10" fill="#4B5563">3mm–5mm outside trim</text>
-    <text x="14" y="230" font-family="ui-monospace, monospace" font-size="10" fill="#168C54">Zero white die-cut slivers</text>
-
-    <!-- Layer 4: Glue Flap -->
-    <rect y="252" width="188" height="72" rx="6" fill="#F8FAF9" stroke="#E6EBE8"/>
-    <rect x="14" y="268" width="40" height="16" rx="2" fill="url(#glueHatch)" stroke="#D97706" stroke-width="1.2"/>
-    <text x="64" y="280" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#18221D">GLUE KNOCKOUT</text>
-    <text x="14" y="300" font-family="ui-monospace, monospace" font-size="10" fill="#4B5563">Zero ink &amp; zero varnish</text>
-    <text x="14" y="314" font-family="ui-monospace, monospace" font-size="10" fill="#B45309">Clean carton sealing bond</text>
-
-    <!-- Preflight QC box -->
-    <rect y="338" width="188" height="82" rx="6" fill="#EAF8F0" stroke="#CFE3D4"/>
-    <text x="12" y="358" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#18221D">Converter Spec Verified</text>
-    <text x="12" y="378" font-family="ui-monospace, monospace" font-size="10" fill="#18221D">• CMYK ≤ 300% Total Ink</text>
-    <text x="12" y="394" font-family="ui-monospace, monospace" font-size="10" fill="#18221D">• Foil / Spot UV Plates</text>
-    <text x="12" y="410" font-family="ui-monospace, monospace" font-size="10" fill="#168C54" font-weight="700">• Ready for Die-Cutter</text>
+  <!-- Subtle bleed legend callout below right top gap -->
+  <g transform="translate(292, 152)">
+    <rect width="96" height="22" rx="4" fill="#EAF8F0" stroke="#9ADBB9" stroke-width="0.9"/>
+    <text x="48" y="14.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="#168C54">+3 mm bleed</text>
   </g>
+
+  <!-- Right Legend Panel (clean, flat, zero nested boxes) -->
+  <rect x="556" y="76" width="212" height="490" rx="10" fill="#FFFFFF" stroke="#E6EBE8" stroke-width="1"/>
+  <text x="580" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#168C54" letter-spacing="0.08em">CAD LAYER STACK</text>
+  <line x1="580" y1="126" x2="744" y2="126" stroke="#E6EBE8" stroke-width="1"/>
+
+  <!-- Item 1: Die-Cut -->
+  <g transform="translate(580, 154)">
+    <line x1="0" y1="9" x2="36" y2="9" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="48" y="13" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#18221D">Die-Cut Path</text>
+    <text x="48" y="30" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#68736D">Outer trim, spot overprint</text>
+  </g>
+  <line x1="580" y1="214" x2="744" y2="214" stroke="#F1F4F2" stroke-width="1"/>
+
+  <!-- Item 2: Crease / Fold -->
+  <g transform="translate(580, 240)">
+    <line x1="0" y1="9" x2="36" y2="9" stroke="#168C54" stroke-width="2.2" stroke-dasharray="6 4"/>
+    <text x="48" y="13" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#18221D">Crease / Fold</text>
+    <text x="48" y="30" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#68736D">Internal score lines only</text>
+  </g>
+  <line x1="580" y1="300" x2="744" y2="300" stroke="#F1F4F2" stroke-width="1"/>
+
+  <!-- Item 3: 3mm Bleed -->
+  <g transform="translate(580, 326)">
+    <rect x="0" y="1" width="36" height="16" rx="2" fill="#EAF8F0" stroke="#25C079" stroke-width="1.2"/>
+    <text x="48" y="13" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#18221D">3 mm Bleed</text>
+    <text x="48" y="30" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#68736D">Uniform outer offset</text>
+  </g>
+  <line x1="580" y1="386" x2="744" y2="386" stroke="#F1F4F2" stroke-width="1"/>
+
+  <!-- Item 4: Glue Knockout -->
+  <g transform="translate(580, 412)">
+    <rect x="0" y="1" width="36" height="16" rx="2" fill="#FFFBEB" stroke="#D97706" stroke-width="1.1"/>
+    <rect x="0" y="1" width="36" height="16" rx="2" fill="url(#glueHatch)"/>
+    <text x="48" y="13" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#18221D">Glue Knockout</text>
+    <text x="48" y="30" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#68736D">No ink, no varnish zone</text>
+  </g>
+
+  <!-- Minimal bottom spec line -->
+  <line x1="580" y1="480" x2="744" y2="480" stroke="#E6EBE8" stroke-width="1"/>
+  <text x="580" y="505" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#68736D">• CMYK ≤ 300% total ink</text>
+  <text x="580" y="523" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#68736D">• Foil / Spot UV separated</text>
+  <text x="580" y="541" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#168C54">• Ready for die-cutter</text>
 </svg>
