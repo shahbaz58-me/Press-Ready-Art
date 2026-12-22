@@ -70,7 +70,7 @@ jobs:
             body="$(mktemp)"
             headers="$(mktemp)"
 
-            if ! status="$(curl --silent --show-error --connect-timeout 15 --max-time 45 \
+            if ! status="$(curl --silent --show-error --location --max-redirs 5 --connect-timeout 15 --max-time 45 \
               -H 'Cache-Control: no-cache, no-store' \
               -H 'Pragma: no-cache' \
               --dump-header "$headers" --output "$body" --write-out '%{http_code}' "$url")"; then
