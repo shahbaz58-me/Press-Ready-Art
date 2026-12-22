@@ -58,7 +58,7 @@ function isAdminHtml(relativePath) {
 function findLoaderIds(html) {
   const matches = [
     ...html.matchAll(
-      /https:\/\/www\.googletagmanager\.com\/gtag\/js\?[^"'<> \t\r\n]*[?&]id=([^&"'<> \t\r\n]+)/g,
+      /https:\/\/www\.googletagmanager\.com\/gtag\/js\?[^"'<> \t\r\n]*?\bid=([^&"'<> \t\r\n]+)/g,
     ),
   ];
   return matches.map((match) => match[1]);
