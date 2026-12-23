@@ -1,11 +1,10 @@
 export const SITE_ORIGIN = 'https://pressreadyart.com';
 export const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
+export const ORGANIZATION_EMAIL = 'txrespect6@gmail.com';
+export const ORGANIZATION_LOGO_URL = `${SITE_ORIGIN}/favicon.png`;
 export const ORGANIZATION_SAME_AS = [
+  'https://www.youtube.com/@PressReadyArt',
   'https://www.trustpilot.com/review/pressreadyart.com',
-  'https://www.linkedin.com/company/press-ready-art',
-  'https://www.instagram.com/pressreadyart/',
-  'https://www.quora.com/profile/Press-Ready-Art-1',
-  'https://x.com/PressReadyArt',
 ] as const;
 
 export const TRUST_TURNAROUND_LINE =

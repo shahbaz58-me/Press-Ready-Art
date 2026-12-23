@@ -3314,7 +3314,8 @@ test('P0/P1 regression: /services/ and /contact built outputs are unique, homepa
 
 test('Organization @id + sameAs, publisher @id references across pages, and Service JSON-LD schemas', () => {
   const orgId = 'https://pressreadyart.com/#organization';
-  const expectedLogo = 'https://pressreadyart.com/assets/Art%20Logo.svg';
+  const expectedLogoUrl = 'https://pressreadyart.com/favicon.png';
+  const expectedEmail = 'txrespect6@gmail.com';
   const parseGraphs = (relPath: string) => {
     const html = fs.readFileSync(path.join(WORKSPACE_ROOT, relPath), 'utf8');
     const blocks = [...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
@@ -3326,31 +3327,56 @@ test('Organization @id + sameAs, publisher @id references across pages, and Serv
   };
 
   const expectedSameAs = [
+    'https://www.youtube.com/@PressReadyArt',
     'https://www.trustpilot.com/review/pressreadyart.com',
-    'https://www.linkedin.com/company/press-ready-art',
-    'https://www.instagram.com/pressreadyart/',
-    'https://www.quora.com/profile/Press-Ready-Art-1',
-    'https://x.com/PressReadyArt',
   ];
 
-  // 1. Homepage defines single canonical Organization node with @id, logo, and sameAs
+  // 1. Homepage defines single canonical Organization node with @id, logo (>=112x112), email, sameAs, and OfferCatalog
   const homeNodes = parseGraphs('index.html');
   const homeOrgs = homeNodes.filter((n: any) => n['@type'] === 'Organization');
   assert.equal(homeOrgs.length, 1, 'Homepage must emit exactly one Organization node');
   assert.equal(homeOrgs[0]['@id'], orgId);
   assert.equal(homeOrgs[0].name, 'Press Ready Art');
   assert.equal(homeOrgs[0].url, 'https://pressreadyart.com/');
-  assert.equal(homeOrgs[0].logo, expectedLogo);
+  assert.equal(homeOrgs[0].foundingDate, '2022');
+  assert.equal(homeOrgs[0].email, expectedEmail);
+  assert.equal(homeOrgs[0].areaServed, 'Worldwide');
+  assert.equal(homeOrgs[0].logo?.['@type'], 'ImageObject');
+  assert.equal(homeOrgs[0].logo?.url, expectedLogoUrl);
+  assert.ok(homeOrgs[0].logo?.width >= 112 && homeOrgs[0].logo?.height >= 112);
   assert.deepEqual(homeOrgs[0].sameAs, expectedSameAs);
   assert.equal(new Set(homeOrgs[0].sameAs).size, homeOrgs[0].sameAs.length);
+
+  const expectedServiceIds = [
+    'https://pressreadyart.com/services/manual-vector-tracing#service',
+    'https://pressreadyart.com/services/color-separations#service',
+    'https://pressreadyart.com/services/custom-packaging-dieline-design#service',
+    'https://pressreadyart.com/services/apparel-artwork#service',
+    'https://pressreadyart.com/services/pod-prepress-vector-design#service',
+  ];
+  const catalogId = 'https://pressreadyart.com/#offer-catalog';
+  assert.deepEqual(homeOrgs[0].hasOfferCatalog, { '@id': catalogId });
+  const catalogNode = homeNodes.find((n: any) => n['@type'] === 'OfferCatalog' && n['@id'] === catalogId);
+  assert.ok(catalogNode, 'Homepage must define OfferCatalog node');
+  const offeredIds = (catalogNode.itemListElement || []).map((item: any) => item?.itemOffered?.['@id']);
+  assert.deepEqual(offeredIds, expectedServiceIds);
+  for (const svcId of expectedServiceIds) {
+    const svcNode = homeNodes.find((n: any) => n['@type'] === 'Service' && n['@id'] === svcId);
+    assert.ok(svcNode, `Homepage @graph must include Service node ${svcId}`);
+    assert.deepEqual(svcNode.provider, { '@id': orgId });
+  }
+
   const homeWebSite = homeNodes.find((n: any) => n['@type'] === 'WebSite');
+  assert.equal(homeWebSite?.['@id'], 'https://pressreadyart.com/#website');
   assert.deepEqual(homeWebSite?.publisher, { '@id': orgId });
 
-  // 2. About page keeps matching Organization @id/sameAs and references publisher @id
+  // 2. About page keeps matching Organization @id/email/logo/sameAs and references publisher @id
   const aboutNodes = parseGraphs('about.html');
   const aboutOrgs = aboutNodes.filter((n: any) => n['@type'] === 'Organization');
   assert.equal(aboutOrgs.length, 1);
   assert.equal(aboutOrgs[0]['@id'], orgId);
+  assert.equal(aboutOrgs[0].email, expectedEmail);
+  assert.equal(aboutOrgs[0].logo?.url, expectedLogoUrl);
   assert.deepEqual(aboutOrgs[0].sameAs, expectedSameAs);
   assert.equal(new Set(aboutOrgs[0].sameAs).size, aboutOrgs[0].sameAs.length);
   const aboutPageNode = aboutNodes.find((n: any) => n['@type'] === 'AboutPage');

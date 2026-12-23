@@ -1,4 +1,10 @@
-import { ORGANIZATION_ID, ORGANIZATION_SAME_AS, SITE_ORIGIN } from './data';
+import {
+  ORGANIZATION_EMAIL,
+  ORGANIZATION_ID,
+  ORGANIZATION_LOGO_URL,
+  ORGANIZATION_SAME_AS,
+  SITE_ORIGIN,
+} from './data';
 import {
   escapeHtml,
   renderLayoutDocument,
@@ -122,6 +128,56 @@ export function renderHomePageHtml(): string {
   const seoDescription =
     'B2B prepress studio for POD brands, DTF/screen print shops, packaging creators & agencies. Vector redraws, separations, dielines & AOP prep in 12 hrs.';
 
+  const coreServiceNodes = [
+    {
+      '@type': 'Service',
+      '@id': `${SITE_ORIGIN}/services/manual-vector-tracing#service`,
+      name: 'Manual Vector Tracing',
+      serviceType: 'Manual Vector Tracing',
+      url: `${SITE_ORIGIN}/services/manual-vector-tracing`,
+      areaServed: 'Worldwide',
+      provider: { '@id': ORGANIZATION_ID },
+    },
+    {
+      '@type': 'Service',
+      '@id': `${SITE_ORIGIN}/services/color-separations#service`,
+      name: 'Color Separations & Prepress',
+      serviceType: 'Color Separations & Prepress',
+      url: `${SITE_ORIGIN}/services/color-separations`,
+      areaServed: 'Worldwide',
+      provider: { '@id': ORGANIZATION_ID },
+    },
+    {
+      '@type': 'Service',
+      '@id': `${SITE_ORIGIN}/services/custom-packaging-dieline-design#service`,
+      name: 'Packaging Design & Dieline Prep',
+      serviceType: 'Packaging Design & Dieline Prep',
+      url: `${SITE_ORIGIN}/services/custom-packaging-dieline-design`,
+      areaServed: 'Worldwide',
+      provider: { '@id': ORGANIZATION_ID },
+    },
+    {
+      '@type': 'Service',
+      '@id': `${SITE_ORIGIN}/services/apparel-artwork#service`,
+      name: 'Apparel & Merch Artwork',
+      serviceType: 'Apparel & Merch Artwork',
+      url: `${SITE_ORIGIN}/services/apparel-artwork`,
+      areaServed: 'Worldwide',
+      provider: { '@id': ORGANIZATION_ID },
+    },
+    {
+      '@type': 'Service',
+      '@id': `${SITE_ORIGIN}/services/pod-prepress-vector-design#service`,
+      name: 'POD Prepress & Vector Design',
+      serviceType: 'POD Prepress & Vector Design',
+      url: `${SITE_ORIGIN}/services/pod-prepress-vector-design`,
+      areaServed: 'Worldwide',
+      provider: { '@id': ORGANIZATION_ID },
+    },
+  ];
+
+  const offerCatalogId = `${SITE_ORIGIN}/#offer-catalog`;
+
   const headJsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -131,13 +187,23 @@ export function renderHomePageHtml(): string {
         name: 'Press Ready Art',
         legalName: 'Press Ready Art Studio',
         url: `${SITE_ORIGIN}/`,
+        email: ORGANIZATION_EMAIL,
         sameAs: [...ORGANIZATION_SAME_AS],
-        logo: `${SITE_ORIGIN}/assets/Art%20Logo.svg`,
+        logo: {
+          '@type': 'ImageObject',
+          '@id': `${SITE_ORIGIN}/#logo`,
+          url: ORGANIZATION_LOGO_URL,
+          contentUrl: ORGANIZATION_LOGO_URL,
+          width: 192,
+          height: 192,
+          caption: 'Press Ready Art',
+        },
         image: `${SITE_ORIGIN}/assets/vector-engineering.png`,
         description:
           'Specialist art-to-print and commercial prepress studio established in 2022, helping POD sellers, apparel brands, commercial printers, packaging manufacturers, and design agencies with manual vector tracing, CMYK and Pantone color separations, screen and DTF print files, apparel graphics, seamless repeat patterns, and packaging design.',
         foundingDate: '2022',
-        areaServed: ['US', 'GB', 'EU', 'Worldwide'],
+        areaServed: 'Worldwide',
+        hasOfferCatalog: { '@id': offerCatalogId },
         knowsAbout: [
           'Manual Vector Tracing and Artwork Engineering',
           'CMYK, Pantone and Spot Color Separations',
@@ -149,6 +215,16 @@ export function renderHomePageHtml(): string {
         ],
       },
       {
+        '@type': 'OfferCatalog',
+        '@id': offerCatalogId,
+        name: 'Prepress & Artwork Services',
+        itemListElement: coreServiceNodes.map((service) => ({
+          '@type': 'Offer',
+          itemOffered: { '@id': service['@id'] },
+        })),
+      },
+      ...coreServiceNodes,
+      {
         '@type': 'ProfessionalService',
         '@id': `${SITE_ORIGIN}/#professional-service`,
         name: 'Press Ready Art Prepress & Vector Studio',
@@ -157,39 +233,9 @@ export function renderHomePageHtml(): string {
         description:
           'Expert manual vector tracing, color separations, packaging design, and apparel artwork preparation with quotes in 1 hour and standard 12-hour turnaround.',
         priceRange: 'From $200/mo & per-project quotes',
-        areaServed: ['US', 'GB', 'EU', 'Worldwide'],
-        provider: { '@id': `${SITE_ORIGIN}/#organization` },
-        hasOfferCatalog: {
-          '@type': 'OfferCatalog',
-          name: 'Prepress & Artwork Services',
-          itemListElement: [
-            {
-              '@type': 'Service',
-              name: 'Manual Vector Tracing & Logo Redesign',
-              url: `${SITE_ORIGIN}/services/manual-vector-tracing`,
-            },
-            {
-              '@type': 'Service',
-              name: 'Screen Printing Color Separations',
-              url: `${SITE_ORIGIN}/services/color-separations`,
-            },
-            {
-              '@type': 'Service',
-              name: 'Custom Packaging Design and CAD Dielines',
-              url: `${SITE_ORIGIN}/services/custom-packaging-dieline-design`,
-            },
-            {
-              '@type': 'Service',
-              name: 'Apparel Artwork & Seamless Pattern Design',
-              url: `${SITE_ORIGIN}/services/apparel-artwork`,
-            },
-            {
-              '@type': 'Service',
-              name: 'POD Prepress & Vector Design Service',
-              url: `${SITE_ORIGIN}/services/pod-prepress-vector-design`,
-            },
-          ],
-        },
+        areaServed: 'Worldwide',
+        provider: { '@id': ORGANIZATION_ID },
+        hasOfferCatalog: { '@id': offerCatalogId },
         offers: {
           '@type': 'Offer',
           name: 'Monthly Prepress & Artwork Packages',
@@ -204,7 +250,7 @@ export function renderHomePageHtml(): string {
         '@id': `${SITE_ORIGIN}/#website`,
         url: `${SITE_ORIGIN}/`,
         name: 'Press Ready Art',
-        publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+        publisher: { '@id': ORGANIZATION_ID },
       },
     ],
   };

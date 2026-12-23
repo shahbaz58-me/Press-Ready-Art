@@ -1,20 +1,34 @@
 # Press Ready Art
 
-> Specialist B2B prepress, manual vector tracing, color separation, apparel artwork, POD prepress, and packaging dieline studio.
+> Specialist B2B prepress, manual vector tracing, color separation, apparel artwork, POD prepress, and packaging dieline studio. Established in 2022 and serving print shops, apparel brands, packaging converters, and agencies worldwide.
 
-## Services
+- Website: https://pressreadyart.com/
+- Contact Email: txrespect6@gmail.com
+- Area Served: Worldwide
+- Turnaround Times: Fixed-price 1-hour quote; standard 12-hour turnaround (complex timelines confirmed with quote; Priority Express 6-hour option on request)
+- Supported File Formats: `.AI`, `.EPS`, `.SVG`, `.PDF`, `.PNG` (all 5 production formats included per approved job)
+- Confidentiality: Strict NDA and white-label confidentiality; client uploads are isolated per account inside Your Order
+
+## Core Services
+- [Manual Vector Tracing](https://pressreadyart.com/services/manual-vector-tracing): Hand-drawn Bezier vector redraws, AI-generated logo cleanup, raster-to-vector conversion, and laser/CNC/vinyl cut paths.
+- [Color Separations & Prepress](https://pressreadyart.com/services/color-separations): Simulated process, spot Pantone, index, and CMYK color separations engineered for screen printing presses, RIP film, and DTF.
+- [Packaging Design & Dieline Prep](https://pressreadyart.com/services/custom-packaging-dieline-design): Factory-ready CAD dielines, AI mockup to print-ready conversion, overprint cut/crease layers, 3mm bleed, and glue flap knockouts.
+- [Apparel & Merch Artwork](https://pressreadyart.com/services/apparel-artwork): Cut-and-sew garment graphics, seamless repeat textile patterns, sublimation all-over-print (AOP) panel layouts, and merch prep.
+- [POD Prepress & Vector Design](https://pressreadyart.com/services/pod-prepress-vector-design): DTF white halo removal, 22-inch gang sheet layouts, 300 DPI transparent PNGs, and template compliance for Etsy, Shopify, Printify, and Printful.
+
+## Directories & Plans
 - [All Services Directory](https://pressreadyart.com/services/): Overview of all five B2B prepress and vector artwork departments.
-- [Manual Vector Tracing](https://pressreadyart.com/services/manual-vector-tracing): Hand-drawn Bezier vector redraws, logo cleanup, and cut paths.
-- [Color Separations](https://pressreadyart.com/services/color-separations): Pantone, simulated process, CMYK, and index separations for screen printing and DTF.
-- [Packaging Design & CAD Dielines](https://pressreadyart.com/services/custom-packaging-dieline-design): Print-ready mechanical artwork, finish layers, and custom CAD dielines.
-- [Apparel & Merch Artwork](https://pressreadyart.com/services/apparel-artwork): T-shirt graphics, seamless repeat patterns, sublimation AOP, and DTF gang sheets.
-- [POD Prepress & Vector Design](https://pressreadyart.com/services/pod-prepress-vector-design): 300 DPI file prep and template sizing for Etsy, Shopify, Printify, and Printful.
-- [Monthly Prepress & Artwork Packages](https://pressreadyart.com/packages): Recurring monthly plans with a dedicated designer and 20% off 2-month billing.
+- [Monthly Prepress & Artwork Packages](https://pressreadyart.com/packages): Recurring monthly retainers starting from $200/mo with 20% off 2-month billing.
 
-## Company
-- [Home](https://pressreadyart.com/): Main studio overview, order brief form, workflow, quotes in 1 hour, and standard 12-hour turnaround.
-- [About & Production Standards](https://pressreadyart.com/about): Studio workflow, Bezier QC checklist, NDA confidentiality, and billing standards.
-- [Contact](https://pressreadyart.com/contact): Direct email, WhatsApp, order upload, and prepress quote support within 1 hour.
-- [Blog](https://pressreadyart.com/blog): Guides on vector artwork, color separations, packaging dielines, and prepress.
+## Key Blog Guides
+- [Paper Bag Dieline Setup & Print-Ready Guide](https://pressreadyart.com/blog/paper-bag-dieline-setup-print-ready-guide): Technical guide to structuring cut, crease, bleed, and glue areas for custom paper bag production.
+- [AI Packaging Design to Print-Ready Files](https://pressreadyart.com/blog/ai-packaging-design-print-ready-files): How to turn AI-generated packaging mockups into press-ready CAD dielines and CMYK/Pantone mechanical files.
+- [POD Prepress & Vector Design Guide](https://pressreadyart.com/blog/prepress-and-vector-design-service-for-pod-sellers): Prepress checklist for Print-on-Demand sellers covering 300 DPI sizing, transparency, and color accuracy.
+- [Prepress Blog Index](https://pressreadyart.com/blog): Complete library of prepress, vector tracing, separation, and packaging technical guides.
+
+## Company & Policies
+- [About & Production Standards](https://pressreadyart.com/about): Five-stage studio workflow, Bezier QC checklist, NDA confidentiality, and billing standards.
+- [Contact](https://pressreadyart.com/contact): Direct email (`txrespect6@gmail.com`), WhatsApp, and prepress quote support within 1 hour.
 - [Privacy Policy](https://pressreadyart.com/privacy-policy): Data handling, client file confidentiality, and privacy terms.
 - [Terms of Service](https://pressreadyart.com/terms-of-service): Project scope, billing, revisions, and delivery terms.
+- [German Edition](https://pressreadyart.com/de/): Localized German prepress and artwork services directory.

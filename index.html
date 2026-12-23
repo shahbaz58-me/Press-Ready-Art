@@ -36,23 +36,27 @@
       "name": "Press Ready Art",
       "legalName": "Press Ready Art Studio",
       "url": "https://pressreadyart.com/",
+      "email": "txrespect6@gmail.com",
       "sameAs": [
-        "https://www.trustpilot.com/review/pressreadyart.com",
-        "https://www.linkedin.com/company/press-ready-art",
-        "https://www.instagram.com/pressreadyart/",
-        "https://www.quora.com/profile/Press-Ready-Art-1",
-        "https://x.com/PressReadyArt"
+        "https://www.youtube.com/@PressReadyArt",
+        "https://www.trustpilot.com/review/pressreadyart.com"
       ],
-      "logo": "https://pressreadyart.com/assets/Art%20Logo.svg",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://pressreadyart.com/#logo",
+        "url": "https://pressreadyart.com/favicon.png",
+        "contentUrl": "https://pressreadyart.com/favicon.png",
+        "width": 192,
+        "height": 192,
+        "caption": "Press Ready Art"
+      },
       "image": "https://pressreadyart.com/assets/vector-engineering.png",
       "description": "Specialist art-to-print and commercial prepress studio established in 2022, helping POD sellers, apparel brands, commercial printers, packaging manufacturers, and design agencies with manual vector tracing, CMYK and Pantone color separations, screen and DTF print files, apparel graphics, seamless repeat patterns, and packaging design.",
       "foundingDate": "2022",
-      "areaServed": [
-        "US",
-        "GB",
-        "EU",
-        "Worldwide"
-      ],
+      "areaServed": "Worldwide",
+      "hasOfferCatalog": {
+        "@id": "https://pressreadyart.com/#offer-catalog"
+      },
       "knowsAbout": [
         "Manual Vector Tracing and Artwork Engineering",
         "CMYK, Pantone and Spot Color Separations",
@@ -64,6 +68,98 @@
       ]
     },
     {
+      "@type": "OfferCatalog",
+      "@id": "https://pressreadyart.com/#offer-catalog",
+      "name": "Prepress & Artwork Services",
+      "itemListElement": [
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@id": "https://pressreadyart.com/services/manual-vector-tracing#service"
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@id": "https://pressreadyart.com/services/color-separations#service"
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@id": "https://pressreadyart.com/services/custom-packaging-dieline-design#service"
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@id": "https://pressreadyart.com/services/apparel-artwork#service"
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@id": "https://pressreadyart.com/services/pod-prepress-vector-design#service"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Service",
+      "@id": "https://pressreadyart.com/services/manual-vector-tracing#service",
+      "name": "Manual Vector Tracing",
+      "serviceType": "Manual Vector Tracing",
+      "url": "https://pressreadyart.com/services/manual-vector-tracing",
+      "areaServed": "Worldwide",
+      "provider": {
+        "@id": "https://pressreadyart.com/#organization"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://pressreadyart.com/services/color-separations#service",
+      "name": "Color Separations & Prepress",
+      "serviceType": "Color Separations & Prepress",
+      "url": "https://pressreadyart.com/services/color-separations",
+      "areaServed": "Worldwide",
+      "provider": {
+        "@id": "https://pressreadyart.com/#organization"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://pressreadyart.com/services/custom-packaging-dieline-design#service",
+      "name": "Packaging Design & Dieline Prep",
+      "serviceType": "Packaging Design & Dieline Prep",
+      "url": "https://pressreadyart.com/services/custom-packaging-dieline-design",
+      "areaServed": "Worldwide",
+      "provider": {
+        "@id": "https://pressreadyart.com/#organization"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://pressreadyart.com/services/apparel-artwork#service",
+      "name": "Apparel & Merch Artwork",
+      "serviceType": "Apparel & Merch Artwork",
+      "url": "https://pressreadyart.com/services/apparel-artwork",
+      "areaServed": "Worldwide",
+      "provider": {
+        "@id": "https://pressreadyart.com/#organization"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://pressreadyart.com/services/pod-prepress-vector-design#service",
+      "name": "POD Prepress & Vector Design",
+      "serviceType": "POD Prepress & Vector Design",
+      "url": "https://pressreadyart.com/services/pod-prepress-vector-design",
+      "areaServed": "Worldwide",
+      "provider": {
+        "@id": "https://pressreadyart.com/#organization"
+      }
+    },
+    {
       "@type": "ProfessionalService",
       "@id": "https://pressreadyart.com/#professional-service",
       "name": "Press Ready Art Prepress & Vector Studio",
@@ -71,45 +167,12 @@
       "image": "https://pressreadyart.com/assets/vector-engineering.png",
       "description": "Expert manual vector tracing, color separations, packaging design, and apparel artwork preparation with quotes in 1 hour and standard 12-hour turnaround.",
       "priceRange": "From $200/mo & per-project quotes",
-      "areaServed": [
-        "US",
-        "GB",
-        "EU",
-        "Worldwide"
-      ],
+      "areaServed": "Worldwide",
       "provider": {
         "@id": "https://pressreadyart.com/#organization"
       },
       "hasOfferCatalog": {
-        "@type": "OfferCatalog",
-        "name": "Prepress & Artwork Services",
-        "itemListElement": [
-          {
-            "@type": "Service",
-            "name": "Manual Vector Tracing & Logo Redesign",
-            "url": "https://pressreadyart.com/services/manual-vector-tracing"
-          },
-          {
-            "@type": "Service",
-            "name": "Screen Printing Color Separations",
-            "url": "https://pressreadyart.com/services/color-separations"
-          },
-          {
-            "@type": "Service",
-            "name": "Custom Packaging Design and CAD Dielines",
-            "url": "https://pressreadyart.com/services/custom-packaging-dieline-design"
-          },
-          {
-            "@type": "Service",
-            "name": "Apparel Artwork & Seamless Pattern Design",
-            "url": "https://pressreadyart.com/services/apparel-artwork"
-          },
-          {
-            "@type": "Service",
-            "name": "POD Prepress & Vector Design Service",
-            "url": "https://pressreadyart.com/services/pod-prepress-vector-design"
-          }
-        ]
+        "@id": "https://pressreadyart.com/#offer-catalog"
       },
       "offers": {
         "@type": "Offer",

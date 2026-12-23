@@ -1,5 +1,7 @@
 import {
+  ORGANIZATION_EMAIL,
   ORGANIZATION_ID,
+  ORGANIZATION_LOGO_URL,
   ORGANIZATION_SAME_AS,
   SERVICE_DROPDOWN_ITEMS,
   SITE_ORIGIN,
@@ -32,7 +34,16 @@ export function renderAboutPageHtml(): string {
         '@id': ORGANIZATION_ID,
         name: 'Press Ready Art',
         url: `${SITE_ORIGIN}/`,
-        logo: `${SITE_ORIGIN}/assets/Art%20Logo.svg`,
+        email: ORGANIZATION_EMAIL,
+        logo: {
+          '@type': 'ImageObject',
+          '@id': `${SITE_ORIGIN}/#logo`,
+          url: ORGANIZATION_LOGO_URL,
+          contentUrl: ORGANIZATION_LOGO_URL,
+          width: 192,
+          height: 192,
+          caption: 'Press Ready Art',
+        },
         sameAs: [...ORGANIZATION_SAME_AS],
         foundingDate: '2022',
         description:
