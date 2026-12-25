@@ -3438,13 +3438,13 @@ test('Organization @id + sameAs, publisher @id references across pages, and Serv
 
 test('Zero PROOF IMAGE NEEDED placeholders, dedicated proof SVGs on all 5 service pages, and Stripe/PayPal/Payoneer logos', () => {
   const proofFiles = [
-    'public/assets/proof/vector-ctrl-y-comparison.svg',
-    'public/assets/proof/color-separations-plates-halftone.svg',
+    'public/assets/vector-ctrl-y-comparison.png',
+    'public/assets/color-separations-plates-halftone.png',
     'public/assets/proof/packaging-cad-layers-closeup.svg',
     'public/assets/proof/apparel-tile-seam-before.svg',
     'public/assets/proof/apparel-3x3-seam-and-aop-panels.svg',
     'public/assets/proof/apparel-aop-panel-alignment.svg',
-    'public/assets/proof/pod-dtf-halo-and-gang-sheet.svg',
+    'public/assets/pod-dtf-halo-and-gang-sheet.png',
   ];
   for (const rel of proofFiles) {
     assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, rel)), true, `Missing proof SVG: ${rel}`);
@@ -3490,11 +3490,11 @@ test('Zero PROOF IMAGE NEEDED placeholders, dedicated proof SVGs on all 5 servic
   const serviceProofChecks = [
     {
       file: 'services/manual-vector-tracing.html',
-      assets: ['/assets/proof/vector-ctrl-y-comparison.svg'],
+      assets: ['/assets/vector-ctrl-y-comparison.png'],
     },
     {
       file: 'services/color-separations.html',
-      assets: ['/assets/proof/color-separations-plates-halftone.svg'],
+      assets: ['/assets/color-separations-plates-halftone.png'],
     },
     {
       file: 'services/custom-packaging-dieline-design.html',
@@ -3510,7 +3510,7 @@ test('Zero PROOF IMAGE NEEDED placeholders, dedicated proof SVGs on all 5 servic
     },
     {
       file: 'services/pod-prepress-vector-design.html',
-      assets: ['/assets/proof/pod-dtf-halo-and-gang-sheet.svg'],
+      assets: ['/assets/pod-dtf-halo-and-gang-sheet.png'],
     },
   ];
 
