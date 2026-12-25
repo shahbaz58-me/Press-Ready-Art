@@ -2,6 +2,15 @@ const SITE_ORIGIN = 'https://pressreadyart.com';
 const DEFAULT_SUPABASE_URL = 'https://gjafmjbsnkkoofxhybky.supabase.co';
 const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdqYWZtamJzbmtrb29meGh5Ymt5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMjczMjgsImV4cCI6MjExMTcwMzMyOH0.PCGIqdRXkyy85nAjLCBy1RKQ371fs2Nap-d24wLQPNg';
 const PAGE_CACHE = 'public, max-age=0, s-maxage=60, stale-while-revalidate=300';
+const LEGACY_BLOG_REDIRECTS = Object.freeze({
+  'fast-print-ready-design-partner-pod-brands': 'prepress-and-vector-design-service-for-pod-sellers',
+  'why-ai-generated-packaging-designs-get-rejected-by-printers': 'ai-packaging-design-print-ready-files',
+  'paper-bag-dieline-setup-guide': 'paper-bag-dieline-setup-print-ready-guide',
+  'why-your-ai-generated-packaging-design-won-t-print-and-who-can-actually-fix-it': 'ai-packaging-design-print-ready-files',
+  'convert-ai-packaging-design-to-print-ready-dieline': 'ai-packaging-design-print-ready-files',
+  'paper-bag-dieline-setup-and-how-to-prepare-print-ready-packaging-files-without-press-delays': 'paper-bag-dieline-setup-print-ready-guide'
+});
+
 
 function escapeHtml(value) {
   return String(value == null ? '' : value)
@@ -1097,6 +1106,18 @@ export async function onRequest(context) {
   const pathname = requestUrl.pathname;
   const rawSlug = context.params && context.params.slug;
   const slug = Array.isArray(rawSlug) ? rawSlug.join('/') : (rawSlug || '');
+
+  const legacyTarget = LEGACY_BLOG_REDIRECTS[slug];
+  if (legacyTarget) {
+    return new Response(null, {
+      status: 301,
+      headers: {
+        Location: SITE_ORIGIN + '/blog/' + legacyTarget,
+        'Cache-Control': 'public, max-age=3600',
+        'Strict-Transport-Security': 'max-age=31536000'
+      }
+    });
+  }
   if (pathname.length > 1 && pathname.endsWith('/')) {
     const canonicalUrl = SITE_ORIGIN + pathname.replace(/\/+$/, '') + requestUrl.search;
     return new Response(null, { status: 301, headers: { Location: canonicalUrl, 'Strict-Transport-Security': 'max-age=31536000' } });
