@@ -3542,8 +3542,14 @@ test('Zero PROOF IMAGE NEEDED placeholders, dedicated proof SVGs on all 5 servic
         assert.match(tag, /loading="eager"/i, `${file} primary #proof SVG ${asset} must have loading="eager"`);
       }
       if (asset.endsWith('color-separations-plates-halftone.png')) {
+        const brandCss = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/brand-system.css'), 'utf8');
         assert.match(tag, /width="1920"[^>]*height="1080"/i, `${file} Comparison C must declare 1920x1080 dimensions`);
-        assert.match(html, /aspect-\[16\/9\][\s\S]{0,200}color-separations-plates-halftone\.png/, `${file} Comparison C container must use 16:9 aspect ratio`);
+        assert.match(tag, /object-contain/, `${file} Comparison C image must use object-contain (Fit) placement`);
+        assert.match(html, /pra-aspect-16-9[^"]*w-full[\s\S]{0,200}color-separations-plates-halftone\.png/, `${file} Comparison C container must use 16:9 aspect ratio without pra-image-placeholder override`);
+        assert.doesNotMatch(html, /pra-aspect-16-9[^"]*pra-image-placeholder/, `${file} Comparison C must omit pra-image-placeholder override`);
+        assert.match(brandCss, /:not\(\.pra-aspect-16-9\)/);
+        assert.match(brandCss, /\.pra-aspect-16-9\s*\{[\s\S]*?aspect-ratio:\s*16\s*\/\s*9;/);
+        assert.match(brandCss, /\.pra-aspect-16-9\s+img[\s\S]*?object-fit:\s*contain;/);
       }
     }
   }

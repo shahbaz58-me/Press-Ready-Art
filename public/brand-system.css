@@ -643,6 +643,10 @@ html[data-pra-public="true"] #calcFloatingBar {
   html[data-pra-public="true"] main :is(.pra-service-spoke-card, figure):hover img {
     transform: scale(1.04) !important;
   }
+
+  html[data-pra-public="true"] main :is(.pra-service-spoke-card, figure):hover .pra-aspect-16-9 img {
+    transform: none !important;
+  }
 }
 
 /* Override harsh drop-shadow on service cards from legacy agency-styles.css */
@@ -1116,7 +1120,7 @@ html[data-pra-public="true"] main :is(
   figure > div[class*="aspect-"],
   .pra-service-spoke-card > div:first-child,
   article > div[class*="aspect-"]
-):not(#order-form *):not(.pra-pod-format-tile) {
+):not(#order-form *):not(.pra-pod-format-tile):not(.pra-aspect-16-9) {
   background-color: var(--pra-bg-secondary) !important;
   aspect-ratio: 4 / 3;
   border: none !important;
@@ -1137,10 +1141,26 @@ html[data-pra-public="true"] main :is(
   .card-media-link,
   figure > div[class*="aspect-"],
   article > div[class*="aspect-"]
-):not(#order-form *):not(.pra-pod-format-tile) img {
+):not(#order-form *):not(.pra-pod-format-tile):not(.pra-aspect-16-9) img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html[data-pra-public="true"] main .pra-aspect-16-9 {
+  aspect-ratio: 16 / 9;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+html[data-pra-public="true"] main .pra-aspect-16-9 img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   display: block;
   border: none !important;
   box-shadow: none !important;

@@ -865,8 +865,8 @@ ${renderServiceBreadcrumb(config)}
             Comparison C: Grayscale Film Channels, Halftone Dot Macro &amp; Pin Registration
           </figcaption>
           <div class="w-full mx-auto rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden text-left">
-            <div class="aspect-[16/9] w-full overflow-hidden bg-[#F5F7F6] pra-image-placeholder">
-              <img src="/assets/separations/color-separations-plates-halftone.png" alt="Prepress visual showing four separated CMYK film positive plates on a light table, halftone dot macro close-up, pin registration crosshair mark, and final printed garment result" loading="eager" decoding="async" width="1920" height="1080" class="w-full h-full object-cover object-center block" />
+            <div class="aspect-video aspect-[16/9] pra-aspect-16-9 w-full overflow-hidden bg-white">
+              <img src="/assets/separations/color-separations-plates-halftone.png" alt="Prepress visual showing four separated CMYK film positive plates on a light table, halftone dot macro close-up, pin registration crosshair mark, and final printed garment result" loading="eager" decoding="async" width="1920" height="1080" class="w-full h-full object-contain object-center block" />
             </div>
             <div class="px-5 py-4 bg-white border-t border-[#E6EBE8]">
               <p class="font-display text-sm font-bold text-[#18221D]">Press-Calibrated Film Positives, 45–55 LPI Elliptical Dots &amp; Registration Marks</p>
