@@ -3541,6 +3541,10 @@ test('Zero PROOF IMAGE NEEDED placeholders, dedicated proof SVGs on all 5 servic
       if (!asset.endsWith('apparel-aop-panel-alignment.svg')) {
         assert.match(tag, /loading="eager"/i, `${file} primary #proof SVG ${asset} must have loading="eager"`);
       }
+      if (asset.endsWith('color-separations-plates-halftone.png')) {
+        assert.match(tag, /width="1920"[^>]*height="1080"/i, `${file} Comparison C must declare 1920x1080 dimensions`);
+        assert.match(html, /aspect-\[16\/9\][\s\S]{0,200}color-separations-plates-halftone\.png/, `${file} Comparison C container must use 16:9 aspect ratio`);
+      }
     }
   }
 
