@@ -2824,6 +2824,7 @@ test('subtest 52: Single Global <Layout /> navigation, turnaround & payment trus
   const sitemapXml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/sitemap.xml'), 'utf8');
   const robotsTxt = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/robots.txt'), 'utf8');
   const redirectsSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/_redirects'), 'utf8');
+  const blogFunctionSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'functions/blog/[[slug]].js'), 'utf8');
   const serverSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'server.ts'), 'utf8');
 
   // 1. Synchronized 12-hour turnaround SLA badge, copy & payment trust messaging everywhere
@@ -3085,12 +3086,20 @@ test('subtest 52: Single Global <Layout /> navigation, turnaround & payment trus
   assert.doesNotMatch(sitemapXml, /\/services\/packaging-dielines/);
   assert.match(redirectsSrc, /\/services\/color-separation-prepress \/services\/color-separations 301/);
   assert.match(redirectsSrc, /\/services\/packaging-dielines \/services\/custom-packaging-dieline-design 301/);
-  assert.ok(!redirectsSrc.split('\n').some((line) => line.startsWith('/blog/prepress-and-vector-design-service-for-pod-sellers ')));
-  assert.ok(redirectsSrc.includes('/blog/paper-bag-dieline-setup-and-how-to-prepare-print-ready-packaging-files-without-press-delays /blog/paper-bag-dieline-setup-print-ready-guide 301'));
-  assert.ok(redirectsSrc.includes('/blog/why-ai-generated-packaging-designs-get-rejected-by-printers /blog/ai-packaging-design-print-ready-files 301'));
-  assert.ok(redirectsSrc.includes('/blog/convert-ai-packaging-design-to-print-ready-dieline /blog/ai-packaging-design-print-ready-files 301'));
-  assert.ok(redirectsSrc.includes('/blog/fast-print-ready-design-partner-pod-brands /blog/prepress-and-vector-design-service-for-pod-sellers 301'));
-  assert.ok(redirectsSrc.includes('/blog/paper-bag-dieline-setup-guide /blog/paper-bag-dieline-setup-print-ready-guide 301'));
+  assert.match(redirectsSrc, /Legacy blog slugs are redirected in functions\/blog\/\[\[slug\]\]\.js/);
+  assert.doesNotMatch(redirectsSrc, /\/blog\/[^\s]+ \/blog\/[^\s]+ 301/);
+  const expectedLegacyBlogRedirects = [
+    ['fast-print-ready-design-partner-pod-brands', 'prepress-and-vector-design-service-for-pod-sellers'],
+    ['why-ai-generated-packaging-designs-get-rejected-by-printers', 'ai-packaging-design-print-ready-files'],
+    ['paper-bag-dieline-setup-guide', 'paper-bag-dieline-setup-print-ready-guide'],
+    ['why-your-ai-generated-packaging-design-won-t-print-and-who-can-actually-fix-it', 'ai-packaging-design-print-ready-files'],
+    ['convert-ai-packaging-design-to-print-ready-dieline', 'ai-packaging-design-print-ready-files'],
+    ['paper-bag-dieline-setup-and-how-to-prepare-print-ready-packaging-files-without-press-delays', 'paper-bag-dieline-setup-print-ready-guide'],
+  ];
+  assert.match(blogFunctionSrc, /const LEGACY_BLOG_REDIRECTS = Object\.freeze\(/);
+  for (const [legacySlug, targetSlug] of expectedLegacyBlogRedirects) {
+    assert.ok(blogFunctionSrc.includes("'" + legacySlug + "': '" + targetSlug + "'"), legacySlug + ' must redirect from the Blog Pages Function');
+  }
   assert.match(serverSrc, /\/services\/color-separation-prepress/);
   assert.match(serverSrc, /\/services\/packaging-dielines/);
   assert.doesNotMatch(serverSrc, /\/blog\/prepress-and-vector-design-service-for-pod-sellers/);
