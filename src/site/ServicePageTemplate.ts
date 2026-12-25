@@ -296,8 +296,8 @@ function renderManualVectorTracingPage(config: ServicePageConfig): string {
 
   const vectorServices = [
     {
-      image: '/assets/vector/trace.jpg',
-      alt: 'Manual vector tracing of a tiger head mascot showing Bezier curve anchor points in Adobe Illustrator',
+      image: '/assets/vector/bezier-studio.jpg',
+      alt: 'Designer monitor showing a clean geometric fox icon traced with smooth green Bezier curve anchor handles beside a pen tablet',
       title: 'Manual Vector Tracing (Raster-to-Vector)',
       description: 'Hand-drawn Bezier curves converting low-res scans and photos into infinite-scale vector masters.',
     },
@@ -314,7 +314,7 @@ function renderManualVectorTracingPage(config: ServicePageConfig): string {
       description: 'Original emblems, badges, and multi-layer vector illustrations with clean closed paths.',
     },
     {
-      image: '/assets/vector/cut-paths.jpg',
+      image: '/assets/cut-paths.jpg',
       alt: 'Clean closed contour cut paths for vinyl plotters and CNC laser cutters',
       title: 'Vinyl, CNC & Laser Cut-Ready Paths',
       description: 'Welded single-line contour paths engineered for vinyl plotters, CNC routers, and laser engravers.',
@@ -713,26 +713,26 @@ function renderColorSeparationsPage(config: ServicePageConfig): string {
 
   const separationMethods = [
     {
-      image: '/assets/separations/spot.jpg',
-      alt: 'Stacked Pantone spot color separation ink plates with corner registration marks',
+      image: '/assets/proof/sep-spot-pantone.svg',
+      alt: 'Pantone spot color solid ink separation plates with trapped channels and registration crosshairs',
       title: 'Spot Color Separations (1–8 Inks)',
       description: 'Solid Pantone (PMS) ink plates for bold logos and graphics.',
     },
     {
-      image: '/assets/separations/simprocess.jpg',
-      alt: 'Simulated process halftone screen print detail on dark cotton garment',
+      image: '/assets/proof/sep-simprocess-channels.svg',
+      alt: 'Simulated process halftone channel breakdown calibrated for dark garments at 55 LPI',
       title: 'Simulated Process Separations',
       description: 'Halftone channels for photorealistic artwork on dark garments.',
     },
     {
       image: '/assets/separations/index.jpg',
-      alt: 'Square-dot index color separation dither pattern preview',
+      alt: 'Screen printing aluminum frame pulling crisp pink ink through mesh press bed',
       title: 'Index Color Separations',
       description: 'Square-dot grids for smooth shading with zero moiré.',
     },
     {
-      image: '/assets/separations/cmyk.jpg',
-      alt: 'CMYK four-color process and opaque white underbase separation film sheets on light table',
+      image: '/assets/proof/sep-cmyk-underbase.svg',
+      alt: 'CMYK halftone rosette screen angle diagram showing 15, 75, 0, and 45 degree angles plus choked white underbase',
       title: 'CMYK Process & Underbase Channels',
       description: 'Four-color process plates and choked white underbase layers.',
     },
@@ -761,8 +761,8 @@ function renderColorSeparationsPage(config: ServicePageConfig): string {
   <section class="relative w-full max-w-[1600px] mx-auto h-[500px] overflow-hidden flex items-center">
     <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F5F7F6]">
       <picture class="block w-full h-full">
-        <source srcset="/assets/Color%20Sepration.jpg" type="image/jpeg" />
-        <img src="/assets/Color%20Sepration.jpg" alt="Commercial screen printing color separations and Pantone swatch calibration" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
+        <source srcset="/assets/separations/color-separations-hero.jpg" type="image/jpeg" />
+        <img src="/assets/separations/color-separations-hero.jpg" alt="Aluminum silkscreen frames, CMYK halftone film positive sheets with registration crosshairs, green squeegee, and Pantone swatch fan" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
       </picture>
     </div>
 
@@ -840,7 +840,7 @@ ${renderServiceBreadcrumb(config)}
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
             <div class="space-y-3">
               <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-                <img src="/assets/vector/mascot.jpg" alt="Before full-color composite mascot illustration prior to press channel separation" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+                <img src="/assets/separations/fox-composite-before.jpg" alt="Before full-color composite geometric fox artwork prior to press channel separation" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
               </div>
               <div class="rounded-xl bg-white border border-[#E6EBE8] px-5 py-3">
                 <p class="font-display text-sm font-bold text-[#18221D]">Before: Composite Artwork</p>
@@ -849,7 +849,7 @@ ${renderServiceBreadcrumb(config)}
             </div>
             <div class="space-y-3">
               <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-                <img src="/assets/separations/cmyk-film-plates.jpg" alt="After separated halftone ink film positive plates with registration crosshairs and Pantone swatch guide" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+                <img src="/assets/separations/fox-plates-after.jpg" alt="After separated C, M, Y, and K film positive plates of the exact same geometric fox graphic with corner registration crosshairs" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
               </div>
               <div class="rounded-xl bg-white border border-[#E6EBE8] px-5 py-3">
                 <p class="font-display text-sm font-bold text-[#18221D]">After: Separated Ink Plates</p>
@@ -911,7 +911,7 @@ ${separationMethodsHtml}
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
         <figure class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
-            <img src="/assets/separations/unchoked-halo-print.jpg" alt="Flawed screen print on black cotton showing unchoked white underbase halo and jagged edges" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+            <img src="/assets/separations/compass-halo-before.jpg" alt="Flawed mountain compass screen print on black cotton showing unchoked white underbase halo bleeding outside the gold border" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
           <figcaption class="p-5 sm:p-6 text-center">
             <h3 class="font-display text-lg font-bold text-[#18221D]">Auto-Separation Problems</h3>
@@ -921,7 +921,7 @@ ${separationMethodsHtml}
 
         <figure class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
-            <img src="/assets/separations/clean-dark-print.jpg" alt="Crisp multi-color screen print on black cotton with choked white underbase and zero edge halo" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+            <img src="/assets/separations/compass-clean-dark.jpg" alt="Clean mountain compass screen print on the same black cotton fabric with choked white underbase and crisp razor-sharp ink edges" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
           <figcaption class="p-5 sm:p-6 text-center">
             <h3 class="font-display text-lg font-bold text-[#18221D]">Engineered Ink Channels</h3>
@@ -967,7 +967,7 @@ ${separationMethodsHtml}
 
         <div class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center">
           <div class="aspect-[4/3] w-full overflow-hidden bg-white pra-image-placeholder">
-            <img src="/assets/separations/cmyk-film-plates.jpg" alt="Separated RIP film positive plates on light table alongside Pantone formula guide for pressroom output" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+            <img src="/assets/proof/sep-rip-checklist.svg" alt="Named DCS 2.0 and AccuRIP channel palette showing underbase, Pantone spot, black, and highlight white mesh specifications" loading="lazy" decoding="async" width="800" height="600" class="w-full h-full object-cover object-center block" />
           </div>
           <div class="p-5 sm:p-6 text-left w-full">
             <h3 class="font-display text-lg font-bold text-[#18221D] text-center">RIP &amp; Pressroom Deliverables</h3>
@@ -1055,7 +1055,7 @@ ${faqsHtml}
     mainHtml,
     hasQuickBriefOnPage: false,
     deAlternatePath: config.deAlternatePath,
-    extraHeadHtml: buildHreflangHeadHtml(config, { href: '/assets/Color%20Sepration.jpg', type: 'image/jpeg' }),
+    extraHeadHtml: buildHreflangHeadHtml(config, { href: '/assets/separations/color-separations-hero.jpg', type: 'image/jpeg' }),
   });
 }
 
@@ -1176,11 +1176,7 @@ ${renderServiceBreadcrumb(config)}
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start text-left">
         <figure class="space-y-3">
           <div class="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-            <picture class="block w-full h-full">
-              <source srcset="/assets/packaging/box-design.avif" type="image/avif" />
-              <source srcset="/assets/packaging/box-design-600.webp 600w, /assets/packaging/box-design.webp 1200w" sizes="(max-width: 1024px) 100vw, 620px" type="image/webp" />
-              <img src="${escapeHtml(config.proof.beforeImage)}" alt="${escapeHtml(config.proof.beforeImageAlt)}" loading="eager" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" />
-            </picture>
+            <img src="${escapeHtml(config.proof.beforeImage)}" alt="${escapeHtml(config.proof.beforeImageAlt)}" loading="eager" decoding="async" width="900" height="500" class="w-full h-full object-contain object-center block bg-white" />
           </div>
           <figcaption>
             <h3 class="font-display text-lg font-bold text-[#18221D]">Raw 3D Concept Mockup</h3>
@@ -1226,11 +1222,7 @@ ${renderServiceBreadcrumb(config)}
         Accurate panel folding, crisp crease lines, and verified bleed tolerances for zero converter jams.
       </p>
       <div class="mt-10 rounded-2xl overflow-hidden bg-white aspect-[4/3] max-w-3xl mx-auto pra-image-placeholder">
-        <picture class="block w-full h-full">
-          <source srcset="/assets/packaging-dielines-768.avif 768w, /assets/packaging-dielines.avif 1470w" sizes="(max-width: 1024px) 100vw, 900px" type="image/avif" />
-          <source srcset="/assets/packaging-dielines-768.webp 768w, /assets/packaging-dielines.webp 1470w" sizes="(max-width: 1024px) 100vw, 900px" type="image/webp" />
-          <img src="/assets/packaging-dielines-768.webp" alt="Unfolded CAD dieline blueprint with cut and crease paths" loading="lazy" decoding="async" width="1470" height="1000" class="w-full h-full object-cover object-center block" />
-        </picture>
+        <img src="/assets/proof/packaging-fold-sequence.svg" alt="Structural fold sequence schematic showing 1:1 flat CAD master, 3mm bleed safe zone, and folded carton assembly" loading="lazy" decoding="async" width="900" height="500" class="w-full h-full object-contain object-center block" />
       </div>
     </div>
   </section>
@@ -1413,11 +1405,7 @@ ${packagingServicesHtml}
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
         <a href="/blog/paper-bag-dieline-setup-print-ready-guide" class="group rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col justify-between">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
-            <picture class="block w-full h-full">
-              <source srcset="/assets/packaging-dielines-768.avif 768w, /assets/packaging-dielines.avif 1470w" sizes="(max-width: 768px) 100vw, 560px" type="image/avif" />
-              <source srcset="/assets/packaging-dielines-768.webp 768w, /assets/packaging-dielines.webp 1470w" sizes="(max-width: 768px) 100vw, 560px" type="image/webp" />
-              <img src="/assets/packaging-dielines-768.webp" alt="Packaging dieline guide" loading="lazy" decoding="async" width="1470" height="1000" class="w-full h-full object-cover object-center block" />
-            </picture>
+            <img src="/assets/proof/packaging-guide-dieline.svg" alt="Packaging dieline layers technical guide showing cut, crease, bleed, and glue flap rules" loading="lazy" decoding="async" width="800" height="500" class="w-full h-full object-cover object-center block" />
           </div>
           <div class="p-6 flex-1 flex flex-col justify-between">
             <div>
@@ -1430,11 +1418,7 @@ ${packagingServicesHtml}
 
         <a href="/blog/ai-packaging-design-print-ready-files" class="group rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col justify-between">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
-            <picture class="block w-full h-full">
-              <source srcset="/assets/packaging/box-design.avif" type="image/avif" />
-              <source srcset="/assets/packaging/box-design-600.webp 600w, /assets/packaging/box-design.webp 1200w" sizes="(max-width: 768px) 100vw, 560px" type="image/webp" />
-              <img src="/assets/packaging/box-design-600.webp" alt="Rigid box prepress guide" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" />
-            </picture>
+            <img src="/assets/proof/packaging-guide-rigid.svg" alt="Rigid box wrap and foil stamping prepress specification guide" loading="lazy" decoding="async" width="800" height="500" class="w-full h-full object-cover object-center block" />
           </div>
           <div class="p-6 flex-1 flex flex-col justify-between">
             <div>
@@ -1701,7 +1685,7 @@ ${apparelServicesHtml}
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch text-left">
         <figure class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col text-left">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
-            <img src="/assets/apparel/pod-multi-sku-collection.jpg" alt="Calibrated 300 DPI garment and merchandise graphics across apparel blanks and hard goods" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+            <img src="/assets/proof/apparel-garment-placement.svg" alt="Garment print placement specification sheet showing chest, full front, sleeve, and neck label 300 DPI zones" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" />
           </div>
           <figcaption class="p-5 sm:p-6">
             <h3 class="font-display text-xl font-bold text-[#18221D]">
@@ -1890,11 +1874,7 @@ ${apparelServicesHtml}
         <!-- Tile & Fabric Yardage Repeat Visual Preview -->
         <div class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center">
           <div class="aspect-[4/3] w-full overflow-hidden bg-white pra-image-placeholder">
-            <picture class="block w-full h-full">
-              <source srcset="/assets/merchandise-pattern-768.avif 768w, /assets/merchandise-pattern.avif 1400w" sizes="(max-width: 1024px) 100vw, 540px" type="image/avif" />
-              <source srcset="/assets/merchandise-pattern-768.webp 768w, /assets/merchandise-pattern.webp 1400w" sizes="(max-width: 1024px) 100vw, 540px" type="image/webp" />
-              <img src="/assets/merchandise-pattern-768.webp" alt="Production seamless textile repeat pattern and apparel graphics preview" loading="lazy" decoding="async" width="1400" height="933" class="w-full h-full object-cover object-center block" />
-            </picture>
+            <img src="/assets/proof/apparel-colorway-repeat.svg" alt="Seamless textile repeat colorway proofing sheet across pine, terracotta, and slate blue palettes" loading="lazy" decoding="async" width="1200" height="800" class="w-full h-full object-cover object-center block" />
           </div>
           <div class="p-5 sm:p-6 text-center">
             <h3 class="font-display text-lg font-bold text-[#18221D]">Seamless Repeat &amp; Fabric Yardage</h3>
@@ -2102,8 +2082,8 @@ function renderPodPrepressPage(config: ServicePageConfig): string {
   <section class="relative w-full max-w-[1600px] mx-auto h-[500px] overflow-hidden flex items-center">
     <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F5F7F6]">
       <picture class="block w-full h-full">
-        <source srcset="/assets/POD%20Press.jpg" type="image/jpeg" />
-        <img src="/assets/POD%20Press.jpg" alt="Print-on-Demand prepress and vector design" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
+        <source srcset="/assets/pod-prepress-hero.jpg" type="image/jpeg" />
+        <img src="/assets/pod-prepress-hero.jpg" alt="Print-on-Demand tiger DTF t-shirt print, 22-inch gang sheet roll, and transparent background artwork on studio laptop" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
       </picture>
     </div>
 
@@ -2178,21 +2158,21 @@ ${renderServiceBreadcrumb(config)}
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch text-left">
         <figure class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col text-left">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
-            <img src="/assets/apparel/pod-multi-sku-collection.jpg" alt="Matching custom botanical graphic printed across a folded cotton tee, ceramic mug, framed wall art, and matte phone case" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+            <img src="/assets/apparel/dtf-gang-sheet-roll.jpg" alt="High-density 22-inch DTF gang sheet transfer film roll arranged with uniform cut margins on studio prep table" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
           <figcaption class="p-5 sm:p-6">
             <h3 class="font-display text-xl font-bold text-[#18221D]">
-              Multi-SKU Template &amp; Safe Zone Adaptation
+              22-Inch DTF Gang Sheet Nesting &amp; Multi-SKU Prep
             </h3>
             <p class="mt-2 font-sans text-sm text-[#333333] leading-relaxed">
-              Calibrated aspect ratios for 4500×5400 tees, 11oz/15oz ceramic mugs, framed wall posters, and hard goods with zero cropping.
+              Calibrated aspect ratios for 4500×5400 tees, 11oz/15oz ceramic mugs, framed wall posters, and nested 22" DTF rolls with 0.25" cut margins.
             </p>
           </figcaption>
         </figure>
 
         <figure class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col text-left">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
-            <img src="/assets/apparel/dtf-clean-edge.jpg" alt="Macro studio inspection of a crisp 300 DPI dark garment print showing clean hard-alpha edges and zero white halo" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+            <img src="/assets/proof/pod-alpha-edge-400x.svg" alt="400 percent zoom transparent alpha channel comparison showing soft white adhesive halo fringe versus crisp hard-alpha edge" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" />
           </div>
           <figcaption class="p-5 sm:p-6">
             <h3 class="font-display text-xl font-bold text-[#18221D]">
@@ -2364,11 +2344,7 @@ ${podServicesHtml}
         <!-- Print-on-Demand Merch Product Preview -->
         <div class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
-            <picture class="block w-full h-full">
-              <source srcset="/assets/merchandise-pattern-768.avif 768w, /assets/merchandise-pattern.avif 1400w" sizes="(max-width: 1024px) 100vw, 540px" type="image/avif" />
-              <source srcset="/assets/merchandise-pattern-768.webp 768w, /assets/merchandise-pattern.webp 1400w" sizes="(max-width: 1024px) 100vw, 540px" type="image/webp" />
-              <img src="/assets/merchandise-pattern-768.webp" alt="Print-on-demand apparel, merchandise, and hard-goods artwork suite ready for Printify and Printful" loading="lazy" decoding="async" width="1400" height="933" class="w-full h-full object-cover object-center block" />
-            </picture>
+            <img src="/assets/proof/pod-fulfillment-formats.svg" alt="Print-on-demand storefront deliverable formats matrix for tees, mugs, wall posters, and 22-inch DTF gang sheet rolls" loading="lazy" decoding="async" width="1200" height="800" class="w-full h-full object-cover object-center block" />
           </div>
           <div class="p-5 sm:p-6 text-center">
             <h3 class="font-display text-lg font-bold text-[#18221D]">Fulfillment Matrix &amp; DTF Roll Specs</h3>
@@ -2506,7 +2482,7 @@ ${faqsHtml}
     mainHtml,
     hasQuickBriefOnPage: false,
     deAlternatePath: config.deAlternatePath,
-    extraHeadHtml: buildHreflangHeadHtml(config, { href: '/assets/POD%20Press.jpg', type: 'image/jpeg' }),
+    extraHeadHtml: buildHreflangHeadHtml(config, { href: '/assets/pod-prepress-hero.jpg', type: 'image/jpeg' }),
   });
 }
 

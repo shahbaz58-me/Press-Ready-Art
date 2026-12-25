@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="CMYK halftone rosette screen angles diagram">
+  <rect width="800" height="600" fill="#F4F7F5"/>
+  <rect x="44" y="44" width="712" height="512" rx="16" fill="#FFFFFF" stroke="#D8E2DD" stroke-width="2"/>
+  <text x="80" y="96" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="16" font-weight="700" fill="#168C54" letter-spacing="1.5">CMYK ROSETTE &amp; UNDERBASE ANGLES</text>
+  <g transform="translate(260,296)">
+    <circle cx="0" cy="0" r="142" fill="#F5F8F6" stroke="#C8D6CF" stroke-width="2"/>
+    <line x1="-142" y1="0" x2="142" y2="0" stroke="#E5B800" stroke-width="6" opacity="0.8"/>
+    <line x1="-137" y1="-37" x2="137" y2="37" stroke="#00A4E4" stroke-width="6" opacity="0.8"/>
+    <line x1="-100" y1="-100" x2="100" y2="100" stroke="#18221D" stroke-width="6" opacity="0.85"/>
+    <line x1="-37" y1="-137" x2="37" y2="137" stroke="#EC008C" stroke-width="6" opacity="0.8"/>
+    <circle cx="0" cy="0" r="38" fill="#FFFFFF" stroke="#1DBF73" stroke-width="3"/>
+    <text x="0" y="5" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="13" font-weight="800" fill="#168C54">ROSETTE</text>
+  </g>
+  <g transform="translate(460,164)" font-family="Plus Jakarta Sans,Arial,sans-serif">
+    <rect x="0" y="0" width="236" height="46" rx="8" fill="#E6F7FD"/><circle cx="24" cy="23" r="9" fill="#00A4E4"/><text x="44" y="28" font-size="14" font-weight="700" fill="#18221D">Cyan · 15° angle</text>
+    <rect x="0" y="60" width="236" height="46" rx="8" fill="#FDE8F3"/><circle cx="24" cy="83" r="9" fill="#EC008C"/><text x="44" y="88" font-size="14" font-weight="700" fill="#18221D">Magenta · 75° angle</text>
+    <rect x="0" y="120" width="236" height="46" rx="8" fill="#FEF8DF"/><circle cx="24" cy="143" r="9" fill="#E5B800"/><text x="44" y="148" font-size="14" font-weight="700" fill="#18221D">Yellow · 0° angle</text>
+    <rect x="0" y="180" width="236" height="46" rx="8" fill="#ECEFED"/><circle cx="24" cy="203" r="9" fill="#18221D"/><text x="44" y="208" font-size="14" font-weight="700" fill="#18221D">Black (K) · 45° angle</text>
+    <rect x="0" y="240" width="236" height="46" rx="8" fill="#EAF8F0" stroke="#1DBF73"/><circle cx="24" cy="263" r="9" fill="#FFFFFF" stroke="#1DBF73" stroke-width="2"/><text x="44" y="268" font-size="14" font-weight="700" fill="#168C54">Underbase · -1.5px</text>
+  </g>
+  <text x="80" y="502" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="15" font-weight="600" fill="#333333">Staggered angles eliminate moiré interference on automatic and manual presses</text>
+</svg>

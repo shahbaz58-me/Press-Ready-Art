@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Simulated process halftone dot channels for dark garments">
+  <defs>
+    <pattern id="dotR" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="5" fill="#E04F5F"/></pattern>
+    <pattern id="dotG" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="4.5" fill="#1DBF73"/></pattern>
+    <pattern id="dotB" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="5" fill="#2B84E8"/></pattern>
+    <pattern id="dotY" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="4.5" fill="#F5B800"/></pattern>
+  </defs>
+  <rect width="800" height="600" fill="#151C19"/>
+  <rect x="44" y="44" width="712" height="512" rx="16" fill="#1E2723" stroke="#314039" stroke-width="2"/>
+  <text x="80" y="96" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="16" font-weight="700" fill="#25C079" letter-spacing="1.5">SIMULATED PROCESS · DARK GARMENT</text>
+  <g transform="translate(80,132)">
+    <rect width="146" height="280" rx="10" fill="#26312C" stroke="#E04F5F" stroke-width="2"/>
+    <rect x="14" y="14" width="118" height="196" rx="6" fill="url(#dotR)"/>
+    <text x="73" y="246" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Scarlet Red</text>
+    <text x="73" y="266" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" fill="#9FB0A8">55 LPI · 22.5°</text>
+  </g>
+  <g transform="translate(242,132)">
+    <rect width="146" height="280" rx="10" fill="#26312C" stroke="#1DBF73" stroke-width="2"/>
+    <rect x="14" y="14" width="118" height="196" rx="6" fill="url(#dotG)"/>
+    <text x="73" y="246" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Emerald</text>
+    <text x="73" y="266" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" fill="#9FB0A8">55 LPI · 22.5°</text>
+  </g>
+  <g transform="translate(404,132)">
+    <rect width="146" height="280" rx="10" fill="#26312C" stroke="#2B84E8" stroke-width="2"/>
+    <rect x="14" y="14" width="118" height="196" rx="6" fill="url(#dotB)"/>
+    <text x="73" y="246" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Royal Blue</text>
+    <text x="73" y="266" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" fill="#9FB0A8">55 LPI · 22.5°</text>
+  </g>
+  <g transform="translate(566,132)">
+    <rect width="154" height="280" rx="10" fill="#26312C" stroke="#F5B800" stroke-width="2"/>
+    <rect x="14" y="14" width="126" height="196" rx="6" fill="url(#dotY)"/>
+    <text x="77" y="246" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Lemon Gold</text>
+    <text x="77" y="266" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" fill="#9FB0A8">55 LPI · 22.5°</text>
+  </g>
+  <text x="80" y="486" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="15" fill="#D2DDD7">Elliptical halftones calibrated for 230–305 mesh · Plus underbase &amp; highlight white</text>
+</svg>

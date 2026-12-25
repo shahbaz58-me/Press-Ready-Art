@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Custom CAD dieline blueprint wireframe with cut, crease, and glue tab layers">
+  <rect width="800" height="600" fill="#18221D"/>
+  <g stroke="#283830" stroke-width="1">
+    <path d="M0,100 H800 M0,200 H800 M0,300 H800 M0,400 H800 M0,500 H800 M100,0 V600 M200,0 V600 M300,0 V600 M400,0 V600 M500,0 V600 M600,0 V600 M700,0 V600"/>
+  </g>
+  <g transform="translate(80,105)">
+    <polygon points="0,105 46,85 46,275 0,255" fill="none" stroke="#F43F5E" stroke-width="3"/>
+    <rect x="46" y="85" width="146" height="190" fill="none" stroke="#F43F5E" stroke-width="3"/>
+    <rect x="192" y="85" width="146" height="190" fill="none" stroke="#F43F5E" stroke-width="3"/>
+    <rect x="338" y="85" width="146" height="190" fill="none" stroke="#F43F5E" stroke-width="3"/>
+    <rect x="484" y="85" width="146" height="190" fill="none" stroke="#F43F5E" stroke-width="3"/>
+    <path d="M192,85 V36 Q192,16 212,16 H318 Q338,16 338,36 V85" fill="none" stroke="#F43F5E" stroke-width="3"/>
+    <path d="M484,275 V324 Q484,344 504,344 H610 Q630,344 630,324 V275" fill="none" stroke="#F43F5E" stroke-width="3"/>
+    <line x1="46" y1="85" x2="46" y2="275" stroke="#38BDF8" stroke-width="3" stroke-dasharray="10 6"/>
+    <line x1="192" y1="85" x2="192" y2="275" stroke="#38BDF8" stroke-width="3" stroke-dasharray="10 6"/>
+    <line x1="338" y1="85" x2="338" y2="275" stroke="#38BDF8" stroke-width="3" stroke-dasharray="10 6"/>
+    <line x1="484" y1="85" x2="484" y2="275" stroke="#38BDF8" stroke-width="3" stroke-dasharray="10 6"/>
+    <text x="265" y="186" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="18" font-weight="700" fill="#25C079">FRONT PANEL</text>
+    <text x="557" y="186" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="18" font-weight="700" fill="#94B5A5">BACK PANEL</text>
+    <text x="119" y="186" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="15" font-weight="600" fill="#94B5A5">SIDE A</text>
+    <text x="411" y="186" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="15" font-weight="600" fill="#94B5A5">SIDE B</text>
+  </g>
+  <text x="80" y="540" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">CAD DIELINE ENGINEERING · .AI / .PDF / .DXF</text>
+</svg>

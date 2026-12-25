@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 480" role="img" aria-label="Printful and Printify multi-SKU canvas formatting matrix">
+  <rect width="768" height="480" fill="#F2F6F4"/>
+  <rect x="34" y="34" width="700" height="412" rx="14" fill="#FFFFFF" stroke="#D7E2DC" stroke-width="2"/>
+  <text x="64" y="76" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#168C54" letter-spacing="1.6">MULTI-SKU FULFILLMENT CANVAS SIZES</text>
+  <g transform="translate(64,108)">
+    <rect x="0" y="0" width="150" height="190" rx="8" fill="#EAF8F0" stroke="#1DBF73" stroke-width="2"/>
+    <rect x="16" y="20" width="118" height="130" rx="4" fill="#FFFFFF" stroke="#1DBF73" stroke-dasharray="5 3"/>
+    <text x="75" y="90" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="13" font-weight="800" fill="#18221D">4500×5400</text>
+    <text x="75" y="175" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" font-weight="700" fill="#168C54">Apparel Tee</text>
+  </g>
+  <g transform="translate(234,108)">
+    <rect x="0" y="34" width="184" height="122" rx="8" fill="#F5F7F6" stroke="#18221D" stroke-width="2"/>
+    <rect x="16" y="50" width="152" height="90" rx="4" fill="#FFFFFF" stroke="#25C079" stroke-dasharray="5 3"/>
+    <text x="92" y="100" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="13" font-weight="800" fill="#18221D">2700×1120</text>
+    <text x="92" y="178" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" font-weight="700" fill="#18221D">11oz / 15oz Mug</text>
+  </g>
+  <g transform="translate(438,108)">
+    <rect x="0" y="0" width="128" height="190" rx="8" fill="#F5F7F6" stroke="#18221D" stroke-width="2"/>
+    <rect x="14" y="16" width="100" height="140" rx="4" fill="#FFFFFF" stroke="#25C079" stroke-dasharray="5 3"/>
+    <text x="64" y="90" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" font-weight="800" fill="#18221D">5400×7200</text>
+    <text x="64" y="175" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" font-weight="700" fill="#18221D">Wall Poster</text>
+  </g>
+  <g transform="translate(586,108)">
+    <rect x="0" y="10" width="110" height="180" rx="16" fill="#18221D"/>
+    <rect x="12" y="24" width="86" height="142" rx="10" fill="#EAF8F0" stroke="#25C079" stroke-dasharray="4 3"/>
+    <text x="55" y="100" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" font-weight="800" fill="#18221D">1800×3600</text>
+    <text x="55" y="210" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" font-weight="700" fill="#18221D">Phone Case</text>
+  </g>
+  <rect x="64" y="336" width="640" height="46" rx="8" fill="#EAF8F0" stroke="#CFE9DB"/>
+  <text x="86" y="364" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="13" font-weight="700" fill="#168C54">300 DPI sRGB · Hard transparent alpha perimeter · 22" DTF gang sheet nesting</text>
+  <text x="64" y="410" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" fill="#4B5563">Zero auto-crop across Printful, Printify, Gelato &amp; Merch by Amazon templates</text>
+</svg>

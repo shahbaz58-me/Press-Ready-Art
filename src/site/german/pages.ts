@@ -182,7 +182,48 @@ export function renderDeHomePageHtml(): string {
         </div>
         <div class="hero-media">
           <div class="hero-media-frame">
-            <img src="/assets/vector-engineering.webp" alt="Druckvorstufe und manuelle Vektorisierung für den deutschen Druck" width="800" height="600" loading="eager" fetchpriority="high" decoding="async">
+            <svg viewBox="0 0 800 600" role="img" aria-label="Druckvorstufe, Stanzkonturen, Farbseparation und manuelle Vektorisierung für den deutschen Druck" style="width:100%;height:auto;display:block;background:#F3F7F5">
+              <rect width="800" height="600" fill="#F3F7F5"/>
+              <rect x="44" y="44" width="712" height="512" rx="18" fill="#FFFFFF" stroke="#D2DFD8" stroke-width="2"/>
+              <rect x="44" y="44" width="712" height="58" rx="18" fill="#18221D"/>
+              <rect x="44" y="84" width="712" height="18" fill="#18221D"/>
+              <text x="76" y="80" fill="#25C079" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="800" letter-spacing="1.4">DRUCKVORSTUFE · PDF/X-4 · FOGRA51</text>
+              <g transform="translate(76,134)">
+                <rect width="308" height="226" rx="12" fill="#F7FAF8" stroke="#CFE0D6" stroke-width="2"/>
+                <text x="20" y="34" fill="#168C54" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="800">CAD-STANZKONTUR (1:1)</text>
+                <polygon points="34,96 58,82 58,176 34,162" fill="#FFFFFF" stroke="#D93850" stroke-width="2"/>
+                <rect x="58" y="82" width="66" height="94" fill="#FFFFFF" stroke="#D93850" stroke-width="2"/>
+                <rect x="124" y="82" width="66" height="94" fill="#EAF8F0" stroke="#D93850" stroke-width="2"/>
+                <rect x="190" y="82" width="66" height="94" fill="#FFFFFF" stroke="#D93850" stroke-width="2"/>
+                <line x1="58" y1="82" x2="58" y2="176" stroke="#1D6FD8" stroke-width="2" stroke-dasharray="5 3"/>
+                <line x1="124" y1="82" x2="124" y2="176" stroke="#1D6FD8" stroke-width="2" stroke-dasharray="5 3"/>
+                <line x1="190" y1="82" x2="190" y2="176" stroke="#1D6FD8" stroke-width="2" stroke-dasharray="5 3"/>
+                <text x="20" y="206" fill="#4B5563" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600">Cut · Crease · 3 mm Beschnitt</text>
+              </g>
+              <g transform="translate(412,134)">
+                <rect width="308" height="226" rx="12" fill="#F7FAF8" stroke="#CFE0D6" stroke-width="2"/>
+                <text x="20" y="34" fill="#168C54" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="800">MANUELLE VEKTORISIERUNG</text>
+                <path d="M52,162 C98,64 206,64 256,162" fill="none" stroke="#18221D" stroke-width="5" stroke-linecap="round"/>
+                <line x1="52" y1="162" x2="108" y2="92" stroke="#25C079" stroke-width="2"/>
+                <line x1="256" y1="162" x2="200" y2="92" stroke="#25C079" stroke-width="2"/>
+                <rect x="46" y="156" width="12" height="12" fill="#FFFFFF" stroke="#168C54" stroke-width="2.5"/>
+                <rect x="250" y="156" width="12" height="12" fill="#FFFFFF" stroke="#168C54" stroke-width="2.5"/>
+                <circle cx="108" cy="92" r="5" fill="#25C079"/>
+                <circle cx="200" cy="92" r="5" fill="#25C079"/>
+                <text x="20" y="206" fill="#4B5563" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600">Saubere Bézier-Pfade · .AI / .EPS / .SVG</text>
+              </g>
+              <g transform="translate(76,386)">
+                <rect width="644" height="132" rx="12" fill="#EAF8F0" stroke="#BFE4CE" stroke-width="2"/>
+                <text x="28" y="40" fill="#168C54" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="800">FARBSEPARATION &amp; CMYK-KONTROLLE</text>
+                <g transform="translate(28,58)">
+                  <rect width="108" height="48" rx="6" fill="#00AEEF"/><text x="54" y="30" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="800">C · 15°</text>
+                  <rect x="122" width="108" height="48" rx="6" fill="#EC008C"/><text x="176" y="30" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="800">M · 75°</text>
+                  <rect x="244" width="108" height="48" rx="6" fill="#F2C200"/><text x="298" y="30" text-anchor="middle" fill="#18221D" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="800">Y · 0°</text>
+                  <rect x="366" width="108" height="48" rx="6" fill="#18221D"/><text x="420" y="30" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="800">K · 45°</text>
+                  <rect x="488" width="100" height="48" rx="6" fill="#FFFFFF" stroke="#1DBF73" stroke-width="2"/><text x="538" y="30" text-anchor="middle" fill="#168C54" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="800">PMS</text>
+                </g>
+              </g>
+            </svg>
           </div>
         </div>
       </div>
@@ -422,7 +463,7 @@ export function renderDeHomePageHtml(): string {
     jsonLd,
     mainHtml,
     currentPath: '/de/',
-    preloadImage: { href: '/assets/vector-engineering.webp', type: 'image/webp' },
+    preloadImage: undefined,
   });
 }
 
@@ -1015,16 +1056,7 @@ ${siblingLinks}
     jsonLd,
     mainHtml,
     currentPath,
-    preloadImage:
-      config.slug === 'verpackungsdruckvorstufe'
-        ? { href: '/assets/packaging/box-design.webp', type: 'image/webp' }
-        : config.slug === 'manuelle-vektorisierung'
-        ? { href: '/assets/after-1.webp', type: 'image/webp' }
-        : config.slug === 'farbseparation'
-        ? { href: '/assets/prepress-separations.webp', type: 'image/webp' }
-        : config.slug === 'textildruck-artwork'
-        ? { href: '/assets/merchandise-pattern.webp', type: 'image/webp' }
-        : undefined,
+    preloadImage: undefined,
   });
 }
 

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" role="img" aria-label="Folding carton structural fold sequence and bleed tolerance schematic">
+  <rect width="900" height="500" fill="#F4F7F5"/>
+  <rect x="32" y="32" width="836" height="436" rx="14" fill="#FFFFFF" stroke="#D5DFDA" stroke-width="2"/>
+  <text x="64" y="76" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="15" font-weight="700" fill="#168C54" letter-spacing="1.5">STRUCTURAL FOLD TOLERANCE &amp; PANEL SEQUENCE</text>
+  <g transform="translate(64,120)">
+    <rect x="0" y="0" width="230" height="220" rx="8" fill="#F8FAF9" stroke="#C7D4CE"/>
+    <polygon points="36,80 62,64 62,166 36,152" fill="#EAF8F0" stroke="#D93850" stroke-width="2"/>
+    <rect x="62" y="64" width="44" height="102" fill="#FFFFFF" stroke="#D93850" stroke-width="2"/>
+    <rect x="106" y="64" width="44" height="102" fill="#FFFFFF" stroke="#D93850" stroke-width="2"/>
+    <rect x="150" y="64" width="44" height="102" fill="#FFFFFF" stroke="#D93850" stroke-width="2"/>
+    <line x1="62" y1="64" x2="62" y2="166" stroke="#1D6FD8" stroke-width="2" stroke-dasharray="5 3"/>
+    <line x1="106" y1="64" x2="106" y2="166" stroke="#1D6FD8" stroke-width="2" stroke-dasharray="5 3"/>
+    <line x1="150" y1="64" x2="150" y2="166" stroke="#1D6FD8" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="115" y="198" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" font-weight="700" fill="#18221D">1. Flat CAD Master (1:1)</text>
+  </g>
+  <path d="M308,230 L330,230" stroke="#1DBF73" stroke-width="3" marker-end="url(#a)"/>
+  <g transform="translate(335,120)">
+    <rect x="0" y="0" width="230" height="220" rx="8" fill="#F8FAF9" stroke="#C7D4CE"/>
+    <rect x="38" y="42" width="154" height="128" fill="none" stroke="#25C079" stroke-width="2" stroke-dasharray="4 4"/>
+    <rect x="52" y="56" width="126" height="100" fill="#FFFFFF" stroke="#D93850" stroke-width="2"/>
+    <rect x="66" y="70" width="98" height="72" fill="#EAF8F0" stroke="#1D6FD8" stroke-dasharray="4 3"/>
+    <text x="115" y="110" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" font-weight="700" fill="#168C54">Safe Zone</text>
+    <text x="115" y="198" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" font-weight="700" fill="#18221D">2. +3mm Bleed &amp; Trim</text>
+  </g>
+  <path d="M578,230 L600,230" stroke="#1DBF73" stroke-width="3"/>
+  <g transform="translate(606,120)">
+    <rect x="0" y="0" width="230" height="220" rx="8" fill="#F8FAF9" stroke="#C7D4CE"/>
+    <polygon points="62,82 115,52 168,82 115,112" fill="#EAF8F0" stroke="#18221D" stroke-width="2"/>
+    <polygon points="62,82 115,112 115,172 62,142" fill="#FFFFFF" stroke="#18221D" stroke-width="2"/>
+    <polygon points="168,82 115,112 115,172 168,142" fill="#DCEEE4" stroke="#18221D" stroke-width="2"/>
+    <text x="115" y="198" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" font-weight="700" fill="#18221D">3. Glued &amp; Folded Carton</text>
+  </g>
+  <rect x="64" y="372" width="772" height="54" rx="8" fill="#F5F7F6" stroke="#DCE5E0"/>
+  <text x="86" y="404" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="13" font-weight="600" fill="#18221D">Red: Cut (Overprint)   ·   Blue Dashed: Crease   ·   Green: 3 mm Bleed   ·   Board Caliper Compensated (250–400 gsm)</text>
+</svg>

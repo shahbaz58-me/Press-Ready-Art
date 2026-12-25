@@ -5,8 +5,7 @@
  * real, readable, German text. Illustrative schematics are marked as "Musterdarstellung".
  */
 
-export function renderPackagingDielineVisual(eager = false): string {
-  const loadAttr = eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+export function renderPackagingDielineVisual(_eager = false): string {
   return `<div class="visual-stage">
   <div class="dieline-stage">
     <div class="dieline-svg-wrap">
@@ -48,7 +47,14 @@ export function renderPackagingDielineVisual(eager = false): string {
       </div>
     </div>
     <div class="folded-preview">
-      <img src="/assets/packaging/box-design.webp" alt="Aufgerichtete Faltschachtel als Beispiel für druckfertige Verpackungsdaten" width="600" height="450" ${loadAttr} decoding="async">
+      <svg viewBox="0 0 220 165" role="img" aria-label="Aufgerichtete Faltschachtel als schematische Musterdarstellung" style="width:100%;height:auto;display:block;border-radius:4px;background:#F5F8F6">
+        <polygon points="110,18 176,48 110,78 44,48" fill="#EAF8F0" stroke="#18221D" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="44,48 110,78 110,144 44,114" fill="#FFFFFF" stroke="#18221D" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="176,48 110,78 110,144 176,114" fill="#25C079" stroke="#18221D" stroke-width="2" stroke-linejoin="round"/>
+        <line x1="60" y1="68" x2="94" y2="83" stroke="#168C54" stroke-width="3" stroke-linecap="round"/>
+        <line x1="60" y1="84" x2="88" y2="96" stroke="#8FA197" stroke-width="2.5" stroke-linecap="round"/>
+        <text x="143" y="102" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="700" transform="rotate(-24 143 102)">3 mm</text>
+      </svg>
       <span>Aufgerichtete Faltschachtel</span>
     </div>
   </div>
@@ -59,26 +65,49 @@ export function renderPackagingDielineVisual(eager = false): string {
 </div>`;
 }
 
-export function renderVectorCompareSlider(eager = false): string {
-  const loadAttr = eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+export function renderVectorCompareSlider(_eager = false): string {
   return `<div class="visual-stage">
   <div class="de-compare" data-de-compare style="--compare-pos: 50%">
-    <img class="de-compare__img" src="/assets/after-1.webp" alt="Nachher: Sauber vektorisiertes Logo mit präzisen Bezier-Kurven" width="795" height="488" ${loadAttr} decoding="async">
-    <svg class="de-compare__anchor-overlay" viewBox="0 0 795 488" aria-hidden="true">
-      <g stroke="#25C079" stroke-width="1.4" fill="none" opacity="0.75">
-        <path d="M518,124 C560,118 602,135 628,172"/>
-        <line x1="518" y1="124" x2="554" y2="112"/>
-        <line x1="628" y1="172" x2="604" y2="140"/>
+    <svg class="de-compare__img" viewBox="0 0 795 488" role="img" aria-label="Nachher: Sauber vektorisiertes Emblem mit präzisen Bezier-Kurven" style="background:#FFFFFF">
+      <rect width="795" height="488" fill="#FFFFFF"/>
+      <polygon points="397,74 562,158 518,342 397,418 276,342 232,158" fill="#18221D"/>
+      <polygon points="397,104 532,174 494,326 397,390 300,326 262,174" fill="#25C079"/>
+      <polygon points="397,140 468,266 430,266 414,228 380,228 364,266 326,266" fill="#FFFFFF"/>
+      <polygon points="397,178 408,204 386,204" fill="#18221D"/>
+      <path d="M294,310 C340,342 454,342 500,310" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+      <g stroke="#168C54" stroke-width="1.8" fill="none" opacity="0.85">
+        <path d="M397,74 L562,158 L518,342 L397,418"/>
+        <line x1="562" y1="158" x2="612" y2="128"/>
+        <line x1="518" y1="342" x2="568" y2="352"/>
       </g>
-      <g fill="#FFFFFF" stroke="#168C54" stroke-width="1.8">
-        <rect x="514" y="120" width="8" height="8"/>
-        <rect x="624" y="168" width="8" height="8"/>
-        <circle cx="554" cy="112" r="3.5" fill="#25C079"/>
-        <circle cx="604" cy="140" r="3.5" fill="#25C079"/>
+      <g fill="#FFFFFF" stroke="#168C54" stroke-width="2">
+        <rect x="392" y="69" width="10" height="10"/>
+        <rect x="557" y="153" width="10" height="10"/>
+        <rect x="513" y="337" width="10" height="10"/>
+        <circle cx="612" cy="128" r="4.5" fill="#25C079"/>
+        <circle cx="568" cy="352" r="4.5" fill="#25C079"/>
       </g>
     </svg>
     <div class="de-compare__top">
-      <img class="de-compare__img" src="/assets/before-1.webp" alt="Vorher: Pixelige Rastergrafik vor der manuellen Vektorisierung" width="795" height="488" ${loadAttr} decoding="async">
+      <svg class="de-compare__img" viewBox="0 0 795 488" role="img" aria-label="Vorher: Pixelige Rastergrafik vor der manuellen Vektorisierung" shape-rendering="crispEdges" style="background:#F7F9F8">
+        <rect width="795" height="488" fill="#F7F9F8"/>
+        <g fill="#18221D" opacity="0.9">
+          <rect x="372" y="74" width="50" height="24"/><rect x="322" y="98" width="150" height="24"/><rect x="272" y="122" width="250" height="24"/>
+          <rect x="232" y="146" width="330" height="60"/><rect x="248" y="206" width="298" height="60"/><rect x="264" y="266" width="266" height="60"/>
+          <rect x="296" y="326" width="202" height="36"/><rect x="336" y="362" width="122" height="30"/><rect x="372" y="392" width="50" height="26"/>
+        </g>
+        <g fill="#25C079" opacity="0.72">
+          <rect x="372" y="106" width="50" height="22"/><rect x="322" y="128" width="150" height="24"/><rect x="268" y="152" width="258" height="58"/>
+          <rect x="278" y="210" width="238" height="58"/><rect x="296" y="268" width="202" height="56"/><rect x="336" y="324" width="122" height="34"/>
+          <rect x="372" y="358" width="50" height="32"/>
+        </g>
+        <g fill="#FFFFFF" opacity="0.92">
+          <rect x="380" y="140" width="34" height="34"/><rect x="364" y="174" width="66" height="34"/><rect x="348" y="208" width="98" height="34"/>
+          <rect x="330" y="242" width="38" height="28"/><rect x="426" y="242" width="38" height="28"/>
+          <rect x="304" y="302" width="186" height="18"/>
+        </g>
+        <rect x="384" y="182" width="26" height="24" fill="#18221D"/>
+      </svg>
     </div>
     <div class="de-compare__divider" aria-hidden="true"></div>
     <div class="de-compare__handle" aria-hidden="true">&harr;</div>
@@ -95,12 +124,24 @@ export function renderVectorCompareSlider(eager = false): string {
 </div>`;
 }
 
-export function renderColorSeparationVisual(eager = false): string {
-  const loadAttr = eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+export function renderColorSeparationVisual(_eager = false): string {
   return `<div class="visual-stage">
   <div class="plates-stage">
     <div class="plates-source">
-      <img src="/assets/prepress-separations.webp" alt="Beispiel für Farbauszüge, Volltonfächer und Filmvorlagen in der Druckvorstufe" width="800" height="600" ${loadAttr} decoding="async">
+      <svg viewBox="0 0 280 210" role="img" aria-label="Schematische Farbseparation in C, M, Y und K Platten" style="width:100%;height:auto;display:block;border-radius:4px;background:#F3F7F5">
+        <rect x="14" y="14" width="118" height="84" rx="4" fill="#E6F7FD" stroke="#00AEEF" stroke-width="1.8"/>
+        <circle cx="73" cy="56" r="24" fill="#00AEEF" opacity="0.85"/>
+        <text x="24" y="30" fill="#0077AA" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="800">C</text>
+        <rect x="148" y="14" width="118" height="84" rx="4" fill="#FDE8F3" stroke="#EC008C" stroke-width="1.8"/>
+        <circle cx="207" cy="56" r="24" fill="#EC008C" opacity="0.85"/>
+        <text x="158" y="30" fill="#A60062" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="800">M</text>
+        <rect x="14" y="112" width="118" height="84" rx="4" fill="#FEF8DF" stroke="#E5B800" stroke-width="1.8"/>
+        <circle cx="73" cy="154" r="24" fill="#FFF200" stroke="#D5B200" stroke-width="1"/>
+        <text x="24" y="128" fill="#8D6E00" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="800">Y</text>
+        <rect x="148" y="112" width="118" height="84" rx="4" fill="#ECEFED" stroke="#18221D" stroke-width="1.8"/>
+        <circle cx="207" cy="154" r="24" fill="#18221D"/>
+        <text x="158" y="128" fill="#18221D" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="800">K</text>
+      </svg>
       <span>Gesamtmotiv &rarr; getrennte Farbplatten</span>
     </div>
     <div class="plates-stack" role="list" aria-label="Einzelne Farbauszüge">
@@ -137,13 +178,21 @@ export function renderColorSeparationVisual(eager = false): string {
 </div>`;
 }
 
-export function renderTextileDtfVisual(eager = false): string {
-  const loadAttr = eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+export function renderTextileDtfVisual(_eager = false): string {
   return `<div class="visual-stage">
   <div class="dtf-strip">
     <div class="dtf-step">
       <div class="dtf-step__canvas">
-        <img src="/assets/merchandise-pattern.webp" alt="Beispielgrafiken für Textildruck, Bekleidung und Merchandise-Artikel" width="800" height="600" ${loadAttr} decoding="async">
+        <svg viewBox="0 0 120 120" role="img" aria-label="Nahtloser Textilrapport als Ausgangsgrafik">
+          <rect width="120" height="120" rx="6" fill="#163228"/>
+          <g fill="#25C079">
+            <circle cx="30" cy="30" r="14"/><circle cx="90" cy="30" r="14"/>
+            <circle cx="60" cy="60" r="16"/><circle cx="30" cy="90" r="14"/><circle cx="90" cy="90" r="14"/>
+          </g>
+          <g fill="#F4EFE6">
+            <circle cx="60" cy="30" r="6"/><circle cx="30" cy="60" r="6"/><circle cx="90" cy="60" r="6"/><circle cx="60" cy="90" r="6"/>
+          </g>
+        </svg>
       </div>
       <div>
         <div class="dtf-step__label">1. Ausgangsgrafik</div>
@@ -189,7 +238,21 @@ export function renderLabelAdaptationVisual(): string {
   return `<div class="visual-stage">
   <div class="label-stage">
     <div class="label-master">
-      <img src="/assets/packaging/product-label-design.webp" alt="Master-Produktetikett als Grundlage für mehrsprachige Sprachversionen" width="600" height="450" loading="lazy" decoding="async">
+      <svg viewBox="0 0 220 165" role="img" aria-label="Master-Produktetikett als schematische Vorlage für Sprachversionen" style="width:100%;height:auto;display:block;border-radius:4px;background:#F4F7F5">
+        <rect x="24" y="16" width="172" height="133" rx="8" fill="#FFFFFF" stroke="#18221D" stroke-width="2"/>
+        <rect x="24" y="16" width="172" height="32" rx="8" fill="#18221D"/>
+        <rect x="24" y="34" width="172" height="14" fill="#18221D"/>
+        <text x="110" y="37" text-anchor="middle" fill="#25C079" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="800">MASTER-ETIKETT</text>
+        <rect x="42" y="64" width="88" height="10" rx="2" fill="#18221D"/>
+        <rect x="42" y="82" width="136" height="7" rx="2" fill="#9AA9A1"/>
+        <rect x="42" y="95" width="118" height="7" rx="2" fill="#BAC6BF"/>
+        <rect x="42" y="114" width="60" height="22" rx="3" fill="#EAF8F0" stroke="#25C079" stroke-width="1.5"/>
+        <text x="72" y="129" text-anchor="middle" fill="#168C54" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="700">DE · FR · IT</text>
+        <g fill="#18221D">
+          <rect x="128" y="114" width="3" height="22"/><rect x="134" y="114" width="2" height="22"/><rect x="139" y="114" width="4" height="22"/>
+          <rect x="146" y="114" width="2" height="22"/><rect x="151" y="114" width="3" height="22"/><rect x="157" y="114" width="2" height="22"/><rect x="162" y="114" width="4" height="22"/><rect x="169" y="114" width="2" height="22"/>
+        </g>
+      </svg>
       <span>1 Master-Vorlage &rarr; 4 Sprachversionen</span>
     </div>
     <div class="label-variants" role="list" aria-label="Sprachvarianten eines Etiketts">

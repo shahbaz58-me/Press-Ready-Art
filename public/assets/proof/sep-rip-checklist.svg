@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="AccuRIP and Separation Studio named channel stack output">
+  <rect width="800" height="600" fill="#F2F6F4"/>
+  <rect x="44" y="44" width="712" height="512" rx="16" fill="#FFFFFF" stroke="#D7E2DC" stroke-width="2"/>
+  <rect x="44" y="44" width="712" height="56" rx="16" fill="#18221D"/>
+  <text x="80" y="79" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" letter-spacing="1">CHANNEL PALETTE — DCS 2.0 / RIP READY</text>
+  <g transform="translate(80,130)" font-family="Plus Jakarta Sans,Arial,sans-serif">
+    <rect x="0" y="0" width="640" height="54" rx="8" fill="#F7FAF8" stroke="#D7E2DC"/><rect x="16" y="13" width="28" height="28" rx="4" fill="#FFFFFF" stroke="#9BA8A2"/><text x="60" y="33" font-size="15" font-weight="700" fill="#18221D">01_White_Underbase</text><text x="485" y="33" font-size="13" font-weight="600" fill="#168C54">156 Mesh · -1.5px</text>
+    <rect x="0" y="68" width="640" height="54" rx="8" fill="#F7FAF8" stroke="#D7E2DC"/><rect x="16" y="81" width="28" height="28" rx="4" fill="#1DBF73"/><text x="60" y="101" font-size="15" font-weight="700" fill="#18221D">02_Pantone_3405C</text><text x="485" y="101" font-size="13" font-weight="600" fill="#4B5563">230 Mesh · 55 LPI</text>
+    <rect x="0" y="136" width="640" height="54" rx="8" fill="#F7FAF8" stroke="#D7E2DC"/><rect x="16" y="149" width="28" height="28" rx="4" fill="#F59E0B"/><text x="60" y="169" font-size="15" font-weight="700" fill="#18221D">03_Pantone_130C</text><text x="485" y="169" font-size="13" font-weight="600" fill="#4B5563">230 Mesh · 55 LPI</text>
+    <rect x="0" y="204" width="640" height="54" rx="8" fill="#F7FAF8" stroke="#D7E2DC"/><rect x="16" y="217" width="28" height="28" rx="4" fill="#18221D"/><text x="60" y="237" font-size="15" font-weight="700" fill="#18221D">04_Process_Black</text><text x="485" y="237" font-size="13" font-weight="600" fill="#4B5563">305 Mesh · 55 LPI</text>
+    <rect x="0" y="272" width="640" height="54" rx="8" fill="#EAF8F0" stroke="#1DBF73"/><rect x="16" y="285" width="28" height="28" rx="4" fill="#FFFFFF" stroke="#1DBF73" stroke-width="2"/><text x="60" y="305" font-size="15" font-weight="700" fill="#168C54">05_Highlight_White</text><text x="485" y="305" font-size="13" font-weight="600" fill="#168C54">230 Mesh · Flash</text>
+  </g>
+  <text x="80" y="510" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="#4B5563">Compatible with AccuRIP · FilmMaker · Separation Studio · Wasatch</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 896" role="img" aria-label="400 percent zoom DTF transparent alpha edge check showing soft halo fringe versus hard crisp edge">
+  <defs>
+    <pattern id="chk" width="28" height="28" patternUnits="userSpaceOnUse">
+      <rect width="28" height="28" fill="#18221D"/><rect width="14" height="14" fill="#23302A"/><rect x="14" y="14" width="14" height="14" fill="#23302A"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="896" fill="url(#chk)"/>
+  <line x1="600" y1="0" x2="600" y2="896" stroke="#FFFFFF" stroke-width="4"/>
+  <!-- Left: Bad feathered semi-transparent white fringe -->
+  <g transform="translate(80,170)">
+    <rect width="440" height="440" rx="22" fill="#FFFFFF" opacity="0.22"/>
+    <rect x="16" y="16" width="408" height="408" rx="18" fill="#FFFFFF" opacity="0.38"/>
+    <rect x="34" y="34" width="372" height="372" rx="14" fill="#F97316"/>
+    <text x="220" y="218" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="28" font-weight="800" fill="#FFFFFF">SOFT ALPHA</text>
+    <text x="220" y="256" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="19" font-weight="600" fill="#FFF3E0">White Adhesive Halo</text>
+  </g>
+  <rect x="130" y="660" width="340" height="58" rx="29" fill="#DC2626"/>
+  <text x="300" y="697" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="20" font-weight="800" fill="#FFFFFF">BEFORE · 12–60% Alpha Fringe</text>
+  <!-- Right: Clean hard-alpha cut -->
+  <g transform="translate(680,170)">
+    <rect x="34" y="34" width="372" height="372" rx="14" fill="#F97316"/>
+    <text x="220" y="218" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="28" font-weight="800" fill="#FFFFFF">HARD ALPHA</text>
+    <text x="220" y="256" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="19" font-weight="600" fill="#FFF3E0">Zero Halo on Dark Cotton</text>
+  </g>
+  <rect x="730" y="660" width="340" height="58" rx="29" fill="#1DBF73"/>
+  <text x="900" y="697" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="20" font-weight="800" fill="#FFFFFF">AFTER · 0% / 100% Crisp Edge</text>
+  <text x="600" y="96" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="22" font-weight="800" fill="#FFFFFF" letter-spacing="1.6">400% ALPHA CHANNEL INSPECTION</text>
+</svg>

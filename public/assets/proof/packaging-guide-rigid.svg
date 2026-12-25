@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Rigid box wrap and greyboard prepress tolerance thumbnail">
+  <rect width="800" height="500" fill="#F2F5F4"/>
+  <rect x="48" y="48" width="704" height="404" rx="14" fill="#FFFFFF" stroke="#D2DBD6" stroke-width="2"/>
+  <text x="88" y="110" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="15" font-weight="800" fill="#168C54" letter-spacing="1.6">TECHNICAL GUIDE · 02</text>
+  <text x="88" y="156" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="30" font-weight="800" fill="#18221D">Rigid Box &amp; Foil Prepress</text>
+  <g transform="translate(88,196)">
+    <polygon points="10,70 110,16 210,70 110,124" fill="#18221D"/>
+    <polygon points="10,70 110,124 110,192 10,138" fill="#25C079"/>
+    <polygon points="210,70 110,124 110,192 210,138" fill="#168C54"/>
+    <g transform="translate(260,12)" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="16" font-weight="600" fill="#333333">
+      <text x="0" y="24">• +15–20 mm outer wrap turn-in bleed</text>
+      <text x="0" y="68">• Separate Foil / Emboss / Spot UV layers</text>
+      <text x="0" y="112">• 2.0–3.0 mm greyboard thickness offsets</text>
+      <text x="0" y="156">• Verified PDF/X-4 press delivery</text>
+    </g>
+  </g>
+</svg>

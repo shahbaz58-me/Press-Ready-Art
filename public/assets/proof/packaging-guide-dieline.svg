@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Technical packaging dieline guide thumbnail">
+  <rect width="800" height="500" fill="#EAF8F0"/>
+  <rect x="48" y="48" width="704" height="404" rx="14" fill="#FFFFFF" stroke="#BFE4CE" stroke-width="2"/>
+  <text x="88" y="110" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="15" font-weight="800" fill="#168C54" letter-spacing="1.6">TECHNICAL GUIDE · 01</text>
+  <text x="88" y="156" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="30" font-weight="800" fill="#18221D">Packaging Dieline Layers</text>
+  <g transform="translate(88,196)" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="16" font-weight="600" fill="#333333">
+    <line x1="0" y1="12" x2="72" y2="12" stroke="#D93850" stroke-width="4"/><text x="90" y="18">CutContour (100% Spot, Overprint)</text>
+    <line x1="0" y1="62" x2="72" y2="62" stroke="#1D6FD8" stroke-width="4" stroke-dasharray="10 6"/><text x="90" y="68">Crease / Score (Dashed Vector Path)</text>
+    <line x1="0" y1="112" x2="72" y2="112" stroke="#1DBF73" stroke-width="4" stroke-dasharray="4 6"/><text x="90" y="118">Bleed Boundary (+3 mm min. outside cut)</text>
+    <rect x="0" y="152" width="72" height="22" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/><text x="90" y="168">Glue Flap (No-Ink / Knockout Varnish)</text>
+  </g>
+</svg>

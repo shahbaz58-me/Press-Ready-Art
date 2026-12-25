@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 480" role="img" aria-label="Screen printing CMYK, Pantone spot, and white underbase separation plates">
+  <rect width="768" height="480" fill="#F2F6F4"/>
+  <rect x="34" y="34" width="700" height="412" rx="14" fill="#FFFFFF" stroke="#D7E2DC" stroke-width="2"/>
+  <text x="64" y="76" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#168C54" letter-spacing="1.6">SEPARATION PLATE STACK</text>
+  <g transform="translate(64,104)">
+    <rect x="0" y="0" width="112" height="248" rx="8" fill="#E6F7FD" stroke="#00A4E4" stroke-width="2"/>
+    <circle cx="56" cy="96" r="34" fill="#00A4E4" opacity="0.88"/>
+    <text x="56" y="168" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="18" font-weight="800" fill="#0077AA">C</text>
+    <text x="56" y="192" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" font-weight="600" fill="#365146">15° · 55 LPI</text>
+    <text x="56" y="218" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" fill="#5D6E66">Cyan</text>
+  </g>
+  <g transform="translate(194,104)">
+    <rect x="0" y="0" width="112" height="248" rx="8" fill="#FDE8F3" stroke="#EC008C" stroke-width="2"/>
+    <circle cx="56" cy="96" r="34" fill="#EC008C" opacity="0.88"/>
+    <text x="56" y="168" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="18" font-weight="800" fill="#A60062">M</text>
+    <text x="56" y="192" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" font-weight="600" fill="#365146">75° · 55 LPI</text>
+    <text x="56" y="218" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" fill="#5D6E66">Magenta</text>
+  </g>
+  <g transform="translate(324,104)">
+    <rect x="0" y="0" width="112" height="248" rx="8" fill="#FEF8DF" stroke="#E5B800" stroke-width="2"/>
+    <circle cx="56" cy="96" r="34" fill="#F2C200" opacity="0.92"/>
+    <text x="56" y="168" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="18" font-weight="800" fill="#8D6E00">Y</text>
+    <text x="56" y="192" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" font-weight="600" fill="#365146">0° · 55 LPI</text>
+    <text x="56" y="218" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" fill="#5D6E66">Yellow</text>
+  </g>
+  <g transform="translate(454,104)">
+    <rect x="0" y="0" width="112" height="248" rx="8" fill="#ECEFED" stroke="#18221D" stroke-width="2"/>
+    <circle cx="56" cy="96" r="34" fill="#18221D"/>
+    <text x="56" y="168" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="18" font-weight="800" fill="#18221D">K</text>
+    <text x="56" y="192" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" font-weight="600" fill="#365146">45° · 55 LPI</text>
+    <text x="56" y="218" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" fill="#5D6E66">Black</text>
+  </g>
+  <g transform="translate(584,104)">
+    <rect x="0" y="0" width="120" height="248" rx="8" fill="#EAF8F0" stroke="#1DBF73" stroke-width="2" stroke-dasharray="6 4"/>
+    <circle cx="60" cy="96" r="34" fill="#FFFFFF" stroke="#1DBF73" stroke-width="3"/>
+    <text x="60" y="168" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="15" font-weight="800" fill="#168C54">BASE</text>
+    <text x="60" y="192" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" font-weight="600" fill="#365146">1–2px Choke</text>
+    <text x="60" y="218" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="11" fill="#5D6E66">White Ink</text>
+  </g>
+  <text x="64" y="404" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="13" font-weight="600" fill="#18221D">RIP-ready DCS 2.0 &amp; PDF film positives · Pin registration crosshairs included</text>
+</svg>

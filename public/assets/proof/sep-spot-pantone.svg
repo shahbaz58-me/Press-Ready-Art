@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Pantone spot color solid ink separation plates">
+  <rect width="800" height="600" fill="#F4F7F5"/>
+  <rect x="44" y="44" width="712" height="512" rx="16" fill="#FFFFFF" stroke="#D8E2DD" stroke-width="2"/>
+  <text x="80" y="96" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="16" font-weight="700" fill="#168C54" letter-spacing="1.5">SPOT PANTONE PLATES (1–8 INKS)</text>
+  <g transform="translate(80,130)">
+    <rect x="0" y="0" width="144" height="310" rx="10" fill="#18221D"/>
+    <rect x="16" y="18" width="112" height="190" rx="6" fill="#FFFFFF" opacity="0.12"/>
+    <text x="72" y="250" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Black C</text>
+    <text x="72" y="274" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" fill="#B5C4BC">Solid Key</text>
+  </g>
+  <g transform="translate(242,130)">
+    <rect x="0" y="0" width="144" height="310" rx="10" fill="#1DBF73"/>
+    <rect x="16" y="18" width="112" height="190" rx="6" fill="#FFFFFF" opacity="0.18"/>
+    <text x="72" y="250" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">PMS 3405 C</text>
+    <text x="72" y="274" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" fill="#E8FAF1">Brand Green</text>
+  </g>
+  <g transform="translate(404,130)">
+    <rect x="0" y="0" width="144" height="310" rx="10" fill="#D93850"/>
+    <rect x="16" y="18" width="112" height="190" rx="6" fill="#FFFFFF" opacity="0.18"/>
+    <text x="72" y="250" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">PMS 185 C</text>
+    <text x="72" y="274" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" fill="#FDECEF">Accent Red</text>
+  </g>
+  <g transform="translate(566,130)">
+    <rect x="0" y="0" width="154" height="310" rx="10" fill="#FFFFFF" stroke="#18221D" stroke-width="2" stroke-dasharray="6 4"/>
+    <rect x="18" y="18" width="118" height="190" rx="6" fill="#F2F6F4" stroke="#B7C5BE"/>
+    <text x="77" y="250" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#18221D">White Base</text>
+    <text x="77" y="274" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="12" fill="#4B5563">1–2px Choked</text>
+  </g>
+  <text x="80" y="498" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="15" font-weight="600" fill="#333333">Trapped vector spot channels · Corner registration targets on every screen</text>
+</svg>

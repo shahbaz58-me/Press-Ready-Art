@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Apparel textile repeat colorway suite">
+  <rect width="1200" height="800" fill="#F4F7F5"/>
+  <rect x="44" y="44" width="1112" height="712" rx="18" fill="#FFFFFF" stroke="#D5DFDA" stroke-width="2"/>
+  <text x="88" y="106" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="18" font-weight="800" fill="#168C54" letter-spacing="1.6">SEAMLESS TEXTILE COLORWAY PROOFING</text>
+  <g transform="translate(88,150)">
+    <rect width="310" height="440" rx="14" fill="#163228"/>
+    <g fill="#25C079"><circle cx="78" cy="110" r="34"/><circle cx="232" cy="110" r="34"/><circle cx="155" cy="220" r="42"/><circle cx="78" cy="330" r="34"/><circle cx="232" cy="330" r="34"/></g>
+    <g fill="#F4EFE6"><circle cx="155" cy="110" r="14"/><circle cx="78" cy="220" r="14"/><circle cx="232" cy="220" r="14"/><circle cx="155" cy="330" r="14"/></g>
+    <rect x="0" y="384" width="310" height="56" fill="#0E211A"/>
+    <text x="155" y="418" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">Colorway A · Pine</text>
+  </g>
+  <g transform="translate(445,150)">
+    <rect width="310" height="440" rx="14" fill="#F6EFE6"/>
+    <g fill="#D96B43"><circle cx="78" cy="110" r="34"/><circle cx="232" cy="110" r="34"/><circle cx="155" cy="220" r="42"/><circle cx="78" cy="330" r="34"/><circle cx="232" cy="330" r="34"/></g>
+    <g fill="#18221D"><circle cx="155" cy="110" r="14"/><circle cx="78" cy="220" r="14"/><circle cx="232" cy="220" r="14"/><circle cx="155" cy="330" r="14"/></g>
+    <rect x="0" y="384" width="310" height="56" fill="#E6DACA"/>
+    <text x="155" y="418" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="16" font-weight="700" fill="#18221D">Colorway B · Terracotta</text>
+  </g>
+  <g transform="translate(802,150)">
+    <rect width="310" height="440" rx="14" fill="#1D2A3A"/>
+    <g fill="#38BDF8"><circle cx="78" cy="110" r="34"/><circle cx="232" cy="110" r="34"/><circle cx="155" cy="220" r="42"/><circle cx="78" cy="330" r="34"/><circle cx="232" cy="330" r="34"/></g>
+    <g fill="#F8FAFC"><circle cx="155" cy="110" r="14"/><circle cx="78" cy="220" r="14"/><circle cx="232" cy="220" r="14"/><circle cx="155" cy="330" r="14"/></g>
+    <rect x="0" y="384" width="310" height="56" fill="#111A24"/>
+    <text x="155" y="418" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">Colorway C · Slate Blue</text>
+  </g>
+  <text x="88" y="666" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="17" font-weight="600" fill="#333333">Indexed editable swatches · Pantone TCX / TPX color matching · Seamless edge verified</text>
+</svg>

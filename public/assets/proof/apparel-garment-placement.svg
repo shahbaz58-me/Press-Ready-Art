@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 896" role="img" aria-label="Apparel garment print placement specification schematic">
+  <rect width="1200" height="896" fill="#F2F6F4"/>
+  <rect x="48" y="48" width="1104" height="800" rx="18" fill="#FFFFFF" stroke="#D5DFDA" stroke-width="2"/>
+  <text x="96" y="116" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="18" font-weight="800" fill="#168C54" letter-spacing="1.8">GARMENT PRINT PLACEMENT SPEC SHEET</text>
+  <g transform="translate(120,175)">
+    <path d="M130,22 L180,0 Q220,52 260,0 L310,22 L420,96 L362,190 L312,156 L312,480 L128,480 L128,156 L78,190 L20,96 Z" fill="#18221D"/>
+    <rect x="150" y="128" width="140" height="190" rx="6" fill="none" stroke="#25C079" stroke-width="3" stroke-dasharray="10 6"/>
+    <rect x="242" y="112" width="48" height="48" rx="4" fill="#25C079" opacity="0.28" stroke="#25C079" stroke-width="2"/>
+    <text x="220" y="232" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="19" font-weight="800" fill="#FFFFFF">12" × 16"</text>
+    <text x="220" y="260" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="14" fill="#A7DEC2">Front Full Print</text>
+    <text x="220" y="534" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="18" font-weight="700" fill="#18221D">Adult Standard Placement</text>
+  </g>
+  <g transform="translate(650,200)" font-family="Plus Jakarta Sans,Arial,sans-serif">
+    <rect x="0" y="0" width="420" height="96" rx="12" fill="#EAF8F0" stroke="#CFE9DB"/>
+    <text x="28" y="38" font-size="17" font-weight="800" fill="#168C54">Left Chest Emblem</text>
+    <text x="28" y="68" font-size="15" fill="#333333">3.5"–4.0" wide · 7" below shoulder seam</text>
+    <rect x="0" y="118" width="420" height="96" rx="12" fill="#F5F7F6" stroke="#DCE5E0"/>
+    <text x="28" y="156" font-size="17" font-weight="800" fill="#18221D">Full Front / Oversized Back</text>
+    <text x="28" y="186" font-size="15" fill="#333333">12"×16" or 14"×18" · 300 DPI Transparent</text>
+    <rect x="0" y="236" width="420" height="96" rx="12" fill="#F5F7F6" stroke="#DCE5E0"/>
+    <text x="28" y="274" font-size="17" font-weight="800" fill="#18221D">Sleeve / Neck Tag Print</text>
+    <text x="28" y="304" font-size="15" fill="#333333">3.0" max width · Vector single-color ink</text>
+    <rect x="0" y="354" width="420" height="96" rx="12" fill="#18221D"/>
+    <text x="28" y="392" font-size="17" font-weight="800" fill="#25C079">Output Formats</text>
+    <text x="28" y="422" font-size="15" fill="#FFFFFF">.PNG (300 DPI) · .AI · .EPS · .PDF · .PSD</text>
+  </g>
+</svg>

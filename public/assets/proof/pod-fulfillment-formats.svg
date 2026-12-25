@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="POD fulfillment storefront deliverable formats and safe zones">
+  <rect width="1200" height="800" fill="#F2F6F4"/>
+  <rect x="44" y="44" width="1112" height="712" rx="18" fill="#FFFFFF" stroke="#D5DFDA" stroke-width="2"/>
+  <text x="88" y="106" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="18" font-weight="800" fill="#168C54" letter-spacing="1.6">STOREFRONT PACKAGES · ONE MASTER, EVERY SKU</text>
+  <g transform="translate(88,158)" font-family="Plus Jakarta Sans,Arial,sans-serif">
+    <rect x="0" y="0" width="236" height="440" rx="14" fill="#EAF8F0" stroke="#1DBF73" stroke-width="2"/>
+    <text x="118" y="54" text-anchor="middle" font-size="18" font-weight="800" fill="#168C54">TEE / HOODIE</text>
+    <rect x="34" y="92" width="168" height="202" rx="6" fill="#FFFFFF" stroke="#1DBF73" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="118" y="198" text-anchor="middle" font-size="20" font-weight="800" fill="#18221D">4500×5400</text>
+    <text x="118" y="346" text-anchor="middle" font-size="15" font-weight="600" fill="#333333">15" × 18" @ 300 DPI</text>
+    <text x="118" y="382" text-anchor="middle" font-size="14" fill="#168C54">Light + Dark Colorways</text>
+  </g>
+  <g transform="translate(350,158)" font-family="Plus Jakarta Sans,Arial,sans-serif">
+    <rect x="0" y="0" width="236" height="440" rx="14" fill="#F5F7F6" stroke="#D2DBD6" stroke-width="2"/>
+    <text x="118" y="54" text-anchor="middle" font-size="18" font-weight="800" fill="#18221D">CERAMIC MUG</text>
+    <rect x="20" y="142" width="196" height="92" rx="6" fill="#FFFFFF" stroke="#18221D" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="118" y="196" text-anchor="middle" font-size="19" font-weight="800" fill="#18221D">2700×1120</text>
+    <text x="118" y="346" text-anchor="middle" font-size="15" font-weight="600" fill="#333333">11oz &amp; 15oz Full Wrap</text>
+    <text x="118" y="382" text-anchor="middle" font-size="14" fill="#4B5563">Handle Margin Cleared</text>
+  </g>
+  <g transform="translate(612,158)" font-family="Plus Jakarta Sans,Arial,sans-serif">
+    <rect x="0" y="0" width="236" height="440" rx="14" fill="#F5F7F6" stroke="#D2DBD6" stroke-width="2"/>
+    <text x="118" y="54" text-anchor="middle" font-size="18" font-weight="800" fill="#18221D">WALL POSTER</text>
+    <rect x="44" y="88" width="148" height="210" rx="6" fill="#FFFFFF" stroke="#18221D" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="118" y="198" text-anchor="middle" font-size="19" font-weight="800" fill="#18221D">5400×7200</text>
+    <text x="118" y="346" text-anchor="middle" font-size="15" font-weight="600" fill="#333333">18" × 24" · 3:4 Ratio</text>
+    <text x="118" y="382" text-anchor="middle" font-size="14" fill="#4B5563">Bleed Included (PDF)</text>
+  </g>
+  <g transform="translate(874,158)" font-family="Plus Jakarta Sans,Arial,sans-serif">
+    <rect x="0" y="0" width="236" height="440" rx="14" fill="#18221D"/>
+    <text x="118" y="54" text-anchor="middle" font-size="18" font-weight="800" fill="#25C079">DTF GANG ROLL</text>
+    <rect x="30" y="92" width="176" height="202" rx="6" fill="#26332D" stroke="#25C079" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="118" y="196" text-anchor="middle" font-size="19" font-weight="800" fill="#FFFFFF">22" × 60"</text>
+    <text x="118" y="346" text-anchor="middle" font-size="15" font-weight="600" fill="#DCEEE4">0.25" Cut Gutters</text>
+    <text x="118" y="382" text-anchor="middle" font-size="14" fill="#25C079">Nested Zero Waste</text>
+  </g>
+  <text x="88" y="668" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="17" font-weight="600" fill="#333333">Ready to upload to Printful, Printify, Gelato, Etsy &amp; wholesale DTF transfer shops</text>
+</svg>
