@@ -2500,11 +2500,15 @@ test('hero Before & After comparison slider uses before-1.webp / after-1.webp, 3
   const cssSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-styles.css'), 'utf8');
   const animSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-animations.js'), 'utf8');
 
-  // 1. Exact WebP assets exist and are rendered on Manual Vector Tracing Before/After showcase
+  // 1. Homepage hero slider uses before-1.webp / after-1.webp; Manual Vector Tracing showcase uses the new eagle comparison PNGs
   assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/before-1.webp')), true);
   assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/after-1.webp')), true);
-  assert.match(vectorHtml, /src="\/assets\/before-1\.webp"/);
-  assert.match(vectorHtml, /src="\/assets\/after-1\.webp"/);
+  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/Original Pixelated Artwork.png')), true);
+  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/Professionally Recreated Vector Artwork.png')), true);
+  assert.match(indexHtml, /src="\/assets\/before-1\.webp"/);
+  assert.match(indexHtml, /src="\/assets\/after-1\.webp"/);
+  assert.match(vectorHtml, /src="\/assets\/Original%20Pixelated%20Artwork\.png"/);
+  assert.match(vectorHtml, /src="\/assets\/Professionally%20Recreated%20Vector%20Artwork\.png"/);
 
   // 2. Zero BEFORE/AFTER label overlays or image filters
   assert.doesNotMatch(indexHtml, /pra-before-after__label|>BEFORE<|>AFTER</);

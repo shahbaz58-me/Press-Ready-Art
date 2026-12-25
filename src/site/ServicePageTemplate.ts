@@ -387,72 +387,8 @@ ${renderServiceBreadcrumb(config)}
     </div>
   </section>
 
-  <!-- ==================== SECTION 1 — BEFORE & AFTER ARTWORK COMPARISON (MOVED ABOVE THE FOLD) ==================== -->
-  <section id="proof" class="py-16 sm:py-20 bg-[#F5F7F6] text-center scroll-mt-20">
-    <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="max-w-3xl mx-auto mb-12 text-center">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
-          Before &amp; After: Pixelated Source to Crisp Vector
-        </h2>
-        <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
-          Low-resolution raster source recreated by hand into clean vector curves and Ctrl+Y wireframe geometry.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-        <figure class="text-center space-y-3">
-          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-            <img src="/assets/before-1.webp" alt="${escapeHtml(config.proof.beforeImageAlt)}" loading="eager" decoding="async" width="795" height="488" class="w-full h-full object-cover object-center block" />
-          </div>
-          <figcaption>
-            <h3 class="font-display text-base font-bold text-[#18221D]">Original Pixelated Artwork</h3>
-            <p class="mt-0.5 font-sans text-xs text-[#333333]">Low-resolution raster graphic with jagged edges and artifacts.</p>
-          </figcaption>
-        </figure>
-
-        <figure class="text-center space-y-3">
-          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-            <img src="/assets/after-1.webp" alt="${escapeHtml(config.proof.afterImageAlt)}" loading="eager" decoding="async" width="795" height="488" class="w-full h-full object-cover object-center block" />
-          </div>
-          <figcaption>
-            <h3 class="font-display text-base font-bold text-[#18221D]">Professionally Recreated Vector Artwork</h3>
-            <p class="mt-0.5 font-sans text-xs text-[#333333]">Clean manual Bezier redraw verified in Outline View (Ctrl+Y).</p>
-          </figcaption>
-        </figure>
-      </div>
-
-      <figure class="mt-10 max-w-4xl mx-auto rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden text-left">
-        <div class="aspect-[4/3] w-full overflow-hidden bg-[#F5F7F6] pra-image-placeholder">
-          <img src="/assets/vector-ctrl-y-comparison.png" alt="Side-by-side comparison showing a pixelated low-resolution shield logo with close-up zoom versus a crisp manually rebuilt vector-ready shield logo artwork" loading="eager" decoding="async" width="1448" height="1086" class="w-full h-full object-cover object-center block" />
-        </div>
-        <figcaption class="p-5 sm:p-6">
-          <h3 class="font-display text-base font-bold text-[#18221D]">AI Raster Logo vs. Clean Bezier Ctrl+Y Wireframe Outline</h3>
-          <p class="mt-1 font-sans text-xs text-[#333333]">Side-by-side node audit verifying minimal extrema anchor points, balanced tangent handles, and zero overlapping double-cut paths.</p>
-        </figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <!-- ==================== SECTION 2 — WHAT WE CREATE & REBUILD ==================== -->
-  <section class="py-14 sm:py-16 bg-[#F5F7F6] text-center">
-    <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="max-w-3xl mx-auto mb-10 text-center">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
-          Manual Vector Redraw &amp; Cut-Path Services
-        </h2>
-        <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
-          Hand-drawn Bezier vector redrawing, brand mark reconstruction, and cut-ready artwork for commercial production.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-${vectorServicesHtml}
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== SECTION 3 — WHY MANUAL VECTORIZATION ==================== -->
-  <section class="py-14 sm:py-16 bg-[#F5F7F6] text-center">
+  <!-- ==================== SECTION 1 — VISUAL PROOF: AUTOMATED TRACE VS. MANUAL PEN-TOOL PRECISION ==================== -->
+  <section class="py-16 sm:py-20 bg-[#F5F7F6] text-center">
     <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-10 text-center">
         <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
@@ -466,7 +402,7 @@ ${vectorServicesHtml}
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
         <figure class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center">
           <div class="aspect-[4/3] w-full overflow-hidden bg-white pra-image-placeholder">
-            <img src="/assets/Manual%20Bezier%20Redraw%20%E2%80%94%20Outline%20View.png" alt="Automated image-trace comparison showing jagged staircase nodes, crowded anchor points, overlapping tangled paths, and plotter cut outlines on a vintage logo" loading="lazy" decoding="async" width="1448" height="1086" class="w-full h-full object-cover object-center block" />
+            <img src="/assets/Manual%20Bezier%20Redraw%20%E2%80%94%20Outline%20View.png" alt="Automated image-trace comparison showing jagged staircase nodes, crowded anchor points, overlapping tangled paths, and plotter cut outlines on a vintage logo" loading="eager" decoding="async" width="1448" height="1086" class="w-full h-full object-cover object-center block" />
           </div>
           <figcaption class="p-5 sm:p-6 text-center">
             <h3 class="font-display text-lg font-bold text-[#18221D]">Automated Image-Trace Limitations</h3>
@@ -476,13 +412,77 @@ ${vectorServicesHtml}
 
         <figure class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center">
           <div class="aspect-[4/3] w-full overflow-hidden bg-white pra-image-placeholder">
-            <img src="/assets/Vintage%20Logo%20B%C3%A9zier%20Curve%20Showcase.png" alt="Clean manually traced vintage logo showing minimal anchor nodes and smooth Bezier curve tangent handles in zoomed close-up callouts" loading="lazy" decoding="async" width="1448" height="1086" class="w-full h-full object-cover object-center block" />
+            <img src="/assets/Vintage%20Logo%20B%C3%A9zier%20Curve%20Showcase.png" alt="Clean manually traced vintage logo showing minimal anchor nodes and smooth Bezier curve tangent handles in zoomed close-up callouts" loading="eager" decoding="async" width="1448" height="1086" class="w-full h-full object-cover object-center block" />
           </div>
           <figcaption class="p-5 sm:p-6 text-center">
             <h3 class="font-display text-lg font-bold text-[#18221D]">Manual Bezier Redraw — Outline View (Ctrl+Y)</h3>
             <p class="mt-1.5 font-sans text-sm text-[#333333]">Smooth Bezier curves at tangent extrema with welded closed compound geometry.</p>
           </figcaption>
         </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 2 — BEFORE & AFTER ARTWORK COMPARISON ==================== -->
+  <section id="proof" class="py-14 sm:py-16 bg-[#F5F7F6] text-center scroll-mt-20">
+    <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto mb-12 text-center">
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
+          Before &amp; After: Pixelated Source to Crisp Vector
+        </h2>
+        <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
+          Low-resolution raster source recreated by hand into clean vector curves and Ctrl+Y wireframe geometry.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        <figure class="text-center space-y-3">
+          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
+            <img src="/assets/Original%20Pixelated%20Artwork.png" alt="Original pixelated low-resolution eagle landscape artwork with zoomed callouts showing blocky raster edges and compression artifacts" loading="eager" decoding="async" width="1448" height="1086" class="w-full h-full object-cover object-center block" />
+          </div>
+          <figcaption>
+            <h3 class="font-display text-base font-bold text-[#18221D]">Original Pixelated Artwork</h3>
+            <p class="mt-0.5 font-sans text-xs text-[#333333]">Low-resolution raster graphic with jagged edges and artifacts.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="text-center space-y-3">
+          <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
+            <img src="/assets/Professionally%20Recreated%20Vector%20Artwork.png" alt="Professionally recreated eagle landscape vector artwork with zoomed callouts showing crisp lines, clean anchor points, and smooth Bezier curves" loading="eager" decoding="async" width="1448" height="1086" class="w-full h-full object-cover object-center block" />
+          </div>
+          <figcaption>
+            <h3 class="font-display text-base font-bold text-[#18221D]">Professionally Recreated Vector Artwork</h3>
+            <p class="mt-0.5 font-sans text-xs text-[#333333]">Clean manual Bezier redraw verified in Outline View (Ctrl+Y).</p>
+          </figcaption>
+        </figure>
+      </div>
+
+      <figure class="mt-10 max-w-4xl mx-auto aspect-[4/3] rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col text-center">
+        <div class="flex-1 min-h-0 w-full overflow-hidden bg-white pra-image-placeholder">
+          <img src="/assets/vector-ctrl-y-comparison.png" alt="Side-by-side comparison showing a pixelated low-resolution shield logo with close-up zoom versus a crisp manually rebuilt vector-ready shield logo artwork" loading="eager" decoding="async" width="1448" height="1086" class="w-full h-full object-contain object-center block" />
+        </div>
+        <figcaption class="shrink-0 px-4 py-3 sm:p-5 text-center">
+          <h3 class="font-display text-base font-bold text-[#18221D]">AI Raster Logo vs. Clean Bezier Ctrl+Y Wireframe Outline</h3>
+          <p class="mt-1 font-sans text-xs text-[#333333]">Side-by-side node audit verifying minimal extrema anchor points, balanced tangent handles, and zero overlapping double-cut paths.</p>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 3 — WHAT WE CREATE & REBUILD ==================== -->
+  <section class="py-14 sm:py-16 bg-[#F5F7F6] text-center">
+    <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto mb-10 text-center">
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
+          Manual Vector Redraw &amp; Cut-Path Services
+        </h2>
+        <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
+          Hand-drawn Bezier vector redrawing, brand mark reconstruction, and cut-ready artwork for commercial production.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+${vectorServicesHtml}
       </div>
     </div>
   </section>
