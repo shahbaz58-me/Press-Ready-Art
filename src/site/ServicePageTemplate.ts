@@ -356,8 +356,8 @@ function renderManualVectorTracingPage(config: ServicePageConfig): string {
   <section class="relative w-full max-w-[1600px] mx-auto h-[500px] overflow-hidden flex items-center">
     <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F5F7F6]">
       <picture class="block w-full h-full">
-        <source srcset="/assets/Vector Tracing.jpg" type="image/jpeg" />
-        <img src="/assets/Vector Tracing.jpg" alt="Manual vector tracing and bezier pen tool redrawing" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
+        <source srcset="/assets/Vector%20Tracing.jpg" type="image/jpeg" />
+        <img src="/assets/Vector%20Tracing.jpg" alt="Manual vector tracing and bezier pen tool redrawing" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
       </picture>
     </div>
 
@@ -760,8 +760,8 @@ function renderColorSeparationsPage(config: ServicePageConfig): string {
   <section class="relative w-full max-w-[1600px] mx-auto h-[500px] overflow-hidden flex items-center">
     <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F5F7F6]">
       <picture class="block w-full h-full">
-        <source srcset="/assets/Color Sepration.jpg" type="image/jpeg" />
-        <img src="/assets/Color Sepration.jpg" alt="Commercial screen printing color separations and Pantone swatch calibration" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
+        <source srcset="/assets/Color%20Sepration.jpg" type="image/jpeg" />
+        <img src="/assets/Color%20Sepration.jpg" alt="Commercial screen printing color separations and Pantone swatch calibration" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
       </picture>
     </div>
 
@@ -812,7 +812,7 @@ ${renderServiceBreadcrumb(config)}
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
             <div class="space-y-3">
               <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-                <img src="/assets/separations/unchoked-halo-print.jpg" alt="Before comparison on dark cotton showing unchoked white underbase halo bleeding outside graphic perimeter" loading="eager" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+                <img src="/assets/apparel/dtf-halo-before.png" alt="Before comparison on dark cotton showing unchoked white underbase halo bleeding outside graphic perimeter with zoomed edge close-up" loading="eager" decoding="async" width="1451" height="1084" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
               </div>
               <div class="rounded-xl bg-white border border-[#E6EBE8] px-5 py-3">
                 <p class="font-display text-sm font-bold text-[#18221D]">Before: Unchoked White Underbase</p>
@@ -947,9 +947,8 @@ ${separationMethodsHtml}
         <div class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center">
           <div class="aspect-[4/3] w-full overflow-hidden bg-white pra-image-placeholder">
             <picture class="block w-full h-full">
-              <source srcset="/assets/prepress-separations-768.avif 768w, /assets/prepress-separations.avif 1200w" sizes="(max-width: 1024px) 100vw, 540px" type="image/avif" />
-              <source srcset="/assets/prepress-separations-768.webp 768w, /assets/prepress-separations.webp 1200w" sizes="(max-width: 1024px) 100vw, 540px" type="image/webp" />
-              <img src="/assets/prepress-separations.png" alt="Screen printing color separation press proof, Pantone swatch deck, and film positives" loading="lazy" decoding="async" width="1200" height="800" class="w-full h-full object-cover object-center block" />
+              <source srcset="/assets/prepress-separations.webp" type="image/webp" />
+              <img src="/assets/prepress-separations.png" alt="CMYK and emerald spot-color halftone film positive separation sheets on a light table beside a printer's loupe and Pantone formula guide" loading="lazy" decoding="async" width="1200" height="900" class="w-full h-full object-cover object-center block" />
             </picture>
           </div>
           <div class="p-5 sm:p-6 text-left w-full">
@@ -1072,8 +1071,12 @@ function renderPackagingItemPicture(item: PackagingServiceCatalogItem): string {
   if (item.image.endsWith('.jpg')) {
     const base = item.image.slice(0, -4);
     if (PACKAGING_RESPONSIVE_BASES.has(base)) {
+      const avifSrcset =
+        base === '/assets/packaging/box-design'
+          ? `${escapeHtml(base)}.avif`
+          : `${escapeHtml(base)}-600.avif 600w, ${escapeHtml(base)}.avif 1200w`;
       return `            <picture class="block w-full h-full">
-              <source srcset="${escapeHtml(base)}-600.avif 600w, ${escapeHtml(base)}.avif 1200w" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw" type="image/avif" />
+              <source srcset="${avifSrcset}" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw" type="image/avif" />
               <source srcset="${escapeHtml(base)}-600.webp 600w, ${escapeHtml(base)}.webp 1200w" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw" type="image/webp" />
               <img src="${escapeHtml(base)}-600.webp" alt="${escapeHtml(item.imageAlt)}" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" />
             </picture>`;
@@ -1123,8 +1126,8 @@ ${renderPackagingItemPicture(item)}
     <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F5F7F6]">
       <picture class="block w-full h-full">
         <source srcset="/assets/packing-design.webp" type="image/webp" />
-        <source srcset="/assets/Packing Design.jpg" type="image/jpeg" />
-        <img src="/assets/Packing Design.jpg" alt="Custom packaging dieline and box mockup suite" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
+        <source srcset="/assets/Packing%20Design.jpg" type="image/jpeg" />
+        <img src="/assets/Packing%20Design.jpg" alt="Custom packaging dieline and box mockup suite" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
       </picture>
     </div>
 
@@ -1173,7 +1176,7 @@ ${renderServiceBreadcrumb(config)}
         <figure class="space-y-3">
           <div class="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
             <picture class="block w-full h-full">
-              <source srcset="/assets/packaging/box-design-600.avif 600w, /assets/packaging/box-design.avif 1200w" sizes="(max-width: 1024px) 100vw, 620px" type="image/avif" />
+              <source srcset="/assets/packaging/box-design.avif" type="image/avif" />
               <source srcset="/assets/packaging/box-design-600.webp 600w, /assets/packaging/box-design.webp 1200w" sizes="(max-width: 1024px) 100vw, 620px" type="image/webp" />
               <img src="${escapeHtml(config.proof.beforeImage)}" alt="${escapeHtml(config.proof.beforeImageAlt)}" loading="eager" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" />
             </picture>
@@ -1427,7 +1430,7 @@ ${packagingServicesHtml}
         <a href="/blog/ai-packaging-design-print-ready-files" class="group rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col justify-between">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
             <picture class="block w-full h-full">
-              <source srcset="/assets/packaging/box-design-600.avif 600w, /assets/packaging/box-design.avif 1200w" sizes="(max-width: 768px) 100vw, 560px" type="image/avif" />
+              <source srcset="/assets/packaging/box-design.avif" type="image/avif" />
               <source srcset="/assets/packaging/box-design-600.webp 600w, /assets/packaging/box-design.webp 1200w" sizes="(max-width: 768px) 100vw, 560px" type="image/webp" />
               <img src="/assets/packaging/box-design-600.webp" alt="Rigid box prepress guide" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" />
             </picture>
@@ -1581,8 +1584,8 @@ function renderApparelArtworkPage(config: ServicePageConfig): string {
   <section class="relative w-full max-w-[1600px] mx-auto h-[500px] overflow-hidden flex items-center">
     <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F5F7F6]">
       <picture class="block w-full h-full">
-        <source srcset="/assets/POD Press.jpg" type="image/jpeg" />
-        <img src="/assets/POD Press.jpg" alt="Production-ready apparel graphics and seamless textile patterns" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
+        <source srcset="/assets/POD%20Press.jpg" type="image/jpeg" />
+        <img src="/assets/POD%20Press.jpg" alt="Production-ready apparel graphics and seamless textile patterns" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
       </picture>
     </div>
 
@@ -2098,8 +2101,8 @@ function renderPodPrepressPage(config: ServicePageConfig): string {
   <section class="relative w-full max-w-[1600px] mx-auto h-[500px] overflow-hidden flex items-center">
     <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F5F7F6]">
       <picture class="block w-full h-full">
-        <source srcset="/assets/POD Press.jpg" type="image/jpeg" />
-        <img src="/assets/POD Press.jpg" alt="Print-on-Demand prepress and vector design" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
+        <source srcset="/assets/POD%20Press.jpg" type="image/jpeg" />
+        <img src="/assets/POD%20Press.jpg" alt="Print-on-Demand prepress and vector design" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
       </picture>
     </div>
 

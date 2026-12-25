@@ -65,7 +65,7 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
       'AI mockups to factory-ready CAD dielines, cut/crease overprint layers, 3mm bleed & print setup across 10 packaging types.',
     image: '/assets/packaging/box-design.jpg',
     webp: '/assets/packaging/box-design-600.webp',
-    avif: '/assets/packaging/box-design-600.avif',
+    avif: '/assets/packaging/box-design.avif',
     width: 1200,
     height: 896,
     alt: 'Custom folding carton packaging box designs arranged on a clean studio table',
@@ -79,7 +79,6 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     summary:
       'Cut-and-sew garment graphics, seamless repeat textile patterns & graded sublimation AOP panel layouts.',
     image: '/assets/apparel/pod-multi-sku-collection.jpg',
-    webp: '/assets/apparel/pod-multi-sku-collection.webp',
     width: 1200,
     height: 896,
     alt: 'Matching botanical crest graphic printed across a folded sage cotton tee, ceramic mug, framed wall art, and matte phone case',

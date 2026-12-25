@@ -19,7 +19,7 @@ const SERVICE_HUB_CARDS: Array<{
   {
     slug: 'manual-vector-tracing',
     badge: '01 · Vector Art',
-    image: '/assets/vector-engineering-640.webp',
+    image: '/assets/vector-engineering.webp',
     imageAlt: 'Manual Bezier vector tracing and logo reconstruction artwork preview',
     bestFor: 'Printers, sign makers, merch brands, and embroidery shops fixing low-resolution logos or AI art.',
     deliverables: ['Editable .AI, .EPS, .SVG & .PDF', 'Hand-drawn Bezier paths', 'Vinyl, CNC & laser cut paths'],
@@ -27,7 +27,7 @@ const SERVICE_HUB_CARDS: Array<{
   {
     slug: 'color-separations',
     badge: '02 · Separations',
-    image: '/assets/prepress-separations-768.webp',
+    image: '/assets/prepress-separations.webp',
     imageAlt: 'Pantone spot color fan and CMYK press separation proof sheet',
     bestFor: 'Screen printing shops and offset presses needing accurate registration and clean underbases.',
     deliverables: ['Spot Pantone & simulated process', 'Choked white underbase plates', 'RIP-ready film positive output'],
@@ -51,7 +51,7 @@ const SERVICE_HUB_CARDS: Array<{
   {
     slug: 'pod-prepress-vector-design',
     badge: '05 · Print-on-Demand',
-    image: '/assets/POD Press.jpg',
+    image: '/assets/POD%20Press.jpg',
     imageAlt: 'Print-on-demand prepress resizing and vector preparation workflow',
     bestFor: 'Etsy, Shopify, Printful, and Printify sellers scaling multi-product SKU catalogs cleanly.',
     deliverables: ['Provider-matched canvas templates', 'Zero-halo alpha edge cleanup', 'Poster, mug & apparel size sets'],

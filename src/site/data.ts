@@ -1258,8 +1258,8 @@ export const CORE_HOMEPAGE_SERVICE_CARDS = [
       'Hand-drawn Bezier vector redraws and AI artwork cleanup for crisp, infinitely scalable production files.',
     specs: ['Clean Pen-Tool Bezier Paths', 'Editable .AI, .EPS, .SVG, .PDF', 'Sign, Vinyl & CNC Cut Ready'],
     image: '/assets/vector-engineering.png',
-    webp: '/assets/vector-engineering-640.webp',
-    alt: 'Desktop monitor showing split wireframe-to-color vector tiger illustration with Bezier anchor nodes and pen tool icon',
+    webp: '/assets/vector-engineering.webp',
+    alt: 'Studio monitor showing split hand-drawn sketch to crisp emerald-green vector emblem with blue Bezier anchor nodes and proof sheets on a desk',
   },
   {
     slug: 'color-separations',
@@ -1270,8 +1270,8 @@ export const CORE_HOMEPAGE_SERVICE_CARDS = [
       'Spot color, simulated process, and CMYK separations calibrated for accurate press registration.',
     specs: ['Pantone Solid Coated Matching', 'Choked White Underbase Plates', 'Screen & Film RIP Ready'],
     image: '/assets/prepress-separations.png',
-    webp: '/assets/prepress-separations-768.webp',
-    alt: "Pantone color fan deck overlapping a CMYK registration print proof sheet with a black printer's loupe magnifier",
+    webp: '/assets/prepress-separations.webp',
+    alt: "CMYK and emerald spot-color halftone film positive separation sheets on a light table beside a printer's loupe and Pantone formula guide",
   },
   {
     slug: 'custom-packaging-dieline-design',
