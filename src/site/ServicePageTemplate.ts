@@ -456,16 +456,6 @@ ${renderServiceBreadcrumb(config)}
           </figcaption>
         </figure>
       </div>
-
-      <figure class="mt-10 max-w-4xl mx-auto aspect-[4/3] rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col text-center">
-        <div class="flex-1 min-h-0 w-full overflow-hidden bg-white pra-image-placeholder">
-          <img src="/assets/vector-ctrl-y-comparison.png" alt="Side-by-side comparison showing a pixelated low-resolution shield logo with close-up zoom versus a crisp manually rebuilt vector-ready shield logo artwork" loading="eager" decoding="async" width="1448" height="1086" class="w-full h-full object-contain object-center block" />
-        </div>
-        <figcaption class="shrink-0 px-4 py-3 sm:p-5 text-center">
-          <h3 class="font-display text-base font-bold text-[#18221D]">AI Raster Logo vs. Clean Bezier Ctrl+Y Wireframe Outline</h3>
-          <p class="mt-1 font-sans text-xs text-[#333333]">Side-by-side node audit verifying minimal extrema anchor points, balanced tangent handles, and zero overlapping double-cut paths.</p>
-        </figcaption>
-      </figure>
     </div>
   </section>
 
@@ -639,6 +629,21 @@ ${vectorServicesHtml}
         <span class="text-[#D2DBD6]" aria-hidden="true">|</span>
         <a href="https://www.w3.org/TR/SVG2/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#25C079]">W3C SVG 2 Spec</a>
       </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 6B — NODE AUDIT COMPARISON ==================== -->
+  <section class="py-10 sm:py-14 bg-[#F5F7F6] text-center">
+    <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
+      <figure class="max-w-4xl mx-auto aspect-[4/3] rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col text-center">
+        <div class="flex-1 min-h-0 w-full overflow-hidden bg-white pra-image-placeholder">
+          <img src="/assets/vector-ctrl-y-comparison.png" alt="Side-by-side comparison showing a pixelated low-resolution shield logo with close-up zoom versus a crisp manually rebuilt vector-ready shield logo artwork" loading="eager" decoding="async" width="1448" height="1086" class="w-full h-full object-contain object-center block" />
+        </div>
+        <figcaption class="shrink-0 px-4 py-3 sm:p-5 text-center">
+          <h3 class="font-display text-base font-bold text-[#18221D]">AI Raster Logo vs. Clean Bezier Ctrl+Y Wireframe Outline</h3>
+          <p class="mt-1 font-sans text-xs text-[#333333]">Side-by-side node audit verifying minimal extrema anchor points, balanced tangent handles, and zero overlapping double-cut paths.</p>
+        </figcaption>
+      </figure>
     </div>
   </section>
 
