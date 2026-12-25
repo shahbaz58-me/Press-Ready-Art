@@ -53,11 +53,5 @@
 /HTML/ /brief 301
 /html /brief 301
 /html/ /brief 301
-# Preserve traffic from the legacy blog slugs reported by the 404 audit.
-/blog/why-ai-generated-packaging-design-won-t-print-and-who-can-actually-fix-it /blog/ai-packaging-design-print-ready-files 301
-# Each target is the currently published article with matching search intent.
-/blog/paper-bag-dieline-setup-and-how-to-prepare-print-ready-packaging-files-without-press-delays /blog/paper-bag-dieline-setup-print-ready-guide 301
-/blog/why-ai-generated-packaging-designs-get-rejected-by-printers /blog/ai-packaging-design-print-ready-files 301
-/blog/convert-ai-packaging-design-to-print-ready-dieline /blog/ai-packaging-design-print-ready-files 301
-/blog/fast-print-ready-design-partner-pod-brands /blog/prepress-and-vector-design-service-for-pod-sellers 301
-/blog/paper-bag-dieline-setup-guide /blog/paper-bag-dieline-setup-print-ready-guide 301
+# Legacy blog slugs are redirected in functions/blog/[[slug]].js.
+# Cloudflare Pages _redirects rules do not apply to requests served by Pages Functions.
