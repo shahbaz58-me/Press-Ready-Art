@@ -581,3 +581,29 @@ test('all published posts enforce single H1, safe snake_case links, bold anchors
 });
 
 
+
+
+test('legacy blog article slugs redirect directly to their current canonical articles', async () => {
+  const redirects = [
+    ['fast-print-ready-design-partner-pod-brands', 'prepress-and-vector-design-service-for-pod-sellers'],
+    ['why-ai-generated-packaging-designs-get-rejected-by-printers', 'ai-packaging-design-print-ready-files'],
+    ['paper-bag-dieline-setup-guide', 'paper-bag-dieline-setup-print-ready-guide'],
+    ['why-your-ai-generated-packaging-design-won-t-print-and-who-can-actually-fix-it', 'ai-packaging-design-print-ready-files'],
+    ['convert-ai-packaging-design-to-print-ready-dieline', 'ai-packaging-design-print-ready-files'],
+    ['paper-bag-dieline-setup-and-how-to-prepare-print-ready-packaging-files-without-press-delays', 'paper-bag-dieline-setup-print-ready-guide']
+  ];
+
+  for (const [legacySlug, targetSlug] of redirects) {
+    const response = await blogRequest({
+      request: new Request('https://pressreadyart.com/blog/' + legacySlug),
+      params: { slug: legacySlug },
+      env: {}
+    });
+    assert.equal(response.status, 301, legacySlug + ' must return a permanent redirect');
+    assert.equal(
+      response.headers.get('location'),
+      'https://pressreadyart.com/blog/' + targetSlug,
+      legacySlug + ' must resolve to the intended article'
+    );
+  }
+});
