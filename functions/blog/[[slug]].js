@@ -469,7 +469,7 @@ function pageShell(meta, body, jsonLd, extraScripts) {
   const title = escapeHtml(meta.title || 'Press Ready Art Blog');
   const description = escapeHtml(meta.description || 'Practical print production and prepress insights from Press Ready Art.');
   const canonical = SITE_ORIGIN + (meta.path || '/blog');
-  const image = safeImageUrl(meta.image) || (SITE_ORIGIN + '/assets/vector-engineering.png');
+  const image = safeImageUrl(meta.image) || (SITE_ORIGIN + '/assets/brand/vector-engineering.png');
   const type = meta.type || 'website';
   const robots = meta.robots || 'index,follow,max-image-preview:large';
   const canonicalTag = meta.noCanonical ? '' : '<link rel="canonical" href="' + escapeHtml(canonical) + '">';
@@ -479,7 +479,7 @@ function pageShell(meta, body, jsonLd, extraScripts) {
 
   const navHeader = [
     '<header class="site-header"><div class="container nav">',
-    '<a class="brand" href="/" aria-label="Press Ready Art Home"><img class="pra-site-logo" src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" width="196" height="52" loading="eager" decoding="async"></a>',
+    '<a class="brand" href="/" aria-label="Press Ready Art Home"><img class="pra-site-logo" src="/assets/brand/Art%20Logo.svg" alt="Press Ready Art logo" width="196" height="52" loading="eager" decoding="async"></a>',
     '<nav class="nav-links" aria-label="Primary Navigation">',
     '<a href="/">Home</a>',
     '<div class="nav-dropdown-wrap" data-blog-dropdown>',
@@ -529,7 +529,7 @@ function pageShell(meta, body, jsonLd, extraScripts) {
     '<footer class="site-footer"><div class="container">',
     '<div class="footer-grid">',
     '<div class="footer-brand">',
-    '<a href="/" aria-label="Press Ready Art Home"><img class="pra-site-logo" src="/assets/Art%20Logo.svg" alt="Press Ready Art" loading="lazy" decoding="async" width="196" height="52"></a>',
+    '<a href="/" aria-label="Press Ready Art Home"><img class="pra-site-logo" src="/assets/brand/Art%20Logo.svg" alt="Press Ready Art" loading="lazy" decoding="async" width="196" height="52"></a>',
     '<p class="footer-lead">Specialist B2B prepress &amp; vector art department · Est. 2022.</p>',
     '<p class="footer-sub">Global Remote Studio · Overlapping EST / PST business hours.</p>',
     '</div>',
@@ -1027,7 +1027,7 @@ function renderArticle(post) {
         'url': articleUrl,
         'headline': post.title,
         'description': description,
-        'image': image ? [image] : [SITE_ORIGIN + '/assets/vector-engineering.png'],
+        'image': image ? [image] : [SITE_ORIGIN + '/assets/brand/vector-engineering.png'],
         'datePublished': post.published_at,
         'dateModified': post.updated_at || post.published_at,
         'mainEntityOfPage': { '@type': 'WebPage', '@id': articleUrl },

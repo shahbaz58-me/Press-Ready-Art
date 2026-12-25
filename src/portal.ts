@@ -1918,7 +1918,7 @@ function showPortalToastNotification(params: {
     try {
       const desktopNotif = new Notification(params.title, {
         body: params.body,
-        icon: '/assets/Art%20Logo.svg',
+        icon: '/assets/brand/Art%20Logo.svg',
         tag: params.dedupeKey || params.notificationId || params.briefId || 'press-ready-art',
       });
       desktopNotif.onclick = () => {

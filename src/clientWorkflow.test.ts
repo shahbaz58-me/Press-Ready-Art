@@ -2000,12 +2000,12 @@ test('homepage SEO metadata, hero conversion copy, four service hub cards, and v
   assert.match(indexHtml, /<link rel="canonical" href="https:\/\/pressreadyart\.com\/" \/>/);
   assert.match(indexHtml, /<meta property="og:title" content="B2B Prepress &amp; Print-Ready Artwork Studio \| Press Ready Art" \/>/);
   assert.equal((indexHtml.match(/<meta\s+[^>]*name="description"/g) || []).length, 1);
-  assert.match(indexHtml, /<meta property="og:image" content="https:\/\/pressreadyart\.com\/assets\/vector-engineering\.png" \/>/);
+  assert.match(indexHtml, /<meta property="og:image" content="https:\/\/pressreadyart\.com\/assets\/brand\/vector-engineering\.png" \/>/);
   assert.match(indexHtml, /<meta name="twitter:title" content="B2B Prepress &amp; Print-Ready Artwork Studio \| Press Ready Art" \/>/);
-  assert.match(indexHtml, /<meta name="twitter:image" content="https:\/\/pressreadyart\.com\/assets\/vector-engineering\.png" \/>/);
+  assert.match(indexHtml, /<meta name="twitter:image" content="https:\/\/pressreadyart\.com\/assets\/brand\/vector-engineering\.png" \/>/);
   assert.doesNotMatch(indexHtml + briefHtml, /hero-showcase\.png/);
   assert.doesNotMatch(indexHtml, /ais-pre-/);
-  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/vector-engineering.png')), true);
+  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/brand/vector-engineering.png')), true);
 
   // Hero H1, CTAs & Before/After comparison slider (uppercase eyebrow removed)
   assert.doesNotMatch(indexHtml, /OUTSOURCED PREPRESS &amp; VECTOR ART DEPARTMENT/);
@@ -2017,8 +2017,8 @@ test('homepage SEO metadata, hero conversion copy, four service hub cards, and v
   assert.match(indexHtml, />Start a Monthly Plan</);
   assert.match(indexHtml, />Explore Our Services</);
   assert.match(indexHtml, /data-before-after-slider/);
-  assert.match(indexHtml, /src="\/assets\/before-1\.webp"/);
-  assert.match(indexHtml, /src="\/assets\/after-1\.webp"/);
+  assert.match(indexHtml, /src="\/assets\/hero\/before-1\.webp"/);
+  assert.match(indexHtml, /src="\/assets\/hero\/after-1\.webp"/);
 
   // Five core B2B service hub cards with dedicated /services/ routes
   assert.match(indexHtml, /Manual Vector Tracing/);
@@ -2409,7 +2409,7 @@ test('homepage sections order, Knowledge Graph JSON-LD, anchor validity, unique 
   assert.match(servicesMarkup, /\/assets\/separations\/cmyk-film-plates\.jpg/);
   assert.match(servicesMarkup, /\/assets\/packaging\/box-design\.jpg/);
   assert.match(servicesMarkup, /\/assets\/apparel\/pod-multi-sku-collection\.jpg/);
-  assert.match(servicesMarkup, /\/assets\/merchandise-pattern-768\.webp/);
+  assert.match(servicesMarkup, /\/assets\/apparel\/merchandise-pattern-768\.webp/);
 
   const ldMatch = indexHtml.match(/<script\s+data-page-jsonld\s+type="application\/ld\+json">([\s\S]*?)<\/script>/);
   assert.ok(ldMatch, 'Homepage Knowledge Graph JSON-LD exists');
@@ -2426,7 +2426,7 @@ test('homepage sections order, Knowledge Graph JSON-LD, anchor validity, unique 
   assert.match(indexHtml, /bg-\[#e4fef1\]/);
   assert.match(indexHtml, /Submit Your Order &amp; Get Fixed Quote &amp; Scope in 1 Hour/);
   assert.doesNotMatch(indexHtml, /QUICK &amp; PRODUCTION BRIEF/);
-  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/vector-engineering.png')), true);
+  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/brand/vector-engineering.png')), true);
 
   // 3. Unique IDs check (zero duplicate IDs)
   const idRegex = /\sid="([^"]+)"/g;
@@ -2501,14 +2501,14 @@ test('hero Before & After comparison slider uses before-1.webp / after-1.webp, 3
   const animSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-animations.js'), 'utf8');
 
   // 1. Homepage hero slider uses before-1.webp / after-1.webp; Manual Vector Tracing showcase uses the new eagle comparison PNGs
-  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/before-1.webp')), true);
-  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/after-1.webp')), true);
-  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/Original Pixelated Artwork.png')), true);
-  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/Professionally Recreated Vector Artwork.png')), true);
-  assert.match(indexHtml, /src="\/assets\/before-1\.webp"/);
-  assert.match(indexHtml, /src="\/assets\/after-1\.webp"/);
-  assert.match(vectorHtml, /src="\/assets\/Original%20Pixelated%20Artwork\.png"/);
-  assert.match(vectorHtml, /src="\/assets\/Professionally%20Recreated%20Vector%20Artwork\.png"/);
+  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/hero/before-1.webp')), true);
+  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/hero/after-1.webp')), true);
+  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/vector/Original Pixelated Artwork.png')), true);
+  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/vector/Professionally Recreated Vector Artwork.png')), true);
+  assert.match(indexHtml, /src="\/assets\/hero\/before-1\.webp"/);
+  assert.match(indexHtml, /src="\/assets\/hero\/after-1\.webp"/);
+  assert.match(vectorHtml, /src="\/assets\/vector\/Original%20Pixelated%20Artwork\.png"/);
+  assert.match(vectorHtml, /src="\/assets\/vector\/Professionally%20Recreated%20Vector%20Artwork\.png"/);
 
   // 2. Zero BEFORE/AFTER label overlays or image filters
   assert.doesNotMatch(indexHtml, /pra-before-after__label|>BEFORE<|>AFTER</);
@@ -2638,12 +2638,16 @@ test('hero Before & After comparison slider uses before-1.webp / after-1.webp, 3
     fn({ pointerId: 1 });
   }
 
-  // 5. Verify hero slider starts at 80%, sweeps right-to-left 60% (to 20%), then returns to 80%
-  assert.match(indexHtml, /data-slider-start="80"/);
-  assert.match(indexHtml, /data-slider-min="20"/);
-  assert.match(indexHtml, /data-slider-max="80"/);
+  // 5. Verify hero slider starts at 60%, sweeps right-to-left to 5% (95% reveal), then returns left-to-right only to 60% with Easy Ease
+  assert.match(indexHtml, /data-slider-start="60"/);
+  assert.match(indexHtml, /data-slider-min="5"/);
+  assert.match(indexHtml, /data-slider-max="60"/);
   assert.match(indexHtml, /data-slider-dir="-1"/);
-  assert.match(indexHtml, /style="--pra-compare-position:\s*80%"/);
+  assert.match(indexHtml, /style="--pra-compare-position:\s*60%"/);
+  assert.match(
+    indexHtml,
+    /src="\/assets\/hero\/after-1\.webp"[^>]*pra-before-after__image--after[\s\S]*?src="\/assets\/hero\/before-1\.webp"[^>]*pra-before-after__image--before/
+  );
 
   const heroProps = new Map<string, string>();
   let heroRafCb: ((t: number) => void) | null = null;
@@ -2658,7 +2662,7 @@ test('hero Before & After comparison slider uses before-1.webp / after-1.webp, 3
   };
   const heroSlider = {
     isConnected: true,
-    dataset: { sliderStart: '80', sliderMin: '20', sliderMax: '80', sliderDir: '-1' },
+    dataset: { sliderStart: '60', sliderMin: '5', sliderMax: '60', sliderDir: '-1', sliderDuration: '2200' },
     style: { setProperty: (k: string, v: string) => heroProps.set(k, v) },
     classList: { add() {}, remove() {} },
     querySelector: (sel: string) => (sel === '.pra-before-after__handle' ? heroHandle : null),
@@ -2679,25 +2683,31 @@ test('hero Before & After comparison slider uses before-1.webp / after-1.webp, 3
     },
     performance: { now: () => 2000 },
   });
-  assert.equal(heroProps.get('--pra-compare-position'), '80%');
+  assert.equal(heroProps.get('--pra-compare-position'), '60%');
   heroRafCb!(2000);
   heroRafCb!(2040);
-  const heroFirstStep = parseFloat(heroProps.get('--pra-compare-position') || '80');
-  assert.ok(heroFirstStep < 80, 'Hero slider must start moving right-to-left');
-  let heroT = 2040;
-  let heroMin = heroFirstStep;
+  const heroFirstStep = parseFloat(heroProps.get('--pra-compare-position') || '60');
+  assert.ok(heroFirstStep < 60, 'Hero slider must start moving right-to-left');
+  heroRafCb!(2080);
+  const heroSecondStep = parseFloat(heroProps.get('--pra-compare-position') || '60');
+  assert.ok((heroFirstStep - heroSecondStep) > (60 - heroFirstStep), 'Hero slider must accelerate gently via ease-in-out');
+  let heroT = 2080;
+  let heroMin = heroSecondStep;
+  let heroMax = heroSecondStep;
   let heroReturned = false;
   let hitMin = false;
   for (let i = 0; i < 400; i++) {
     heroT += 40;
     heroRafCb!(heroT);
-    const val = parseFloat(heroProps.get('--pra-compare-position') || '80');
+    const val = parseFloat(heroProps.get('--pra-compare-position') || '60');
     if (val < heroMin) heroMin = val;
-    if (val <= 20) hitMin = true;
-    if (hitMin && val >= 80) { heroReturned = true; break; }
+    if (val > heroMax) heroMax = val;
+    if (val <= 5) hitMin = true;
+    if (hitMin && val >= 60) { heroReturned = true; break; }
   }
-  assert.equal(heroMin, 20, 'Hero slider must slide 60% right-to-left (80% -> 20%)');
-  assert.equal(heroReturned, true, 'Hero slider must return back to 80%');
+  assert.equal(heroMin, 5, 'Hero slider must slide right-to-left down to 5% (95% reveal)');
+  assert.equal(heroMax, 60, 'Hero slider must slide left-to-right only up to 60%');
+  assert.equal(heroReturned, true, 'Hero slider must return cleanly to 60%');
 });
 
 test('subtest 50: /packages Interactive Service Price Calculator & 5 Production Categories', () => {
@@ -2817,9 +2827,9 @@ test('subtest 52: Single Global <Layout /> navigation, turnaround & payment trus
   const serverSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'server.ts'), 'utf8');
 
   // 1. Synchronized 12-hour turnaround SLA badge, copy & payment trust messaging everywhere
-  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/12.svg')), true);
-  assert.match(indexHtml, /src="\/assets\/12\.svg"/);
-  assert.match(cssSrc, /url\("\/assets\/12\.svg"\)/);
+  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/brand/12.svg')), true);
+  assert.match(indexHtml, /src="\/assets\/brand\/12\.svg"/);
+  assert.match(cssSrc, /url\("\/assets\/brand\/12\.svg"\)/);
   assert.match(indexHtml, /12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price\./);
   assert.match(indexHtml, /Invoices &amp; Secure Payment Links \(Payoneer \/ Stripe \/ PayPal\) sent after quote approval\./);
   assert.match(aboutHtml, /12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price\./);
@@ -3442,13 +3452,13 @@ test('Organization @id + sameAs, publisher @id references across pages, and Serv
 
 test('Zero PROOF IMAGE NEEDED placeholders, dedicated proof SVGs on all 5 service pages, and Stripe/PayPal/Payoneer logos', () => {
   const proofFiles = [
-    'public/assets/vector-ctrl-y-comparison.png',
-    'public/assets/color-separations-plates-halftone.png',
+    'public/assets/vector/vector-ctrl-y-comparison.png',
+    'public/assets/separations/color-separations-plates-halftone.png',
     'public/assets/proof/packaging-cad-layers-closeup.svg',
     'public/assets/proof/apparel-tile-seam-before.svg',
     'public/assets/proof/apparel-3x3-seam-and-aop-panels.svg',
     'public/assets/proof/apparel-aop-panel-alignment.svg',
-    'public/assets/pod-dtf-halo-and-gang-sheet.png',
+    'public/assets/apparel/pod-dtf-halo-and-gang-sheet.png',
   ];
   for (const rel of proofFiles) {
     assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, rel)), true, `Missing proof SVG: ${rel}`);
@@ -3494,11 +3504,11 @@ test('Zero PROOF IMAGE NEEDED placeholders, dedicated proof SVGs on all 5 servic
   const serviceProofChecks = [
     {
       file: 'services/manual-vector-tracing.html',
-      assets: ['/assets/vector-ctrl-y-comparison.png'],
+      assets: ['/assets/vector/vector-ctrl-y-comparison.png'],
     },
     {
       file: 'services/color-separations.html',
-      assets: ['/assets/color-separations-plates-halftone.png'],
+      assets: ['/assets/separations/color-separations-plates-halftone.png'],
     },
     {
       file: 'services/custom-packaging-dieline-design.html',
@@ -3514,7 +3524,7 @@ test('Zero PROOF IMAGE NEEDED placeholders, dedicated proof SVGs on all 5 servic
     },
     {
       file: 'services/pod-prepress-vector-design.html',
-      assets: ['/assets/pod-dtf-halo-and-gang-sheet.png'],
+      assets: ['/assets/apparel/pod-dtf-halo-and-gang-sheet.png'],
     },
   ];
 

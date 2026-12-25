@@ -79,7 +79,7 @@ function renderGermanHeader(currentPath: string): string {
   return `<header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="/de/" aria-label="Press Ready Art Startseite">
-      <img class="pra-site-logo" src="/assets/Art%20Logo.svg" alt="Press Ready Art Logo" width="196" height="52" decoding="async">
+      <img class="pra-site-logo" src="/assets/brand/Art%20Logo.svg" alt="Press Ready Art Logo" width="196" height="52" decoding="async">
     </a>
 
     <nav class="primary-nav" aria-label="Hauptnavigation">
@@ -146,7 +146,7 @@ function renderGermanFooter(enEquivalentPath?: string): string {
     <div class="footer-grid">
       <div class="footer-brand">
         <a href="/de/" aria-label="Press Ready Art Startseite">
-          <img src="/assets/Art%20Logo.svg" alt="Press Ready Art Logo" width="188" height="50" loading="lazy" decoding="async">
+          <img src="/assets/brand/Art%20Logo.svg" alt="Press Ready Art Logo" width="188" height="50" loading="lazy" decoding="async">
         </a>
         <p>Spezialisiertes Studio für Druckvorstufe, Reinzeichnung und Vektorisierung.</p>
         <p class="muted">Remote-Zusammenarbeit für Druckereien, Agenturen und Marken im DACH-Raum.</p>
@@ -412,7 +412,7 @@ const GERMAN_PACKAGES_JS = `
 
 export function renderGermanDocument(props: GermanDocumentProps): string {
   const canonicalUrl = `${SITE_ORIGIN}${props.canonicalPath}`;
-  const ogImage = props.ogImage || `${SITE_ORIGIN}/assets/vector-engineering.webp`;
+  const ogImage = props.ogImage || `${SITE_ORIGIN}/assets/brand/vector-engineering.webp`;
 
   const hreflangTags: string[] = [];
   if (props.enEquivalentPath && props.deAlternatePath) {

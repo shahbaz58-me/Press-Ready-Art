@@ -19,7 +19,7 @@ const SERVICE_HUB_CARDS: Array<{
   {
     slug: 'manual-vector-tracing',
     badge: '01 · Vector Art',
-    image: '/assets/vector-engineering.webp',
+    image: '/assets/brand/vector-engineering.webp',
     imageAlt: 'Manual Bezier vector tracing and logo reconstruction artwork preview',
     bestFor: 'Printers, sign makers, merch brands, and embroidery shops fixing low-resolution logos or AI art.',
     deliverables: ['Editable .AI, .EPS, .SVG & .PDF', 'Hand-drawn Bezier paths', 'Vinyl, CNC & laser cut paths'],
@@ -35,7 +35,7 @@ const SERVICE_HUB_CARDS: Array<{
   {
     slug: 'custom-packaging-dieline-design',
     badge: '03 · Packaging',
-    image: '/assets/packaging-dielines-768.webp',
+    image: '/assets/packaging/packaging-dielines-768.webp',
     imageAlt: 'Custom folding carton and stand-up pouch packaging dieline mockup',
     bestFor: 'CPG brands and packaging suppliers needing factory-ready boxes, labels, pouches, and CAD dielines.',
     deliverables: ['Cut, crease & glue overprint layers', '3 mm bleed & finish plates', 'PDF/X-1a & PDF/X-4 output'],
@@ -235,7 +235,7 @@ ${cardsHtml}
     seoDescription,
     canonicalPath,
     deAlternatePath,
-    ogImage: `${SITE_ORIGIN}/assets/vector-engineering.png`,
+    ogImage: `${SITE_ORIGIN}/assets/brand/vector-engineering.png`,
     jsonLd,
     mainHtml,
     hasQuickBriefOnPage: false,

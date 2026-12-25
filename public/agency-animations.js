@@ -1746,6 +1746,7 @@ function initBeforeAfterSlider() {
     };
     const minPos = Math.min(100, Math.max(0, parseNum(slider.dataset.sliderMin, 10)));
     const maxPos = Math.min(100, Math.max(minPos, parseNum(slider.dataset.sliderMax, 90)));
+    const halfDuration = Math.max(600, parseNum(slider.dataset.sliderDuration, 2400));
     let position = Math.min(100, Math.max(0, parseNum(slider.dataset.sliderStart, 50)));
     let direction = parseNum(slider.dataset.sliderDir, 1) < 0 ? -1 : 1;
     let dragging = false;
@@ -1754,6 +1755,18 @@ function initBeforeAfterSlider() {
     let frameId = 0;
     let previousTime = 0;
     let lastInteraction = 0;
+
+    const span = Math.max(0.001, maxPos - minPos);
+    const easeInOut = (t) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, t)));
+    const invEaseInOut = (v) => {
+      const clampedV = Math.min(1, Math.max(0, v));
+      return Math.acos(1 - 2 * clampedV) / Math.PI;
+    };
+    const progressFromPosition = (pos, dir) => {
+      const frac = Math.min(1, Math.max(0, (pos - minPos) / span));
+      return dir === 1 ? invEaseInOut(frac) : invEaseInOut(1 - frac);
+    };
+    let progress = progressFromPosition(position, direction);
 
     const clamp = (value) => Math.min(100, Math.max(0, value));
     const render = () => {
@@ -1769,6 +1782,7 @@ function initBeforeAfterSlider() {
       const rect = slider.getBoundingClientRect();
       if (!rect.width) return;
       position = clamp(((event.clientX - rect.left) / rect.width) * 100);
+      progress = progressFromPosition(position, direction);
       render();
     };
     const stopDrag = (event) => {
@@ -1825,6 +1839,7 @@ function initBeforeAfterSlider() {
       keyboardFocused = true;
       position = clamp(next);
       direction = position >= maxPos ? -1 : position <= minPos ? 1 : direction;
+      progress = progressFromPosition(position, direction);
       render();
       lastInteraction = performance.now();
     });
@@ -1836,10 +1851,20 @@ function initBeforeAfterSlider() {
       previousTime = time;
 
       if (!pauseAuto() && time - lastInteraction > 900) {
-        position += direction * delta * 0.022;
-        if (position >= maxPos) { position = maxPos; direction = -1; }
-        if (position <= minPos) { position = minPos; direction = 1; }
-        render();
+        if (delta > 0) {
+          progress += delta / halfDuration;
+          if (progress >= 1) {
+            position = direction === 1 ? maxPos : minPos;
+            direction = direction === 1 ? -1 : 1;
+            progress = 0;
+          } else {
+            const eased = easeInOut(progress);
+            position = direction === 1
+              ? minPos + span * eased
+              : maxPos - span * eased;
+          }
+          render();
+        }
       }
       frameId = window.requestAnimationFrame(animate);
     };

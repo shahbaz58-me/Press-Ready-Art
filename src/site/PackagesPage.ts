@@ -696,7 +696,7 @@ ${faqsHtml}
     seoTitle,
     seoDescription,
     canonicalPath: '/packages',
-    ogImage: `${SITE_ORIGIN}/assets/vector-engineering.png`,
+    ogImage: `${SITE_ORIGIN}/assets/brand/vector-engineering.png`,
     ogType: 'website',
     jsonLd,
     mainHtml,

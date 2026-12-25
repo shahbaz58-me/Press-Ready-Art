@@ -62,7 +62,7 @@ export function renderQuickBriefSection(props: QuickBriefEmbedProps = {}): strin
             </div>
             <span class="pra-24-badge-hover shrink-0">
               <span class="pra-24-badge">
-                <img src="/assets/12.svg" alt="Standard 12-hour turnaround" loading="lazy" decoding="async" width="1000" height="375" class="pra-24-badge__img h-[56px] sm:h-[64px] w-auto object-contain" />
+                <img src="/assets/brand/12.svg" alt="Standard 12-hour turnaround" loading="lazy" decoding="async" width="1000" height="375" class="pra-24-badge__img h-[56px] sm:h-[64px] w-auto object-contain" />
               </span>
             </span>
           </div>

@@ -110,7 +110,7 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
 
         <!-- Left: Brand Logo -->
         <a href="/" class="brand flex items-center gap-2.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#25C079] rounded-[2px] whitespace-nowrap shrink-0" aria-label="Press Ready Art Home">
-          <img src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" loading="eager" decoding="async" width="196" height="52" class="pra-site-logo w-[156px] lg:w-[196px] h-auto object-contain" />
+          <img src="/assets/brand/Art%20Logo.svg" alt="Press Ready Art logo" loading="eager" decoding="async" width="196" height="52" class="pra-site-logo w-[156px] lg:w-[196px] h-auto object-contain" />
         </a>
 
         <!-- Center: Navigation Items -->
@@ -229,7 +229,7 @@ export function renderSiteFooter(opts: { hasQuickBriefOnPage?: boolean; deAltern
         <div class="space-y-3 lg:col-span-1">
           <div class="flex items-center gap-2.5">
             <a href="/" aria-label="Press Ready Art Home" class="inline-flex items-center">
-              <img src="/assets/Art%20Logo.svg" alt="Press Ready Art" loading="lazy" decoding="async" width="196" height="52" class="pra-site-logo w-[156px] lg:w-[196px] h-auto object-contain" />
+              <img src="/assets/brand/Art%20Logo.svg" alt="Press Ready Art" loading="lazy" decoding="async" width="196" height="52" class="pra-site-logo w-[156px] lg:w-[196px] h-auto object-contain" />
             </a>
           </div>
           <p class="text-[#18221D] leading-relaxed font-medium text-sm">
@@ -320,7 +320,7 @@ export interface LayoutPageProps {
 
 export function renderLayoutDocument(props: LayoutPageProps): string {
   const canonicalUrl = `${SITE_ORIGIN}${props.canonicalPath}`;
-  const ogImage = props.ogImage || `${SITE_ORIGIN}/assets/vector-engineering.png`;
+  const ogImage = props.ogImage || `${SITE_ORIGIN}/assets/brand/vector-engineering.png`;
   const robots = props.robots || 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
   const jsonLdScript = props.jsonLd
     ? `<script data-page-jsonld type="application/ld+json">\n${safeJsonLd(props.jsonLd)}\n  </script>`

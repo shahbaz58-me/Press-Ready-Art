@@ -314,7 +314,7 @@ function renderManualVectorTracingPage(config: ServicePageConfig): string {
       description: 'Original emblems, badges, and multi-layer vector illustrations with clean closed paths.',
     },
     {
-      image: '/assets/cut-paths.jpg',
+      image: '/assets/vector/cut-paths.jpg',
       alt: 'Clean closed contour cut paths for vinyl plotters and CNC laser cutters',
       title: 'Vinyl, CNC & Laser Cut-Ready Paths',
       description: 'Welded single-line contour paths engineered for vinyl plotters, CNC routers, and laser engravers.',
@@ -356,8 +356,8 @@ function renderManualVectorTracingPage(config: ServicePageConfig): string {
   <section class="relative w-full max-w-[1600px] mx-auto h-[500px] overflow-hidden flex items-center">
     <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F5F7F6]">
       <picture class="block w-full h-full">
-        <source srcset="/assets/Vector%20Tracing.jpg" type="image/jpeg" />
-        <img src="/assets/Vector%20Tracing.jpg" alt="Manual vector tracing and bezier pen tool redrawing" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
+        <source srcset="/assets/vector/Vector%20Tracing.jpg" type="image/jpeg" />
+        <img src="/assets/vector/Vector%20Tracing.jpg" alt="Manual vector tracing and bezier pen tool redrawing" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
       </picture>
     </div>
 
@@ -402,7 +402,7 @@ ${renderServiceBreadcrumb(config)}
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
         <figure class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center">
           <div class="aspect-[4/3] w-full overflow-hidden bg-white pra-image-placeholder">
-            <img src="/assets/Manual%20Bezier%20Redraw%20%E2%80%94%20Outline%20View.png" alt="Automated image-trace comparison showing jagged staircase nodes, crowded anchor points, overlapping tangled paths, and plotter cut outlines on a vintage logo" loading="eager" decoding="async" width="1448" height="1086" class="w-full h-full object-cover object-center block" />
+            <img src="/assets/vector/Manual%20Bezier%20Redraw%20%E2%80%94%20Outline%20View.png" alt="Automated image-trace comparison showing jagged staircase nodes, crowded anchor points, overlapping tangled paths, and plotter cut outlines on a vintage logo" loading="eager" decoding="async" width="1448" height="1086" class="w-full h-full object-cover object-center block" />
           </div>
           <figcaption class="p-5 sm:p-6 text-center">
             <h3 class="font-display text-lg font-bold text-[#18221D]">Automated Image-Trace Limitations</h3>
@@ -412,7 +412,7 @@ ${renderServiceBreadcrumb(config)}
 
         <figure class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center">
           <div class="aspect-[4/3] w-full overflow-hidden bg-white pra-image-placeholder">
-            <img src="/assets/Vintage%20Logo%20B%C3%A9zier%20Curve%20Showcase.png" alt="Clean manually traced vintage logo showing minimal anchor nodes and smooth Bezier curve tangent handles in zoomed close-up callouts" loading="eager" decoding="async" width="1448" height="1086" class="w-full h-full object-cover object-center block" />
+            <img src="/assets/vector/Vintage%20Logo%20B%C3%A9zier%20Curve%20Showcase.png" alt="Clean manually traced vintage logo showing minimal anchor nodes and smooth Bezier curve tangent handles in zoomed close-up callouts" loading="eager" decoding="async" width="1448" height="1086" class="w-full h-full object-cover object-center block" />
           </div>
           <figcaption class="p-5 sm:p-6 text-center">
             <h3 class="font-display text-lg font-bold text-[#18221D]">Manual Bezier Redraw — Outline View (Ctrl+Y)</h3>
@@ -438,7 +438,7 @@ ${renderServiceBreadcrumb(config)}
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
         <figure class="text-center space-y-3">
           <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-            <img src="/assets/Original%20Pixelated%20Artwork.png" alt="Original pixelated low-resolution eagle landscape artwork with zoomed callouts showing blocky raster edges and compression artifacts" loading="eager" decoding="async" width="1448" height="1086" class="w-full h-full object-cover object-center block" />
+            <img src="/assets/vector/Original%20Pixelated%20Artwork.png" alt="Original pixelated low-resolution eagle landscape artwork with zoomed callouts showing blocky raster edges and compression artifacts" loading="eager" decoding="async" width="1448" height="1086" class="w-full h-full object-cover object-center block" />
           </div>
           <figcaption>
             <h3 class="font-display text-base font-bold text-[#18221D]">Original Pixelated Artwork</h3>
@@ -448,7 +448,7 @@ ${renderServiceBreadcrumb(config)}
 
         <figure class="text-center space-y-3">
           <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-            <img src="/assets/Professionally%20Recreated%20Vector%20Artwork.png" alt="Professionally recreated eagle landscape vector artwork with zoomed callouts showing crisp lines, clean anchor points, and smooth Bezier curves" loading="eager" decoding="async" width="1448" height="1086" class="w-full h-full object-cover object-center block" />
+            <img src="/assets/vector/Professionally%20Recreated%20Vector%20Artwork.png" alt="Professionally recreated eagle landscape vector artwork with zoomed callouts showing crisp lines, clean anchor points, and smooth Bezier curves" loading="eager" decoding="async" width="1448" height="1086" class="w-full h-full object-cover object-center block" />
           </div>
           <figcaption>
             <h3 class="font-display text-base font-bold text-[#18221D]">Professionally Recreated Vector Artwork</h3>
@@ -637,7 +637,7 @@ ${vectorServicesHtml}
     <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
       <figure class="max-w-4xl mx-auto aspect-[4/3] rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col text-center">
         <div class="flex-1 min-h-0 w-full overflow-hidden bg-white pra-image-placeholder">
-          <img src="/assets/vector-ctrl-y-comparison.png" alt="Side-by-side comparison showing a pixelated low-resolution shield logo with close-up zoom versus a crisp manually rebuilt vector-ready shield logo artwork" loading="eager" decoding="async" width="1448" height="1086" class="w-full h-full object-contain object-center block" />
+          <img src="/assets/vector/vector-ctrl-y-comparison.png" alt="Side-by-side comparison showing a pixelated low-resolution shield logo with close-up zoom versus a crisp manually rebuilt vector-ready shield logo artwork" loading="eager" decoding="async" width="1448" height="1086" class="w-full h-full object-contain object-center block" />
         </div>
         <figcaption class="shrink-0 px-4 py-3 sm:p-5 text-center">
           <h3 class="font-display text-base font-bold text-[#18221D]">AI Raster Logo vs. Clean Bezier Ctrl+Y Wireframe Outline</h3>
@@ -701,7 +701,7 @@ ${faqsHtml}
     mainHtml,
     hasQuickBriefOnPage: false,
     deAlternatePath: config.deAlternatePath,
-    extraHeadHtml: buildHreflangHeadHtml(config, { href: '/assets/Vector%20Tracing.jpg', type: 'image/jpeg' }),
+    extraHeadHtml: buildHreflangHeadHtml(config, { href: '/assets/vector/Vector%20Tracing.jpg', type: 'image/jpeg' }),
   });
 }
 
@@ -813,7 +813,7 @@ ${renderServiceBreadcrumb(config)}
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
             <div class="space-y-3">
               <div class="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
-                <img src="/assets/apparel/dtf-halo-before.png" alt="Before comparison on dark cotton showing unchoked white underbase halo bleeding outside graphic perimeter with zoomed edge close-up" loading="eager" decoding="async" width="1451" height="1084" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+                <img src="/assets/separations/dtf-halo-before.png" alt="Before comparison on dark cotton showing unchoked white underbase halo bleeding outside graphic perimeter with zoomed edge close-up" loading="eager" decoding="async" width="1451" height="1084" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
               </div>
               <div class="rounded-xl bg-white border border-[#E6EBE8] px-5 py-3">
                 <p class="font-display text-sm font-bold text-[#18221D]">Before: Unchoked White Underbase</p>
@@ -866,7 +866,7 @@ ${renderServiceBreadcrumb(config)}
           </figcaption>
           <div class="max-w-4xl mx-auto rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden text-left">
             <div class="aspect-[4/3] w-full overflow-hidden bg-[#F5F7F6] pra-image-placeholder">
-              <img src="/assets/color-separations-plates-halftone.png" alt="Prepress visual showing four separated CMYK film positive plates on a light table, halftone dot macro close-up, pin registration crosshair mark, and final printed garment result" loading="eager" decoding="async" width="1402" height="1122" class="w-full h-full object-cover object-center block" />
+              <img src="/assets/separations/color-separations-plates-halftone.png" alt="Prepress visual showing four separated CMYK film positive plates on a light table, halftone dot macro close-up, pin registration crosshair mark, and final printed garment result" loading="eager" decoding="async" width="1402" height="1122" class="w-full h-full object-cover object-center block" />
             </div>
             <div class="px-5 py-4 bg-white border-t border-[#E6EBE8]">
               <p class="font-display text-sm font-bold text-[#18221D]">Press-Calibrated Film Positives, 45–55 LPI Elliptical Dots &amp; Registration Marks</p>
@@ -948,8 +948,8 @@ ${separationMethodsHtml}
         <div class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center">
           <div class="aspect-[4/3] w-full overflow-hidden bg-white pra-image-placeholder">
             <picture class="block w-full h-full">
-              <source srcset="/assets/prepress-separations.webp" type="image/webp" />
-              <img src="/assets/prepress-separations.png" alt="CMYK and emerald spot-color halftone film positive separation sheets on a light table beside a printer's loupe and Pantone formula guide" loading="lazy" decoding="async" width="1200" height="900" class="w-full h-full object-cover object-center block" />
+              <source srcset="/assets/separations/prepress-separations.webp" type="image/webp" />
+              <img src="/assets/separations/prepress-separations.png" alt="CMYK and emerald spot-color halftone film positive separation sheets on a light table beside a printer's loupe and Pantone formula guide" loading="lazy" decoding="async" width="1200" height="900" class="w-full h-full object-cover object-center block" />
             </picture>
           </div>
           <div class="p-5 sm:p-6 text-left w-full">
@@ -1084,13 +1084,6 @@ function renderPackagingItemPicture(item: PackagingServiceCatalogItem): string {
     }
     return `            <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.imageAlt)}" loading="lazy" decoding="async" width="1000" height="750" class="w-full h-full object-cover object-center block" />`;
   }
-  if (item.image === '/assets/packaging-dielines.webp') {
-    return `            <picture class="block w-full h-full">
-              <source srcset="/assets/packaging-dielines-768.avif 768w, /assets/packaging-dielines.avif 1470w" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw" type="image/avif" />
-              <source srcset="/assets/packaging-dielines-768.webp 768w, /assets/packaging-dielines.webp 1470w" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw" type="image/webp" />
-              <img src="/assets/packaging-dielines-768.webp" alt="${escapeHtml(item.imageAlt)}" loading="lazy" decoding="async" width="1470" height="1000" class="w-full h-full object-cover object-center block" />
-            </picture>`;
-  }
   return `            <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.imageAlt)}" loading="lazy" decoding="async" width="1000" height="750" class="w-full h-full object-cover object-center block" />`;
 }
 
@@ -1126,9 +1119,9 @@ ${renderPackagingItemPicture(item)}
   <section class="relative w-full max-w-[1600px] mx-auto h-[500px] overflow-hidden flex items-center">
     <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F5F7F6]">
       <picture class="block w-full h-full">
-        <source srcset="/assets/packing-design.webp" type="image/webp" />
-        <source srcset="/assets/Packing%20Design.jpg" type="image/jpeg" />
-        <img src="/assets/Packing%20Design.jpg" alt="Custom packaging dieline and box mockup suite" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
+        <source srcset="/assets/packaging/packing-design.webp" type="image/webp" />
+        <source srcset="/assets/packaging/Packing%20Design.jpg" type="image/jpeg" />
+        <img src="/assets/packaging/Packing%20Design.jpg" alt="Custom packaging dieline and box mockup suite" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
       </picture>
     </div>
 
@@ -1186,8 +1179,8 @@ ${renderServiceBreadcrumb(config)}
         <figure class="space-y-3">
           <div class="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white pra-image-placeholder">
             <picture class="block w-full h-full">
-              <source srcset="/assets/packaging-cad-dieline-proof.avif" type="image/avif" />
-              <source srcset="/assets/packaging-cad-dieline-proof.webp" type="image/webp" />
+              <source srcset="/assets/packaging/packaging-cad-dieline-proof.avif" type="image/avif" />
+              <source srcset="/assets/packaging/packaging-cad-dieline-proof.webp" type="image/webp" />
               <img src="${escapeHtml(config.proof.afterImage)}" alt="${escapeHtml(config.proof.afterImageAlt)}" loading="eager" decoding="async" width="900" height="500" class="w-full h-full object-cover object-center block" />
             </picture>
           </div>
@@ -1499,7 +1492,7 @@ ${faqsHtml}
     mainHtml,
     hasQuickBriefOnPage: false,
     deAlternatePath: config.deAlternatePath,
-    extraHeadHtml: buildHreflangHeadHtml(config, { href: '/assets/packing-design.webp', type: 'image/webp' }),
+    extraHeadHtml: buildHreflangHeadHtml(config, { href: '/assets/packaging/packing-design.webp', type: 'image/webp' }),
   });
 }
 
@@ -1569,8 +1562,8 @@ function renderApparelArtworkPage(config: ServicePageConfig): string {
   <section class="relative w-full max-w-[1600px] mx-auto h-[500px] overflow-hidden flex items-center">
     <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F5F7F6]">
       <picture class="block w-full h-full">
-        <source srcset="/assets/POD%20Press.jpg" type="image/jpeg" />
-        <img src="/assets/POD%20Press.jpg" alt="Production-ready apparel graphics and seamless textile patterns" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
+        <source srcset="/assets/apparel/POD%20Press.jpg" type="image/jpeg" />
+        <img src="/assets/apparel/POD%20Press.jpg" alt="Production-ready apparel graphics and seamless textile patterns" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
       </picture>
     </div>
 
@@ -2011,7 +2004,7 @@ ${faqsHtml}
     mainHtml,
     hasQuickBriefOnPage: false,
     deAlternatePath: config.deAlternatePath,
-    extraHeadHtml: buildHreflangHeadHtml(config, { href: '/assets/POD%20Press.jpg', type: 'image/jpeg' }),
+    extraHeadHtml: buildHreflangHeadHtml(config, { href: '/assets/apparel/POD%20Press.jpg', type: 'image/jpeg' }),
   });
 }
 
@@ -2082,8 +2075,8 @@ function renderPodPrepressPage(config: ServicePageConfig): string {
   <section class="relative w-full max-w-[1600px] mx-auto h-[500px] overflow-hidden flex items-center">
     <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F5F7F6]">
       <picture class="block w-full h-full">
-        <source srcset="/assets/pod-prepress-hero.jpg" type="image/jpeg" />
-        <img src="/assets/pod-prepress-hero.jpg" alt="Print-on-Demand tiger DTF t-shirt print, 22-inch gang sheet roll, and transparent background artwork on studio laptop" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
+        <source srcset="/assets/apparel/pod-prepress-hero.jpg" type="image/jpeg" />
+        <img src="/assets/apparel/pod-prepress-hero.jpg" alt="Print-on-Demand tiger DTF t-shirt print, 22-inch gang sheet roll, and transparent background artwork on studio laptop" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-center block" />
       </picture>
     </div>
 
@@ -2187,7 +2180,7 @@ ${renderServiceBreadcrumb(config)}
 
       <figure class="mt-10 max-w-4xl mx-auto rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden text-left">
         <div class="aspect-[4/3] w-full overflow-hidden bg-[#F5F7F6] pra-image-placeholder">
-          <img src="/assets/pod-dtf-halo-and-gang-sheet.png" alt="Technical prepress visual showing 400% zoom DTF white-halo alpha edge cleanup before and after close-up paired with a 22-inch DTF gang sheet nesting layout with 0.25 inch scissor cut margins" loading="eager" decoding="async" width="1448" height="1086" class="w-full h-full object-cover object-center block" />
+          <img src="/assets/apparel/pod-dtf-halo-and-gang-sheet.png" alt="Technical prepress visual showing 400% zoom DTF white-halo alpha edge cleanup before and after close-up paired with a 22-inch DTF gang sheet nesting layout with 0.25 inch scissor cut margins" loading="eager" decoding="async" width="1448" height="1086" class="w-full h-full object-cover object-center block" />
         </div>
         <figcaption class="p-5 sm:p-6">
           <h3 class="font-display text-lg font-bold text-[#18221D]">
@@ -2482,7 +2475,7 @@ ${faqsHtml}
     mainHtml,
     hasQuickBriefOnPage: false,
     deAlternatePath: config.deAlternatePath,
-    extraHeadHtml: buildHreflangHeadHtml(config, { href: '/assets/pod-prepress-hero.jpg', type: 'image/jpeg' }),
+    extraHeadHtml: buildHreflangHeadHtml(config, { href: '/assets/apparel/pod-prepress-hero.jpg', type: 'image/jpeg' }),
   });
 }
 

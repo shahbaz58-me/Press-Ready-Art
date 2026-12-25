@@ -168,7 +168,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     seoTitle: 'AI Logo to Vector Redraw Service | Press Ready Art',
     seoDescription:
       'AI-generated logo to vector redraw & manual vector tracing for startup founders, sign makers & agencies. Clean Bezier AI, EPS, SVG, PDF in 12 hrs.',
-    ogImage: `${SITE_ORIGIN}/assets/vector-engineering.png`,
+    ogImage: `${SITE_ORIGIN}/assets/brand/vector-engineering.png`,
     breadcrumbLabel: 'Manual Vector Tracing',
     eyebrow: 'HAND-DRAWN BEZIER VECTOR STUDIO',
     h1: 'AI Logo to Vector Redraw & Manual Vector Tracing',
@@ -280,9 +280,9 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
         'Welded closed compound paths with zero stray overlapping shapes',
         'Infinite-scale master delivered in .AI, .EPS, .SVG, .PDF, and .PNG',
       ],
-      beforeImage: '/assets/before-1.webp',
+      beforeImage: '/assets/hero/before-1.webp',
       beforeImageAlt: 'Low-resolution pixelated raster emblem before manual vector tracing',
-      afterImage: '/assets/after-1.webp',
+      afterImage: '/assets/hero/after-1.webp',
       afterImageAlt: 'Clean vector redraw and Ctrl+Y wireframe outline after manual Bezier reconstruction',
       mode: 'slider',
     },
@@ -382,7 +382,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     seoTitle: 'Simulated Process Color Separation | Press Ready Art',
     seoDescription:
       'Simulated process color separation service for screen print shops & contract printers. Spot Pantone, index & CMYK plates with choked white underbases.',
-    ogImage: `${SITE_ORIGIN}/assets/prepress-separations.png`,
+    ogImage: `${SITE_ORIGIN}/assets/separations/prepress-separations.png`,
     breadcrumbLabel: 'Color Separations & Prepress',
     eyebrow: 'COMMERCIAL SCREEN PRINT & RIP PREPRESS',
     h1: 'Simulated Process & Spot Color Separation Service',
@@ -494,9 +494,9 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
         '45–55 LPI elliptical halftones tuned for 156–230 mesh with staggered angles',
         'Pin registration crosshairs and labeled film plates (01_White_Base, 02_Pantone_185C, 03_Black)',
       ],
-      beforeImage: '/assets/prepress-separations.png',
+      beforeImage: '/assets/separations/prepress-separations.png',
       beforeImageAlt: 'Commercial screen printing color separations and Pantone press prep showcase',
-      afterImage: '/assets/prepress-separations.png',
+      afterImage: '/assets/separations/prepress-separations.png',
       afterImageAlt: 'Calibrated grayscale and spot film separation channels with registration marks',
       mode: 'split',
     },
@@ -591,7 +591,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     seoTitle: 'AI Mockup to Print-Ready CAD Dieline | Press Ready Art',
     seoDescription:
       'Convert AI packaging mockups to print-ready CAD dielines for DTC founders, CPG brands & converters. Cut/crease layers, 3mm bleed & PDF/X-1a in 12 hrs.',
-    ogImage: `${SITE_ORIGIN}/assets/packaging-dielines.webp`,
+    ogImage: `${SITE_ORIGIN}/assets/packaging/packaging-dielines.webp`,
     breadcrumbLabel: 'Packaging Design',
     eyebrow: 'STRUCTURAL PACKAGING & CAD DIELINE PREPRESS',
     h1: 'AI Packaging Mockup to Print-Ready CAD Dieline',
@@ -705,7 +705,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
       ],
       beforeImage: '/assets/packaging/orange-lotion-mockup.webp',
       beforeImageAlt: 'Three-dimensional Orange Essential Skin Lotion dropper bottle and retail box mockup before mechanical dieline engineering',
-      afterImage: '/assets/packaging-cad-dieline-proof.webp',
+      afterImage: '/assets/packaging/packaging-cad-dieline-proof.webp',
       afterImageAlt: 'Unfolded factory CAD packaging dieline for Orange Essential Skin Lotion with cut and crease lines, dimensions, glue flap, and barcode',
       mode: 'split',
     },
@@ -812,7 +812,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     seoTitle: 'Seamless Repeat Pattern AOP Prep | Press Ready Art',
     seoDescription:
       'Seamless repeat pattern AOP prep service for cut-and-sew, streetwear & sportswear brands. Zero tile seams, graded panel alignment & 300 DPI masters.',
-    ogImage: `${SITE_ORIGIN}/assets/merchandise-pattern.webp`,
+    ogImage: `${SITE_ORIGIN}/assets/apparel/merchandise-pattern.webp`,
     breadcrumbLabel: 'Apparel & Merch Artwork',
     eyebrow: 'COMMERCIAL APPAREL & TEXTILE PREPRESS',
     h1: 'Seamless Repeat Pattern & AOP Apparel Prep Service',
@@ -924,9 +924,9 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
         'Exact garment placement sizing (chest, back, sleeve, neck label, AOP panel)',
         'Editable vector .AI/.EPS swatches and full-bleed cut-and-sew panel PDFs',
       ],
-      beforeImage: '/assets/merchandise-pattern.webp',
+      beforeImage: '/assets/apparel/merchandise-pattern.webp',
       beforeImageAlt: 'Print-ready apparel graphics, garment decoration, and seamless textile pattern examples',
-      afterImage: '/assets/merchandise-pattern.webp',
+      afterImage: '/assets/apparel/merchandise-pattern.webp',
       afterImageAlt: 'Seamless repeat textile pattern and graded AOP panel alignment production assets',
       mode: 'split',
     },
@@ -1033,7 +1033,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     seoTitle: 'DTF Halo Removal & POD Prepress | Press Ready Art',
     seoDescription:
       'DTF white halo removal file prep & 22-inch DTF gang sheet layout service for POD brands, Etsy/Shopify sellers & DTF shops. Printful/Printify ready.',
-    ogImage: `${SITE_ORIGIN}/assets/vector-engineering.png`,
+    ogImage: `${SITE_ORIGIN}/assets/brand/vector-engineering.png`,
     breadcrumbLabel: 'POD Prepress & Vector Design',
     eyebrow: 'DTF & Print-on-Demand Catalog Production',
     h1: 'DTF White Halo Removal, Gang Sheets & POD Prepress',
@@ -1257,8 +1257,8 @@ export const CORE_HOMEPAGE_SERVICE_CARDS = [
     summary:
       'Hand-drawn Bezier vector redraws and AI artwork cleanup for crisp, infinitely scalable production files.',
     specs: ['Clean Pen-Tool Bezier Paths', 'Editable .AI, .EPS, .SVG, .PDF', 'Sign, Vinyl & CNC Cut Ready'],
-    image: '/assets/vector-engineering.png',
-    webp: '/assets/vector-engineering.webp',
+    image: '/assets/brand/vector-engineering.png',
+    webp: '/assets/brand/vector-engineering.webp',
     alt: 'Studio monitor showing split hand-drawn sketch to crisp emerald-green vector emblem with blue Bezier anchor nodes and proof sheets on a desk',
   },
   {
@@ -1269,8 +1269,8 @@ export const CORE_HOMEPAGE_SERVICE_CARDS = [
     summary:
       'Spot color, simulated process, and CMYK separations calibrated for accurate press registration.',
     specs: ['Pantone Solid Coated Matching', 'Choked White Underbase Plates', 'Screen & Film RIP Ready'],
-    image: '/assets/prepress-separations.png',
-    webp: '/assets/prepress-separations.webp',
+    image: '/assets/separations/prepress-separations.png',
+    webp: '/assets/separations/prepress-separations.webp',
     alt: "CMYK and emerald spot-color halftone film positive separation sheets on a light table beside a printer's loupe and Pantone formula guide",
   },
   {
@@ -1281,8 +1281,8 @@ export const CORE_HOMEPAGE_SERVICE_CARDS = [
     summary:
       'Custom structural dielines, 3mm bleed setup, and AI packaging repair ready for commercial print.',
     specs: ['Boxes, Labels & Flexible Pouches', 'Overprint Cut / Crease Layers', 'PDF/X-1a & Custom CAD Dielines'],
-    image: '/assets/packaging-dielines.webp',
-    webp: '/assets/packaging-dielines-768.webp',
+    image: '/assets/packaging/packaging-dielines.webp',
+    webp: '/assets/packaging/packaging-dielines-768.webp',
     alt: 'Eco-green & white custom folding cartons and stand-up pouch packaging mockup',
   },
   {
@@ -1293,8 +1293,8 @@ export const CORE_HOMEPAGE_SERVICE_CARDS = [
     summary:
       'Seamless repeat pattern tiles, cut-and-sew sublimation panels, and graded garment artwork.',
     specs: ['3×3 Verified Repeat Tiles', 'Cut-and-Sew AOP Panels', 'Graded XS–3XL Alignment'],
-    image: '/assets/merchandise-pattern.webp',
-    webp: '/assets/merchandise-pattern-768.webp',
+    image: '/assets/apparel/merchandise-pattern.webp',
+    webp: '/assets/apparel/merchandise-pattern-768.webp',
     alt: 'White t-shirt, baseball cap, and seamless tropical botanical repeat pattern swatch',
   },
 ] as const;

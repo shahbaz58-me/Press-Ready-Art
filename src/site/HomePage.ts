@@ -91,7 +91,7 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     title: 'POD Prepress & Vector Design',
     summary:
       'DTF white halo removal, 22" DTF gang sheet layouts, 300 DPI transparent PNGs & sizing for Etsy, Shopify, Printify & Printful.',
-    image: '/assets/merchandise-pattern-768.webp',
+    image: '/assets/apparel/merchandise-pattern-768.webp',
     width: 768,
     height: 512,
     alt: 'Print-on-demand apparel, drinkware, tote bags, and hats prepared for storefront fulfillment',
@@ -197,7 +197,7 @@ export function renderHomePageHtml(): string {
           height: 192,
           caption: 'Press Ready Art',
         },
-        image: `${SITE_ORIGIN}/assets/vector-engineering.png`,
+        image: `${SITE_ORIGIN}/assets/brand/vector-engineering.png`,
         description:
           'Specialist art-to-print and commercial prepress studio established in 2022, helping POD sellers, apparel brands, commercial printers, packaging manufacturers, and design agencies with manual vector tracing, CMYK and Pantone color separations, screen and DTF print files, apparel graphics, seamless repeat patterns, and packaging design.',
         foundingDate: '2022',
@@ -228,7 +228,7 @@ export function renderHomePageHtml(): string {
         '@id': `${SITE_ORIGIN}/#professional-service`,
         name: 'Press Ready Art Prepress & Vector Studio',
         url: `${SITE_ORIGIN}/`,
-        image: `${SITE_ORIGIN}/assets/vector-engineering.png`,
+        image: `${SITE_ORIGIN}/assets/brand/vector-engineering.png`,
         description:
           'Expert manual vector tracing, color separations, packaging design, and apparel artwork preparation with quotes in 1 hour and standard 12-hour turnaround.',
         priceRange: 'From $200/mo & per-project quotes',
@@ -318,7 +318,7 @@ export function renderHomePageHtml(): string {
         </div>`
   ).join('\n\n');
 
-  const extraHeadHtml = `  <link rel="preload" as="image" href="/assets/after-1.webp" type="image/webp" fetchpriority="high" />
+  const extraHeadHtml = `  <link rel="preload" as="image" href="/assets/hero/after-1.webp" type="image/webp" fetchpriority="high" />
   <script>if(window.location.hash==='#packages'){window.location.replace('/packages');}</script>
   <link rel="alternate" hreflang="en" href="https://pressreadyart.com/" />
   <link rel="alternate" hreflang="de" href="https://pressreadyart.com/de/" />
@@ -364,12 +364,12 @@ export function renderHomePageHtml(): string {
 
         <!-- Before / After Slider (Right 6 Cols) -->
         <div class="lg:col-span-6 order-1 lg:order-2">
-          <div class="pra-before-after" data-before-after-slider data-slider-start="80" data-slider-min="20" data-slider-max="80" data-slider-dir="-1" style="--pra-compare-position: 80%">
-            <img src="/assets/after-1.webp" alt="Clean hand-drawn Bezier vector master artwork" width="795" height="488" fetchpriority="high" decoding="async" class="pra-before-after__image pra-before-after__image--after" />
+          <div class="pra-before-after" data-before-after-slider data-slider-start="60" data-slider-min="5" data-slider-max="60" data-slider-dir="-1" data-slider-duration="2200" style="--pra-compare-position: 60%">
+            <img src="/assets/hero/after-1.webp" alt="Clean hand-drawn Bezier vector master artwork" width="795" height="488" fetchpriority="high" decoding="async" class="pra-before-after__image pra-before-after__image--after" />
             <div class="pra-before-after__before">
-              <img src="/assets/before-1.webp" alt="Pixelated low-resolution raster source artwork" width="795" height="488" fetchpriority="high" decoding="async" class="pra-before-after__image pra-before-after__image--before" />
+              <img src="/assets/hero/before-1.webp" alt="Pixelated low-resolution raster source artwork" width="795" height="488" fetchpriority="high" decoding="async" class="pra-before-after__image pra-before-after__image--before" />
             </div>
-            <button type="button" class="pra-before-after__handle" role="slider" aria-label="Compare before raster and after clean vector artwork" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" aria-valuetext="80 percent before, 20 percent after">
+            <button type="button" class="pra-before-after__handle" role="slider" aria-label="Compare before raster and after clean vector artwork" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" aria-valuetext="60 percent before, 40 percent after">
               <span class="pra-before-after__arrows" aria-hidden="true">
                 <i class="fa-solid fa-chevron-left"></i>
                 <i class="fa-solid fa-chevron-right"></i>
@@ -549,7 +549,7 @@ ${faqsHtml}
     seoTitle,
     seoDescription,
     canonicalPath: '/',
-    ogImage: `${SITE_ORIGIN}/assets/vector-engineering.png`,
+    ogImage: `${SITE_ORIGIN}/assets/brand/vector-engineering.png`,
     ogType: 'website',
     jsonLd: headJsonLd,
     mainHtml,
