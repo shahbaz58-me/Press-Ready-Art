@@ -73,10 +73,10 @@ jobs:
               "https://pressreadyart.com/services/apparel-artwork",
               "https://pressreadyart.com/services/pod-prepress-vector-design",
               "https://pressreadyart.com/de/",
-              "https://pressreadyart.com/de/services/verpackungsdruckvorstufe",
-              "https://pressreadyart.com/de/services/manuelle-vektorisierung",
-              "https://pressreadyart.com/de/services/farbseparation-druckvorstufe",
-              "https://pressreadyart.com/de/services/textildruck-artwork",
+              "https://pressreadyart.com/de/leistungen/verpackungsdruckvorstufe/",
+              "https://pressreadyart.com/de/leistungen/manuelle-vektorisierung/",
+              "https://pressreadyart.com/de/leistungen/farbseparation/",
+              "https://pressreadyart.com/de/leistungen/textildruck-artwork/",
           }
           missing = required.difference(urls)
           stale = [url for url in urls if url.endswith(("/privacy-policy.html", "/terms-of-service.html"))]
@@ -172,10 +172,14 @@ jobs:
           check_direct_200 "https://pressreadyart.com/services/apparel-artwork"
           check_direct_200 "https://pressreadyart.com/services/pod-prepress-vector-design"
           check_direct_200 "https://pressreadyart.com/de/"
-          check_direct_200 "https://pressreadyart.com/de/services/verpackungsdruckvorstufe"
-          check_direct_200 "https://pressreadyart.com/de/services/manuelle-vektorisierung"
-          check_direct_200 "https://pressreadyart.com/de/services/farbseparation-druckvorstufe"
-          check_direct_200 "https://pressreadyart.com/de/services/textildruck-artwork"
+          check_one_hop_alias "https://pressreadyart.com/de/services/verpackungsdruckvorstufe" "https://pressreadyart.com/de/leistungen/verpackungsdruckvorstufe/"
+          check_direct_200 "https://pressreadyart.com/de/leistungen/verpackungsdruckvorstufe/"
+          check_one_hop_alias "https://pressreadyart.com/de/services/manuelle-vektorisierung" "https://pressreadyart.com/de/leistungen/manuelle-vektorisierung/"
+          check_direct_200 "https://pressreadyart.com/de/leistungen/manuelle-vektorisierung/"
+          check_one_hop_alias "https://pressreadyart.com/de/services/farbseparation-druckvorstufe" "https://pressreadyart.com/de/leistungen/farbseparation/"
+          check_direct_200 "https://pressreadyart.com/de/leistungen/farbseparation/"
+          check_one_hop_alias "https://pressreadyart.com/de/services/textildruck-artwork" "https://pressreadyart.com/de/leistungen/textildruck-artwork/"
+          check_direct_200 "https://pressreadyart.com/de/leistungen/textildruck-artwork/"
           check_direct_200 "https://pressreadyart.com/sitemap.xml"
           check_direct_200 "https://pressreadyart.com/privacy-policy"
           check_direct_200 "https://pressreadyart.com/terms-of-service"
