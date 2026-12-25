@@ -48,41 +48,41 @@
 <body class="bg-[#e4fef1] text-[#0f3325] font-sans antialiased selection:bg-[#2cd48b] selection:text-[#032215] min-h-screen flex flex-col">
 
   <!-- ==================== TOP NAVIGATION BAR ==================== -->
-  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#d4e6dc] shadow-xs">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between gap-4 h-16 sm:h-18">
+  <header class="site-header sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-[#E6EBE8]">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
+      <div class="flex items-center justify-between gap-4 h-16 lg:h-[78px]">
 
         <!-- Zone 1: Brand & Console Tag -->
         <div class="flex items-center gap-3">
-          <a href="index.html" class="flex items-center gap-2.5 group cursor-pointer" aria-label="Press Ready Art Home">
-            <img src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" class="h-9 sm:h-11 w-auto object-contain" />
+          <a href="/" class="brand flex items-center gap-2.5 group cursor-pointer whitespace-nowrap shrink-0" aria-label="Press Ready Art Home">
+            <img src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" width="196" height="52" loading="eager" decoding="async" class="pra-site-logo w-[156px] lg:w-[196px] h-auto object-contain" />
           </a>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#e4fef1] border border-[#a7dfc0] text-[11px] font-bold tracking-wide text-[#095d39] uppercase">
-            <i class="fa-solid fa-shield-halved text-[10px] text-[#17b978]" aria-hidden="true"></i>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[5px] bg-[#EAF8F0] border border-[#E6EBE8] text-[11px] font-bold tracking-wide text-[#168C54] uppercase whitespace-nowrap">
+            <i class="fa-solid fa-shield-halved text-[10px] text-[#25C079]" aria-hidden="true"></i>
             Studio Admin
           </span>
         </div>
 
         <!-- Zone 2: Navigation Links -->
-        <nav class="hidden md:flex items-center gap-5 text-xs font-semibold text-[#3d5a4c]">
-          <div id="adminSectionNav" class="hidden items-center gap-1 p-1 rounded-xl bg-[#e4fef1] border border-[#d4e6dc]" role="tablist" aria-label="Admin sections">
-            <button id="adminNavOrdersBtn" type="button" data-admin-section="orders" role="tab" aria-selected="true" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#095d39] text-white shadow-xs transition-colors cursor-pointer whitespace-nowrap">
+        <nav class="hidden md:flex items-center gap-5 text-[14px] font-medium text-[#18221D]">
+          <div id="adminSectionNav" class="hidden items-center gap-1 p-1 rounded-[5px] bg-[#EAF8F0] border border-[#E6EBE8]" role="tablist" aria-label="Admin sections">
+            <button id="adminNavOrdersBtn" type="button" data-admin-section="orders" role="tab" aria-selected="true" class="px-3 py-1.5 rounded-[5px] text-xs font-semibold bg-[#168C54] text-white transition-colors cursor-pointer whitespace-nowrap">
               <i class="fa-solid fa-clipboard-list mr-1.5" aria-hidden="true"></i>Orders &amp; Briefs
             </button>
-            <button id="adminNavBlogBtn" type="button" data-admin-section="blog" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#e4fef1] hover:text-[#095d39] transition-colors cursor-pointer whitespace-nowrap">
+            <button id="adminNavBlogBtn" type="button" data-admin-section="blog" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-[5px] text-xs font-medium text-[#18221D] hover:bg-white hover:text-[#168C54] transition-colors cursor-pointer whitespace-nowrap">
               <i class="fa-regular fa-newspaper mr-1.5" aria-hidden="true"></i>Blog Management
             </button>
           </div>
-          <a href="index.html" class="hover:text-[#0b7a4b] transition-colors whitespace-nowrap">
-            <i class="fa-solid fa-globe mr-1.5 text-[#17b978]" aria-hidden="true"></i>Client Website
+          <a href="/" class="hover:text-[#168C54] transition-colors whitespace-nowrap">
+            <i class="fa-solid fa-globe mr-1.5 text-[#25C079]" aria-hidden="true"></i>Client Website
           </a>
-          <a href="brief.html" class="hover:text-[#0b7a4b] transition-colors whitespace-nowrap">
-            <i class="fa-regular fa-folder-open mr-1.5 text-[#17b978]" aria-hidden="true"></i>Client Order List
+          <a href="/your-order" class="hover:text-[#168C54] transition-colors whitespace-nowrap">
+            <i class="fa-regular fa-folder-open mr-1.5 text-[#25C079]" aria-hidden="true"></i>Client Order List
           </a>
-          <div class="h-4 w-px bg-[#d4e6dc]"></div>
-          <div class="flex items-center gap-2 text-xs text-[#567365]">
-            <span class="w-2 h-2 rounded-full bg-[#17b978]"></span>
-            <span>Single Source DB: <code class="font-mono text-[11px] text-[#095d39]">542df622...</code></span>
+          <div class="h-4 w-px bg-[#E6EBE8]"></div>
+          <div class="flex items-center gap-2 text-xs text-[#68736D]">
+            <span class="w-2 h-2 rounded-full bg-[#25C079]"></span>
+            <span>Single Source DB: <code class="font-mono text-[11px] text-[#168C54]">542df622...</code></span>
           </div>
         </nav>
 
@@ -90,7 +90,7 @@
         <div class="flex items-center gap-2.5 sm:gap-3">
           <div id="adminNotifSlot" class="hidden relative flex items-center"></div>
           <div id="adminAuthControls" class="flex items-center gap-3">
-            <span class="text-xs text-[#567365] px-3 py-1.5 inline-flex items-center">Checking account...</span>
+            <span class="text-xs text-[#68736D] px-3 py-1.5 inline-flex items-center">Checking account...</span>
           </div>
         </div>
       </div>

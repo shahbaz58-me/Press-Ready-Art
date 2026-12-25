@@ -483,7 +483,7 @@ function renderAuthHeader(user: AdminUser | null, _isAdmin: boolean): void {
   const signOutBtn = document.createElement('button');
   signOutBtn.type = 'button';
   signOutBtn.className =
-    'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#d4e6dc] hover:bg-[#fee2e2] hover:text-[#991b1b] text-xs text-[#567365] transition-colors cursor-pointer';
+    'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[5px] border border-[#d4e6dc] hover:bg-[#fee2e2] hover:text-[#991b1b] text-xs text-[#567365] transition-colors cursor-pointer';
   signOutBtn.innerHTML = '<i class="fa-solid fa-arrow-right-from-bracket text-xs"></i><span class="hidden sm:inline">Sign Out</span>';
   signOutBtn.addEventListener('click', () => void handleSignOut());
 

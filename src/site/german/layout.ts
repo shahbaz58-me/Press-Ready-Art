@@ -79,7 +79,7 @@ function renderGermanHeader(currentPath: string): string {
   return `<header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="/de/" aria-label="Press Ready Art Startseite">
-      <img src="/assets/Art%20Logo.svg" alt="Press Ready Art Logo" width="188" height="50" decoding="async">
+      <img class="pra-site-logo" src="/assets/Art%20Logo.svg" alt="Press Ready Art Logo" width="196" height="52" decoding="async">
     </a>
 
     <nav class="primary-nav" aria-label="Hauptnavigation">

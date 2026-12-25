@@ -232,8 +232,9 @@ html body .pra-site-logo {
 
 html body header nav[aria-label="Primary Navigation"] > a,
 html body header nav[aria-label="Primary Navigation"] button[data-nav-dropdown-trigger] {
-  font-size: 13.5px !important;
+  font-size: 14px !important;
   font-weight: 500;
+  color: var(--pra-text);
   letter-spacing: 0.01em;
 }
 
@@ -241,7 +242,18 @@ html body header nav a[aria-current="page"],
 html body header nav button[data-nav-dropdown-trigger][aria-expanded="true"],
 html body header nav .nav-dropdown-btn[aria-expanded="true"] {
   color: var(--pra-primary-dark) !important;
-  font-weight: 600;
+  font-weight: 600 !important;
+}
+
+html body :is(header, .site-header) a[href="/your-order"] {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: var(--pra-text);
+}
+
+html body :is(header, .site-header) a[href="/your-order"]:hover,
+html body :is(header, .site-header) a[href="/your-order"][aria-current="page"] {
+  color: var(--pra-primary-dark) !important;
 }
 
 html body :is(header, .site-header) :is(.pra-nav-dropdown-menu, .nav-dropdown-menu) {
@@ -256,7 +268,7 @@ html body :is(header, .site-header) :is(.nav-cta, [data-submit-brief-cta], [data
   min-height: 42px !important;
   height: 42px !important;
   padding: 0 22px !important;
-  border-radius: var(--pra-radius-btn) !important;
+  border-radius: 5px !important;
   background-color: var(--pra-primary) !important;
   border: 1px solid var(--pra-primary) !important;
   color: #FFFFFF !important;
@@ -280,9 +292,13 @@ html body :is(header, .site-header) :is(#mobileMenu, .mobile-drawer, .mobile-men
   min-height: 46px !important;
 }
 
-/* Mobile menu button sharp frame */
+/* Mobile menu & header auth buttons sharp 5px frame */
+html body #mobileMenuBtn,
+html body :is(header, .site-header) [data-portal-auth-slot] button {
+  border-radius: 5px !important;
+}
+
 html body #mobileMenuBtn {
-  border-radius: var(--pra-radius-btn) !important;
   border-color: var(--pra-border) !important;
 }
 

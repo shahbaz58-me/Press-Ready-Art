@@ -56,8 +56,8 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
 
   const linkCls = (active: boolean) =>
     active
-      ? 'text-[#25C079] font-semibold transition-colors py-2 whitespace-nowrap shrink-0'
-      : 'text-[#18221D] hover:text-[#25C079] transition-colors py-2 whitespace-nowrap shrink-0';
+      ? 'text-[#168C54] font-semibold transition-colors py-2 whitespace-nowrap shrink-0'
+      : 'text-[#18221D] hover:text-[#168C54] transition-colors py-2 whitespace-nowrap shrink-0';
 
   const dropdownLinksDesktop = SERVICE_DROPDOWN_ITEMS.map((item) => {
     const active = currentPath === item.href;
@@ -65,8 +65,8 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
       active ? ' aria-current="page"' : ''
     } class="flex items-start gap-3 px-4 py-2.5 text-sm transition-colors ${
       active
-        ? 'bg-[#EAF8F0] text-[#25C079] font-semibold'
-        : 'text-[#18221D] hover:bg-[#EAF8F0] hover:text-[#25C079]'
+        ? 'bg-[#EAF8F0] text-[#168C54] font-semibold'
+        : 'text-[#18221D] hover:bg-[#EAF8F0] hover:text-[#168C54]'
     }">
       <span class="w-8 h-8 rounded-lg bg-[#EAF8F0] border border-[#E6EBE8] text-[#25C079] flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
         <i class="${escapeHtml(item.iconClass)} text-xs text-[#25C079]"></i>
@@ -83,25 +83,25 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
     return `<a href="${escapeHtml(item.href)}"${
       active ? ' aria-current="page"' : ''
     } class="mobile-nav-item block py-2 text-xs font-medium ${
-      active ? 'text-[#25C079] font-semibold' : 'text-[#18221D] hover:text-[#25C079]'
+      active ? 'text-[#168C54] font-semibold' : 'text-[#18221D] hover:text-[#168C54]'
     }">${escapeHtml(item.label)}</a>`;
   }).join('\n            ');
 
   const primaryCtaDesktop = isPortalPage
-    ? `<button type="button" data-open-brief-modal class="inline-flex items-center justify-center gap-2 px-5 h-10 rounded-[4px] font-sans font-semibold text-xs bg-[#25C079] hover:bg-[#1EAA68] text-white transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#25C079]">
+    ? `<button type="button" data-open-brief-modal class="inline-flex items-center justify-center gap-2 px-5 h-10 rounded-[5px] font-sans font-semibold text-[12.5px] bg-[#25C079] hover:bg-[#1EAA68] text-white transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#25C079]">
         <i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i>
         <span>Order Now</span>
       </button>`
-    : `<a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="inline-flex items-center justify-center px-5 h-10 rounded-[4px] font-sans font-semibold text-xs bg-[#25C079] hover:bg-[#1EAA68] text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#25C079]">
+    : `<a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="inline-flex items-center justify-center px-5 h-10 rounded-[5px] font-sans font-semibold text-[12.5px] bg-[#25C079] hover:bg-[#1EAA68] text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#25C079]">
         Order Now
       </a>`;
 
   const primaryCtaMobile = isPortalPage
-    ? `<button type="button" data-open-brief-modal class="mobile-nav-item mt-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-xs cursor-pointer">
+    ? `<button type="button" data-open-brief-modal class="mobile-nav-item mt-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[5px] bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-[12.5px] cursor-pointer">
         <i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i>
         <span>Order Now</span>
       </button>`
-    : `<a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="mobile-nav-item mt-1 inline-flex items-center justify-center px-5 py-2.5 rounded-[4px] bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-xs">Order Now</a>`;
+    : `<a href="${escapeHtml(briefCtaHref)}" data-submit-brief-cta class="mobile-nav-item mt-1 inline-flex items-center justify-center px-5 py-2.5 rounded-[5px] bg-[#25C079] hover:bg-[#1EAA68] text-white font-semibold text-[12.5px]">Order Now</a>`;
 
   return `  <!-- ==================== HEADER & NAVIGATION ==================== -->
   <header class="site-header sticky top-0 left-0 right-0 z-50 transition-all duration-300 backdrop-blur-xl bg-white/95 border-b border-[#E6EBE8]">
@@ -114,7 +114,7 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
         </a>
 
         <!-- Center: Navigation Items -->
-        <nav class="hidden lg:flex items-center gap-7 xl:gap-8 text-sm xl:text-[15px] font-medium text-[#18221D]" aria-label="Primary Navigation">
+        <nav class="hidden lg:flex items-center gap-7 xl:gap-8 text-[14px] font-medium text-[#18221D]" aria-label="Primary Navigation">
           <a href="/"${isHome ? ' aria-current="page"' : ''} class="${linkCls(isHome)}">Home</a>
           <div class="relative" data-header-services-dropdown>
             <button
@@ -125,7 +125,7 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
               aria-expanded="false"
               aria-controls="headerServicesMenu"
               class="inline-flex items-center gap-1.5 py-2 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#25C079] ${
-                isService ? 'text-[#25C079] font-semibold' : 'text-[#18221D] hover:text-[#25C079]'
+                isService ? 'text-[#168C54] font-semibold' : 'text-[#18221D] hover:text-[#168C54]'
               }"
             >
               <span>Services</span>
@@ -137,7 +137,7 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
               aria-labelledby="headerServicesBtn"
               class="hidden pra-nav-dropdown-menu absolute left-0 top-full mt-2 w-80 rounded-[4px] bg-white border border-[#E6EBE8] shadow-lg py-2 z-50"
             >
-              <a role="menuitem" href="/services/"${currentPath === '/services/' ? ' aria-current="page"' : ''} class="flex items-center justify-between gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.06em] border-b border-[#E6EBE8] mb-1 transition-colors ${currentPath === '/services/' ? 'bg-[#EAF8F0] text-[#25C079]' : 'text-[#168C54] hover:bg-[#EAF8F0]'}">
+              <a role="menuitem" href="/services/"${currentPath === '/services/' ? ' aria-current="page"' : ''} class="flex items-center justify-between gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.06em] border-b border-[#E6EBE8] mb-1 transition-colors ${currentPath === '/services/' ? 'bg-[#EAF8F0] text-[#168C54]' : 'text-[#168C54] hover:bg-[#EAF8F0]'}">
                 <span>All Services</span>
                 <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
               </a>
@@ -152,8 +152,8 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
 
         <!-- Right: Your Order, Auth Status & Primary Order Now CTA -->
         <div class="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
-          <a href="/your-order"${isOrder ? ' aria-current="page"' : ''} class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs xl:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
-            isOrder ? 'text-[#25C079]' : 'text-[#18221D] hover:text-[#25C079]'
+          <a href="/your-order"${isOrder ? ' aria-current="page"' : ''} class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-[14px] font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            isOrder ? 'text-[#168C54]' : 'text-[#18221D] hover:text-[#168C54]'
           }">
             <i class="fa-regular fa-folder-open text-xs text-[#25C079]" aria-hidden="true"></i>
             <span>Your Order</span>
@@ -164,7 +164,7 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
             ${primaryCtaDesktop}
           </div>
           <div class="flex lg:hidden items-center shrink-0">
-            <button id="mobileMenuBtn" type="button" class="w-11 h-11 rounded-xl bg-white hover:bg-[#F5F7F6] border border-[#E6EBE8] text-[#18221D] hover:text-[#25C079] flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-[#25C079]" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+            <button id="mobileMenuBtn" type="button" class="w-11 h-11 rounded-[5px] bg-white hover:bg-[#F5F7F6] border border-[#E6EBE8] text-[#18221D] hover:text-[#168C54] flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-[#25C079]" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
               <i id="menuIcon" class="fa-solid fa-bars text-base"></i>
             </button>
           </div>
@@ -176,22 +176,22 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
     <!-- Mobile Navigation Drawer -->
     <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-[#E6EBE8] overflow-hidden shadow-lg">
       <nav class="flex flex-col space-y-1.5 font-sans text-sm font-medium p-5 sm:p-6" aria-label="Mobile Navigation">
-        <a href="/" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isHome ? 'bg-[#EAF8F0] text-[#25C079] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079]'} transition-colors"${isHome ? ' aria-current="page"' : ''}>Home</a>
+        <a href="/" class="mobile-nav-item py-2.5 px-3 rounded-[5px] ${isHome ? 'bg-[#EAF8F0] text-[#168C54] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#168C54]'} transition-colors"${isHome ? ' aria-current="page"' : ''}>Home</a>
         <div>
-          <button type="button" id="mobileServicesBtn" aria-expanded="false" aria-controls="mobileServicesSubmenu" class="w-full py-2.5 px-3 rounded-xl flex items-center justify-between text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079] transition-colors cursor-pointer">
+          <button type="button" id="mobileServicesBtn" aria-expanded="false" aria-controls="mobileServicesSubmenu" class="w-full py-2.5 px-3 rounded-[5px] flex items-center justify-between text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#168C54] transition-colors cursor-pointer">
             <span class="font-semibold">Services</span>
             <i id="mobileServicesChevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-150" aria-hidden="true"></i>
           </button>
           <div id="mobileServicesSubmenu" class="hidden pl-3 pt-1.5 pb-2.5 space-y-1.5 border-l-2 border-[#E6EBE8] ml-3 mt-1">
-            <a href="/services/"${currentPath === '/services/' ? ' aria-current="page"' : ''} class="mobile-nav-item block py-2 text-xs font-bold text-[#168C54] hover:text-[#25C079]">All Services</a>
+            <a href="/services/"${currentPath === '/services/' ? ' aria-current="page"' : ''} class="mobile-nav-item block py-2 text-xs font-bold text-[#168C54] hover:text-[#168C54]">All Services</a>
             ${dropdownLinksMobile}
           </div>
         </div>
-        <a href="/packages" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isPackages ? 'bg-[#EAF8F0] text-[#25C079] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079]'} transition-colors"${isPackages ? ' aria-current="page"' : ''}>Packages</a>
-        <a href="/about" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isAbout ? 'bg-[#EAF8F0] text-[#25C079] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079]'} transition-colors">About</a>
-        <a href="/blog" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isBlog ? 'bg-[#EAF8F0] text-[#25C079] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079]'} transition-colors">Blog</a>
-        <a href="/contact" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isContact ? 'bg-[#EAF8F0] text-[#25C079] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079]'} transition-colors"${isContact ? ' aria-current="page"' : ''}>Contact</a>
-        <a href="/your-order" class="mobile-nav-item py-2.5 px-3 rounded-xl ${isOrder ? 'bg-[#EAF8F0] text-[#25C079] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#25C079]'} transition-colors">Your Order</a>
+        <a href="/packages" class="mobile-nav-item py-2.5 px-3 rounded-[5px] ${isPackages ? 'bg-[#EAF8F0] text-[#168C54] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#168C54]'} transition-colors"${isPackages ? ' aria-current="page"' : ''}>Packages</a>
+        <a href="/about" class="mobile-nav-item py-2.5 px-3 rounded-[5px] ${isAbout ? 'bg-[#EAF8F0] text-[#168C54] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#168C54]'} transition-colors">About</a>
+        <a href="/blog" class="mobile-nav-item py-2.5 px-3 rounded-[5px] ${isBlog ? 'bg-[#EAF8F0] text-[#168C54] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#168C54]'} transition-colors">Blog</a>
+        <a href="/contact" class="mobile-nav-item py-2.5 px-3 rounded-[5px] ${isContact ? 'bg-[#EAF8F0] text-[#168C54] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#168C54]'} transition-colors"${isContact ? ' aria-current="page"' : ''}>Contact</a>
+        <a href="/your-order" class="mobile-nav-item py-2.5 px-3 rounded-[5px] ${isOrder ? 'bg-[#EAF8F0] text-[#168C54] font-semibold' : 'text-[#18221D] hover:bg-[#F5F7F6] hover:text-[#168C54]'} transition-colors">Your Order</a>
         <div class="pt-2">
           ${primaryCtaMobile}
         </div>
@@ -377,7 +377,7 @@ export function renderLayoutDocument(props: LayoutPageProps): string {
 
   <!-- Slim Top Scroll Progress Indicator Bar -->
   <div id="scrollProgressBar" class="fixed top-0 left-0 h-[3px] w-0 z-[999999] pointer-events-none bg-[#25C079]" aria-hidden="true"></div>
-  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[999999] focus:px-4 focus:py-2 focus:rounded-full focus:bg-[#25C079] focus:text-white focus:text-xs focus:font-semibold focus:shadow-lg">Skip to main content</a>
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[999999] focus:px-4 focus:py-2 focus:rounded-[5px] focus:bg-[#25C079] focus:text-white focus:text-xs focus:font-semibold focus:shadow-lg">Skip to main content</a>
 
 ${renderSiteHeader({
   currentPath: props.canonicalPath,

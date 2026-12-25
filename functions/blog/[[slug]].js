@@ -499,7 +499,7 @@ function pageShell(meta, body, jsonLd, extraScripts) {
     '</nav>',
     '<div class="header-actions">',
     '<a class="nav-order-link" href="/your-order"><i class="fa-regular fa-folder-open nav-order-icon" aria-hidden="true"></i><span>Your Order</span></a>',
-    '<a class="nav-cta" href="/#order-form">Submit Order</a>',
+    '<a class="nav-cta" href="/#order-form">Order Now</a>',
     '<button type="button" id="blogMobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="blogMobileDrawer"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>',
     '</div>',
     '</div>',
@@ -520,7 +520,7 @@ function pageShell(meta, body, jsonLd, extraScripts) {
     '<a class="mobile-drawer-link" href="/blog"' + (isBlogIndex ? ' aria-current="page"' : '') + '>Blog</a>',
     '<a class="mobile-drawer-link" href="/contact">Contact</a>',
     '<a class="mobile-drawer-link" href="/your-order">Your Order</a>',
-    '<a class="nav-cta mobile-drawer-cta" href="/#order-form">Submit Order</a>',
+    '<a class="nav-cta mobile-drawer-cta" href="/#order-form">Order Now</a>',
     '</nav></div>',
     '</header>'
   ].join('');

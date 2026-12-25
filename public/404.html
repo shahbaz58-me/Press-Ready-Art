@@ -21,17 +21,191 @@
       background: #F5F7F6;
       color: #18221D;
     }
-    header {
-      background: #FFFFFF;
+    header.site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid #E6EBE8;
-      padding: 16px 24px;
     }
-    .wrap {
-      max-width: 1120px;
+    .header-wrap {
+      max-width: 1400px;
       margin: 0 auto;
+      padding: 0 16px;
       width: 100%;
     }
-    header img { height: 42px; width: auto; display: block; }
+    @media (min-width: 640px) { .header-wrap { padding: 0 24px; } }
+    @media (min-width: 1024px) { .header-wrap { padding: 0 40px; } }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 64px;
+    }
+    @media (min-width: 1024px) { .header-inner { height: 78px; gap: 24px; } }
+    .brand { display: inline-flex; align-items: center; flex-shrink: 0; text-decoration: none; }
+    .pra-site-logo {
+      display: block;
+      width: 156px;
+      max-width: 156px;
+      height: auto;
+      max-height: 44px;
+      object-fit: contain;
+    }
+    @media (min-width: 1024px) {
+      .pra-site-logo { width: 196px; max-width: 196px; max-height: 54px; }
+    }
+    .primary-nav {
+      display: none;
+      align-items: center;
+      gap: 28px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #18221D;
+    }
+    @media (min-width: 1024px) { .primary-nav { display: flex; } }
+    @media (min-width: 1280px) { .primary-nav { gap: 32px; } }
+    .primary-nav > a,
+    .nav-dd-btn {
+      color: #18221D;
+      text-decoration: none;
+      background: transparent;
+      border: 0;
+      font: inherit;
+      padding: 8px 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.16s ease;
+    }
+    .primary-nav > a:hover,
+    .nav-dd-btn:hover,
+    .nav-dd-btn[aria-expanded="true"] { color: #168C54; }
+    .nav-dd { position: relative; }
+    .nav-dd-menu {
+      position: absolute;
+      left: 0;
+      top: calc(100% + 8px);
+      width: 320px;
+      background: #FFFFFF;
+      border: 1px solid #E6EBE8;
+      border-radius: 4px;
+      padding: 8px;
+      box-shadow: 0 16px 36px -12px rgba(24, 34, 29, 0.14);
+      display: none;
+      z-index: 60;
+    }
+    .nav-dd:hover .nav-dd-menu,
+    .nav-dd:focus-within .nav-dd-menu,
+    .nav-dd-menu.is-open { display: flex; flex-direction: column; gap: 2px; }
+    .nav-dd-menu a {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 4px;
+      text-decoration: none;
+      color: #18221D;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .nav-dd-menu a span { display: block; font-size: 11px; font-weight: 400; color: #68736D; margin-top: 2px; }
+    .nav-dd-menu a:hover { background: #EAF8F0; color: #168C54; }
+    .nav-dd-all {
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #168C54 !important;
+      border-bottom: 1px solid #E6EBE8;
+      margin-bottom: 4px;
+    }
+    .header-actions { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+    .nav-order-link {
+      display: none;
+      font-size: 14px;
+      font-weight: 600;
+      color: #18221D;
+      text-decoration: none;
+      padding: 8px 12px;
+      white-space: nowrap;
+    }
+    @media (min-width: 640px) { .nav-order-link { display: inline-flex; align-items: center; } }
+    .nav-order-link:hover { color: #168C54; }
+    .nav-cta {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      height: 42px;
+      padding: 0 22px;
+      border-radius: 5px;
+      background: #25C079;
+      border: 1px solid #25C079;
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.16s ease;
+    }
+    @media (min-width: 640px) { .nav-cta { display: inline-flex; } }
+    .nav-cta:hover { background: #1EAA68; border-color: #1EAA68; }
+    .mobile-menu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 5px;
+      border: 1px solid #E6EBE8;
+      background: #FFFFFF;
+      color: #18221D;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    @media (min-width: 1024px) { .mobile-menu-btn { display: none; } }
+    .mobile-drawer {
+      display: none;
+      background: #FFFFFF;
+      border-top: 1px solid #E6EBE8;
+      padding: 16px 20px 22px;
+    }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer nav { display: flex; flex-direction: column; gap: 6px; }
+    .mobile-drawer a, .mobile-drawer button.mob-dd-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 5px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #18221D;
+      text-decoration: none;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+    .mobile-drawer a:hover, .mobile-drawer button.mob-dd-btn:hover { background: #F5F7F6; color: #168C54; }
+    .mob-sub { display: none; flex-direction: column; gap: 2px; margin-left: 12px; padding-left: 12px; border-left: 2px solid #E6EBE8; }
+    .mob-sub.is-open { display: flex; }
+    .mob-sub a { font-size: 13px; padding: 8px 10px; }
+    .mob-cta {
+      margin-top: 8px;
+      justify-content: center !important;
+      background: #25C079 !important;
+      color: #FFFFFF !important;
+      font-weight: 600 !important;
+      font-size: 12.5px !important;
+      border-radius: 5px !important;
+      height: 46px;
+    }
+    .mob-cta:hover { background: #1EAA68 !important; }
     main {
       flex: 1;
       display: flex;
@@ -130,11 +304,59 @@
   </style>
 </head>
 <body>
-  <header>
-    <div class="wrap">
-      <a href="/" aria-label="Press Ready Art Home">
-        <img src="/assets/Art%20Logo.svg" alt="Press Ready Art" width="160" height="42" />
-      </a>
+  <header class="site-header">
+    <div class="header-wrap">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="Press Ready Art Home">
+          <img class="pra-site-logo" src="/assets/Art%20Logo.svg" alt="Press Ready Art logo" width="196" height="52" />
+        </a>
+        <nav class="primary-nav" aria-label="Primary Navigation">
+          <a href="/">Home</a>
+          <div class="nav-dd" data-404-dd>
+            <button type="button" class="nav-dd-btn" id="h404ServicesBtn" aria-haspopup="true" aria-expanded="false" aria-controls="h404ServicesMenu">
+              <span>Services</span>
+              <span aria-hidden="true" style="font-size:10px">&#9662;</span>
+            </button>
+            <div id="h404ServicesMenu" class="nav-dd-menu" role="menu" aria-labelledby="h404ServicesBtn">
+              <a role="menuitem" href="/services/" class="nav-dd-all">All Services</a>
+              <a role="menuitem" href="/services/manual-vector-tracing">Manual Vector Tracing<span>Clean Bezier redraws, logo cleanup &amp; laser/vinyl cut paths</span></a>
+              <a role="menuitem" href="/services/color-separations">Color Separations &amp; Prepress<span>Spot Pantone, simulated process, CMYK &amp; halftones</span></a>
+              <a role="menuitem" href="/services/custom-packaging-dieline-design">Packaging Design<span>Folding cartons, labels, pouches &amp; custom CAD dielines</span></a>
+              <a role="menuitem" href="/services/apparel-artwork">Apparel &amp; Merch Artwork<span>Garment graphics, seamless repeat patterns &amp; sublimation AOP</span></a>
+              <a role="menuitem" href="/services/pod-prepress-vector-design">POD Prepress &amp; Vector Design<span>Etsy, Shopify, Printify &amp; Printful 300 DPI file compliance</span></a>
+            </div>
+          </div>
+          <a href="/packages">Packages</a>
+          <a href="/about">About</a>
+          <a href="/blog">Blog</a>
+          <a href="/contact">Contact</a>
+        </nav>
+        <div class="header-actions">
+          <a class="nav-order-link" href="/your-order">Your Order</a>
+          <a class="nav-cta" href="/#order-form">Order Now</a>
+          <button type="button" id="h404MobBtn" class="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="h404MobDrawer">&#9776;</button>
+        </div>
+      </div>
+    </div>
+    <div id="h404MobDrawer" class="mobile-drawer">
+      <nav aria-label="Mobile Navigation">
+        <a href="/">Home</a>
+        <button type="button" id="h404MobSvcBtn" class="mob-dd-btn" aria-expanded="false" aria-controls="h404MobSvcSub"><span>Services</span><span aria-hidden="true">+</span></button>
+        <div id="h404MobSvcSub" class="mob-sub">
+          <a href="/services/" style="color:#168C54;font-weight:700">All Services</a>
+          <a href="/services/manual-vector-tracing">Manual Vector Tracing</a>
+          <a href="/services/color-separations">Color Separations &amp; Prepress</a>
+          <a href="/services/custom-packaging-dieline-design">Packaging Design</a>
+          <a href="/services/apparel-artwork">Apparel &amp; Merch Artwork</a>
+          <a href="/services/pod-prepress-vector-design">POD Prepress &amp; Vector Design</a>
+        </div>
+        <a href="/packages">Packages</a>
+        <a href="/about">About</a>
+        <a href="/blog">Blog</a>
+        <a href="/contact">Contact</a>
+        <a href="/your-order">Your Order</a>
+        <a href="/#order-form" class="mob-cta">Order Now</a>
+      </nav>
     </div>
   </header>
   <main>
@@ -157,5 +379,38 @@
     </div>
   </main>
   <footer>&copy; 2026 Press Ready Art. All rights reserved.</footer>
+  <script>
+    (function () {
+      var ddBtn = document.getElementById('h404ServicesBtn');
+      var ddMenu = document.getElementById('h404ServicesMenu');
+      if (ddBtn && ddMenu) {
+        ddBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var open = ddMenu.classList.toggle('is-open');
+          ddBtn.setAttribute('aria-expanded', String(open));
+        });
+        document.addEventListener('click', function () {
+          ddMenu.classList.remove('is-open');
+          ddBtn.setAttribute('aria-expanded', 'false');
+        });
+      }
+      var mobBtn = document.getElementById('h404MobBtn');
+      var mobDrawer = document.getElementById('h404MobDrawer');
+      if (mobBtn && mobDrawer) {
+        mobBtn.addEventListener('click', function () {
+          var open = mobDrawer.classList.toggle('is-open');
+          mobBtn.setAttribute('aria-expanded', String(open));
+        });
+      }
+      var svcBtn = document.getElementById('h404MobSvcBtn');
+      var svcSub = document.getElementById('h404MobSvcSub');
+      if (svcBtn && svcSub) {
+        svcBtn.addEventListener('click', function () {
+          var open = svcSub.classList.toggle('is-open');
+          svcBtn.setAttribute('aria-expanded', String(open));
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

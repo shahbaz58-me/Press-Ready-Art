@@ -97,12 +97,29 @@ button { font-family: inherit; }
   -webkit-backdrop-filter: blur(14px);
 }
 
+.site-header .wrap {
+  width: min(1400px, calc(100% - 32px));
+}
+@media (min-width: 640px) {
+  .site-header .wrap { width: min(1400px, calc(100% - 48px)); }
+}
+@media (min-width: 1024px) {
+  .site-header .wrap { width: min(1400px, calc(100% - 80px)); }
+}
+
 .header-inner {
-  min-height: 78px;
+  min-height: 64px;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
+}
+@media (min-width: 1024px) {
+  .header-inner {
+    min-height: 78px;
+    height: 78px;
+  }
 }
 
 .brand {
@@ -114,10 +131,18 @@ button { font-family: inherit; }
 }
 .brand img {
   display: block;
-  width: 188px;
-  max-width: 188px;
+  width: 156px;
+  max-width: 156px;
+  max-height: 44px;
   height: auto;
   object-fit: contain;
+}
+@media (min-width: 1024px) {
+  .brand img {
+    width: 196px;
+    max-width: 196px;
+    max-height: 54px;
+  }
 }
 
 .primary-nav {
@@ -150,6 +175,7 @@ html[lang="de"] body .primary-nav a[aria-current="page"],
 html[lang="de"] body .primary-nav .nav-dropdown-btn:hover,
 html[lang="de"] body .primary-nav .nav-dropdown-btn[aria-expanded="true"] {
   color: var(--de-green-dark);
+  font-weight: 600;
 }
 
 .nav-dropdown { position: relative; }
@@ -204,11 +230,11 @@ html[lang="de"] body .footer-action {
   gap: 8px;
   min-height: 42px;
   padding: 0 22px;
-  border-radius: 4px;
+  border-radius: 5px;
   border: 1px solid var(--de-green);
   background: var(--de-green);
   color: #FFFFFF !important;
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -249,7 +275,7 @@ html[lang="de"] body .btn-secondary:hover {
   width: 44px;
   height: 44px;
   border: 1px solid var(--de-border);
-  border-radius: 6px;
+  border-radius: 5px;
   background: #FFFFFF;
   color: var(--de-ink);
   align-items: center;
@@ -1283,7 +1309,7 @@ html[lang="de"] body .language-footer { color: var(--de-green-dark); font-weight
 @media (max-width: 920px) {
   .primary-nav, .header-actions .nav-cta { display: none; }
   .menu-toggle { display: inline-flex; }
-  .header-inner { min-height: 68px; }
+  .header-inner { min-height: 64px; height: 64px; }
   .timeline { grid-template-columns: 1fr; gap: 28px; }
   .timeline::before {
     top: 28px;

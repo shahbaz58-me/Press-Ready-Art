@@ -60,7 +60,7 @@ function renderSignedOutHeaderAuthSlot(): void {
     const signInBtn = document.createElement('button');
     signInBtn.type = 'button';
     signInBtn.className =
-      'inline-flex items-center gap-2 px-4 h-10 rounded-full bg-white hover:bg-[#e4fef1] border border-[#cde3d7] text-xs font-semibold text-[#0f3325] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#1dbf73]';
+      'inline-flex items-center gap-2 px-4 h-10 rounded-[5px] bg-white hover:bg-[#e4fef1] border border-[#cde3d7] text-xs font-semibold text-[#0f3325] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#1dbf73]';
     signInBtn.innerHTML =
       '<i class="fa-solid fa-right-to-bracket text-[#0b7a4b]" aria-hidden="true"></i><span>Sign in</span>';
     signInBtn.addEventListener('click', () => {
