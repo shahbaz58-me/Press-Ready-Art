@@ -1,5 +1,6 @@
 import { SITE_ORIGIN } from './data';
 import { escapeHtml, renderLayoutDocument, renderPaymentLogosRow } from './Layout';
+import { renderOrderChatSection } from './OrderChatSection';
 
 interface CalcSubService {
   id: string;
@@ -128,7 +129,7 @@ export const PACKAGES_FAQS: PackageFaqItem[] = [
   {
     question: 'How does chat work?',
     answer:
-      'Every order includes a live message thread inside Your Order where you can ask questions, attach updated artwork, review progress, and send revision notes in one place. You can also reach us on WhatsApp at +92 310 0666795 for quick pre-order questions.',
+      'Every order includes a live message thread inside Your Order where you can ask questions, attach updated artwork, review progress, and send revision notes in one place. You can also reach us on WhatsApp for quick pre-order questions.',
   },
   {
     question: 'Who is my designer?',
@@ -267,123 +268,6 @@ ${subRowsHtml}
         </article>`;
   }).join('\n\n');
 
-  const howToOrderSteps = [
-    {
-      num: '01',
-      title: 'Send your brief and files',
-      desc: 'Click Order Now and send your brief and files.',
-      mockup: `            <div class="rounded-[4px] border border-[#DCE4DF] bg-[#F8FAF9] p-3 text-left" role="img" aria-label="Order brief form preview showing package selection and file upload">
-              <div class="flex items-center justify-between text-[10px] font-semibold text-[#168C54] uppercase tracking-wider mb-2">
-                <span>Order Brief</span>
-                <span class="text-[#68736D]">Step 1</span>
-              </div>
-              <div class="h-2.5 w-3/4 rounded-[2px] bg-[#DCE4DF] mb-2"></div>
-              <div class="flex items-center gap-1.5 rounded-[2px] border border-dashed border-[#9BBAA8] bg-white px-2 py-1.5 text-[10px] text-[#4B5563]">
-                <i class="fa-solid fa-paperclip text-[#168C54]" aria-hidden="true"></i>
-                <span class="truncate">artwork-reference.pdf</span>
-              </div>
-              <div class="mt-2 inline-flex items-center gap-1 rounded-[2px] bg-[#1dbf73] px-2.5 py-1 text-[10px] font-semibold text-white">
-                <span>Order Now</span>
-                <i class="fa-solid fa-arrow-right text-[9px]" aria-hidden="true"></i>
-              </div>
-            </div>`,
-    },
-    {
-      num: '02',
-      title: 'Track it in Your Order',
-      desc: 'Sign in and track it in Your Order.',
-      mockup: `            <div class="rounded-[4px] border border-[#DCE4DF] bg-[#F8FAF9] p-3 text-left" role="img" aria-label="Client portal Your Order status tracker preview">
-              <div class="flex items-center justify-between text-[10px] font-semibold text-[#111111] mb-2">
-                <span>Your Order</span>
-                <span class="text-[#168C54] font-bold">Signed in</span>
-              </div>
-              <div class="space-y-1.5 text-[10px]">
-                <div class="flex items-center justify-between rounded-[2px] bg-white border border-[#E6EBE8] px-2 py-1">
-                  <span class="text-[#4B5563]">Brief submitted</span>
-                  <i class="fa-solid fa-check text-[#168C54]" aria-hidden="true"></i>
-                </div>
-                <div class="flex items-center justify-between rounded-[2px] bg-white border border-[#E6EBE8] px-2 py-1">
-                  <span class="text-[#4B5563]">In review</span>
-                  <span class="w-2 h-2 rounded-full bg-[#1dbf73]" aria-hidden="true"></span>
-                </div>
-              </div>
-            </div>`,
-    },
-    {
-      num: '03',
-      title: 'Price and scope',
-      desc: 'Receive fixed price and scope within 1 hour.',
-      mockup: `            <div class="rounded-[4px] border border-[#DCE4DF] bg-[#F8FAF9] p-3 text-left" role="img" aria-label="Quote and scope card showing fixed price and scope within 1 hour">
-              <div class="flex items-center justify-between text-[10px] font-semibold text-[#168C54] uppercase tracking-wider mb-1.5">
-                <span>Quote Ready</span>
-                <span class="text-[#111111] normal-case font-semibold">Within 1 hr</span>
-              </div>
-              <div class="rounded-[2px] bg-white border border-[#E6EBE8] p-2">
-                <p class="font-display text-sm font-bold text-[#111111] leading-none">Fixed Price</p>
-                <p class="mt-1 text-[10px] text-[#555555]">Confirmed scope &amp; deliverables</p>
-              </div>
-            </div>`,
-    },
-    {
-      num: '04',
-      title: 'Approve and pay',
-      desc: 'Approve and pay the invoice (Payoneer, Stripe or PayPal). Your order is now accepted.',
-      mockup: `            <div class="rounded-[4px] border border-[#DCE4DF] bg-[#F8FAF9] p-3 text-left" role="img" aria-label="Invoice approval card showing Payoneer, Stripe, and PayPal options">
-              <div class="flex items-center justify-between text-[10px] font-semibold text-[#111111] mb-2">
-                <span>Invoice</span>
-                <span class="text-[#168C54] font-bold">Accepted</span>
-              </div>
-              <div class="grid grid-cols-3 gap-1 text-[9px] font-semibold text-center text-[#18221D]">
-                <span class="rounded-[2px] bg-white border border-[#DCE4DF] py-1">Payoneer</span>
-                <span class="rounded-[2px] bg-white border border-[#DCE4DF] py-1">Stripe</span>
-                <span class="rounded-[2px] bg-white border border-[#DCE4DF] py-1">PayPal</span>
-              </div>
-              <div class="mt-2 flex items-center gap-1.5 text-[10px] font-semibold text-[#168C54]">
-                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
-                <span>Order accepted</span>
-              </div>
-            </div>`,
-    },
-    {
-      num: '05',
-      title: 'Proofs and final files',
-      desc: 'Review proofs, request changes, download files.',
-      mockup: `            <div class="rounded-[4px] border border-[#DCE4DF] bg-[#F8FAF9] p-3 text-left" role="img" aria-label="Proof review and final file download preview">
-              <div class="flex items-center justify-between text-[10px] font-semibold text-[#111111] mb-2">
-                <span>Proof &amp; Files</span>
-                <span class="text-[#168C54]">Ready</span>
-              </div>
-              <div class="space-y-1.5 text-[10px]">
-                <div class="flex items-center justify-between rounded-[2px] bg-white border border-[#E6EBE8] px-2 py-1">
-                  <span class="text-[#4B5563] truncate">print-ready-master.pdf</span>
-                  <i class="fa-solid fa-download text-[#168C54]" aria-hidden="true"></i>
-                </div>
-                <div class="flex items-center justify-between rounded-[2px] bg-white border border-[#E6EBE8] px-2 py-1">
-                  <span class="text-[#4B5563] truncate">vector-source.ai</span>
-                  <i class="fa-solid fa-download text-[#168C54]" aria-hidden="true"></i>
-                </div>
-              </div>
-            </div>`,
-    },
-  ];
-
-  const howToOrderHtml = howToOrderSteps
-    .map(
-      (step) => `        <li class="relative flex flex-col justify-between bg-white border border-[#E6EBE8] rounded-[4px] p-5">
-          <div>
-            <div class="flex items-center gap-2.5 mb-3">
-              <span class="inline-flex h-7 w-7 items-center justify-center rounded-[4px] bg-[#e4fef1] text-[#168C54] font-display text-xs font-bold shrink-0">${escapeHtml(step.num)}</span>
-              <h3 class="font-display text-base font-bold text-[#111111] leading-snug">${escapeHtml(step.title)}</h3>
-            </div>
-            <p class="font-sans text-sm text-[#4B5563] leading-relaxed mb-4">
-              ${escapeHtml(step.desc)}
-            </p>
-          </div>
-          ${step.mockup}
-        </li>`
-    )
-    .join('\n');
-
   const faqsHtml = PACKAGES_FAQS.map(
     (faq, idx) => `        <div class="border-b border-[#E6EBE8] last:border-b-0 py-6">
           <h3 class="font-display text-base sm:text-lg font-bold text-[#111111] flex items-start gap-3">
@@ -424,7 +308,7 @@ ${subRowsHtml}
           </div>
         </div>
         <p class="mt-4 text-xs sm:text-[13px] text-[#4B5563] leading-relaxed max-w-2xl mx-auto">
-          Monthly plans on this page are recurring plans billed only after you confirm scope and approve your invoice. For a single project, use the homepage order form for a one-time payment. Questions? <a href="/contact" class="text-[#168C54] font-semibold hover:underline">Contact us</a> or email <!--email_off--><a href="mailto:txrespect6@gmail.com" class="text-[#168C54] font-medium hover:underline">txrespect6@gmail.com</a><!--/email_off-->.
+          Monthly plans on this page are recurring plans billed only after you confirm scope and approve your invoice. For a single project, use the homepage order form for a one-time payment. Questions? <a href="/contact" class="text-[#168C54] font-semibold hover:underline">Contact us</a> or email <!--email_off--><a href="mailto:shahbaz@PressReadyArt.com" class="text-[#168C54] font-medium hover:underline">shahbaz@PressReadyArt.com</a><!--/email_off-->.
         </p>
       </div>
 
@@ -468,104 +352,7 @@ ${calculatorCardsHtml}
     </div>
   </section>
 
-  <!-- ==================== 03. HOW TO ORDER ==================== -->
-  <section id="how-to-order" class="py-16 sm:py-24 bg-[#F5F7F6] border-t border-[#E6EBE8]">
-    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
-      <div class="max-w-3xl mx-auto text-center mb-12">
-        <span class="inline-flex items-center justify-center font-display text-[11px] font-bold tracking-[0.16em] uppercase text-[#168C54]">
-          Order Workflow
-        </span>
-        <h2 class="mt-3 font-display text-2xl sm:text-4xl font-bold tracking-[-0.025em] text-[#111111]">
-          How Monthly Prepress Plans Work
-        </h2>
-        <p class="mt-3 font-sans text-sm sm:text-base text-[#4B5563] leading-relaxed">
-          From initial brief to final download, every monthly plan follows five clear steps.
-        </p>
-      </div>
-
-      <ol class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-${howToOrderHtml}
-      </ol>
-    </div>
-  </section>
-
-  <!-- ==================== 04. CHAT WITH US ABOUT YOUR ORDER ==================== -->
-  <section id="order-chat" class="py-16 sm:py-24 bg-white border-t border-[#E6EBE8]">
-    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-
-        <div class="lg:col-span-5 text-left">
-          <span class="inline-flex items-center justify-center font-display text-[11px] font-bold tracking-[0.16em] uppercase text-[#168C54]">
-            Live Order Thread
-          </span>
-          <h2 class="mt-3 font-display text-2xl sm:text-4xl font-bold tracking-[-0.025em] text-[#111111]">
-            Chat With Us About Your Order
-          </h2>
-          <p class="mt-4 font-sans text-base text-[#4B5563] leading-relaxed">
-            Ask questions, share files and follow progress in one place.
-          </p>
-          <p class="mt-3 font-sans text-sm text-[#555555] leading-relaxed">
-            Every brief opens a message thread inside <strong class="font-semibold text-[#111111]">Your Order</strong> so artwork notes, proofs, and revisions stay attached to the job.
-          </p>
-
-          <div class="mt-7 flex flex-wrap items-center gap-3">
-            <a href="https://api.whatsapp.com/send?phone=923100666795" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-[4px] bg-[#1dbf73] hover:bg-[#1EAA68] text-white text-sm font-semibold transition-colors whitespace-nowrap">
-              <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
-              <span>WhatsApp +92 310 0666795</span>
-            </a>
-          </div>
-        </div>
-
-        <div class="lg:col-span-7">
-          <div class="rounded-[4px] border border-[#D2DBD6] bg-[#F8FAF9] overflow-hidden" role="img" aria-label="Mockup of the live chat window inside Your Order showing client and assigned designer messages">
-            <div class="flex items-center justify-between gap-3 px-5 py-3.5 bg-white border-b border-[#E6EBE8]">
-              <div class="flex items-center gap-2.5">
-                <i class="fa-regular fa-comments text-[#168C54]" aria-hidden="true"></i>
-                <span class="font-display text-sm font-bold text-[#111111]">Your Order &mdash; Live Messages</span>
-              </div>
-              <span class="text-[11px] font-semibold text-[#168C54]">Order thread</span>
-            </div>
-
-            <div class="p-5 sm:p-6 space-y-4">
-              <div class="flex flex-col items-end">
-                <span class="text-[11px] font-semibold text-[#555555] mb-1">You</span>
-                <div class="max-w-[85%] rounded-[4px] bg-[#18221D] text-white px-4 py-3 text-sm leading-relaxed">
-                  Uploaded the updated box dieline PDF and Pantone references for this month&rsquo;s run.
-                </div>
-                <span class="mt-1.5 inline-flex items-center gap-1.5 text-[11px] text-[#555555]">
-                  <i class="fa-solid fa-paperclip text-[#168C54]" aria-hidden="true"></i>
-                  <span>carton-specs-v2.pdf</span>
-                </span>
-              </div>
-
-              <div class="flex flex-col items-start">
-                <span class="text-[11px] font-semibold text-[#555555] mb-1">Your Assigned Designer</span>
-                <div class="max-w-[85%] rounded-[4px] bg-white border border-[#DCE4DF] text-[#111111] px-4 py-3 text-sm leading-relaxed">
-                  Received. Checking bleed, fold marks, and finish layers now &mdash; I will upload the proof here for your review.
-                </div>
-              </div>
-
-              <div class="flex flex-col items-end">
-                <span class="text-[11px] font-semibold text-[#555555] mb-1">You</span>
-                <div class="max-w-[85%] rounded-[4px] bg-[#e4fef1] border border-[#1dbf73] text-[#111111] px-4 py-3 text-sm leading-relaxed">
-                  Great, keep the spot varnish on its own named layer.
-                </div>
-              </div>
-            </div>
-
-            <div class="px-5 py-3 bg-white border-t border-[#E6EBE8] flex items-center justify-between gap-3 text-xs text-[#68736D]">
-              <span class="inline-flex items-center gap-2">
-                <i class="fa-solid fa-paperclip" aria-hidden="true"></i>
-                <span>Write a message or attach artwork files&hellip;</span>
-              </span>
-              <span class="rounded-[4px] bg-[#1dbf73] px-3 py-1.5 text-[11px] font-semibold text-white">Send</span>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
+${renderOrderChatSection()}
 
   <!-- ==================== 05. YOUR DEDICATED DESIGNER ==================== -->
   <section id="dedicated-designer" class="py-16 sm:py-24 bg-[#F5F7F6] border-t border-[#E6EBE8]">
@@ -682,11 +469,11 @@ ${faqsHtml}
         </a>
         <a href="https://api.whatsapp.com/send?phone=923100666795" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-[4px] border border-[#4D5E55] hover:border-white text-white text-sm font-semibold transition-colors whitespace-nowrap">
           <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
-          <span>WhatsApp +92 310 0666795</span>
+          <span>Chat on WhatsApp</span>
         </a>
       </div>
       <p class="mt-5 text-xs text-[#D2DBD6]">
-        Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-white underline hover:text-[#25C079]">Terms</a>) · Support: <!--email_off--><a href="mailto:txrespect6@gmail.com" class="text-white underline hover:text-[#25C079]">txrespect6@gmail.com</a><!--/email_off-->
+        Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-white underline hover:text-[#25C079]">Terms</a>) · Support: <!--email_off--><a href="mailto:shahbaz@PressReadyArt.com" class="text-white underline hover:text-[#25C079]">shahbaz@PressReadyArt.com</a><!--/email_off-->
       </p>
       ${renderPaymentLogosRow('dark')}
     </div>

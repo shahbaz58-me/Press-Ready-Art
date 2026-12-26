@@ -21,18 +21,18 @@ export function safeJsonLd(data: unknown): string {
 export function renderPaymentLogosRow(variant: 'light' | 'dark' = 'light'): string {
   const isDark = variant === 'dark';
   const itemClass = isDark
-    ? 'inline-flex items-center justify-center rounded-[4px] bg-white px-2.5 py-1 border border-white/20'
-    : 'inline-flex items-center justify-center rounded-[4px] bg-white px-2 py-0.5 border border-[#E6EBE8]';
+    ? 'inline-flex items-center justify-center rounded-md bg-white px-4 py-2 border border-white/20'
+    : 'inline-flex items-center justify-center rounded-md bg-white px-4 py-2 border border-[#E6EBE8] shadow-[0_1px_2px_rgba(17,17,17,0.03)]';
 
-  return `<div class="mt-3.5 flex flex-wrap items-center justify-center gap-2.5" role="group" aria-label="Accepted payment methods: Stripe, PayPal, and Payoneer">
+  return `<div class="mt-4 flex flex-wrap items-center justify-center gap-3 sm:gap-3.5" role="group" aria-label="Accepted payment methods: Stripe, PayPal, and Payoneer">
         <span class="${itemClass}">
-          <img src="/assets/payments/stripe.svg" alt="Stripe" loading="lazy" decoding="async" width="118" height="40" class="pra-payment-logo h-5 w-auto object-contain block" />
+          <img src="/assets/payments/stripe.svg" alt="Stripe" loading="lazy" decoding="async" width="118" height="40" class="pra-payment-logo h-7 sm:h-8 w-auto object-contain block" />
         </span>
         <span class="${itemClass}">
-          <img src="/assets/payments/paypal.svg" alt="PayPal" loading="lazy" decoding="async" width="148" height="40" class="pra-payment-logo h-5 w-auto object-contain block" />
+          <img src="/assets/payments/paypal.svg" alt="PayPal" loading="lazy" decoding="async" width="148" height="40" class="pra-payment-logo h-7 sm:h-8 w-auto object-contain block" />
         </span>
         <span class="${itemClass}">
-          <img src="/assets/payments/payoneer.svg" alt="Payoneer" loading="lazy" decoding="async" width="166" height="40" class="pra-payment-logo h-5 w-auto object-contain block" />
+          <img src="/assets/payments/payoneer.svg" alt="Payoneer" loading="lazy" decoding="async" width="166" height="40" class="pra-payment-logo h-7 sm:h-8 w-auto object-contain block" />
         </span>
       </div>`;
 }

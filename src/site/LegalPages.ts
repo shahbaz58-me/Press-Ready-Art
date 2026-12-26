@@ -178,7 +178,7 @@ export function renderPrivacyPolicyPageHtml(): string {
             <i class="fa-solid fa-paper-plane text-[#25C079]" aria-hidden="true"></i>
             <div>
               <p class="text-xs text-[#68736D]">Direct Studio Support &amp; Privacy Officer</p>
-              <!--email_off--><a href="mailto:txrespect6@gmail.com" class="font-semibold text-sm text-[#18221D] hover:text-[#168C54] transition-colors">txrespect6@gmail.com</a><!--/email_off-->
+              <!--email_off--><a href="mailto:shahbaz@PressReadyArt.com" class="font-semibold text-sm text-[#18221D] hover:text-[#168C54] transition-colors">shahbaz@PressReadyArt.com</a><!--/email_off-->
             </div>
           </div>
         </section>
@@ -354,7 +354,7 @@ export function renderTermsOfServicePageHtml(): string {
             <i class="fa-solid fa-paper-plane text-[#25C079]" aria-hidden="true"></i>
             <div>
               <p class="text-xs text-[#68736D]">Studio Inquiries &amp; Customer Support</p>
-              <!--email_off--><a href="mailto:txrespect6@gmail.com" class="font-semibold text-sm text-[#18221D] hover:text-[#168C54] transition-colors">txrespect6@gmail.com</a><!--/email_off-->
+              <!--email_off--><a href="mailto:shahbaz@PressReadyArt.com" class="font-semibold text-sm text-[#18221D] hover:text-[#168C54] transition-colors">shahbaz@PressReadyArt.com</a><!--/email_off-->
             </div>
           </div>
         </section>

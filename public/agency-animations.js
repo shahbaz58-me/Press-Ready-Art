@@ -1621,7 +1621,7 @@ function initLegalQuickModal() {
             </div>
             <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
               <p class="font-bold text-[#111827]">3. Billing &amp; Deletion Control</p>
-              <p>Invoices &amp; Secure Payment Links (Payoneer / Stripe / PayPal) are sent after quote approval. You can delete recent briefs within the portal or request permanent data removal via <a href="mailto:txrespect6@gmail.com" class="text-[#148f55] font-semibold hover:underline">txrespect6@gmail.com</a>.</p>
+              <p>Invoices &amp; Secure Payment Links (Payoneer / Stripe / PayPal) are sent after quote approval. You can delete recent briefs within the portal or request permanent data removal via <a href="mailto:shahbaz@PressReadyArt.com" class="text-[#148f55] font-semibold hover:underline">shahbaz@PressReadyArt.com</a>.</p>
             </div>
           </div>
 

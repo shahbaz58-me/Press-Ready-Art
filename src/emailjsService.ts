@@ -14,7 +14,7 @@ export interface BriefReceivedEmailInput {
   artworkComplexity: ArtworkComplexityLevel;
 }
 
-const DEFAULT_ADMIN_EMAIL = 'txrespect6@gmail.com';
+const DEFAULT_ADMIN_EMAIL = 'shahbaz@PressReadyArt.com';
 const PLACEHOLDER_PREFIX = 'MY_EMAILJS_';
 
 function cleanEnvValue(value: string | undefined): string {

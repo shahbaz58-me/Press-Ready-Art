@@ -685,7 +685,7 @@ ${faqsHtml}
         </a>
       </div>
       <p class="text-xs text-[#333333] mt-5">
-        Strict NDA &amp; White-Label Confidentiality · ${escapeHtml(TRUST_PAYMENT_LINE)} · Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-[#168C54] underline hover:text-[#18221D]">Terms</a>) · <!--email_off--><a href="mailto:txrespect6@gmail.com" class="text-[#168C54] underline hover:text-[#18221D]">txrespect6@gmail.com</a><!--/email_off-->
+        Strict NDA &amp; White-Label Confidentiality · ${escapeHtml(TRUST_PAYMENT_LINE)} · Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-[#168C54] underline hover:text-[#18221D]">Terms</a>) · <!--email_off--><a href="mailto:shahbaz@PressReadyArt.com" class="text-[#168C54] underline hover:text-[#18221D]">shahbaz@PressReadyArt.com</a><!--/email_off-->
       </p>
       ${renderPaymentLogosRow('light')}
     </div>
@@ -1039,7 +1039,7 @@ ${faqsHtml}
         </a>
       </div>
       <p class="text-xs text-[#333333] mt-5">
-        Strict NDA &amp; White-Label Confidentiality · ${escapeHtml(TRUST_PAYMENT_LINE)} · Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-[#168C54] underline hover:text-[#18221D]">Terms</a>) · <!--email_off--><a href="mailto:txrespect6@gmail.com" class="text-[#168C54] underline hover:text-[#18221D]">txrespect6@gmail.com</a><!--/email_off-->
+        Strict NDA &amp; White-Label Confidentiality · ${escapeHtml(TRUST_PAYMENT_LINE)} · Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-[#168C54] underline hover:text-[#18221D]">Terms</a>) · <!--email_off--><a href="mailto:shahbaz@PressReadyArt.com" class="text-[#168C54] underline hover:text-[#18221D]">shahbaz@PressReadyArt.com</a><!--/email_off-->
       </p>
       ${renderPaymentLogosRow('light')}
     </div>
@@ -1462,7 +1462,7 @@ ${faqsHtml}
         </a>
       </div>
       <p class="text-xs text-[#64748B] mt-5">
-        Strict NDA &amp; White-Label Confidentiality · ${escapeHtml(TRUST_PAYMENT_LINE)} · Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-[#168C54] underline hover:text-[#18221D]">Terms</a>) · <!--email_off--><a href="mailto:txrespect6@gmail.com" class="text-[#168C54] underline hover:text-[#18221D]">txrespect6@gmail.com</a><!--/email_off-->
+        Strict NDA &amp; White-Label Confidentiality · ${escapeHtml(TRUST_PAYMENT_LINE)} · Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-[#168C54] underline hover:text-[#18221D]">Terms</a>) · <!--email_off--><a href="mailto:shahbaz@PressReadyArt.com" class="text-[#168C54] underline hover:text-[#18221D]">shahbaz@PressReadyArt.com</a><!--/email_off-->
       </p>
       ${renderPaymentLogosRow('light')}
     </div>
@@ -1974,7 +1974,7 @@ ${faqsHtml}
         </a>
       </div>
       <p class="text-xs text-[#333333] mt-5">
-        Strict NDA &amp; White-Label Confidentiality · ${escapeHtml(TRUST_PAYMENT_LINE)} · Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-[#168C54] underline hover:text-[#18221D]">Terms</a>) · <!--email_off--><a href="mailto:txrespect6@gmail.com" class="text-[#168C54] underline hover:text-[#18221D]">txrespect6@gmail.com</a><!--/email_off-->
+        Strict NDA &amp; White-Label Confidentiality · ${escapeHtml(TRUST_PAYMENT_LINE)} · Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-[#168C54] underline hover:text-[#18221D]">Terms</a>) · <!--email_off--><a href="mailto:shahbaz@PressReadyArt.com" class="text-[#168C54] underline hover:text-[#18221D]">shahbaz@PressReadyArt.com</a><!--/email_off-->
       </p>
       ${renderPaymentLogosRow('light')}
     </div>
@@ -2445,7 +2445,7 @@ ${faqsHtml}
         </a>
       </div>
       <p class="text-xs text-[#333333] mt-5">
-        Strict NDA &amp; White-Label Confidentiality · ${escapeHtml(TRUST_PAYMENT_LINE)} · Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-[#168C54] underline hover:text-[#18221D]">Terms</a>) · <!--email_off--><a href="mailto:txrespect6@gmail.com" class="text-[#168C54] underline hover:text-[#18221D]">txrespect6@gmail.com</a><!--/email_off-->
+        Strict NDA &amp; White-Label Confidentiality · ${escapeHtml(TRUST_PAYMENT_LINE)} · Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-[#168C54] underline hover:text-[#18221D]">Terms</a>) · <!--email_off--><a href="mailto:shahbaz@PressReadyArt.com" class="text-[#168C54] underline hover:text-[#18221D]">shahbaz@PressReadyArt.com</a><!--/email_off-->
       </p>
       ${renderPaymentLogosRow('light')}
     </div>

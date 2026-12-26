@@ -1142,15 +1142,15 @@ test('client interface enforces Email OTP + Google + LinkedIn modal order, remov
   assert.match(viteConfigSrc, /terms-of-service\.html/);
   assert.doesNotMatch(viteConfigSrc, /admin:\s*path\.resolve\(__dirname,\s*['"]admin\.html['"]\)/);
 
-  assert.match(privacyPolicyHtml, /txrespect6@gmail\.com/);
+  assert.match(privacyPolicyHtml, /shahbaz@PressReadyArt\.com/);
   assert.match(
     privacyPolicyHtml,
-    /<!--email_off-->\s*<a href="mailto:txrespect6@gmail\.com"[\s\S]*?>txrespect6@gmail\.com<\/a>\s*<!--\/email_off-->/,
+    /<!--email_off-->\s*<a href="mailto:shahbaz@PressReadyArt\.com"[\s\S]*?>shahbaz@PressReadyArt\.com<\/a>\s*<!--\/email_off-->/,
     'Privacy Policy contact email must be excluded from Cloudflare Email Address Obfuscation'
   );
   assert.match(
     termsOfServiceHtml,
-    /<!--email_off-->\s*<a href="mailto:txrespect6@gmail\.com"[\s\S]*?>txrespect6@gmail\.com<\/a>\s*<!--\/email_off-->/,
+    /<!--email_off-->\s*<a href="mailto:shahbaz@PressReadyArt\.com"[\s\S]*?>shahbaz@PressReadyArt\.com<\/a>\s*<!--\/email_off-->/,
     'Terms contact email must be excluded from Cloudflare Email Address Obfuscation'
   );
   assert.match(privacyPolicyHtml, /Payoneer/i);
@@ -1654,19 +1654,19 @@ ${portalSrc.slice(sliceStart, sliceEnd)}
     getSliceCurrentUser: () => { id: string; email: string | null } | null;
   };
 
-  assert.equal(mod.maskEmailForDiagnostics('txrespect6@gmail.com'), 'tx***@gmail.com');
+  assert.equal(mod.maskEmailForDiagnostics('client@example.com'), 'cl***@example.com');
   assert.equal(mod.maskEmailForDiagnostics('ab@company.com'), 'a*@company.com');
   assert.equal(mod.maskEmailForDiagnostics('a@company.com'), '*@company.com');
 
   // 1. Concurrent send detection while first request is in flight
-  const firstSendPromise = mod.sendEmailOtp('  TxRespect6@Gmail.com  ');
-  const duplicateSendResult = await mod.sendEmailOtp('txrespect6@gmail.com');
+  const firstSendPromise = mod.sendEmailOtp('  Client@Example.com  ');
+  const duplicateSendResult = await mod.sendEmailOtp('client@example.com');
   assert.equal(duplicateSendResult, false);
   releasePendingSend!();
   assert.equal(await firstSendPromise, true);
   assert.equal(signInCalls.length, 1);
   assert.deepEqual(JSON.parse(JSON.stringify(signInCalls[0])), {
-    email: 'txrespect6@gmail.com',
+    email: 'client@example.com',
     options: { shouldCreateUser: true },
   });
 
@@ -1680,23 +1680,23 @@ ${portalSrc.slice(sliceStart, sliceEnd)}
     code: 'otp_expired',
     status: 403,
     message:
-      'OTP 004912 for txrespect6@gmail.com rejected with eyJhbGciOiJIUzI1NiJ9.abcdefghijkl.mnopqrstuvwx and sb_secret_testtoken123',
+      'OTP 004912 for client@example.com rejected with eyJhbGciOiJIUzI1NiJ9.abcdefghijkl.mnopqrstuvwx and sb_secret_testtoken123',
   };
-  const failedVerify = await mod.verifyEmailOtpCode('txrespect6@gmail.com', ' 004912 ');
+  const failedVerify = await mod.verifyEmailOtpCode('client@example.com', ' 004912 ');
   assert.equal(failedVerify, null);
   assert.equal(verifyCalls.length, 1);
   assert.deepEqual(JSON.parse(JSON.stringify(verifyCalls[0])), {
-    email: 'txrespect6@gmail.com',
+    email: 'client@example.com',
     token: '004912',
     type: 'email',
   });
   assert.equal(typeof verifyCalls[0].token, 'string');
 
   // 4. Successful leading-zero verification creates session state and never logs secrets
-  const verifiedUser = await mod.verifyEmailOtpCode('txrespect6@gmail.com', '004912');
+  const verifiedUser = await mod.verifyEmailOtpCode('client@example.com', '004912');
   assert.deepEqual(JSON.parse(JSON.stringify(verifiedUser)), {
     id: 'user-123',
-    email: 'txrespect6@gmail.com',
+    email: 'client@example.com',
   });
   assert.equal(outerUser?.id, 'user-123');
   assert.equal(mod.getSliceCurrentUser()?.id, 'user-123');
@@ -1721,7 +1721,7 @@ ${portalSrc.slice(sliceStart, sliceEnd)}
 
   const serializedLogs = JSON.stringify({ infoLogs, warnLogs, history });
   assert.equal(serializedLogs.includes('004912'), false, 'OTP code must NEVER appear in logs or diagnostic history');
-  assert.equal(serializedLogs.includes('txrespect6@gmail.com'), false, 'Full email must NEVER appear in logs or diagnostic history');
+  assert.equal(serializedLogs.includes('client@example.com'), false, 'Full email must NEVER appear in logs or diagnostic history');
   assert.equal(serializedLogs.includes('super-secret-refresh-token-value'), false, 'Refresh token must NEVER appear in logs');
   assert.equal(serializedLogs.includes('secretpayload'), false, 'Access token JWT must NEVER appear in logs');
   assert.equal(serializedLogs.includes('sb_secret_testtoken123'), false, 'Secret key must NEVER appear in logs');
@@ -2763,11 +2763,13 @@ test('subtest 50: /packages Interactive Service Price Calculator & 5 Production 
   assert.match(pkgHtml, /href="\/services\/custom-packaging-dieline-design" data-package-order-link/);
 
   assert.match(packagesHtml, /Recurring artwork support with a dedicated designer\. Choose a plan and order online\./);
-  assert.match(packagesHtml, /<h2[^>]*>\s*How Monthly Prepress Plans Work\s*<\/h2>/);
-  assert.match(packagesHtml, /<h2[^>]*>\s*Chat With Us About Your Order\s*<\/h2>/);
+  assert.doesNotMatch(packagesHtml, /id="how-to-order"|How Monthly Prepress Plans Work/);
+  assert.match(packagesHtml, /<h2[^>]*>\s*Live Chat is Available!\s*<\/h2>/);
+  assert.match(packagesHtml, /id="order-chat"[\s\S]*?bg-\[#1EAA68\][\s\S]*?Order Now/);
   assert.match(packagesHtml, /<h2[^>]*>\s*Your Dedicated Designer\s*<\/h2>/);
   assert.match(packagesHtml, /You<\/p>[\s\S]*?Your Designer<\/p>[\s\S]*?Proofs<\/p>[\s\S]*?Final Files<\/p>/);
-  assert.match(packagesHtml, /\+92 310 0666795/);
+  assert.match(packagesHtml, /href="https:\/\/api\.whatsapp\.com\/send\?phone=923100666795"/);
+  assert.doesNotMatch(packagesHtml, /\+92 310 0666795/);
 
   const pkgLdMatch = packagesHtml.match(/<script data-page-jsonld type="application\/ld\+json">([\s\S]*?)<\/script>/);
   assert.ok(pkgLdMatch, '/packages must include JSON-LD schema');
@@ -2811,7 +2813,8 @@ test('subtest 51: Homepage 4 FAQs JSON-LD parity, Order Form reassurance & turna
   assert.match(indexHtml, /20% off with 2-month billing/);
   assert.match(indexHtml, /Priority Express \(6 hours\) is available on request/);
   assert.doesNotMatch(indexHtml, /Growth Studio|Agency Scale|15% savings on quarterly/);
-  assert.match(indexHtml, /No payment now\. Fixed quote &amp; scope within 1 hour\. Standard turnaround: 12 hours \(complex timelines confirmed with quote\)\./);
+  assert.match(indexHtml, /No payment now &middot; Fixed quote in 1 hour &middot; One-time order/);
+  assert.match(indexHtml, /pra-payment-logo h-7 sm:h-8/);
   assert.match(indexHtml, /12-hour turnaround applies to standard jobs; complex timelines are confirmed with the price\./);
   assert.match(portalSrc, /briefTurnaround/);
   assert.match(portalSrc, /briefSelectedPackageInput/);
@@ -3246,8 +3249,8 @@ test('P0/P1 regression: /services/ and /contact built outputs are unique, homepa
     assert.notEqual(extractMainStart(distContact), extractMainStart(distIndex));
     assert.doesNotMatch(distServices, /Your Outsourced Prepress &amp; Vector Art Department/);
     assert.doesNotMatch(distContact, /Your Outsourced Prepress &amp; Vector Art Department/);
-    assert.match(distIndex, /<!--email_off--><a href="mailto:txrespect6@gmail\.com"[^>]*>txrespect6@gmail\.com<\/a><!--\/email_off-->/);
-    assert.match(distContact, /<!--email_off--><a href="mailto:txrespect6@gmail\.com"[^>]*>txrespect6@gmail\.com<\/a><!--\/email_off-->/);
+    assert.match(distIndex, /<!--email_off--><a href="mailto:shahbaz@PressReadyArt\.com"[^>]*>shahbaz@PressReadyArt\.com<\/a><!--\/email_off-->/);
+    assert.match(distContact, /<!--email_off--><a href="mailto:shahbaz@PressReadyArt\.com"[^>]*>shahbaz@PressReadyArt\.com<\/a><!--\/email_off-->/);
     assert.match(distIndex, /src="\/agency-animations\.js\?v=[0-9a-f]{8}"/);
     const distAnimJs = fs.readFileSync(path.join(WORKSPACE_ROOT, 'dist/agency-animations.js'), 'utf8');
     assert.equal(distAnimJs.includes('Pending Confirmation'), false, 'dist/agency-animations.js must not contain Pending Confirmation');
@@ -3292,17 +3295,16 @@ test('P0/P1 regression: /services/ and /contact built outputs are unique, homepa
     assert.equal(studioArrMatch[1].includes(label), false, `Forbidden option "${label}" leaked into STUDIO_SERVICES`);
   }
 
-  // Transparency copy near homepage Order Now button, service quick brief embed, and /packages
-  const transparencyLine = 'One-time payment. No recurring subscription is created unless you explicitly choose a monthly plan.';
+  // Concise reassurance copy and standard-size payment logos near homepage Order Now button
+  const conciseLine = 'No payment now &middot; Fixed quote in 1 hour &middot; One-time order';
   const submitBtnIdx = indexHtml.indexOf('id="submitBriefBtn"');
   assert.ok(submitBtnIdx > -1, 'Homepage #submitBriefBtn must exist');
   const nearbyHomepageText = indexHtml.slice(submitBtnIdx, submitBtnIdx + 1600);
-  assert.ok(nearbyHomepageText.includes(transparencyLine), 'Homepage transparency copy must appear near #submitBriefBtn');
-  assert.ok(nearbyHomepageText.includes('href="/contact"'), 'Homepage /contact link must appear near #submitBriefBtn');
-  assert.ok(nearbyHomepageText.includes('txrespect6@gmail.com'), 'Homepage support email must appear near #submitBriefBtn');
-  assert.ok(quickBriefSrc.includes(transparencyLine), 'QuickBriefEmbed transparency copy must be present');
+  assert.ok(nearbyHomepageText.includes(conciseLine), 'Homepage concise reassurance line must appear near #submitBriefBtn');
+  assert.ok(nearbyHomepageText.includes('pra-payment-logo h-7 sm:h-8'), 'Payment logos near #submitBriefBtn must use standard size');
+  assert.ok(quickBriefSrc.includes(conciseLine), 'QuickBriefEmbed concise reassurance line must be present');
   assert.ok(packagesHtml.includes('recurring') && packagesHtml.includes('one-time'), '/packages must clarify recurring plans vs one-time homepage orders');
-  assert.ok(packagesHtml.includes('href="/contact"') && packagesHtml.includes('txrespect6@gmail.com'), '/packages must include /contact link and support email');
+  assert.ok(packagesHtml.includes('href="/contact"') && packagesHtml.includes('shahbaz@PressReadyArt.com'), '/packages must include /contact link and support email');
 
   // Issue 3: verify-sitemap.py must reference canonical /de/leistungen/*/ URLs, not legacy /de/services/*
   const verifySitemapSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'scripts/verify-sitemap.py'), 'utf8');
@@ -3343,7 +3345,7 @@ test('P0/P1 regression: /services/ and /contact built outputs are unique, homepa
 test('Organization @id + sameAs, publisher @id references across pages, and Service JSON-LD schemas', () => {
   const orgId = 'https://pressreadyart.com/#organization';
   const expectedLogoUrl = 'https://pressreadyart.com/favicon.png';
-  const expectedEmail = 'txrespect6@gmail.com';
+  const expectedEmail = 'shahbaz@PressReadyArt.com';
   const parseGraphs = (relPath: string) => {
     const html = fs.readFileSync(path.join(WORKSPACE_ROOT, relPath), 'utf8');
     const blocks = [...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
@@ -3590,7 +3592,7 @@ test('Zero PROOF IMAGE NEEDED placeholders, dedicated proof SVGs on all 5 servic
       const match = html.match(regex);
       assert.ok(match, `${rel} must render ${brand.alt} payment logo`);
       assert.match(match[0], new RegExp(`alt="${brand.alt}"`, 'i'));
-      assert.match(match[0], /class="[^"]*h-5 w-auto/, `${rel} ${brand.alt} logo must have fixed 20px height and w-auto`);
+      assert.match(match[0], /class="[^"]*h-7 sm:h-8 w-auto/, `${rel} ${brand.alt} logo must have standard h-7 sm:h-8 height and w-auto`);
     }
   }
 });

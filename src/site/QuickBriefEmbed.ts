@@ -1,4 +1,4 @@
-import { STUDIO_SERVICES_LIST, TRUST_PAYMENT_LINE, TRUST_TURNAROUND_LINE } from './data';
+import { STUDIO_SERVICES_LIST } from './data';
 import { escapeHtml, renderPaymentLogosRow } from './Layout';
 
 export interface QuickBriefEmbedProps {
@@ -20,8 +20,7 @@ export function renderQuickBriefSection(props: QuickBriefEmbedProps = {}): strin
   const heading =
     props.heading || 'Submit Your Order & Get Fixed Quote & Scope in 1 Hour';
   const subheading =
-    props.subheading ||
-    `Upload your source files and printer specifications—${TRUST_PAYMENT_LINE}`;
+    props.subheading || 'Upload your files and specs for a fixed quote within 1 hour.';
 
   const selectOptions = [
     `<option value=""${preselected ? '' : ' selected'}>Select a service (optional)</option>`,
@@ -58,7 +57,7 @@ export function renderQuickBriefSection(props: QuickBriefEmbedProps = {}): strin
           <div class="mb-7 pb-6 border-b border-[#E6EBE8] flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
             <div>
               <h3 class="font-display text-xl font-bold tracking-[-0.02em] text-[#111111]">Project Specifications &amp; File Upload</h3>
-              <p class="font-sans font-normal text-sm text-[#68736D] leading-relaxed mt-1">${escapeHtml(TRUST_TURNAROUND_LINE)}</p>
+              <p class="font-sans font-normal text-sm text-[#68736D] leading-relaxed mt-1">12-hour standard turnaround.</p>
             </div>
             <span class="pra-24-badge-hover shrink-0">
               <span class="pra-24-badge">
@@ -136,7 +135,7 @@ export function renderQuickBriefSection(props: QuickBriefEmbedProps = {}): strin
 
             <div>
               <label class="block text-xs font-semibold text-[#111111] mb-1.5" for="projectScopeDesc">Project description &amp; print specs *</label>
-              <textarea id="projectScopeDesc" name="description" rows="4" required aria-required="true" aria-describedby="projectScopeDescError" placeholder="Describe your source file, print method (screen, offset, DTF, sublimation, box dieline), dimensions, color count, and target deliverables..." class="w-full px-4 py-3 rounded-xl bg-white border border-[#CFE3D4] text-[#111111] text-sm focus:outline-none focus:border-[#1dbf73] transition-colors leading-relaxed"></textarea>
+              <textarea id="projectScopeDesc" name="description" rows="4" required aria-required="true" aria-describedby="projectScopeDescError" placeholder="Source file, print method, dimensions, colors, and deliverables..." class="w-full px-4 py-3 rounded-xl bg-white border border-[#CFE3D4] text-[#111111] text-sm focus:outline-none focus:border-[#1dbf73] transition-colors leading-relaxed"></textarea>
               <p id="projectScopeDescError" class="hidden mt-1.5 text-xs font-medium text-[#dc2626] items-center gap-1.5" role="alert"></p>
             </div>
 
@@ -154,8 +153,8 @@ export function renderQuickBriefSection(props: QuickBriefEmbedProps = {}): strin
                 <span class="px-3.5 py-1.5 rounded-lg bg-white border border-[#CFE3D4] text-xs font-semibold text-[#111111] shrink-0">Browse</span>
               </label>
               <input type="file" id="briefFileAttachment" name="attachment" multiple accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.svg,.ai,.eps,.pdf,.psd,.zip" class="sr-only" aria-describedby="briefFileHelperText briefFileError" />
-              <p id="briefFileHelperText" class="mt-1.5 text-[11px] text-[#333333]">
-                Supported: PNG, JPG, WEBP, GIF, SVG, AI, EPS, PDF, PSD, ZIP · Max 50 MB per file (up to 10 files)
+              <p id="briefFileHelperText" class="mt-1.5 text-[11px] text-[#68736D]">
+                PNG, JPG, WEBP, GIF, SVG, AI, EPS, PDF, PSD, ZIP &middot; Max 50 MB (up to 10 files)
               </p>
               <div id="briefFileError" class="hidden mt-2 p-2.5 rounded-xl bg-[#fef2f2] border border-[#ef4444]/60 text-xs font-medium text-[#b91c1c] items-start gap-2" role="alert" aria-live="assertive"></div>
               <div id="briefUploadProgressWrap" class="hidden mt-2.5 p-3 rounded-xl bg-[#e4fef1] border border-[#CFE3D4] space-y-1.5" aria-live="polite">
@@ -174,18 +173,12 @@ export function renderQuickBriefSection(props: QuickBriefEmbedProps = {}): strin
               <span id="submitBtnText">Order Now</span>
               <i id="submitBtnIcon" class="fa-solid fa-paper-plane text-xs" aria-hidden="true"></i>
             </button>
-            <p class="text-xs font-semibold text-[#18221D] text-center leading-relaxed">
-              No payment now. Fixed quote &amp; scope within 1 hour. Standard turnaround: 12 hours (complex timelines confirmed with quote).
-            </p>
-            <p class="text-xs text-[#18221D] bg-[#EAF8F0] border border-[#CFE3D4] rounded-[4px] px-3 py-2 text-center leading-relaxed">
-              One-time payment. No recurring subscription is created unless you explicitly choose a monthly plan.
-            </p>
-            <p class="text-xs text-[#333333] text-center leading-relaxed">
-              Revisions within original scope included before acceptance (<a href="/terms-of-service" class="text-[#168C54] hover:underline font-medium">Terms</a>). Questions? <a href="/contact" class="text-[#168C54] hover:underline font-semibold">Contact us</a> or email <!--email_off--><a href="mailto:txrespect6@gmail.com" class="text-[#168C54] hover:underline font-medium">txrespect6@gmail.com</a><!--/email_off-->.
+            <p class="text-xs font-medium text-[#4B5563] text-center">
+              No payment now &middot; Fixed quote in 1 hour &middot; One-time order
             </p>
             ${renderPaymentLogosRow('light')}
-            <p class="text-xs text-[#333333] text-center leading-relaxed">
-              Sign in with Email, Google, or LinkedIn when prompted to track quotes, invoices, deliverables, and live messages in <a href="/your-order" class="text-[#1dbf73] hover:underline font-semibold">Your Order</a>. <a href="/privacy-policy" class="text-[#1dbf73] hover:underline font-medium">Privacy Policy</a> &middot; <a href="/terms-of-service" class="text-[#1dbf73] hover:underline font-medium">Terms</a>
+            <p class="text-[11px] text-[#68736D] text-center">
+              <a href="/privacy-policy" class="text-[#168C54] hover:underline font-medium">Privacy Policy</a> &middot; <a href="/terms-of-service" class="text-[#168C54] hover:underline font-medium">Terms</a>
             </p>
           </form>
         </div>

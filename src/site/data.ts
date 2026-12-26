@@ -1,6 +1,6 @@
 export const SITE_ORIGIN = 'https://pressreadyart.com';
 export const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
-export const ORGANIZATION_EMAIL = 'txrespect6@gmail.com';
+export const ORGANIZATION_EMAIL = 'shahbaz@PressReadyArt.com';
 export const ORGANIZATION_LOGO_URL = `${SITE_ORIGIN}/favicon.png`;
 export const ORGANIZATION_SAME_AS = [
   'https://www.youtube.com/@PressReadyArt',
