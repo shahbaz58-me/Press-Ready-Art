@@ -3247,11 +3247,13 @@ test('P0/P1 regression: /services/ and /contact built outputs are unique, homepa
     assert.notEqual(extractH1(distContact), extractH1(distIndex));
     assert.notEqual(extractMainStart(distServices), extractMainStart(distIndex));
     assert.notEqual(extractMainStart(distContact), extractMainStart(distIndex));
-    assert.doesNotMatch(distServices, /Your Outsourced Prepress &amp; Vector Art Department/);
-    assert.doesNotMatch(distContact, /Your Outsourced Prepress &amp; Vector Art Department/);
+    assert.doesNotMatch(distServices, /Outsourced Prepress &amp; Artwork for Print, Packaging &amp; Apparel Teams/);
+    assert.doesNotMatch(distContact, /Outsourced Prepress &amp; Artwork for Print, Packaging &amp; Apparel Teams/);
     assert.match(distIndex, /<!--email_off--><a href="mailto:shahbaz@PressReadyArt\.com"[^>]*>shahbaz@PressReadyArt\.com<\/a><!--\/email_off-->/);
     assert.match(distContact, /<!--email_off--><a href="mailto:shahbaz@PressReadyArt\.com"[^>]*>shahbaz@PressReadyArt\.com<\/a><!--\/email_off-->/);
     assert.match(distIndex, /src="\/agency-animations\.js\?v=[0-9a-f]{8}"/);
+    assert.match(distIndex, /href="\/agency-styles\.css\?v=[0-9a-f]{8}"/);
+    assert.match(distIndex, /href="\/brand-system\.css\?v=[0-9a-f]{8}"/);
     const distAnimJs = fs.readFileSync(path.join(WORKSPACE_ROOT, 'dist/agency-animations.js'), 'utf8');
     assert.equal(distAnimJs.includes('Pending Confirmation'), false, 'dist/agency-animations.js must not contain Pending Confirmation');
   }

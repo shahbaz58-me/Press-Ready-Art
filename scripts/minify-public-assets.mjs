@@ -86,16 +86,25 @@ async function collectHtmlFiles(dir) {
   return results;
 }
 
-const agencyJsVersion = assetHashes['dist/agency-animations.js'];
+const versionedAssetTargets = [
+  { attr: 'src', publicPath: '/agency-animations.js', distPath: 'dist/agency-animations.js' },
+  { attr: 'href', publicPath: '/agency-styles.css', distPath: 'dist/agency-styles.css' },
+  { attr: 'href', publicPath: '/brand-system.css', distPath: 'dist/brand-system.css' },
+  { attr: 'href', publicPath: '/de-styles.css', distPath: 'dist/de-styles.css' },
+  { attr: 'src', publicPath: '/de-site.js', distPath: 'dist/de-site.js' },
+  { attr: 'src', publicPath: '/de-packages.js', distPath: 'dist/de-packages.js' },
+];
+
 const htmlFiles = await collectHtmlFiles('dist');
 for (const target of htmlFiles) {
   const raw = await readFile(target, 'utf8');
   let minified = minifyHtml(raw);
-  if (agencyJsVersion) {
-    minified = minified.replace(
-      /src="\/agency-animations\.js(?:\?v=[^"]+)?"/g,
-      `src="/agency-animations.js?v=${agencyJsVersion}"`
-    );
+  for (const asset of versionedAssetTargets) {
+    const hash = assetHashes[asset.distPath];
+    if (!hash) continue;
+    const escapedPath = asset.publicPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const rx = new RegExp(`${asset.attr}="${escapedPath}(?:\\?v=[^"]+)?"`, 'g');
+    minified = minified.replace(rx, `${asset.attr}="${asset.publicPath}?v=${hash}"`);
   }
   await writeFile(target, minified, 'utf8');
   console.log(`Minified ${target} (${raw.length} -> ${minified.length} bytes)`);
