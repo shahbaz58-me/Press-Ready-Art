@@ -19,8 +19,8 @@ interface HomeServiceCard {
   title: string;
   summary: string;
   image: string;
-  webp?: string;
-  avif?: string;
+  srcset?: string;
+  sizes?: string;
   width: number;
   height: number;
   alt: string;
@@ -35,8 +35,7 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     title: 'Manual Vector Tracing',
     summary:
       'AI-generated logo to vector redraws, hand-drawn Bezier tracing, logo cleanup & CNC/vinyl cut paths.',
-    image: '/assets/vector/trace.jpg',
-    webp: '/assets/vector/trace.webp',
+    image: '/assets/vector/trace.webp',
     width: 1200,
     height: 896,
     alt: 'Hand-drawn Bezier vector tracing and logo reconstruction in Adobe Illustrator',
@@ -49,8 +48,7 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     title: 'Color Separations & Prepress',
     summary:
       'Simulated process, spot Pantone, index & CMYK color separations engineered for screen printing presses & RIP film.',
-    image: '/assets/separations/cmyk-film-plates.jpg',
-    webp: '/assets/separations/cmyk-film-plates.webp',
+    image: '/assets/separations/cmyk-film-plates.webp',
     width: 1200,
     height: 896,
     alt: 'CMYK halftone film separation plates arranged on a light table beside a Pantone formula guide',
@@ -63,9 +61,9 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     title: 'Packaging Design',
     summary:
       'AI mockups to factory-ready CAD dielines, cut/crease overprint layers, 3mm bleed & print setup across 10 packaging types.',
-    image: '/assets/packaging/box-design.jpg',
-    webp: '/assets/packaging/box-design-600.webp',
-    avif: '/assets/packaging/box-design.avif',
+    image: '/assets/packaging/box-design.webp',
+    srcset: '/assets/packaging/box-design-600.webp 600w, /assets/packaging/box-design.webp 1200w',
+    sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw',
     width: 1200,
     height: 896,
     alt: 'Custom folding carton packaging box designs arranged on a clean studio table',
@@ -78,7 +76,7 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     title: 'Apparel & Merch Artwork',
     summary:
       'Cut-and-sew garment graphics, seamless repeat textile patterns & graded sublimation AOP panel layouts.',
-    image: '/assets/apparel/pod-multi-sku-collection.jpg',
+    image: '/assets/apparel/pod-multi-sku-collection.webp',
     width: 1200,
     height: 896,
     alt: 'Matching botanical crest graphic printed across a folded sage cotton tee, ceramic mug, framed wall art, and matte phone case',
@@ -119,6 +117,16 @@ const HOME_FAQS = [
     question: 'How are our proprietary logos, packaging dielines, and client files kept confidential?',
     answer:
       'All source uploads and press-ready deliverables are stored in private, access-controlled cloud storage enforced by strict per-client isolation so you only access your own orders inside Your Order. Every studio engagement operates under strict NDA and white-label confidentiality—we never resell, redistribute, or reuse client artwork.',
+  },
+  {
+    question: 'How does manual Bezier vector tracing differ from auto-trace, and which file formats are delivered?',
+    answer:
+      'Every logo, crest, and raster graphic is hand-drawn point-by-point using precision Bezier paths—never automated Image Trace—eliminating jagged edges, stray nodes, and overlapping shapes. Final deliverables include editable layered .AI, .EPS, .SVG, print-ready .PDF, and 300 DPI transparent .PNG files calibrated in CMYK and Pantone Spot colors.',
+  },
+  {
+    question: 'What prepress specifications do your color separations, CAD dielines, and POD print files include?',
+    answer:
+      'Color separation orders ship with press-calibrated Spot, Simulated Process, Index, or CMYK halftone channels featuring 1–2px choked white underbases, staggered 45–55 LPI elliptical dot angles, and pin registration crosshairs. Packaging dielines and POD/DTF files ship with verified trim, bleed, and fold layers ready for first-pass pre-flight approval.',
   },
 ];
 
@@ -197,7 +205,7 @@ export function renderHomePageHtml(): string {
           height: 192,
           caption: 'Press Ready Art',
         },
-        image: `${SITE_ORIGIN}/assets/brand/vector-engineering.png`,
+        image: `${SITE_ORIGIN}/assets/brand/vector-engineering.webp`,
         description:
           'Specialist art-to-print and commercial prepress studio established in 2022, helping POD sellers, apparel brands, commercial printers, packaging manufacturers, and design agencies with manual vector tracing, CMYK and Pantone color separations, screen and DTF print files, apparel graphics, seamless repeat patterns, and packaging design.',
         foundingDate: '2022',
@@ -228,7 +236,7 @@ export function renderHomePageHtml(): string {
         '@id': `${SITE_ORIGIN}/#professional-service`,
         name: 'Press Ready Art Prepress & Vector Studio',
         url: `${SITE_ORIGIN}/`,
-        image: `${SITE_ORIGIN}/assets/brand/vector-engineering.png`,
+        image: `${SITE_ORIGIN}/assets/brand/vector-engineering.webp`,
         description:
           'Expert manual vector tracing, color separations, packaging design, and apparel artwork preparation with quotes in 1 hour and standard 12-hour turnaround.',
         priceRange: 'From $200/mo & per-project quotes',
@@ -250,6 +258,17 @@ export function renderHomePageHtml(): string {
         url: `${SITE_ORIGIN}/`,
         name: 'Press Ready Art',
         publisher: { '@id': ORGANIZATION_ID },
+      },
+      {
+        '@type': 'WebPage',
+        '@id': `${SITE_ORIGIN}/#webpage`,
+        url: `${SITE_ORIGIN}/`,
+        name: seoTitle,
+        description: seoDescription,
+        inLanguage: 'en-US',
+        isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+        about: { '@id': ORGANIZATION_ID },
+        hasPart: { '@id': `${SITE_ORIGIN}/#faqs` },
       },
     ],
   };
@@ -274,11 +293,7 @@ export function renderHomePageHtml(): string {
   const serviceSpokesHtml = HOME_SERVICE_SPOKES.map(
     (card, idx) => `        <a href="${escapeHtml(card.href)}" class="group pra-service-spoke-card lg:col-span-2${idx === 3 ? ' lg:col-start-2' : ''} rounded-[4px] bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-stretch text-left h-full transition-colors focus-visible:outline-2 focus-visible:outline-[#1dbf73]">
           <div class="relative aspect-[4/3] w-full overflow-hidden shrink-0 bg-[#F5F7F6] pra-image-placeholder">
-            <picture class="block w-full h-full">
-              ${card.avif ? `<source srcset="${escapeHtml(card.avif)}" type="image/avif" />` : ''}
-              ${card.webp ? `<source srcset="${escapeHtml(card.webp)}" type="image/webp" />` : ''}
-              <img src="${escapeHtml(card.image)}" alt="${escapeHtml(card.alt)}" loading="lazy" decoding="async" width="${card.width}" height="${card.height}" class="w-full h-full object-cover object-center block" />
-            </picture>
+            <img src="${escapeHtml(card.image)}"${card.srcset ? ` srcset="${escapeHtml(card.srcset)}"` : ''}${card.sizes ? ` sizes="${escapeHtml(card.sizes)}"` : ''} alt="${escapeHtml(card.alt)}" loading="lazy" decoding="async" width="${card.width}" height="${card.height}" class="w-full h-full object-cover object-center block" />
           </div>
           <div class="p-6 sm:p-7 flex-1 flex flex-col items-start text-left justify-between w-full">
             <div>
@@ -322,7 +337,10 @@ export function renderHomePageHtml(): string {
   <script>if(window.location.hash==='#packages'){window.location.replace('/packages');}</script>
   <link rel="alternate" hreflang="en" href="https://pressreadyart.com/" />
   <link rel="alternate" hreflang="de" href="https://pressreadyart.com/de/" />
-  <link rel="alternate" hreflang="x-default" href="https://pressreadyart.com/" />`;
+  <link rel="alternate" hreflang="x-default" href="https://pressreadyart.com/" />
+  <script id="faqJsonLd" type="application/ld+json">
+${safeJsonLd(faqJsonLd)}
+  </script>`;
 
   const mainHtml = `  <!-- ==================== 01. HERO SECTION WITH BEFORE/AFTER SLIDER ==================== -->
   <section id="home" class="relative pt-8 pb-16 sm:pt-10 sm:pb-20 lg:pt-12 lg:pb-24 overflow-hidden z-10 bg-white">
@@ -502,9 +520,6 @@ ${renderQuickBriefSection()}
   <!-- ==================== 05. FAQS ==================== -->
   <section id="faqs" class="py-20 sm:py-28 lg:py-32 bg-white relative z-20 scroll-mt-20">
     <div id="faq" class="scroll-mt-24"></div>
-    <script id="faqJsonLd" type="application/ld+json">
-${safeJsonLd(faqJsonLd)}
-    </script>
     <div class="max-w-[920px] mx-auto px-4 sm:px-6 lg:px-10">
 
       <div class="text-center mb-16 reveal-on-scroll">
@@ -549,7 +564,7 @@ ${faqsHtml}
     seoTitle,
     seoDescription,
     canonicalPath: '/',
-    ogImage: `${SITE_ORIGIN}/assets/brand/vector-engineering.png`,
+    ogImage: `${SITE_ORIGIN}/assets/brand/vector-engineering.webp`,
     ogType: 'website',
     jsonLd: headJsonLd,
     mainHtml,

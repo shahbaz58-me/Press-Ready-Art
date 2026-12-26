@@ -35,7 +35,7 @@ const SERVICE_HUB_CARDS: Array<{
   {
     slug: 'custom-packaging-dieline-design',
     badge: '03 · Packaging',
-    image: '/assets/packaging/packaging-dielines-768.webp',
+    image: '/assets/packaging/box-design-600.webp',
     imageAlt: 'Custom folding carton and stand-up pouch packaging dieline mockup',
     bestFor: 'CPG brands and packaging suppliers needing factory-ready boxes, labels, pouches, and CAD dielines.',
     deliverables: ['Cut, crease & glue overprint layers', '3 mm bleed & finish plates', 'PDF/X-1a & PDF/X-4 output'],
@@ -235,7 +235,7 @@ ${cardsHtml}
     seoDescription,
     canonicalPath,
     deAlternatePath,
-    ogImage: `${SITE_ORIGIN}/assets/brand/vector-engineering.png`,
+    ogImage: `${SITE_ORIGIN}/assets/brand/vector-engineering.webp`,
     jsonLd,
     mainHtml,
     hasQuickBriefOnPage: false,

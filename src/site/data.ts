@@ -168,7 +168,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     seoTitle: 'AI Logo to Vector Redraw Service | Press Ready Art',
     seoDescription:
       'AI-generated logo to vector redraw & manual vector tracing for startup founders, sign makers & agencies. Clean Bezier AI, EPS, SVG, PDF in 12 hrs.',
-    ogImage: `${SITE_ORIGIN}/assets/brand/vector-engineering.png`,
+    ogImage: `${SITE_ORIGIN}/assets/brand/vector-engineering.webp`,
     breadcrumbLabel: 'Manual Vector Tracing',
     eyebrow: 'HAND-DRAWN BEZIER VECTOR STUDIO',
     h1: 'AI Logo to Vector Redraw & Manual Vector Tracing',
@@ -382,7 +382,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     seoTitle: 'Simulated Process Color Separation | Press Ready Art',
     seoDescription:
       'Simulated process color separation service for screen print shops & contract printers. Spot Pantone, index & CMYK plates with choked white underbases.',
-    ogImage: `${SITE_ORIGIN}/assets/separations/prepress-separations.png`,
+    ogImage: `${SITE_ORIGIN}/assets/separations/prepress-separations.webp`,
     breadcrumbLabel: 'Color Separations & Prepress',
     eyebrow: 'COMMERCIAL SCREEN PRINT & RIP PREPRESS',
     h1: 'Simulated Process & Spot Color Separation Service',
@@ -494,9 +494,9 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
         '45–55 LPI elliptical halftones tuned for 156–230 mesh with staggered angles',
         'Pin registration crosshairs and labeled film plates (01_White_Base, 02_Pantone_185C, 03_Black)',
       ],
-      beforeImage: '/assets/separations/prepress-separations.png',
+      beforeImage: '/assets/separations/prepress-separations.webp',
       beforeImageAlt: 'Commercial screen printing color separations and Pantone press prep showcase',
-      afterImage: '/assets/separations/prepress-separations.png',
+      afterImage: '/assets/separations/prepress-separations.webp',
       afterImageAlt: 'Calibrated grayscale and spot film separation channels with registration marks',
       mode: 'split',
     },
@@ -591,7 +591,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     seoTitle: 'AI Mockup to Print-Ready CAD Dieline | Press Ready Art',
     seoDescription:
       'Convert AI packaging mockups to print-ready CAD dielines for DTC founders, CPG brands & converters. Cut/crease layers, 3mm bleed & PDF/X-1a in 12 hrs.',
-    ogImage: `${SITE_ORIGIN}/assets/packaging/packaging-dielines.webp`,
+    ogImage: `${SITE_ORIGIN}/assets/packaging/box-design.webp`,
     breadcrumbLabel: 'Packaging Design',
     eyebrow: 'STRUCTURAL PACKAGING & CAD DIELINE PREPRESS',
     h1: 'AI Packaging Mockup to Print-Ready CAD Dieline',
@@ -1033,7 +1033,7 @@ export const SERVICE_PAGES: Record<ServiceRouteSlug, ServicePageConfig> = {
     seoTitle: 'DTF Halo Removal & POD Prepress | Press Ready Art',
     seoDescription:
       'DTF white halo removal file prep & 22-inch DTF gang sheet layout service for POD brands, Etsy/Shopify sellers & DTF shops. Printful/Printify ready.',
-    ogImage: `${SITE_ORIGIN}/assets/brand/vector-engineering.png`,
+    ogImage: `${SITE_ORIGIN}/assets/brand/vector-engineering.webp`,
     breadcrumbLabel: 'POD Prepress & Vector Design',
     eyebrow: 'DTF & Print-on-Demand Catalog Production',
     h1: 'DTF White Halo Removal, Gang Sheets & POD Prepress',
@@ -1257,8 +1257,7 @@ export const CORE_HOMEPAGE_SERVICE_CARDS = [
     summary:
       'Hand-drawn Bezier vector redraws and AI artwork cleanup for crisp, infinitely scalable production files.',
     specs: ['Clean Pen-Tool Bezier Paths', 'Editable .AI, .EPS, .SVG, .PDF', 'Sign, Vinyl & CNC Cut Ready'],
-    image: '/assets/brand/vector-engineering.png',
-    webp: '/assets/brand/vector-engineering.webp',
+    image: '/assets/brand/vector-engineering.webp',
     alt: 'Studio monitor showing split hand-drawn sketch to crisp emerald-green vector emblem with blue Bezier anchor nodes and proof sheets on a desk',
   },
   {
@@ -1269,7 +1268,7 @@ export const CORE_HOMEPAGE_SERVICE_CARDS = [
     summary:
       'Spot color, simulated process, and CMYK separations calibrated for accurate press registration.',
     specs: ['Pantone Solid Coated Matching', 'Choked White Underbase Plates', 'Screen & Film RIP Ready'],
-    image: '/assets/separations/prepress-separations.png',
+    image: '/assets/separations/prepress-separations.webp',
     webp: '/assets/separations/prepress-separations.webp',
     alt: "CMYK and emerald spot-color halftone film positive separation sheets on a light table beside a printer's loupe and Pantone formula guide",
   },
@@ -1281,8 +1280,8 @@ export const CORE_HOMEPAGE_SERVICE_CARDS = [
     summary:
       'Custom structural dielines, 3mm bleed setup, and AI packaging repair ready for commercial print.',
     specs: ['Boxes, Labels & Flexible Pouches', 'Overprint Cut / Crease Layers', 'PDF/X-1a & Custom CAD Dielines'],
-    image: '/assets/packaging/packaging-dielines.webp',
-    webp: '/assets/packaging/packaging-dielines-768.webp',
+    image: '/assets/packaging/box-design.webp',
+    webp: '/assets/packaging/box-design-600.webp',
     alt: 'Eco-green & white custom folding cartons and stand-up pouch packaging mockup',
   },
   {
@@ -1313,7 +1312,7 @@ export const PACKAGING_DESIGN_SERVICES: PackagingServiceCatalogItem[] = [
     title: 'Box Design',
     description:
       'Folding cartons, right-sized e-commerce mailers, rigid boxes & corrugated shippers.',
-    image: '/assets/packaging/folding-cartons-studio.jpg',
+    image: '/assets/packaging/folding-cartons-studio.webp',
     imageAlt: 'Unbranded matte forest-emerald, cream, and kraft tuck-end folding cartons in clean studio lighting',
   },
   {
@@ -1321,7 +1320,7 @@ export const PACKAGING_DESIGN_SERVICES: PackagingServiceCatalogItem[] = [
     title: 'Product Label Design',
     description:
       'Bottles, jars, cans, tubes & roll labels with unwind, white-ink & GS1 barcode zones.',
-    image: '/assets/packaging/product-label-design.jpg',
+    image: '/assets/packaging/product-label-design.webp',
     imageAlt: 'Wraparound product labels on amber bottles and cosmetic ceramic jars',
   },
   {
@@ -1329,7 +1328,7 @@ export const PACKAGING_DESIGN_SERVICES: PackagingServiceCatalogItem[] = [
     title: 'Pouch & Flexible Packaging',
     description:
       'Stand-up pouches, mylar bags, gusset bags & sachets with heat-seal margins.',
-    image: '/assets/packaging/pouch-flexible-packaging.jpg',
+    image: '/assets/packaging/pouch-flexible-packaging.webp',
     imageAlt: 'Stand-up pouches and resealable matte Mylar flexible packaging bags',
   },
   {
@@ -1337,7 +1336,7 @@ export const PACKAGING_DESIGN_SERVICES: PackagingServiceCatalogItem[] = [
     title: 'Food & Beverage Packaging',
     description:
       'Snack bags, coffee/tea pouches, takeaway boxes & beverage cans/sleeves.',
-    image: '/assets/packaging/food-beverage-packaging.jpg',
+    image: '/assets/packaging/food-beverage-packaging.webp',
     imageAlt: 'Food and beverage retail coffee carton, glass bottle label, and snack pouch',
   },
   {
@@ -1345,7 +1344,7 @@ export const PACKAGING_DESIGN_SERVICES: PackagingServiceCatalogItem[] = [
     title: 'Cosmetic & Skincare Packaging',
     description:
       'Dropper bottles, cream jars, tubes & tactile cartons with foil/spot-UV plates.',
-    image: '/assets/packaging/cosmetic-skincare-packaging.jpg',
+    image: '/assets/packaging/cosmetic-skincare-packaging.webp',
     imageAlt: 'Minimalist luxury cosmetic carton, serum dropper bottle, and face cream jar',
   },
   {
@@ -1353,7 +1352,7 @@ export const PACKAGING_DESIGN_SERVICES: PackagingServiceCatalogItem[] = [
     title: 'Supplement & Pharma Packaging',
     description:
       'Pill bottles, blister packs, protein tubs & medicine cartons with micro-type checks.',
-    image: '/assets/packaging/supplement-pharma-packaging.jpg',
+    image: '/assets/packaging/supplement-pharma-packaging.webp',
     imageAlt: 'Supplement and wellness capsule bottle, vitamin tub, and outer carton box',
   },
   {
@@ -1361,7 +1360,7 @@ export const PACKAGING_DESIGN_SERVICES: PackagingServiceCatalogItem[] = [
     title: 'Bag & Carry Packaging',
     description:
       'Paper shopping bags, kraft bags, poly mailers & custom tote packaging.',
-    image: '/assets/packaging/bag-carry-packaging.jpg',
+    image: '/assets/packaging/bag-carry-packaging.webp',
     imageAlt: 'Luxury retail and kraft shopping carry bags with gusset folds and handles',
   },
   {
@@ -1369,7 +1368,7 @@ export const PACKAGING_DESIGN_SERVICES: PackagingServiceCatalogItem[] = [
     title: 'Sleeve & Belly Band Design',
     description:
       'Conical cup sleeves, tray sleeves & soap/candle belly bands.',
-    image: '/assets/packaging/sleeve-belly-band.jpg',
+    image: '/assets/packaging/sleeve-belly-band.webp',
     imageAlt: 'Packaging sleeve and wraparound belly band aligned over drawer and carton boxes',
   },
   {
@@ -1377,7 +1376,7 @@ export const PACKAGING_DESIGN_SERVICES: PackagingServiceCatalogItem[] = [
     title: 'Hang Tags & Backing Cards',
     description:
       'Apparel hang tags & jewelry/accessory blister cards with punch coordinates.',
-    image: '/assets/packaging/hang-tags-backing-cards.jpg',
+    image: '/assets/packaging/hang-tags-backing-cards.webp',
     imageAlt: 'Die-cut retail hang tags and euro-slot product backing cards with barcode zone',
   },
   {

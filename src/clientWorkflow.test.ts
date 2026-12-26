@@ -2000,12 +2000,12 @@ test('homepage SEO metadata, hero conversion copy, four service hub cards, and v
   assert.match(indexHtml, /<link rel="canonical" href="https:\/\/pressreadyart\.com\/" \/>/);
   assert.match(indexHtml, /<meta property="og:title" content="B2B Prepress &amp; Print-Ready Artwork Studio \| Press Ready Art" \/>/);
   assert.equal((indexHtml.match(/<meta\s+[^>]*name="description"/g) || []).length, 1);
-  assert.match(indexHtml, /<meta property="og:image" content="https:\/\/pressreadyart\.com\/assets\/brand\/vector-engineering\.png" \/>/);
+  assert.match(indexHtml, /<meta property="og:image" content="https:\/\/pressreadyart\.com\/assets\/brand\/vector-engineering\.webp" \/>/);
   assert.match(indexHtml, /<meta name="twitter:title" content="B2B Prepress &amp; Print-Ready Artwork Studio \| Press Ready Art" \/>/);
-  assert.match(indexHtml, /<meta name="twitter:image" content="https:\/\/pressreadyart\.com\/assets\/brand\/vector-engineering\.png" \/>/);
+  assert.match(indexHtml, /<meta name="twitter:image" content="https:\/\/pressreadyart\.com\/assets\/brand\/vector-engineering\.webp" \/>/);
   assert.doesNotMatch(indexHtml + briefHtml, /hero-showcase\.png/);
   assert.doesNotMatch(indexHtml, /ais-pre-/);
-  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/brand/vector-engineering.png')), true);
+  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/brand/vector-engineering.webp')), true);
 
   // Hero H1, CTAs & Before/After comparison slider (uppercase eyebrow removed)
   assert.doesNotMatch(indexHtml, /OUTSOURCED PREPRESS &amp; VECTOR ART DEPARTMENT/);
@@ -2405,10 +2405,10 @@ test('homepage sections order, Knowledge Graph JSON-LD, anchor validity, unique 
   const servicesMarkup = indexHtml.slice(servicesIdx, briefIdx);
   assert.match(servicesMarkup, /bg-white/);
   assert.match(servicesMarkup, /text-center/);
-  assert.match(servicesMarkup, /\/assets\/vector\/trace\.jpg/);
-  assert.match(servicesMarkup, /\/assets\/separations\/cmyk-film-plates\.jpg/);
-  assert.match(servicesMarkup, /\/assets\/packaging\/box-design\.jpg/);
-  assert.match(servicesMarkup, /\/assets\/apparel\/pod-multi-sku-collection\.jpg/);
+  assert.match(servicesMarkup, /\/assets\/vector\/trace\.webp/);
+  assert.match(servicesMarkup, /\/assets\/separations\/cmyk-film-plates\.webp/);
+  assert.match(servicesMarkup, /\/assets\/packaging\/box-design\.webp/);
+  assert.match(servicesMarkup, /\/assets\/apparel\/pod-multi-sku-collection\.webp/);
   assert.match(servicesMarkup, /\/assets\/apparel\/merchandise-pattern-768\.webp/);
 
   const ldMatch = indexHtml.match(/<script\s+data-page-jsonld\s+type="application\/ld\+json">([\s\S]*?)<\/script>/);
@@ -2426,7 +2426,7 @@ test('homepage sections order, Knowledge Graph JSON-LD, anchor validity, unique 
   assert.match(indexHtml, /bg-\[#e4fef1\]/);
   assert.match(indexHtml, /Submit Your Order &amp; Get Fixed Quote &amp; Scope in 1 Hour/);
   assert.doesNotMatch(indexHtml, /QUICK &amp; PRODUCTION BRIEF/);
-  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/brand/vector-engineering.png')), true);
+  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/brand/vector-engineering.webp')), true);
 
   // 3. Unique IDs check (zero duplicate IDs)
   const idRegex = /\sid="([^"]+)"/g;
@@ -2455,20 +2455,23 @@ test('homepage sections order, Knowledge Graph JSON-LD, anchor validity, unique 
   assert.deepEqual(brokenAnchors, [], 'All in-page navigation anchors resolve to valid IDs');
 });
 
-test('FAQPage Schema JSON-LD is valid, reflects all 4 visible homepage FAQ items, and syncFaqSchemaFromDOM synchronizes dynamic DOM state', () => {
+test('FAQPage Schema JSON-LD is valid, placed in <head>, reflects all 6 visible homepage FAQ items including prepress/vector tracing, and syncFaqSchemaFromDOM synchronizes dynamic DOM state', () => {
   const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
   const animSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/agency-animations.js'), 'utf8');
 
-  // Static index.html FAQPage JSON-LD verification
-  const scriptMatch = indexHtml.match(/<script id="faqJsonLd" type="application\/ld\+json">([\s\S]*?)<\/script>/);
-  assert.ok(scriptMatch, '#faqJsonLd script tag exists in index.html');
+  // Static index.html FAQPage JSON-LD verification inside <head>
+  const headMatch = indexHtml.match(/<head>([\s\S]*?)<\/head>/);
+  assert.ok(headMatch, '<head> exists in index.html');
+  const scriptMatch = headMatch[1].match(/<script id="faqJsonLd" type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(scriptMatch, '#faqJsonLd script tag exists in <head> of index.html');
+  assert.equal((indexHtml.match(/id="faqJsonLd"/g) || []).length, 1, 'Exactly one #faqJsonLd script exists on index.html');
   const schema = JSON.parse(scriptMatch[1]);
   assert.equal(schema['@context'], 'https://schema.org');
   assert.equal(schema['@type'], 'FAQPage');
   assert.equal(schema['@id'], 'https://pressreadyart.com/#faqs');
   assert.equal(schema['name'], 'Frequently Asked Questions');
   assert.equal(Array.isArray(schema.mainEntity), true);
-  assert.equal(schema.mainEntity.length, 4);
+  assert.equal(schema.mainEntity.length, 6);
 
   const questions = schema.mainEntity.map((q: any) => q.name);
   assert.deepEqual(questions, [
@@ -2476,6 +2479,8 @@ test('FAQPage Schema JSON-LD is valid, reflects all 4 visible homepage FAQ items
     'How fast do I receive a quote and final press-ready files?',
     'How do payments, invoices, and Monthly Packages work?',
     'How are our proprietary logos, packaging dielines, and client files kept confidential?',
+    'How does manual Bezier vector tracing differ from auto-trace, and which file formats are delivered?',
+    'What prepress specifications do your color separations, CAD dielines, and POD print files include?',
   ]);
 
   schema.mainEntity.forEach((item: any) => {
@@ -2503,12 +2508,12 @@ test('hero Before & After comparison slider uses before-1.webp / after-1.webp, 3
   // 1. Homepage hero slider uses before-1.webp / after-1.webp; Manual Vector Tracing showcase uses the new eagle comparison PNGs
   assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/hero/before-1.webp')), true);
   assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/hero/after-1.webp')), true);
-  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/vector/Original Pixelated Artwork.png')), true);
-  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/vector/Professionally Recreated Vector Artwork.png')), true);
+  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/vector/Original Pixelated Artwork.webp')), true);
+  assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/vector/Professionally Recreated Vector Artwork.webp')), true);
   assert.match(indexHtml, /src="\/assets\/hero\/before-1\.webp"/);
   assert.match(indexHtml, /src="\/assets\/hero\/after-1\.webp"/);
-  assert.match(vectorHtml, /src="\/assets\/vector\/Original%20Pixelated%20Artwork\.png"/);
-  assert.match(vectorHtml, /src="\/assets\/vector\/Professionally%20Recreated%20Vector%20Artwork\.png"/);
+  assert.match(vectorHtml, /src="\/assets\/vector\/Original%20Pixelated%20Artwork\.webp"/);
+  assert.match(vectorHtml, /src="\/assets\/vector\/Professionally%20Recreated%20Vector%20Artwork\.webp"/);
 
   // 2. Zero BEFORE/AFTER label overlays or image filters
   assert.doesNotMatch(indexHtml, /pra-before-after__label|>BEFORE<|>AFTER</);
@@ -2793,9 +2798,9 @@ test('subtest 51: Homepage 4 FAQs JSON-LD parity, Order Form reassurance & turna
   const scriptMatch = indexHtml.match(/<script id="faqJsonLd" type="application\/ld\+json">([\s\S]*?)<\/script>/);
   assert.ok(scriptMatch, '#faqJsonLd must exist');
   const schema = JSON.parse(scriptMatch[1]);
-  assert.equal(schema.mainEntity.length, 4);
+  assert.equal(schema.mainEntity.length, 6);
 
-  for (let i = 1; i <= 4; i += 1) {
+  for (let i = 1; i <= 6; i += 1) {
     const panelMatch = indexHtml.match(new RegExp(`id="faq-panel-${i}"[\\s\\S]*?<p[^>]*>([\\s\\S]*?)<\\/p>`));
     assert.ok(panelMatch, `FAQ #${i} panel must exist`);
     const panelText = panelMatch[1].replace(/\s+/g, ' ').trim();
@@ -3461,13 +3466,13 @@ test('Organization @id + sameAs, publisher @id references across pages, and Serv
 
 test('Zero PROOF IMAGE NEEDED placeholders, dedicated proof SVGs on all 5 service pages, and Stripe/PayPal/Payoneer logos', () => {
   const proofFiles = [
-    'public/assets/vector/vector-ctrl-y-comparison.png',
-    'public/assets/separations/color-separations-plates-halftone.png',
+    'public/assets/vector/vector-ctrl-y-comparison.webp',
+    'public/assets/separations/color-separations-plates-halftone.webp',
     'public/assets/proof/packaging-cad-layers-closeup.svg',
     'public/assets/proof/apparel-tile-seam-before.svg',
     'public/assets/proof/apparel-3x3-seam-and-aop-panels.svg',
     'public/assets/proof/apparel-aop-panel-alignment.svg',
-    'public/assets/apparel/pod-dtf-halo-and-gang-sheet.png',
+    'public/assets/apparel/pod-dtf-halo-and-gang-sheet.webp',
   ];
   for (const rel of proofFiles) {
     assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, rel)), true, `Missing proof SVG: ${rel}`);
@@ -3513,11 +3518,11 @@ test('Zero PROOF IMAGE NEEDED placeholders, dedicated proof SVGs on all 5 servic
   const serviceProofChecks = [
     {
       file: 'services/manual-vector-tracing.html',
-      assets: ['/assets/vector/vector-ctrl-y-comparison.png'],
+      assets: ['/assets/vector/vector-ctrl-y-comparison.webp'],
     },
     {
       file: 'services/color-separations.html',
-      assets: ['/assets/separations/color-separations-plates-halftone.png'],
+      assets: ['/assets/separations/color-separations-plates-halftone.webp'],
     },
     {
       file: 'services/custom-packaging-dieline-design.html',
@@ -3533,7 +3538,7 @@ test('Zero PROOF IMAGE NEEDED placeholders, dedicated proof SVGs on all 5 servic
     },
     {
       file: 'services/pod-prepress-vector-design.html',
-      assets: ['/assets/apparel/pod-dtf-halo-and-gang-sheet.png'],
+      assets: ['/assets/apparel/pod-dtf-halo-and-gang-sheet.webp'],
     },
   ];
 
@@ -3550,11 +3555,11 @@ test('Zero PROOF IMAGE NEEDED placeholders, dedicated proof SVGs on all 5 servic
       if (!asset.endsWith('apparel-aop-panel-alignment.svg')) {
         assert.match(tag, /loading="eager"/i, `${file} primary #proof SVG ${asset} must have loading="eager"`);
       }
-      if (asset.endsWith('color-separations-plates-halftone.png')) {
+      if (asset.endsWith('color-separations-plates-halftone.webp')) {
         const brandCss = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/brand-system.css'), 'utf8');
         assert.match(tag, /width="1920"[^>]*height="1080"/i, `${file} Comparison C must declare 1920x1080 dimensions`);
         assert.match(tag, /object-contain/, `${file} Comparison C image must use object-contain (Fit) placement`);
-        assert.match(html, /pra-aspect-16-9[^"]*w-full[\s\S]{0,200}color-separations-plates-halftone\.png/, `${file} Comparison C container must use 16:9 aspect ratio without pra-image-placeholder override`);
+        assert.match(html, /pra-aspect-16-9[^"]*w-full[\s\S]{0,200}color-separations-plates-halftone\.webp/, `${file} Comparison C container must use 16:9 aspect ratio without pra-image-placeholder override`);
         assert.doesNotMatch(html, /pra-aspect-16-9[^"]*pra-image-placeholder/, `${file} Comparison C must omit pra-image-placeholder override`);
         assert.match(brandCss, /:not\(\.pra-aspect-16-9\)/);
         assert.match(brandCss, /\.pra-aspect-16-9\s*\{[\s\S]*?aspect-ratio:\s*16\s*\/\s*9;/);

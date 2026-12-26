@@ -401,7 +401,7 @@ ${expertiseLinksHtml}
     seoTitle,
     seoDescription,
     canonicalPath: '/about',
-    ogImage: `${SITE_ORIGIN}/assets/brand/vector-engineering.png`,
+    ogImage: `${SITE_ORIGIN}/assets/brand/vector-engineering.webp`,
     ogType: 'website',
     jsonLd,
     mainHtml,

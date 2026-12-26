@@ -320,7 +320,7 @@ export interface LayoutPageProps {
 
 export function renderLayoutDocument(props: LayoutPageProps): string {
   const canonicalUrl = `${SITE_ORIGIN}${props.canonicalPath}`;
-  const ogImage = props.ogImage || `${SITE_ORIGIN}/assets/brand/vector-engineering.png`;
+  const ogImage = props.ogImage || `${SITE_ORIGIN}/assets/brand/vector-engineering.webp`;
   const robots = props.robots || 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
   const jsonLdScript = props.jsonLd
     ? `<script data-page-jsonld type="application/ld+json">\n${safeJsonLd(props.jsonLd)}\n  </script>`
