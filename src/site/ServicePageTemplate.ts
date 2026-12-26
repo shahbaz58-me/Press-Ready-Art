@@ -1316,16 +1316,16 @@ ${packagingServicesHtml}
   </section>
 
   <!-- ==================== SECTION 6 — WHAT YOU RECEIVE ==================== -->
-  <section class="py-16 sm:py-24 bg-[#F5F7F6] text-center border-t border-[#E5E7EB]">
+  <section id="packaging-deliverables" class="py-16 sm:py-24 bg-[#1EAA68] opacity-100 text-white text-center">
     <div class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-12">
-        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#EAF8F0] border border-[#E6EBE8] text-[#18221D] font-display text-[11px] font-bold tracking-[0.12em] uppercase">
+        <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-white/15 border border-white/30 text-white font-display text-[11px] font-bold tracking-[0.12em] uppercase">
           Deliverables
         </span>
-        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D]">
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
           CAD Dieline Deliverables &amp; File Formats
         </h2>
-        <p class="mt-3 font-sans text-base text-[#333333]">
+        <p class="mt-3 font-sans text-base text-white">
           Complete production-ready file package formatted for your converter.
         </p>
       </div>

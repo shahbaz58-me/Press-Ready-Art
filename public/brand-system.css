@@ -514,23 +514,26 @@ html[data-pra-public="true"] main > section#trustpilot {
 }
 
 /* Clean alternating rhythm on service/about secondary pages */
-html[data-pra-public="true"] main:not(:has(> section#services)) > section:not(#home):not(#vector-deliverables):not(:has(> .absolute > picture)):nth-of-type(even) {
+html[data-pra-public="true"] main:not(:has(> section#services)) > section:not(#home):not(#vector-deliverables):not(#packaging-deliverables):not(:has(> .absolute > picture)):nth-of-type(even) {
   background-color: var(--pra-bg-secondary) !important;
 }
 
-html[data-pra-public="true"] main:not(:has(> section#services)) > section:not(#home):not(#vector-deliverables):not(:has(> .absolute > picture)):nth-of-type(odd) {
+html[data-pra-public="true"] main:not(:has(> section#services)) > section:not(#home):not(#vector-deliverables):not(#packaging-deliverables):not(:has(> .absolute > picture)):nth-of-type(odd) {
   background-color: var(--pra-bg) !important;
 }
 
-html[data-pra-public="true"] main > section#vector-deliverables {
+html[data-pra-public="true"] main > section#vector-deliverables,
+html[data-pra-public="true"] main > section#packaging-deliverables {
   background-color: #1EAA68 !important;
   opacity: 1 !important;
   color: #FFFFFF !important;
 }
 
 html[data-pra-public="true"] main > section#vector-deliverables > div > div:first-child :is(h2, p),
-html[data-pra-public="true"] main > section#vector-deliverables > div > div:last-child :is(span, a) {
+html[data-pra-public="true"] main > section#vector-deliverables > div > div:last-child :is(span, a),
+html[data-pra-public="true"] main > section#packaging-deliverables > div > div:first-child :is(h2, p, span.rounded-full.uppercase) {
   color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
 }
 
 /* Normalize legacy soft-green section fills to neutral studio tones */
