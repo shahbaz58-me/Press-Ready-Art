@@ -438,14 +438,14 @@ ${renderQuickBriefSection()}
 ${renderOrderChatSection()}
 
   <!-- ==================== 04. HOW IT WORKS ==================== -->
-  <section id="how-it-works" class="py-20 sm:py-28 lg:py-32 bg-[#1EAA68] text-white relative z-20 scroll-mt-20">
+  <section id="how-it-works" class="py-20 sm:py-28 lg:py-32 bg-[#1EAA68] opacity-100 text-white relative z-20 scroll-mt-20">
     <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 reveal-on-scroll">
 
       <div class="max-w-3xl mx-auto text-center mb-16 sm:mb-20">
         <h2 class="font-display text-3xl sm:text-4xl lg:text-[48px] font-bold tracking-[-0.034em] leading-[1.08] text-white">
           How It Works
         </h2>
-        <p class="mt-4 font-sans font-normal text-base sm:text-[17px] text-white/90 leading-[1.65] max-w-2xl mx-auto">
+        <p class="mt-4 font-sans font-normal text-base sm:text-[17px] text-white leading-[1.65] max-w-2xl mx-auto">
           We audit your source artwork and press template first so every quote and deliverable matches factory expectations.
         </p>
       </div>
@@ -459,59 +459,59 @@ ${renderOrderChatSection()}
           <h3 class="mt-4 font-display text-lg font-bold text-white tracking-[-0.02em] leading-snug">
             Send your brief
           </h3>
-          <p class="mt-2.5 font-sans text-sm text-white/90 leading-relaxed">
+          <p class="mt-2.5 font-sans text-sm text-white leading-relaxed">
             Attach source files, dimensions, print method, or manufacturer dielines.
           </p>
         </div>
 
         <!-- Step 02 -->
-        <div class="text-left flex flex-col items-start border-t border-white/60 pt-6 relative z-10">
+        <div class="text-left flex flex-col items-start border-t border-white/70 pt-6 relative z-10">
           <div class="font-display font-bold text-xs tracking-[0.14em] text-white tabular-nums">
             02
           </div>
           <h3 class="mt-4 font-display text-lg font-bold text-white tracking-[-0.02em] leading-snug">
             Review &amp; quote
           </h3>
-          <p class="mt-2.5 font-sans text-sm text-white/90 leading-relaxed">
+          <p class="mt-2.5 font-sans text-sm text-white leading-relaxed">
             Receive fixed price &amp; scope in 1 hour plus invoice links (Payoneer / Stripe / PayPal).
           </p>
         </div>
 
         <!-- Step 03 -->
-        <div class="text-left flex flex-col items-start border-t border-white/60 pt-6 relative z-10">
+        <div class="text-left flex flex-col items-start border-t border-white/70 pt-6 relative z-10">
           <div class="font-display font-bold text-xs tracking-[0.14em] text-white tabular-nums">
             03
           </div>
           <h3 class="mt-4 font-display text-lg font-bold text-white tracking-[-0.02em] leading-snug">
             Design &amp; prepare
           </h3>
-          <p class="mt-2.5 font-sans text-sm text-white/90 leading-relaxed">
+          <p class="mt-2.5 font-sans text-sm text-white leading-relaxed">
             Senior artists manually build clean Bezier vectors, separations, or dielines to press specs.
           </p>
         </div>
 
         <!-- Step 04 -->
-        <div class="text-left flex flex-col items-start border-t border-white/60 pt-6 relative z-10">
+        <div class="text-left flex flex-col items-start border-t border-white/70 pt-6 relative z-10">
           <div class="font-display font-bold text-xs tracking-[0.14em] text-white tabular-nums">
             04
           </div>
           <h3 class="mt-4 font-display text-lg font-bold text-white tracking-[-0.02em] leading-snug">
             Review &amp; refine
           </h3>
-          <p class="mt-2.5 font-sans text-sm text-white/90 leading-relaxed">
+          <p class="mt-2.5 font-sans text-sm text-white leading-relaxed">
             Inspect digital proofs inside Your Order and request any spec adjustments.
           </p>
         </div>
 
         <!-- Step 05 -->
-        <div class="text-left flex flex-col items-start border-t border-white/60 pt-6 relative z-10">
+        <div class="text-left flex flex-col items-start border-t border-white/70 pt-6 relative z-10">
           <div class="font-display font-bold text-xs tracking-[0.14em] text-white tabular-nums">
             05
           </div>
           <h3 class="mt-4 font-display text-lg font-bold text-white tracking-[-0.02em] leading-snug">
             Receive your files
           </h3>
-          <p class="mt-2.5 font-sans text-sm text-white/90 leading-relaxed">
+          <p class="mt-2.5 font-sans text-sm text-white leading-relaxed">
             Download all 5 press-ready formats (.AI, .EPS, .SVG, .PDF, .PNG) once approved.
           </p>
         </div>

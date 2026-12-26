@@ -486,7 +486,18 @@ html[data-pra-public="true"] main > section#order-form {
 }
 
 html[data-pra-public="true"] main > section#how-it-works {
-  background-color: var(--pra-bg-secondary) !important;
+  background-color: #1EAA68 !important;
+  opacity: 1 !important;
+  color: #FFFFFF !important;
+}
+
+html[data-pra-public="true"] main > section#how-it-works :is(h2, h3, p, div, span) {
+  color: #FFFFFF !important;
+}
+
+html[data-pra-public="true"] main > section#how-it-works .reveal-on-scroll {
+  opacity: 1 !important;
+  transform: none !important;
 }
 
 html[data-pra-public="true"] main > section#packages {
@@ -503,12 +514,23 @@ html[data-pra-public="true"] main > section#trustpilot {
 }
 
 /* Clean alternating rhythm on service/about secondary pages */
-html[data-pra-public="true"] main:not(:has(> section#services)) > section:not(#home):not(:has(> .absolute > picture)):nth-of-type(even) {
+html[data-pra-public="true"] main:not(:has(> section#services)) > section:not(#home):not(#vector-deliverables):not(:has(> .absolute > picture)):nth-of-type(even) {
   background-color: var(--pra-bg-secondary) !important;
 }
 
-html[data-pra-public="true"] main:not(:has(> section#services)) > section:not(#home):not(:has(> .absolute > picture)):nth-of-type(odd) {
+html[data-pra-public="true"] main:not(:has(> section#services)) > section:not(#home):not(#vector-deliverables):not(:has(> .absolute > picture)):nth-of-type(odd) {
   background-color: var(--pra-bg) !important;
+}
+
+html[data-pra-public="true"] main > section#vector-deliverables {
+  background-color: #1EAA68 !important;
+  opacity: 1 !important;
+  color: #FFFFFF !important;
+}
+
+html[data-pra-public="true"] main > section#vector-deliverables > div > div:first-child :is(h2, p),
+html[data-pra-public="true"] main > section#vector-deliverables > div > div:last-child :is(span, a) {
+  color: #FFFFFF !important;
 }
 
 /* Normalize legacy soft-green section fills to neutral studio tones */

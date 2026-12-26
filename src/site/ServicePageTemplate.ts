@@ -576,58 +576,58 @@ ${vectorServicesHtml}
   </section>
 
   <!-- ==================== SECTION 6 — WHAT YOU RECEIVE ==================== -->
-  <section class="py-14 sm:py-16 bg-[#F5F7F6] text-center">
+  <section id="vector-deliverables" class="py-14 sm:py-16 bg-[#1EAA68] opacity-100 text-white text-center">
     <div class="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl mx-auto mb-10 text-center">
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#18221D] leading-[1.15]">
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white leading-[1.15]">
           What You Receive With Every Vector Order
         </h2>
-        <p class="mt-3 font-sans text-base text-[#333333] leading-relaxed">
+        <p class="mt-3 font-sans text-base text-white leading-relaxed">
           All five master formats packaged together with named layers, outlined typography, and zero licensing restrictions.
         </p>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 items-stretch">
-        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-5 text-center flex flex-col items-center">
+        <div class="rounded-2xl bg-white border border-white/30 shadow-sm p-5 text-center flex flex-col items-center">
           <span class="font-display text-xl font-extrabold text-[#18221D]">.AI</span>
           <h3 class="mt-2 font-display text-xs font-bold text-[#18221D]">Adobe Illustrator</h3>
           <p class="mt-1 font-sans text-[11px] text-[#333333] leading-relaxed">Layered native vector master with expanded live geometry.</p>
         </div>
 
-        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-5 text-center flex flex-col items-center">
+        <div class="rounded-2xl bg-white border border-white/30 shadow-sm p-5 text-center flex flex-col items-center">
           <span class="font-display text-xl font-extrabold text-[#18221D]">.EPS</span>
           <h3 class="mt-2 font-display text-xs font-bold text-[#18221D]">Commercial EPS</h3>
           <p class="mt-1 font-sans text-[11px] text-[#333333] leading-relaxed">Universal legacy vector standard for plotters and RIPs.</p>
         </div>
 
-        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-5 text-center flex flex-col items-center">
+        <div class="rounded-2xl bg-white border border-white/30 shadow-sm p-5 text-center flex flex-col items-center">
           <span class="font-display text-xl font-extrabold text-[#18221D]">.SVG</span>
           <h3 class="mt-2 font-display text-xs font-bold text-[#18221D]">Scalable Vector</h3>
           <p class="mt-1 font-sans text-[11px] text-[#333333] leading-relaxed">Precision XML paths for laser cutters, CNC, and web.</p>
         </div>
 
-        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-5 text-center flex flex-col items-center">
+        <div class="rounded-2xl bg-white border border-white/30 shadow-sm p-5 text-center flex flex-col items-center">
           <span class="font-display text-xl font-extrabold text-[#18221D]">.PDF</span>
           <h3 class="mt-2 font-display text-xs font-bold text-[#18221D]">Vector Master PDF</h3>
           <p class="mt-1 font-sans text-[11px] text-[#333333] leading-relaxed">Print-ready press vector master for commercial production.</p>
         </div>
 
-        <div class="rounded-2xl bg-white border border-[#E6EBE8] p-5 text-center flex flex-col items-center">
+        <div class="rounded-2xl bg-white border border-white/30 shadow-sm p-5 text-center flex flex-col items-center">
           <span class="font-display text-xl font-extrabold text-[#18221D]">.PNG</span>
           <h3 class="mt-2 font-display text-xs font-bold text-[#18221D]">300 DPI Transparent</h3>
           <p class="mt-1 font-sans text-[11px] text-[#333333] leading-relaxed">Ultra high-resolution transparent preview for client review.</p>
         </div>
       </div>
 
-      <div class="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#333333]">
-        <span class="font-semibold text-[#18221D]">Related Workflows:</span>
-        <a href="/services/color-separations" class="underline hover:text-[#25C079]">Color Separations</a>
-        <a href="/services/apparel-artwork" class="underline hover:text-[#25C079]">Apparel Artwork</a>
-        <a href="/services/custom-packaging-dieline-design" class="underline hover:text-[#25C079]">Packaging Prepress</a>
-        <a href="/services/pod-prepress-vector-design" class="underline hover:text-[#25C079]">POD Vector Prep</a>
-        <a href="/about" class="underline hover:text-[#25C079]">Studio Standards</a>
-        <span class="text-[#D2DBD6]" aria-hidden="true">|</span>
-        <a href="https://www.w3.org/TR/SVG2/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#25C079]">W3C SVG 2 Spec</a>
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-white">
+        <span class="font-semibold text-white">Related Workflows:</span>
+        <a href="/services/color-separations" class="underline text-white hover:opacity-80 transition-opacity">Color Separations</a>
+        <a href="/services/apparel-artwork" class="underline text-white hover:opacity-80 transition-opacity">Apparel Artwork</a>
+        <a href="/services/custom-packaging-dieline-design" class="underline text-white hover:opacity-80 transition-opacity">Packaging Prepress</a>
+        <a href="/services/pod-prepress-vector-design" class="underline text-white hover:opacity-80 transition-opacity">POD Vector Prep</a>
+        <a href="/about" class="underline text-white hover:opacity-80 transition-opacity">Studio Standards</a>
+        <span class="text-white opacity-60" aria-hidden="true">|</span>
+        <a href="https://www.w3.org/TR/SVG2/" target="_blank" rel="noopener noreferrer" class="underline text-white hover:opacity-80 transition-opacity">W3C SVG 2 Spec</a>
       </div>
     </div>
   </section>
