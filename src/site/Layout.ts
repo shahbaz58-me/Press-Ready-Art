@@ -210,7 +210,8 @@ export function renderSiteHeader(opts: LayoutHeaderFooterOptions): string {
   </header>`;
 }
 
-export function renderSiteFooter(opts: { hasQuickBriefOnPage?: boolean; deAlternatePath?: string } = {}): string {
+export function renderSiteFooter(opts: { hasQuickBriefOnPage?: boolean; deAlternatePath?: string; footerSummary?: string } = {}): string {
+  const footerSummary = opts.footerSummary || 'Specialist B2B prepress & vector art department · Est. 2022.';
   const briefCtaHref = opts.hasQuickBriefOnPage ? '#order-form' : '/#order-form';
   const deSwitcherHtml = opts.deAlternatePath
     ? `\n          <a href="${escapeHtml(opts.deAlternatePath)}" lang="de" hreflang="de" aria-label="Switch language to German" class="text-[#25C079] hover:underline font-semibold transition-colors">Deutsch (DE)</a>`
@@ -233,7 +234,7 @@ export function renderSiteFooter(opts: { hasQuickBriefOnPage?: boolean; deAltern
             </a>
           </div>
           <p class="text-[#18221D] leading-relaxed font-medium text-sm">
-            Specialist B2B prepress &amp; vector art department · Est. 2022.
+            ${escapeHtml(footerSummary)}
           </p>
           <p class="text-[#68736D] text-xs leading-relaxed">
             Global Remote Studio · Overlapping EST / PST business hours.
@@ -316,6 +317,7 @@ export interface LayoutPageProps {
   extraHeadHtml?: string;
   scriptsHtml?: string;
   deAlternatePath?: string;
+  footerSummary?: string;
 }
 
 export function renderLayoutDocument(props: LayoutPageProps): string {
@@ -389,7 +391,7 @@ ${renderSiteHeader({
 ${props.mainHtml}
   </main>
 
-${renderSiteFooter({ hasQuickBriefOnPage: props.hasQuickBriefOnPage, deAlternatePath: props.deAlternatePath })}
+${renderSiteFooter({ hasQuickBriefOnPage: props.hasQuickBriefOnPage, deAlternatePath: props.deAlternatePath, footerSummary: props.footerSummary })}
 
 ${props.scriptsHtml || defaultScripts}
 </body>

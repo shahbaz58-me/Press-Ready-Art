@@ -1995,7 +1995,7 @@ test('homepage SEO metadata, hero conversion copy, four service hub cards, and v
   assert.match(indexHtml, /<title>B2B Prepress &amp; Print-Ready Artwork Studio \| Press Ready Art<\/title>/);
   assert.match(
     indexHtml,
-    /<meta name="description" content="B2B prepress studio for POD brands, DTF\/screen print shops, packaging creators &amp; agencies\. Vector redraws, separations, dielines &amp; AOP prep in 12 hrs\." \/>/
+    /<meta name="description" content="Outsourced prepress for sign shops, screen printers, packaging, apparel &amp; POD—clean vectors, separations, dielines &amp; print files\." \/>/
   );
   assert.match(indexHtml, /<link rel="canonical" href="https:\/\/pressreadyart\.com\/" \/>/);
   assert.match(indexHtml, /<meta property="og:title" content="B2B Prepress &amp; Print-Ready Artwork Studio \| Press Ready Art" \/>/);
@@ -2011,7 +2011,7 @@ test('homepage SEO metadata, hero conversion copy, four service hub cards, and v
   assert.doesNotMatch(indexHtml, /OUTSOURCED PREPRESS &amp; VECTOR ART DEPARTMENT/);
   assert.match(
     indexHtml,
-    /<h1[^>]*>\s*Your Outsourced Prepress &amp; Vector Art Department\s*<\/h1>/
+    /<h1[^>]*>\s*Outsourced Prepress &amp; Artwork for Print, Packaging &amp; Apparel Teams\s*<\/h1>/
   );
   assert.match(indexHtml, />Order Now</);
   assert.match(indexHtml, />Start a Monthly Plan</);
@@ -2424,7 +2424,7 @@ test('homepage sections order, Knowledge Graph JSON-LD, anchor validity, unique 
   assert.match(indexHtml, /#111111/);
   assert.match(indexHtml, /#1dbf73/);
   assert.match(indexHtml, /bg-\[#e4fef1\]/);
-  assert.match(indexHtml, /Submit Your Order &amp; Get Fixed Quote &amp; Scope in 1 Hour/);
+  assert.match(indexHtml, /Request a Fixed Quote &amp; Scope in 1 Hour/);
   assert.doesNotMatch(indexHtml, /QUICK &amp; PRODUCTION BRIEF/);
   assert.equal(fs.existsSync(path.join(WORKSPACE_ROOT, 'public/assets/brand/vector-engineering.webp')), true);
 

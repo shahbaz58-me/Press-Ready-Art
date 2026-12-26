@@ -35,7 +35,7 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     badge: '01 · Vector Studio',
     title: 'Manual Vector Tracing',
     summary:
-      'AI-generated logo to vector redraws, hand-drawn Bezier tracing, logo cleanup & CNC/vinyl cut paths.',
+      'Bezier redraws, cleanup & cut paths for sign, vinyl, and laser shops.',
     image: '/assets/vector/trace.webp',
     width: 1200,
     height: 896,
@@ -48,7 +48,7 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     badge: '02 · Press Separations',
     title: 'Color Separations & Prepress',
     summary:
-      'Simulated process, spot Pantone, index & CMYK color separations engineered for screen printing presses & RIP film.',
+      'Spot, simulated process, index & CMYK prep for dark-garment screen printers.',
     image: '/assets/separations/cmyk-film-plates.webp',
     width: 1200,
     height: 896,
@@ -61,7 +61,7 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     badge: '03 · CAD Dielines',
     title: 'Packaging Design',
     summary:
-      'AI mockups to factory-ready CAD dielines, cut/crease overprint layers, 3mm bleed & print setup across 10 packaging types.',
+      'Dielines, bleed & print prep for candle, soap, and folding-carton brands.',
     image: '/assets/packaging/box-design.webp',
     srcset: '/assets/packaging/box-design-600.webp 600w, /assets/packaging/box-design.webp 1200w',
     sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw',
@@ -76,7 +76,7 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     badge: '04 · Apparel & AOP',
     title: 'Apparel & Merch Artwork',
     summary:
-      'Cut-and-sew garment graphics, seamless repeat textile patterns & graded sublimation AOP panel layouts.',
+      'Seamless repeat patterns & print-ready layouts for kidswear and AOP lines.',
     image: '/assets/apparel/pod-multi-sku-collection.webp',
     width: 1200,
     height: 896,
@@ -89,7 +89,7 @@ const HOME_SERVICE_SPOKES: HomeServiceCard[] = [
     badge: '05 · POD Prepress',
     title: 'POD Prepress & Vector Design',
     summary:
-      'DTF white halo removal, 22" DTF gang sheet layouts, 300 DPI transparent PNGs & sizing for Etsy, Shopify, Printify & Printful.',
+      'Halo cleanup, gang sheets & 300 DPI sizing for Etsy and POD stores.',
     image: '/assets/apparel/merchandise-pattern-768.webp',
     width: 768,
     height: 512,
@@ -134,7 +134,7 @@ const HOME_FAQS = [
 export function renderHomePageHtml(): string {
   const seoTitle = 'B2B Prepress & Print-Ready Artwork Studio | Press Ready Art';
   const seoDescription =
-    'B2B prepress studio for POD brands, DTF/screen print shops, packaging creators & agencies. Vector redraws, separations, dielines & AOP prep in 12 hrs.';
+    'Outsourced prepress for sign shops, screen printers, packaging, apparel & POD—clean vectors, separations, dielines & print files.';
 
   const coreServiceNodes = [
     {
@@ -351,11 +351,11 @@ ${safeJsonLd(faqJsonLd)}
         <!-- Hero Copy (Left 6 Cols) -->
         <div class="lg:col-span-6 order-2 lg:order-1 text-left">
           <h1 class="font-display text-4xl sm:text-5xl lg:text-[62px] tracking-[-0.04em] leading-[1.03] font-bold text-[#111111]">
-            Your Outsourced Prepress &amp; Vector Art Department
+            Outsourced Prepress &amp; Artwork for Print, Packaging &amp; Apparel Teams
           </h1>
 
           <p class="mt-6 font-sans font-normal text-base sm:text-[17px] text-[#68736D] leading-[1.68] max-w-[54ch]">
-            Built for POD brands, DTF and screen print shops, packaging creators, and agencies to eliminate pre-flight rejections. Get hand-drawn vector redraws, press-calibrated color separations, factory CAD dielines, seamless AOP prep, and gang-sheet files.
+            Manual Bezier vectors, color separations, CAD dielines, seamless repeat and AOP artwork, and POD/DTF prep ready for press. Fixed quotes in 1 hour and 12-hour standard turnaround (6-hour priority express on request).
           </p>
 
           <!-- Action Row -->
@@ -410,7 +410,7 @@ ${safeJsonLd(faqJsonLd)}
           Specialized Service Spokes
         </span>
         <h2 class="mt-4 font-display text-3xl sm:text-4xl lg:text-[48px] font-bold tracking-[-0.034em] leading-[1.08] text-[#111111]">
-          Our 5 Core Production &amp; Prepress Disciplines
+          Five Core Prepress &amp; Artwork Disciplines
         </h2>
         <p class="mt-5 font-sans font-normal text-base sm:text-[17px] text-[#68736D] leading-[1.65]">
           Explore our dedicated studio departments engineered for print shops, apparel decorators, packaging converters, and merch brands.
@@ -433,7 +433,7 @@ ${serviceSpokesHtml}
     </div>
   </section>
 
-${renderQuickBriefSection()}
+${renderQuickBriefSection({ heading: 'Request a Fixed Quote & Scope in 1 Hour' })}
 
 ${renderOrderChatSection()}
 
@@ -446,7 +446,7 @@ ${renderOrderChatSection()}
           How It Works
         </h2>
         <p class="mt-4 font-sans font-normal text-base sm:text-[17px] text-white leading-[1.65] max-w-2xl mx-auto">
-          We audit your source artwork and press template first so every quote and deliverable matches factory expectations.
+          Source files and press templates are checked first so quotes and specs match production.
         </p>
       </div>
 
@@ -546,13 +546,13 @@ ${faqsHtml}
     <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
       <div class="inline-flex items-center gap-2 font-display text-[11px] font-bold tracking-[0.16em] uppercase text-[#168C54] mb-5">
         <i class="fa-solid fa-star text-[#25C079]"></i>
-        <span>Verified B2B Client Reviews</span>
+        <span>NDA &amp; File Security Standards</span>
       </div>
       <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.12] text-[#111111]">
-        Trusted by Print Shops, Apparel Brands &amp; Agencies Worldwide
+        Print &amp; Packaging Specs Built for Repeat Production
       </h2>
       <p class="mt-4 font-sans text-base text-[#68736D] max-w-xl mx-auto leading-relaxed">
-        Our prepress specialists maintain rigorous quality standards across thousands of press-ready vector, separation, and packaging deliverables.
+        Source uploads and deliverables stay in private, per-client isolated storage under NDA, shipped in print-ready vector and press formats.
       </p>
       <div class="mt-8">
         <a href="https://www.trustpilot.com/review/pressreadyart.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-semibold text-[#18221D] border-b border-[#18221D] pb-1 hover:text-[#168C54] hover:border-[#25C079] transition-colors">
@@ -573,6 +573,7 @@ ${faqsHtml}
     mainHtml,
     hasQuickBriefOnPage: true,
     deAlternatePath: '/de/',
+    footerSummary: 'B2B prepress & vector artwork studio · Est. 2022.',
     extraHeadHtml,
   });
 }
