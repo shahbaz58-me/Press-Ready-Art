@@ -645,7 +645,9 @@ function pageShell(meta, body, jsonLd, extraScripts) {
     '<meta name="twitter:description" content="' + description + '"><meta name="twitter:image" content="' + escapeHtml(image) + '"><meta name="twitter:image:alt" content="' + imageAlt + '">',
     '<meta name="theme-color" content="#FFFFFF"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png"><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">',
     '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
+    '<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">',
     '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">',
+    '<link rel="preload" as="style" href="/blog.css?v=2">',
     '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media=\'all\'">',
     '<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>',
     ld, '<link rel="stylesheet" href="/blog.css?v=2">', '<link rel="stylesheet" href="/brand-system.css">', '</head><body id="top">',
@@ -981,7 +983,7 @@ function renderArticle(post) {
   const description = post.seo_description || post.excerpt || 'Practical print production guidance from Press Ready Art.';
   const image = safeImageUrl(post.featured_image_url);
   const cover = image && !post.hide_cover_banner
-    ? '<img class="cover-image" src="' + escapeHtml(image) + '" alt="' + escapeHtml(post.title) + '" loading="eager" decoding="async">'
+    ? '<img class="cover-image" src="' + escapeHtml(image) + '" alt="' + escapeHtml(post.title) + '" loading="eager" fetchpriority="high" decoding="async">'
     : '';
   const tags = Array.isArray(post.tags) ? post.tags.filter(Boolean).slice(0, 12) : [];
   const tagMarkup = tags.length

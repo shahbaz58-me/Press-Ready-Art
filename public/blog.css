@@ -876,7 +876,7 @@ h6 {
 
 .cover-image {
   display: block;
-  width: auto;
+  width: 100%;
   max-width: min(100%, 780px);
   height: auto;
   max-height: 540px;
