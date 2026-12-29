@@ -991,8 +991,6 @@ function renderArticle(post) {
     : '';
 
   let cleanMarkdown = String(post.content_markdown || '');
-  // Keep dimensions on every dynamic article body image before the browser lays it out.
-  cleanMarkdown = cleanMarkdown.replace(/<img\b(?![^>]*\bwidth=)([^>]*?)>/gi, '<img width="1200" height="675"$1>');
   const titleNormalized = String(post.title || '').trim().toLowerCase();
   cleanMarkdown = cleanMarkdown.replace(/^\s*#\s+([^\r\n]+)\r?\n?/, function (match, p1) {
     if (p1.trim().toLowerCase() === titleNormalized) {
