@@ -983,7 +983,7 @@ function renderArticle(post) {
   const description = post.seo_description || post.excerpt || 'Practical print production guidance from Press Ready Art.';
   const image = safeImageUrl(post.featured_image_url);
   const cover = image && !post.hide_cover_banner
-    ? '<img class="cover-image" src="' + escapeHtml(image) + '" alt="' + escapeHtml(post.title) + '" width="1200" height="675" loading="eager" fetchpriority="high" decoding="async">'
+    ? '<img class="cover-image" src="' + escapeHtml(image) + '" alt="' + escapeHtml(post.title) + '" loading="eager" fetchpriority="high" decoding="async">'
     : '';
   const tags = Array.isArray(post.tags) ? post.tags.filter(Boolean).slice(0, 12) : [];
   const tagMarkup = tags.length
