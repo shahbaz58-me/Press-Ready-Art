@@ -583,6 +583,18 @@ test('all published posts enforce single H1, safe snake_case links, bold anchors
 
 
 
+test('legacy blog slugs do not redirect when the replacement article is not published', async () => {
+  await withMockedSupabase([], async () => {
+    const response = await blogRequest({
+      request: new Request('https://pressreadyart.com/blog/why-ai-generated-packaging-designs-get-rejected-by-printers'),
+      params: { slug: 'why-ai-generated-packaging-designs-get-rejected-by-printers' },
+      env: {}
+    });
+    assert.equal(response.status, 404);
+    assert.match(await response.text(), /Article not found/);
+  });
+});
+
 test('legacy blog article slugs redirect directly to their current canonical articles', async () => {
   const redirects = [
     ['fast-print-ready-design-partner-pod-brands', 'prepress-and-vector-design-service-for-pod-sellers'],
