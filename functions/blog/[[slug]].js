@@ -941,7 +941,9 @@ function renderBlogIndex(posts, requestUrl) {
     ]
   };
 
-  const canonicalPath = !hasActiveFilter && currentPage > 1 ? '/blog?page=' + currentPage : '/blog';
+  // Search/category/topic result combinations are utility views, not standalone
+  // landing pages. Keep them noindex/follow and consolidate canonical signals on /blog.
+  const canonicalPath = hasActiveFilter ? '/blog' : (!hasActiveFilter && currentPage > 1 ? '/blog?page=' + currentPage : '/blog');
   const robots = hasActiveFilter ? 'noindex,follow' : 'index,follow,max-image-preview:large';
 
   return pageShell({
@@ -1109,14 +1111,21 @@ export async function onRequest(context) {
 
   const legacyTarget = LEGACY_BLOG_REDIRECTS[slug];
   if (legacyTarget) {
-    return new Response(null, {
-      status: 301,
-      headers: {
-        Location: SITE_ORIGIN + '/blog/' + legacyTarget,
-        'Cache-Control': 'public, max-age=3600',
-        'Strict-Transport-Security': 'max-age=31536000'
+    try {
+      const targetPosts = await fetchPublishedPosts(context.env, legacyTarget);
+      if (targetPosts.length) {
+        return new Response(null, {
+          status: 301,
+          headers: {
+            Location: SITE_ORIGIN + '/blog/' + legacyTarget,
+            'Cache-Control': 'public, max-age=3600',
+            'Strict-Transport-Security': 'max-age=31536000'
+          }
+        });
       }
-    });
+    } catch {
+      return htmlResponse(errorPage('Blog temporarily unavailable', 'Please try again shortly.'), 503, request.method);
+    }
   }
   if (pathname.length > 1 && pathname.endsWith('/')) {
     const canonicalUrl = SITE_ORIGIN + pathname.replace(/\/+$/, '') + requestUrl.search;
