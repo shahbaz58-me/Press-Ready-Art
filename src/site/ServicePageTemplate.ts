@@ -109,6 +109,81 @@ function renderServiceBreadcrumb(config: ServicePageConfig): string {
         </nav>`;
 }
 
+const SERVICE_DELIVERABLE_SUMMARIES: Record<ServicePageConfig['slug'], { audience: string; items: string[] }> = {
+  'manual-vector-tracing': {
+    audience: 'Built for US sign shops, promo printers & apparel brands',
+    items: [
+      'Print-ready AI, EPS, SVG, PDF & 300 DPI PNG files',
+      'Hand-drawn Bezier paths & welded cut contours',
+      '12-hr standard turnaround (6-hr priority express)',
+    ],
+  },
+  'color-separations': {
+    audience: 'Built for US screen printers & commercial apparel shops',
+    items: [
+      'Press-ready DCS 2.0 PSD, AI/EPS & PDF film positives',
+      'Spot Pantone, simulated process & CMYK halftone plates',
+      '12-hr standard turnaround (6-hr priority express)',
+    ],
+  },
+  'custom-packaging-dieline-design': {
+    audience: 'Built for US CPG brands, carton converters & packaging teams',
+    items: [
+      'Converter-ready AI, EPS, PDF/X-1a & 3D approval proof',
+      '3mm bleed, CAD cut/crease layers & Pantone/CMYK prep',
+      '12-hr standard turnaround (6-hr priority express)',
+    ],
+  },
+  'apparel-artwork': {
+    audience: 'Built for US apparel brands, cut-and-sew mills & merch teams',
+    items: [
+      'Production-ready AI, EPS, SVG, PDF & 300 DPI repeat tiles',
+      'Verified 3x3 seamless repeats & graded XS–3XL AOP panels',
+      '12-hr standard turnaround (6-hr priority express)',
+    ],
+  },
+  'pod-prepress-vector-design': {
+    audience: 'Built for US POD sellers, Etsy brands & transfer print shops',
+    items: [
+      '300 DPI transparent PNG + editable AI, EPS, SVG & PDF',
+      'DTF white halo cleanup, 22" gang sheets & multi-SKU sizing',
+      '12-hr standard turnaround (6-hr priority express)',
+    ],
+  },
+};
+
+function renderServiceDeliverablesQuoteStrip(config: ServicePageConfig): string {
+  const summary = SERVICE_DELIVERABLE_SUMMARIES[config.slug];
+  const itemsHtml = summary.items
+    .map(
+      (item) => `          <li class="flex items-start gap-2 text-xs sm:text-[13px] font-medium text-[#18221D]">
+            <i class="fa-solid fa-check text-[#25C079] mt-0.5 shrink-0" aria-hidden="true"></i>
+            <span>${escapeHtml(item)}</span>
+          </li>`
+    )
+    .join('\n');
+
+  return `  <!-- ==================== B2B DELIVERABLES & QUOTE CTA STRIP ==================== -->
+  <section aria-label="Deliverables checklist and B2B quote" class="bg-white border-y border-[#E6EBE8] py-5 sm:py-6">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="space-y-2">
+        <p class="font-display text-xs font-bold tracking-[0.08em] uppercase text-[#168C54]">
+          ${escapeHtml(summary.audience)}
+        </p>
+        <ul class="flex flex-col sm:flex-row sm:flex-wrap gap-y-2 gap-x-6 list-none m-0 p-0">
+${itemsHtml}
+        </ul>
+      </div>
+      <div class="shrink-0">
+        <a href="/contact" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#18221D] hover:bg-[#168C54] text-white font-semibold text-sm transition-colors whitespace-nowrap">
+          <span>Request a B2B Quote</span>
+          <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+  </section>`;
+}
+
 function renderFaqsMarkup(config: ServicePageConfig): string {
   return config.faqs
     .map(
@@ -386,6 +461,8 @@ ${renderServiceBreadcrumb(config)}
       </div>
     </div>
   </section>
+
+${renderServiceDeliverablesQuoteStrip(config)}
 
   <!-- ==================== SECTION 1 — VISUAL PROOF: AUTOMATED TRACE VS. MANUAL PEN-TOOL PRECISION ==================== -->
   <section class="py-16 sm:py-20 bg-[#F5F7F6] text-center">
@@ -792,6 +869,8 @@ ${renderServiceBreadcrumb(config)}
     </div>
   </section>
 
+${renderServiceDeliverablesQuoteStrip(config)}
+
   <!-- ==================== SECTION 1 — BEFORE & AFTER COLOR SEPARATION (MOVED ABOVE THE FOLD) ==================== -->
   <section id="proof" class="py-16 sm:py-20 bg-[#F5F7F6] text-center scroll-mt-20">
     <div class="max-w-[1060px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -1140,6 +1219,8 @@ ${renderServiceBreadcrumb(config)}
       </div>
     </div>
   </section>
+
+${renderServiceDeliverablesQuoteStrip(config)}
 
   <!-- ==================== SECTION 1 — CONCEPT TO PRODUCTION (MOVED ABOVE THE FOLD) ==================== -->
   <section id="proof" class="py-16 sm:py-24 bg-[#F5F7F6] text-center scroll-mt-20">
@@ -1578,6 +1659,8 @@ ${renderServiceBreadcrumb(config)}
       </div>
     </div>
   </section>
+
+${renderServiceDeliverablesQuoteStrip(config)}
 
   <!-- ==================== SECTION 1 — BEFORE & AFTER TILE SEAM PROOF (MOVED ABOVE THE FOLD) ==================== -->
   <section id="proof" class="py-14 sm:py-20 bg-[#F5F7F6] text-center border-t border-[#E5E7EB] scroll-mt-20">
@@ -2091,6 +2174,8 @@ ${renderServiceBreadcrumb(config)}
       </div>
     </div>
   </section>
+
+${renderServiceDeliverablesQuoteStrip(config)}
 
   <!-- ==================== SECTION 1 — BEFORE & AFTER POD ARTWORK PREPRESS PROOF (MOVED ABOVE THE FOLD) ==================== -->
   <section id="proof" class="py-14 sm:py-20 bg-[#F5F7F6] text-center border-t border-[#E5E7EB] scroll-mt-20">

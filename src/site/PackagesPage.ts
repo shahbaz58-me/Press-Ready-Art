@@ -144,7 +144,7 @@ export const PACKAGES_FAQS: PackageFaqItem[] = [
 ];
 
 export function renderPackagesPageHtml(): string {
-  const seoTitle = 'Outsourced Prepress Monthly Retainer & Packages | Press Ready Art';
+  const seoTitle = 'Monthly Prepress Retainer & Packages | Press Ready Art';
   const seoDescription =
     'Outsourced prepress monthly retainer and prepress packages for packaging, vector tracing, color separations, apparel, and POD artwork. Order online.';
 

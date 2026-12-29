@@ -3187,7 +3187,7 @@ test('P0/P1 regression: /services/ and /contact built outputs are unique, homepa
   const contactSrcHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'contact.html'), 'utf8');
   assert.equal(
     extractTitle(servicesSrcHtml),
-    'Prepress &amp; Vector Art Services | All Services | Press Ready Art'
+    'B2B Prepress &amp; Vector Art Services | Press Ready Art'
   );
   assert.equal(
     extractTitle(contactSrcHtml),
@@ -3235,7 +3235,7 @@ test('P0/P1 regression: /services/ and /contact built outputs are unique, homepa
     assert.notEqual(distContact, distIndex, 'dist/contact.html must not equal dist/index.html');
     assert.equal(
       extractTitle(distServices),
-      'Prepress &amp; Vector Art Services | All Services | Press Ready Art'
+      'B2B Prepress &amp; Vector Art Services | Press Ready Art'
     );
     assert.equal(
       extractTitle(distContact),
@@ -3317,7 +3317,7 @@ test('P0/P1 regression: /services/ and /contact built outputs are unique, homepa
   assert.doesNotMatch(indexHtml, /Screen Printing &amp; DTF Color Separations|screen printing presses &amp; DTF RIP/);
 
   // Issue 7: /packages targets outsourced prepress monthly retainer & prepress packages; homepage links with descriptive anchor
-  assert.match(packagesHtml, /<title>Outsourced Prepress Monthly Retainer &amp; Packages \| Press Ready Art<\/title>/);
+  assert.match(packagesHtml, /<title>Monthly Prepress Retainer &amp; Packages \| Press Ready Art<\/title>/);
   assert.match(packagesHtml, /prepress packages/i);
   assert.match(indexHtml, /<a href="\/packages"[^>]*>View prepress packages<\/a>/);
   assert.doesNotMatch(extractH1(indexHtml), /monthly retainer|prepress packages/i);
@@ -3337,6 +3337,8 @@ test('P0/P1 regression: /services/ and /contact built outputs are unique, homepa
     const descText = (descMatch?.[1] || '').replace(/&amp;/g, '&').toLowerCase();
     assert.ok(titleText.includes(check.titleKeyword), `${check.file} title must include "${check.titleKeyword}" (got "${titleText}")`);
     assert.ok(descText.includes(check.descKeyword), `${check.file} meta must include "${check.descKeyword}" (got "${descText}")`);
+    assert.match(html, /href="\/contact"[^>]*>[\s\S]*?Request a B2B Quote/, `${check.file} must include Request a B2B Quote CTA linking to /contact`);
+    assert.match(html, /12-hr standard turnaround/, `${check.file} must include turnaround time in deliverables checklist`);
     for (const pattern of check.forbidden) {
       assert.doesNotMatch(titleText, pattern, `${check.file} title must not match ${pattern}`);
       assert.doesNotMatch(descText, pattern, `${check.file} meta description must not match ${pattern}`);

@@ -621,3 +621,96 @@ test('legacy blog article slugs redirect only when their canonical destination i
     });
   }
 });
+
+test('blog index and ?topic= views enforce strict H1 -> H2 -> H3 hierarchy and keep noindex,follow canonical /blog', async () => {
+  const samplePosts = [
+    {
+      ...publishedPost,
+      id: 'post-dtf',
+      title: 'Why White Halos Appear in DTF Prints',
+      slug: 'why-white-halos-appear-in-dtf-prints',
+      category: 'DTF Printing',
+      tags: ['dtf', 'white halo']
+    }
+  ];
+
+  await withMockedSupabase(samplePosts, async () => {
+    for (const reqUrl of ['https://pressreadyart.com/blog', 'https://pressreadyart.com/blog?topic=apparel-dtf']) {
+      const response = await blogRequest({
+        request: new Request(reqUrl),
+        params: {},
+        env: {}
+      });
+      assert.equal(response.status, 200);
+      const html = await response.text();
+      const bodyHtml = html.replace(/<script[\s\S]*?<\/script>/gi, '');
+      const levels = [...bodyHtml.matchAll(/<h([1-6])\b[^>]*>/gi)].map((m) => Number(m[1]));
+      assert.ok(levels.length >= 3, reqUrl + ' should have headings');
+      assert.equal(levels[0], 1, reqUrl + ' must start with H1');
+      for (let i = 1; i < levels.length; i += 1) {
+        assert.ok(levels[i] <= levels[i - 1] + 1, reqUrl + ' skipped heading level: H' + levels[i - 1] + ' -> H' + levels[i]);
+      }
+      if (reqUrl.includes('?topic=')) {
+        assert.match(html, /name="robots" content="noindex,follow"/);
+        assert.match(html, /rel="canonical" href="https:\/\/pressreadyart\.com\/blog"/);
+      }
+    }
+  });
+});
+
+test('why-white-halos post uses 54-char SEO title, strips admin.pressreadyart.com, and 4 target posts link to service pages', async () => {
+  const targetCases = [
+    {
+      slug: 'ai-packaging-design-print-ready-files',
+      title: 'AI Packaging Design to Print Ready Files',
+      links: ['/services/custom-packaging-dieline-design', '/services/manual-vector-tracing', '/services/color-separations', '/services/', '/contact']
+    },
+    {
+      slug: 'paper-bag-dieline-setup-print-ready-guide',
+      title: 'Paper Bag Dieline Setup: Print Ready Guide',
+      links: ['/services/custom-packaging-dieline-design', '/services/color-separations', '/services/', '/contact']
+    },
+    {
+      slug: 'prepress-and-vector-design-service-for-pod-sellers',
+      title: 'Prepress and Vector Design Service for POD Sellers',
+      links: ['/services/pod-prepress-vector-design', '/services/manual-vector-tracing', '/services/apparel-artwork', '/services/color-separations', '/services/', '/contact']
+    },
+    {
+      slug: 'why-white-halos-appear-in-dtf-prints',
+      title: 'Why White Halos Appear in DTF Prints',
+      seo_title: 'Why DTF Prints Have White Halos & How to Fix the File | Press Ready Ar',
+      links: ['/services/pod-prepress-vector-design', '/services/color-separations', '/services/apparel-artwork', '/services/manual-vector-tracing', '/services/', '/contact']
+    }
+  ];
+
+  for (const tc of targetCases) {
+    const row = {
+      ...publishedPost,
+      slug: tc.slug,
+      title: tc.title,
+      seo_title: tc.seo_title || tc.title,
+      content_markdown: 'Intro [Admin](https://admin.pressreadyart.com/) and raw https://admin.pressreadyart.com/login note.'
+    };
+    await withMockedSupabase([row], async () => {
+      const response = await blogRequest({
+        request: new Request('https://pressreadyart.com/blog/' + tc.slug),
+        params: { slug: tc.slug },
+        env: {}
+      });
+      assert.equal(response.status, 200);
+      const html = await response.text();
+      assert.doesNotMatch(html, /admin\.pressreadyart\.com/i);
+      for (const href of tc.links) {
+        assert.ok(html.includes('href="' + href + '"'), tc.slug + ' must link to ' + href);
+      }
+      if (tc.slug === 'why-white-halos-appear-in-dtf-prints') {
+        const titleMatch = html.match(/<title>([^<]+)<\/title>/);
+        assert.ok(titleMatch, 'Title tag missing');
+        const decoded = titleMatch[1].replace(/&amp;/g, '&');
+        assert.equal(decoded, 'Why White Halos Appear in DTF Prints | Press Ready Art');
+        assert.ok(decoded.length >= 50 && decoded.length <= 60, 'Expected 50-60 char title, got ' + decoded.length);
+      }
+    });
+  }
+});
+

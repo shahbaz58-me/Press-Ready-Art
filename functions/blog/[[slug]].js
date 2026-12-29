@@ -78,6 +78,9 @@ function isSafeBlogLinkUrl(rawUrl) {
 
   try {
     const parsed = new URL(value);
+    if (parsed.hostname.toLowerCase() === 'admin.pressreadyart.com') {
+      return false;
+    }
     return parsed.protocol === 'https:' || parsed.protocol === 'http:';
   } catch {
     return false;
@@ -392,9 +395,9 @@ const POD_CHECKLIST_MARKDOWN = [
   '',
   '## When to Hand Off Prepress Preparation',
   '',
-  'If you launch dozens of SKUs each month or keep running into Printful/Printify upload warnings, outsourcing cleanup saves hours of sample reprints. Our dedicated [POD prepress and vector design service](/services/pod-prepress-vector-design) handles 300 DPI PNG prep, transparent edge cleanup, multi-size resizes, and manual vector reconstruction with fixed quotes in 1 hour and standard 12-hour turnaround.',
+  'If you launch dozens of SKUs each month or keep running into Printful/Printify upload warnings, outsourcing cleanup saves hours of sample reprints. Our dedicated [POD prepress and vector design service](/services/pod-prepress-vector-design) handles 300 DPI PNG prep, transparent edge cleanup, multi-size resizes, and manual vector reconstruction with fixed quotes in 1 hour and standard 12-hour turnaround. Expanding into wholesale garments or all-over-print collections? Explore our [screen printing color separations](/services/color-separations), [apparel artwork & AOP prep](/services/apparel-artwork), or browse [all prepress services](/services/).',
   '',
-  'Have a batch of artwork to check? You can [submit your order directly](/#order-form) or [contact our prepress team](/contact) with your provider templates.'
+  'Have a batch of artwork to check? You can [submit your order directly](/#order-form) or [request a print-ready quote](/contact) with your provider templates.'
 ].join('\n');
 
 const EDITORIAL_SEO_OVERRIDES = {
@@ -405,17 +408,31 @@ const EDITORIAL_SEO_OVERRIDES = {
     excerpt: 'A practical prepress checklist for preparing artwork for Printful, Printify, and Etsy—covering 300 DPI PNG specs, transparent edges, AI image cleanup, and bleed.',
     content_markdown: POD_CHECKLIST_MARKDOWN,
     hide_cover_banner: true
+  },
+  'why-white-halos-appear-in-dtf-prints': {
+    seo_title: 'Why White Halos Appear in DTF Prints'
   }
 };
+
+function stripAdminReferences(value) {
+  if (!value) return value;
+  return String(value)
+    .replace(/\[([^\]]+)\]\(https?:\/\/admin\.pressreadyart\.com[^)]*\)/gi, '$1')
+    .replace(/https?:\/\/admin\.pressreadyart\.com[^\s)"']*/gi, '')
+    .replace(/\badmin\.pressreadyart\.com\b/gi, '');
+}
 
 function applyEditorialSeoOverride(post) {
   if (!post || !post.slug) return post;
   const override = EDITORIAL_SEO_OVERRIDES[String(post.slug).trim().toLowerCase()];
-  if (!override) return post;
-  return {
-    ...post,
-    ...override
-  };
+  const merged = override ? { ...post, ...override } : { ...post };
+  if (merged.content_markdown) {
+    merged.content_markdown = stripAdminReferences(merged.content_markdown);
+  }
+  if (merged.excerpt) {
+    merged.excerpt = stripAdminReferences(merged.excerpt);
+  }
+  return merged;
 }
 
 async function fetchPublishedPosts(env, slug) {
@@ -764,6 +781,9 @@ function renderBlogIndex(posts, requestUrl) {
     };
   });
 
+  const activeTopicObj = activeTopic ? BLOG_TOPICS.find(function (t) { return t.id === activeTopic; }) : null;
+  const gridHeadingText = activeTopicObj ? activeTopicObj.label + ' Guides' : 'Published Prepress Guides';
+
   const body = '<main id="main-content" class="container">' +
 
     '<!-- SECTION 01 – BLOG HERO -->' +
@@ -774,6 +794,7 @@ function renderBlogIndex(posts, requestUrl) {
 
     '<!-- SECTION 02 – BLOG CARDS (TOP IMMEDIATELY AFTER TITLE) -->' +
     '<section class="guides-section" aria-label="Published print production articles">' +
+    '<h2 id="blogGridHeading" class="visually-hidden">' + escapeHtml(gridHeadingText) + '</h2>' +
     '<div id="blogArticleGrid" class="article-grid"' + (pagedPosts.length ? '' : ' hidden') + '>' + cardsHtml + '</div>' +
     '<div id="blogEmptyState" class="empty-state"' + (pagedPosts.length ? ' hidden' : '') + '>' +
     (pagedPosts.length
@@ -1012,6 +1033,63 @@ function renderArticle(post) {
     serviceLabel = 'POD Prepress, DTF Halo Removal & 22" Gang Sheets';
   }
 
+  const ARTICLE_INTERNAL_LINKS = {
+    'ai-packaging-design-print-ready-files': {
+      intro: 'Turn AI packaging concepts into converter-ready press files with our dedicated B2B prepress team:',
+      links: [
+        { href: '/services/custom-packaging-dieline-design', label: 'custom packaging dieline design service' },
+        { href: '/services/manual-vector-tracing', label: 'manual vector tracing service' },
+        { href: '/services/color-separations', label: 'Pantone & CMYK color separations' },
+        { href: '/services/', label: 'all prepress services' },
+        { href: '/contact', label: 'request a print-ready quote' }
+      ]
+    },
+    'paper-bag-dieline-setup-print-ready-guide': {
+      intro: 'Need accurate CAD dielines, 3mm bleed, and glue-flap knockouts built for commercial print?',
+      links: [
+        { href: '/services/custom-packaging-dieline-design', label: 'custom packaging dieline design service' },
+        { href: '/services/color-separations', label: 'spot Pantone & CMYK color separations' },
+        { href: '/services/manual-vector-tracing', label: 'manual vector redraw service' },
+        { href: '/services/', label: 'all prepress services' },
+        { href: '/contact', label: 'request a print-ready quote' }
+      ]
+    },
+    'prepress-and-vector-design-service-for-pod-sellers': {
+      intro: 'Scale from Etsy and Printful mockups to commercial apparel and packaging production:',
+      links: [
+        { href: '/services/pod-prepress-vector-design', label: 'POD prepress & vector design service' },
+        { href: '/services/manual-vector-tracing', label: 'manual vector tracing service' },
+        { href: '/services/apparel-artwork', label: 'apparel & merch artwork prep' },
+        { href: '/services/color-separations', label: 'screen printing color separations' },
+        { href: '/services/', label: 'all prepress services' },
+        { href: '/contact', label: 'request a print-ready quote' }
+      ]
+    },
+    'why-white-halos-appear-in-dtf-prints': {
+      intro: 'Outsource edge cleanup, gang sheets, and dark-garment ink preparation to our prepress team:',
+      links: [
+        { href: '/services/pod-prepress-vector-design', label: 'POD prepress & DTF halo removal service' },
+        { href: '/services/color-separations', label: 'screen printing color separations' },
+        { href: '/services/apparel-artwork', label: 'apparel & merch artwork prep' },
+        { href: '/services/manual-vector-tracing', label: 'manual vector tracing service' },
+        { href: '/services/', label: 'all prepress services' },
+        { href: '/contact', label: 'request a print-ready quote' }
+      ]
+    }
+  };
+
+  const relatedConfig = ARTICLE_INTERNAL_LINKS[slugLower];
+  const relatedServicesMarkup = relatedConfig
+    ? '<section class="related-services-box" aria-label="Recommended prepress services">' +
+      '<h2>Recommended Prepress Services</h2>' +
+      '<p>' + escapeHtml(relatedConfig.intro) + '</p>' +
+      '<ul class="related-services-list">' +
+      relatedConfig.links.map(function (link) {
+        return '<li><a href="' + escapeHtml(link.href) + '">' + escapeHtml(link.label) + '</a></li>';
+      }).join('') +
+      '</ul></section>'
+    : '';
+
   const calloutMarkup = '<div class="service-cta-callout"><p>Need press-calibrated master files for this production standard?</p><a href="' + serviceRoute + '">Explore ' + escapeHtml(serviceLabel) + ' &rarr;</a></div>';
 
   const body = '<main class="container">' +
@@ -1023,7 +1101,7 @@ function renderArticle(post) {
     (post.updated_at ? '<span>Updated ' + escapeHtml(formatDate(post.updated_at)) + '</span>' : '') + '</div>' +
     tagMarkup + '</section>' +
     cover +
-    '<div class="article-layout"><article class="article-content">' + renderMarkdown(cleanMarkdown, { demoteH1: true }) + calloutMarkup + '</article>' +
+    '<div class="article-layout"><article class="article-content">' + renderMarkdown(cleanMarkdown, { demoteH1: true }) + relatedServicesMarkup + calloutMarkup + '</article>' +
     '<aside class="sidebar-card"><h2>Prepare your files before they reach the press.</h2>' +
     '<p>Get specialist help with vector reconstruction, color separations, packaging dielines and print production setup.</p><a class="sidebar-service-link" href="' + serviceRoute + '">Explore ' + escapeHtml(serviceLabel) + '</a><a href="/#order-form">Submit your order</a></aside></div>' +
     '</main>';
