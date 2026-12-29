@@ -595,7 +595,7 @@ test('legacy blog slugs do not redirect when the replacement article is not publ
   });
 });
 
-test('legacy blog article slugs redirect directly to their current canonical articles', async () => {
+test('legacy blog article slugs redirect only when their canonical destination is published', async () => {
   const redirects = [
     ['fast-print-ready-design-partner-pod-brands', 'prepress-and-vector-design-service-for-pod-sellers'],
     ['why-ai-generated-packaging-designs-get-rejected-by-printers', 'ai-packaging-design-print-ready-files'],
@@ -606,16 +606,18 @@ test('legacy blog article slugs redirect directly to their current canonical art
   ];
 
   for (const [legacySlug, targetSlug] of redirects) {
-    const response = await blogRequest({
-      request: new Request('https://pressreadyart.com/blog/' + legacySlug),
-      params: { slug: legacySlug },
-      env: {}
+    await withMockedSupabase([{ ...publishedPost, slug: targetSlug }], async () => {
+      const response = await blogRequest({
+        request: new Request('https://pressreadyart.com/blog/' + legacySlug),
+        params: { slug: legacySlug },
+        env: {}
+      });
+      assert.equal(response.status, 301, legacySlug + ' must return a permanent redirect');
+      assert.equal(
+        response.headers.get('location'),
+        'https://pressreadyart.com/blog/' + targetSlug,
+        legacySlug + ' must resolve to the intended article'
+      );
     });
-    assert.equal(response.status, 301, legacySlug + ' must return a permanent redirect');
-    assert.equal(
-      response.headers.get('location'),
-      'https://pressreadyart.com/blog/' + targetSlug,
-      legacySlug + ' must resolve to the intended article'
-    );
   }
 });
