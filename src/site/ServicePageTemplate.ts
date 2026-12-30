@@ -373,36 +373,48 @@ function renderManualVectorTracingPage(config: ServicePageConfig): string {
     {
       image: '/assets/vector/bezier-studio.webp',
       alt: 'Designer monitor showing a clean geometric fox icon traced with smooth green Bezier curve anchor handles beside a pen tablet',
+      width: 1200,
+      height: 900,
       title: 'Manual Vector Tracing (Raster-to-Vector)',
       description: 'Hand-drawn Bezier curves converting low-res scans and photos into infinite-scale vector masters.',
     },
     {
       image: '/assets/vector/logo-redesign.webp',
       alt: 'Precision logo redesign with geometric grid lines and custom kerning on digital artboard',
+      width: 1200,
+      height: 896,
       title: 'Logo Redesign & Brand Cleanup',
       description: 'Reconstructing blurry or AI-generated logos into balanced, geometric vector brand marks.',
     },
     {
       image: '/assets/vector/mascot.webp',
       alt: 'Custom vector illustration and esports mascot emblem with multi-layer color shading',
+      width: 1200,
+      height: 896,
       title: 'Custom Vector Illustration & Mascots',
       description: 'Original emblems, badges, and multi-layer vector illustrations with clean closed paths.',
     },
     {
       image: '/assets/vector/cut-paths.webp',
       alt: 'Clean closed contour cut paths for vinyl plotters and CNC laser cutters',
+      width: 1448,
+      height: 1086,
       title: 'Vinyl, CNC & Laser Cut-Ready Paths',
       description: 'Welded single-line contour paths engineered for vinyl plotters, CNC routers, and laser engravers.',
     },
     {
       image: '/assets/vector/embroidery.webp',
       alt: 'High density satin stitch embroidery patch created from clean vector base art',
+      width: 1200,
+      height: 896,
       title: 'Embroidery Digitizing Base Art',
       description: 'Simplified vector geometry with controlled line weights tailored for crisp stitch digitizing.',
     },
     {
       image: '/assets/vector/large-format.webp',
       alt: 'Commercial vehicle delivery van wrap and outdoor billboard vector graphics',
+      width: 1200,
+      height: 896,
       title: 'Large-Format & Vehicle Wrap Vectors',
       description: 'Infinite-resolution vectors built for commercial fleet wraps, trade shows, and outdoor signage.',
     },
@@ -413,7 +425,7 @@ function renderManualVectorTracingPage(config: ServicePageConfig): string {
     .map(
       (item) => `        <article class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center h-full">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
-            <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.alt)}" loading="lazy" decoding="async" width="1200" height="900" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+            <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.alt)}" loading="lazy" decoding="async" width="${item.width}" height="${item.height}" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
           <div class="p-5 flex-1 flex flex-col items-center justify-start text-center">
             <h3 class="font-display text-base font-bold text-[#18221D] leading-snug">
@@ -431,7 +443,7 @@ function renderManualVectorTracingPage(config: ServicePageConfig): string {
   <section class="relative w-full max-w-[1600px] mx-auto h-[500px] overflow-hidden flex items-center">
     <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F5F7F6]">
       <picture class="block w-full h-full">
-        <img src="/assets/vector/Vector%20Tracing.webp" alt="Manual vector tracing and bezier pen tool redrawing" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-right block" />
+        <img src="/assets/vector/Vector%20Tracing.webp" alt="Manual vector tracing, Bezier pen-tool logo redraw, and cut-path artwork preparation studio banner" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-right block" />
       </picture>
       <div class="absolute inset-0 bg-gradient-to-r from-[#F5F7F6]/90 via-[#F5F7F6]/65 to-transparent lg:hidden pointer-events-none" aria-hidden="true"></div>
     </div>
@@ -820,7 +832,7 @@ function renderColorSeparationsPage(config: ServicePageConfig): string {
     .map(
       (method) => `        <article class="rounded-2xl bg-white border border-[#E6EBE8] overflow-hidden flex flex-col items-center text-center h-full">
           <div class="aspect-[4/3] w-full overflow-hidden shrink-0 bg-white pra-image-placeholder">
-            <img src="${escapeHtml(method.image)}" alt="${escapeHtml(method.alt)}" loading="lazy" decoding="async" width="1200" height="900" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
+            <img src="${escapeHtml(method.image)}" alt="${escapeHtml(method.alt)}" loading="lazy" decoding="async" width="800" height="600" class="w-full h-full object-cover object-center block" referrerPolicy="no-referrer" />
           </div>
           <div class="p-5 flex-1 flex flex-col items-center justify-start">
             <h3 class="font-display text-base font-bold text-[#18221D] leading-snug">
@@ -1147,6 +1159,12 @@ const PACKAGING_RESPONSIVE_BASES = new Set([
   '/assets/packaging/supplement-pharma-packaging',
 ]);
 
+const PACKAGING_INTRINSIC_DIMS: Record<string, { width: number; height: number }> = {
+  '/assets/packaging/folding-cartons-studio.webp': { width: 1200, height: 900 },
+  '/assets/packaging/sleeve-belly-band.webp': { width: 640, height: 480 },
+  '/assets/proof/packaging-dieline-grid-card.svg': { width: 800, height: 600 },
+};
+
 function renderPackagingItemPicture(item: PackagingServiceCatalogItem): string {
   if (item.image.endsWith('.webp')) {
     const base = item.image.slice(0, -5);
@@ -1154,7 +1172,8 @@ function renderPackagingItemPicture(item: PackagingServiceCatalogItem): string {
       return `            <img src="${escapeHtml(base)}-600.webp" srcset="${escapeHtml(base)}-600.webp 600w, ${escapeHtml(base)}.webp 1200w" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw" alt="${escapeHtml(item.imageAlt)}" loading="lazy" decoding="async" width="1200" height="896" class="w-full h-full object-cover object-center block" />`;
     }
   }
-  return `            <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.imageAlt)}" loading="lazy" decoding="async" width="1000" height="750" class="w-full h-full object-cover object-center block" />`;
+  const dims = PACKAGING_INTRINSIC_DIMS[item.image] || { width: 1000, height: 750 };
+  return `            <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.imageAlt)}" loading="lazy" decoding="async" width="${dims.width}" height="${dims.height}" class="w-full h-full object-cover object-center block" />`;
 }
 
 function renderPackagingDielinesPage(config: ServicePageConfig): string {
@@ -1189,7 +1208,7 @@ ${renderPackagingItemPicture(item)}
   <section class="relative w-full max-w-[1600px] mx-auto h-[500px] overflow-hidden flex items-center">
     <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F5F7F6]">
       <picture class="block w-full h-full">
-        <img src="/assets/packaging/packing-design.webp" alt="Custom packaging dieline and box mockup suite" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-right block" />
+        <img src="/assets/packaging/packing-design.webp" alt="Custom packaging CAD dielines, folding cartons, and print-ready box mockup suite with bleed and crease layers" loading="eager" fetchpriority="high" decoding="async" width="1200" height="375" class="w-full h-full object-cover object-right block" />
       </picture>
       <div class="absolute inset-0 bg-gradient-to-r from-[#F5F7F6]/90 via-[#F5F7F6]/65 to-transparent lg:hidden pointer-events-none" aria-hidden="true"></div>
     </div>
@@ -1629,7 +1648,7 @@ function renderApparelArtworkPage(config: ServicePageConfig): string {
   <section class="relative w-full max-w-[1600px] mx-auto h-[500px] overflow-hidden flex items-center">
     <div class="absolute inset-0 w-full h-full z-0 overflow-hidden bg-[#F5F7F6]">
       <picture class="block w-full h-full">
-        <img src="/assets/apparel/POD%20Press.webp" alt="Production-ready apparel graphics and seamless textile patterns" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-right block" />
+        <img src="/assets/apparel/POD%20Press.webp" alt="Production-ready apparel graphics, seamless repeat textile patterns, and graded cut-and-sew AOP garment panel artwork" loading="eager" fetchpriority="high" decoding="async" width="1600" height="500" class="w-full h-full object-cover object-right block" />
       </picture>
       <div class="absolute inset-0 bg-gradient-to-r from-[#F5F7F6]/90 via-[#F5F7F6]/65 to-transparent lg:hidden pointer-events-none" aria-hidden="true"></div>
     </div>

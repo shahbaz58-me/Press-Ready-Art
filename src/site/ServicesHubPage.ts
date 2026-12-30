@@ -13,6 +13,8 @@ const SERVICE_HUB_CARDS: Array<{
   badge: string;
   image: string;
   imageAlt: string;
+  width: number;
+  height: number;
   bestFor: string;
   deliverables: string[];
 }> = [
@@ -20,7 +22,9 @@ const SERVICE_HUB_CARDS: Array<{
     slug: 'manual-vector-tracing',
     badge: '01 · Vector Art',
     image: '/assets/brand/vector-engineering.webp',
-    imageAlt: 'Manual Bezier vector tracing and logo reconstruction artwork preview',
+    imageAlt: 'Manual Bezier vector tracing, logo reconstruction, and vinyl cut-path artwork preview',
+    width: 1200,
+    height: 900,
     bestFor: 'Printers, sign makers, merch brands, and embroidery shops fixing low-resolution logos or AI art.',
     deliverables: ['Editable .AI, .EPS, .SVG & .PDF', 'Hand-drawn Bezier paths', 'Vinyl, CNC & laser cut paths'],
   },
@@ -29,6 +33,8 @@ const SERVICE_HUB_CARDS: Array<{
     badge: '02 · Separations',
     image: '/assets/proof/hub-separations-channels.svg',
     imageAlt: 'Screen printing CMYK, Pantone spot, and choked white underbase separation plate stack diagram',
+    width: 768,
+    height: 480,
     bestFor: 'Screen printing shops and offset presses needing accurate registration and clean underbases.',
     deliverables: ['Spot Pantone & simulated process', 'Choked white underbase plates', 'RIP-ready film positive output'],
   },
@@ -36,7 +42,9 @@ const SERVICE_HUB_CARDS: Array<{
     slug: 'custom-packaging-dieline-design',
     badge: '03 · Packaging',
     image: '/assets/packaging/box-design-600.webp',
-    imageAlt: 'Custom folding carton and stand-up pouch packaging dieline mockup',
+    imageAlt: 'Custom folding carton, CAD dieline, and stand-up pouch print-ready packaging mockup',
+    width: 600,
+    height: 448,
     bestFor: 'CPG brands and packaging suppliers needing factory-ready boxes, labels, pouches, and CAD dielines.',
     deliverables: ['Cut, crease & glue overprint layers', '3 mm bleed & finish plates', 'PDF/X-1a & PDF/X-4 output'],
   },
@@ -44,7 +52,9 @@ const SERVICE_HUB_CARDS: Array<{
     slug: 'apparel-artwork',
     badge: '04 · Apparel & DTF',
     image: '/assets/proof/hub-apparel-repeat.svg',
-    imageAlt: 'Apparel seamless repeat tile and garment DTF print placement schematic',
+    imageAlt: 'Apparel seamless repeat pattern tile, DTF transfer, and graded garment print placement schematic',
+    width: 768,
+    height: 480,
     bestFor: 'Apparel labels, cut-and-sew factories, and DTF transfer houses preparing garment collections.',
     deliverables: ['300 DPI transparent DTF/DTG PNGs', '22" DTF gang-sheet nesting', 'Seamless repeat & AOP layouts'],
   },
@@ -53,6 +63,8 @@ const SERVICE_HUB_CARDS: Array<{
     badge: '05 · Print-on-Demand',
     image: '/assets/proof/hub-pod-sku-matrix.svg',
     imageAlt: 'Print-on-demand multi-SKU fulfillment canvas sizing matrix for tees, mugs, posters, and phone cases',
+    width: 768,
+    height: 480,
     bestFor: 'Etsy, Shopify, Printful, and Printify sellers scaling multi-product SKU catalogs cleanly.',
     deliverables: ['Provider-matched canvas templates', 'Zero-halo alpha edge cleanup', 'Poster, mug & apparel size sets'],
   },
@@ -113,7 +125,7 @@ export function renderServicesHubPageHtml(): string {
     return `        <article class="bg-white border border-[#E6EBE8] rounded-[4px] overflow-hidden flex flex-col justify-between transition-colors hover:border-[#25C079]">
           <div>
             <a href="${escapeHtml(svc.path)}" class="block aspect-[16/10] bg-[#F5F7F6] overflow-hidden border-b border-[#E6EBE8]">
-              <img src="${escapeHtml(card.image)}" alt="${escapeHtml(card.imageAlt)}" loading="lazy" decoding="async" width="768" height="480" class="w-full h-full object-cover object-center transition-transform duration-300 hover:scale-[1.02]" />
+              <img src="${escapeHtml(card.image)}" alt="${escapeHtml(card.imageAlt)}" loading="lazy" decoding="async" width="${card.width}" height="${card.height}" class="w-full h-full object-cover object-center transition-transform duration-300 hover:scale-[1.02]" />
             </a>
             <div class="p-6 sm:p-7">
               <span class="inline-block font-display text-[11px] font-bold tracking-[0.12em] uppercase text-[#168C54]">${escapeHtml(card.badge)}</span>
