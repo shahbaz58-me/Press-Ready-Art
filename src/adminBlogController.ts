@@ -145,9 +145,13 @@ export function initAdminBlogCms(): {
   const blogSeoValidationIcon = document.getElementById('blogSeoValidationIcon');
   const blogSeoValidationLabel = document.getElementById('blogSeoValidationLabel');
   const blogSeoRobotsStatus = document.getElementById('blogSeoRobotsStatus');
+  const blogSeoPageTitleStatus = document.getElementById('blogSeoPageTitleStatus');
+  const blogSeoPageDescStatus = document.getElementById('blogSeoPageDescStatus');
+  const blogSeoPageCanonicalStatus = document.getElementById('blogSeoPageCanonicalStatus');
   const blogSeoTitleStatus = document.getElementById('blogSeoTitleStatus');
   const blogSeoDescStatus = document.getElementById('blogSeoDescStatus');
   const blogSeoSlugStatus = document.getElementById('blogSeoSlugStatus');
+  const headerRobotsStatusPill = document.getElementById('headerRobotsStatusPill');
   const pageRobotsStatusPill = document.getElementById('pageRobotsStatusPill');
   const pageRobotsStatusDot = document.getElementById('pageRobotsStatusDot');
   const pageRobotsStatusText = document.getElementById('pageRobotsStatusText');
@@ -608,6 +612,45 @@ export function initAdminBlogCms(): {
     return { raw, state: 'warning', summary: raw.toLowerCase() };
   }
 
+  function readLivePageMetaConfig(): {
+    titleLen: number;
+    descLen: number;
+    canonicalHref: string;
+  } {
+    const titleLen = (document.title || '').trim().length;
+    const descEl = document.querySelector('meta[name="description"]');
+    const descLen = (descEl?.getAttribute('content') || '').trim().length;
+    const canonicalEl = document.querySelector('link[rel="canonical"]');
+    const canonicalHref = (canonicalEl?.getAttribute('href') || '').trim();
+    return { titleLen, descLen, canonicalHref };
+  }
+
+  function applyRobotsPillState(
+    pill: HTMLElement | null,
+    dot: HTMLElement | null,
+    textEl: HTMLElement | null,
+    robots: { raw: string; state: 'protected' | 'warning' | 'missing'; summary: string },
+    baseDisplayClass: string
+  ): void {
+    if (!pill || !dot || !textEl) return;
+    if (robots.state === 'protected') {
+      pill.className = `${baseDisplayClass} items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#a7dfc0] bg-[#e4fef1] text-[11px] font-mono font-semibold text-[#095d39] whitespace-nowrap`;
+      dot.className = 'w-1.5 h-1.5 rounded-full bg-[#17b978]';
+      textEl.textContent = `robots: ${robots.summary}`;
+      pill.title = `Page protected by <meta name="robots" content="${robots.raw}">`;
+    } else if (robots.state === 'warning') {
+      pill.className = `${baseDisplayClass} items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fde68a] bg-[#fffbeb] text-[11px] font-mono font-semibold text-[#92400e] whitespace-nowrap`;
+      dot.className = 'w-1.5 h-1.5 rounded-full bg-[#f59e0b]';
+      textEl.textContent = `robots: ${robots.summary}`;
+      pill.title = `Current <meta name="robots" content="${robots.raw}"> (expected noindex, nofollow)`;
+    } else {
+      pill.className = `${baseDisplayClass} items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fecaca] bg-[#fff5f5] text-[11px] font-mono font-semibold text-[#991b1b] whitespace-nowrap`;
+      dot.className = 'w-1.5 h-1.5 rounded-full bg-[#dc2626]';
+      textEl.textContent = 'robots: missing';
+      pill.title = 'No <meta name="robots"> tag detected on this page';
+    }
+  }
+
   function updateRobotsStatusPill(): {
     raw: string;
     state: 'protected' | 'warning' | 'missing';
@@ -615,26 +658,24 @@ export function initAdminBlogCms(): {
   } {
     const robots = readLiveRobotsMeta();
 
-    if (pageRobotsStatusPill && pageRobotsStatusDot && pageRobotsStatusText) {
-      if (robots.state === 'protected') {
-        pageRobotsStatusPill.className =
-          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#a7dfc0] bg-[#e4fef1] text-[11px] font-mono font-semibold text-[#095d39] whitespace-nowrap';
-        pageRobotsStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-[#17b978]';
-        pageRobotsStatusText.textContent = `robots: ${robots.summary}`;
-        pageRobotsStatusPill.title = `Page protected by <meta name="robots" content="${robots.raw}">`;
-      } else if (robots.state === 'warning') {
-        pageRobotsStatusPill.className =
-          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fde68a] bg-[#fffbeb] text-[11px] font-mono font-semibold text-[#92400e] whitespace-nowrap';
-        pageRobotsStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-[#f59e0b]';
-        pageRobotsStatusText.textContent = `robots: ${robots.summary}`;
-        pageRobotsStatusPill.title = `Current <meta name="robots" content="${robots.raw}"> (expected noindex, nofollow)`;
-      } else {
-        pageRobotsStatusPill.className =
-          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fecaca] bg-[#fff5f5] text-[11px] font-mono font-semibold text-[#991b1b] whitespace-nowrap';
-        pageRobotsStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-[#dc2626]';
-        pageRobotsStatusText.textContent = 'robots: missing';
-        pageRobotsStatusPill.title = 'No <meta name="robots"> tag detected on this page';
-      }
+    applyRobotsPillState(
+      pageRobotsStatusPill,
+      pageRobotsStatusDot,
+      pageRobotsStatusText,
+      robots,
+      'inline-flex'
+    );
+
+    if (headerRobotsStatusPill) {
+      const headerDot = headerRobotsStatusPill.querySelector<HTMLElement>('[data-robots-status-dot]');
+      const headerText = headerRobotsStatusPill.querySelector<HTMLElement>('[data-robots-status-text]');
+      applyRobotsPillState(
+        headerRobotsStatusPill,
+        headerDot,
+        headerText,
+        robots,
+        'hidden sm:inline-flex'
+      );
     }
 
     return robots;
@@ -669,6 +710,7 @@ export function initAdminBlogCms(): {
     updateSlugPreviewUrl();
 
     const robots = updateRobotsStatusPill();
+    const pageMeta = readLivePageMetaConfig();
     const effectiveTitleLen = (seoTitle.trim() || title.trim()).length;
     const effectiveDescLen = (seoDescription.trim() || excerpt.trim()).length;
     const normalizedSlug = slug.trim();
@@ -689,6 +731,41 @@ export function initAdminBlogCms(): {
         blogSeoRobotsStatus.textContent = 'missing';
         blogSeoRobotsStatus.className = 'font-mono font-semibold text-[#dc2626]';
         errors += 1;
+      }
+    }
+
+    if (blogSeoPageTitleStatus) {
+      if (pageMeta.titleLen > 0) {
+        blogSeoPageTitleStatus.textContent = `${pageMeta.titleLen} chars · ok`;
+        blogSeoPageTitleStatus.className = 'font-mono font-semibold text-[#095d39]';
+      } else {
+        blogSeoPageTitleStatus.textContent = 'missing';
+        blogSeoPageTitleStatus.className = 'font-mono font-semibold text-[#dc2626]';
+        errors += 1;
+      }
+    }
+
+    if (blogSeoPageDescStatus) {
+      if (pageMeta.descLen > 0) {
+        blogSeoPageDescStatus.textContent = `${pageMeta.descLen} chars · ok`;
+        blogSeoPageDescStatus.className = 'font-mono font-semibold text-[#095d39]';
+      } else {
+        blogSeoPageDescStatus.textContent = 'missing';
+        blogSeoPageDescStatus.className = 'font-mono font-semibold text-[#b45309]';
+        warnings += 1;
+      }
+    }
+
+    if (blogSeoPageCanonicalStatus) {
+      if (pageMeta.canonicalHref) {
+        blogSeoPageCanonicalStatus.textContent = 'present (review)';
+        blogSeoPageCanonicalStatus.className = 'font-mono font-semibold text-[#b45309]';
+        blogSeoPageCanonicalStatus.title = pageMeta.canonicalHref;
+        warnings += 1;
+      } else {
+        blogSeoPageCanonicalStatus.textContent = 'omitted · ok';
+        blogSeoPageCanonicalStatus.className = 'font-mono font-semibold text-[#095d39]';
+        blogSeoPageCanonicalStatus.title = 'Admin pages intentionally omit a canonical link tag';
       }
     }
 
@@ -1474,8 +1551,19 @@ export function initAdminBlogCms(): {
     switchSection(requestedView);
   }
 
-  // Run initial live robots tag & SEO metadata compliance check on load.
+  // Run initial live robots tag & SEO metadata compliance check and observe <head> changes.
   updateSeoAndSerpPreview();
+  if (typeof MutationObserver !== 'undefined' && document.head) {
+    const headObserver = new MutationObserver(() => {
+      updateSeoAndSerpPreview();
+    });
+    headObserver.observe(document.head, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['content', 'href', 'rel', 'name'],
+    });
+  }
 
   return {
     setAuthorizedUser,
