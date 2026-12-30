@@ -1044,10 +1044,45 @@
 
               <!-- SEO Settings & Search Engine Preview Card -->
               <div class="bg-white rounded-2xl border border-[#d4e6dc] p-5 space-y-4 shadow-xs">
-                <h2 class="text-sm font-bold text-[#0f3325] flex items-center gap-2">
-                  <i class="fa-solid fa-magnifying-glass-chart text-[#17b978] text-xs" aria-hidden="true"></i>
-                  <span>SEO Settings</span>
-                </h2>
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <h2 class="text-sm font-bold text-[#0f3325] flex items-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass-chart text-[#17b978] text-xs" aria-hidden="true"></i>
+                    <span>SEO Settings</span>
+                  </h2>
+                  <span
+                    id="blogSeoValidationBadge"
+                    role="status"
+                    aria-live="polite"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#a7dfc0] bg-[#e4fef1] text-[11px] font-semibold text-[#095d39] whitespace-nowrap"
+                  >
+                    <i id="blogSeoValidationIcon" class="fa-solid fa-circle-check text-[10px] text-[#17b978]" aria-hidden="true"></i>
+                    <span id="blogSeoValidationLabel">Checking…</span>
+                  </span>
+                </div>
+
+                <!-- Live Robots & Meta Tag Compliance Summary -->
+                <div
+                  id="blogSeoCompliancePanel"
+                  aria-label="Live SEO and robot compliance"
+                  class="rounded-xl border border-[#d4e6dc] bg-[#f4fbf7] px-3.5 py-2.5 space-y-1.5 text-[11px]"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-[#3d5a4c]">Admin Page Robots</span>
+                    <span id="blogSeoRobotsStatus" class="font-mono font-semibold text-[#095d39]">Detecting…</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-[#3d5a4c]">SEO Title Meta</span>
+                    <span id="blogSeoTitleStatus" class="font-mono font-semibold text-[#567365]">—</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-[#3d5a4c]">Meta Description</span>
+                    <span id="blogSeoDescStatus" class="font-mono font-semibold text-[#567365]">—</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-[#3d5a4c]">Slug Path</span>
+                    <span id="blogSeoSlugStatus" class="font-mono font-semibold text-[#567365]">—</span>
+                  </div>
+                </div>
 
                 <div>
                   <div class="flex items-center justify-between mb-1">
@@ -1172,8 +1207,20 @@
 
   <!-- ==================== FOOTER ==================== -->
   <footer class="mt-auto border-t border-[#d4e6dc] bg-white py-4 px-6 text-xs text-[#567365]">
-    <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-      <span>Press Ready Art &copy; Studio Administration Console &middot; Single source of truth Supabase DB</span>
+    <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+        <span>Press Ready Art &copy; Studio Administration Console &middot; Single source of truth Supabase DB</span>
+        <span
+          id="pageRobotsStatusPill"
+          role="status"
+          aria-live="polite"
+          title="Current page meta robots tag directive"
+          class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#d4e6dc] bg-[#f4fbf7] text-[11px] font-mono font-semibold text-[#3d5a4c] whitespace-nowrap"
+        >
+          <span id="pageRobotsStatusDot" class="w-1.5 h-1.5 rounded-full bg-[#8ccaa9]" aria-hidden="true"></span>
+          <span id="pageRobotsStatusText">robots: checking…</span>
+        </span>
+      </div>
       <div class="flex items-center gap-4">
         <a href="/privacy-policy" class="hover:text-[#095d39] font-medium transition-colors">Privacy Policy</a>
         <a href="/terms-of-service" class="hover:text-[#095d39] font-medium transition-colors">Terms of Service</a>

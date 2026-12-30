@@ -141,6 +141,16 @@ export function initAdminBlogCms(): {
   const blogSerpUrl = document.getElementById('blogSerpUrl');
   const blogSerpTitle = document.getElementById('blogSerpTitle');
   const blogSerpDesc = document.getElementById('blogSerpDesc');
+  const blogSeoValidationBadge = document.getElementById('blogSeoValidationBadge');
+  const blogSeoValidationIcon = document.getElementById('blogSeoValidationIcon');
+  const blogSeoValidationLabel = document.getElementById('blogSeoValidationLabel');
+  const blogSeoRobotsStatus = document.getElementById('blogSeoRobotsStatus');
+  const blogSeoTitleStatus = document.getElementById('blogSeoTitleStatus');
+  const blogSeoDescStatus = document.getElementById('blogSeoDescStatus');
+  const blogSeoSlugStatus = document.getElementById('blogSeoSlugStatus');
+  const pageRobotsStatusPill = document.getElementById('pageRobotsStatusPill');
+  const pageRobotsStatusDot = document.getElementById('pageRobotsStatusDot');
+  const pageRobotsStatusText = document.getElementById('pageRobotsStatusText');
 
   // Preview Modal Elements
   const blogArticlePreviewModal = document.getElementById('blogArticlePreviewModal');
@@ -575,6 +585,61 @@ export function initAdminBlogCms(): {
     }
   }
 
+  function readLiveRobotsMeta(): {
+    raw: string;
+    state: 'protected' | 'warning' | 'missing';
+    summary: string;
+  } {
+    const robotsEl = document.querySelector('meta[name="robots"]');
+    const raw = (robotsEl?.getAttribute('content') || '').trim();
+    if (!raw) {
+      return { raw: '', state: 'missing', summary: 'missing' };
+    }
+    const tokens = raw
+      .toLowerCase()
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const hasNoindex = tokens.includes('noindex');
+    const hasNofollow = tokens.includes('nofollow');
+    if (hasNoindex && hasNofollow) {
+      return { raw, state: 'protected', summary: raw.toLowerCase() };
+    }
+    return { raw, state: 'warning', summary: raw.toLowerCase() };
+  }
+
+  function updateRobotsStatusPill(): {
+    raw: string;
+    state: 'protected' | 'warning' | 'missing';
+    summary: string;
+  } {
+    const robots = readLiveRobotsMeta();
+
+    if (pageRobotsStatusPill && pageRobotsStatusDot && pageRobotsStatusText) {
+      if (robots.state === 'protected') {
+        pageRobotsStatusPill.className =
+          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#a7dfc0] bg-[#e4fef1] text-[11px] font-mono font-semibold text-[#095d39] whitespace-nowrap';
+        pageRobotsStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-[#17b978]';
+        pageRobotsStatusText.textContent = `robots: ${robots.summary}`;
+        pageRobotsStatusPill.title = `Page protected by <meta name="robots" content="${robots.raw}">`;
+      } else if (robots.state === 'warning') {
+        pageRobotsStatusPill.className =
+          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fde68a] bg-[#fffbeb] text-[11px] font-mono font-semibold text-[#92400e] whitespace-nowrap';
+        pageRobotsStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-[#f59e0b]';
+        pageRobotsStatusText.textContent = `robots: ${robots.summary}`;
+        pageRobotsStatusPill.title = `Current <meta name="robots" content="${robots.raw}"> (expected noindex, nofollow)`;
+      } else {
+        pageRobotsStatusPill.className =
+          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fecaca] bg-[#fff5f5] text-[11px] font-mono font-semibold text-[#991b1b] whitespace-nowrap';
+        pageRobotsStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-[#dc2626]';
+        pageRobotsStatusText.textContent = 'robots: missing';
+        pageRobotsStatusPill.title = 'No <meta name="robots"> tag detected on this page';
+      }
+    }
+
+    return robots;
+  }
+
   function updateSeoAndSerpPreview(): void {
     const title = blogTitleInput?.value || '';
     const slug = blogSlugInput?.value || '';
@@ -602,6 +667,90 @@ export function initAdminBlogCms(): {
     if (blogSerpTitle) blogSerpTitle.textContent = serp.displayTitle;
     if (blogSerpDesc) blogSerpDesc.textContent = serp.displayDescription;
     updateSlugPreviewUrl();
+
+    const robots = updateRobotsStatusPill();
+    const effectiveTitleLen = (seoTitle.trim() || title.trim()).length;
+    const effectiveDescLen = (seoDescription.trim() || excerpt.trim()).length;
+    const normalizedSlug = slug.trim();
+    const hasValidSlug = Boolean(normalizedSlug) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(normalizedSlug);
+
+    let warnings = 0;
+    let errors = 0;
+
+    if (blogSeoRobotsStatus) {
+      if (robots.state === 'protected') {
+        blogSeoRobotsStatus.textContent = robots.summary;
+        blogSeoRobotsStatus.className = 'font-mono font-semibold text-[#095d39]';
+      } else if (robots.state === 'warning') {
+        blogSeoRobotsStatus.textContent = `${robots.summary} (review)`;
+        blogSeoRobotsStatus.className = 'font-mono font-semibold text-[#b45309]';
+        warnings += 1;
+      } else {
+        blogSeoRobotsStatus.textContent = 'missing';
+        blogSeoRobotsStatus.className = 'font-mono font-semibold text-[#dc2626]';
+        errors += 1;
+      }
+    }
+
+    if (blogSeoTitleStatus) {
+      if (effectiveTitleLen === 0) {
+        blogSeoTitleStatus.textContent = 'missing';
+        blogSeoTitleStatus.className = 'font-mono font-semibold text-[#b45309]';
+        warnings += 1;
+      } else if (serp.seoTitleLength > 60) {
+        blogSeoTitleStatus.textContent = `${serp.seoTitleLength} chars (long)`;
+        blogSeoTitleStatus.className = 'font-mono font-semibold text-[#b45309]';
+        warnings += 1;
+      } else {
+        blogSeoTitleStatus.textContent = seoTitle.trim() ? 'custom · ok' : 'auto · ok';
+        blogSeoTitleStatus.className = 'font-mono font-semibold text-[#095d39]';
+      }
+    }
+
+    if (blogSeoDescStatus) {
+      if (effectiveDescLen === 0) {
+        blogSeoDescStatus.textContent = 'missing';
+        blogSeoDescStatus.className = 'font-mono font-semibold text-[#b45309]';
+        warnings += 1;
+      } else if (serp.seoDescriptionLength > 160) {
+        blogSeoDescStatus.textContent = `${serp.seoDescriptionLength} chars (long)`;
+        blogSeoDescStatus.className = 'font-mono font-semibold text-[#b45309]';
+        warnings += 1;
+      } else {
+        blogSeoDescStatus.textContent = seoDescription.trim() ? 'custom · ok' : 'excerpt · ok';
+        blogSeoDescStatus.className = 'font-mono font-semibold text-[#095d39]';
+      }
+    }
+
+    if (blogSeoSlugStatus) {
+      if (hasValidSlug) {
+        blogSeoSlugStatus.textContent = 'valid';
+        blogSeoSlugStatus.className = 'font-mono font-semibold text-[#095d39]';
+      } else {
+        blogSeoSlugStatus.textContent = normalizedSlug ? 'invalid' : 'missing';
+        blogSeoSlugStatus.className = 'font-mono font-semibold text-[#b45309]';
+        warnings += 1;
+      }
+    }
+
+    if (blogSeoValidationBadge && blogSeoValidationIcon && blogSeoValidationLabel) {
+      if (errors > 0) {
+        blogSeoValidationBadge.className =
+          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fecaca] bg-[#fff5f5] text-[11px] font-semibold text-[#991b1b] whitespace-nowrap';
+        blogSeoValidationIcon.className = 'fa-solid fa-triangle-exclamation text-[10px] text-[#dc2626]';
+        blogSeoValidationLabel.textContent = 'Action Needed';
+      } else if (warnings > 0) {
+        blogSeoValidationBadge.className =
+          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fde68a] bg-[#fffbeb] text-[11px] font-semibold text-[#92400e] whitespace-nowrap';
+        blogSeoValidationIcon.className = 'fa-solid fa-circle-exclamation text-[10px] text-[#f59e0b]';
+        blogSeoValidationLabel.textContent = `${warnings} Check${warnings === 1 ? '' : 's'} Pending`;
+      } else {
+        blogSeoValidationBadge.className =
+          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#a7dfc0] bg-[#e4fef1] text-[11px] font-semibold text-[#095d39] whitespace-nowrap';
+        blogSeoValidationIcon.className = 'fa-solid fa-circle-check text-[10px] text-[#17b978]';
+        blogSeoValidationLabel.textContent = 'Compliant';
+      }
+    }
   }
 
   function updateMarkdownPreview(): void {
@@ -1324,6 +1473,9 @@ export function initAdminBlogCms(): {
     }
     switchSection(requestedView);
   }
+
+  // Run initial live robots tag & SEO metadata compliance check on load.
+  updateSeoAndSerpPreview();
 
   return {
     setAuthorizedUser,
