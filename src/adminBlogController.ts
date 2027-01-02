@@ -237,9 +237,13 @@ export function initAdminBlogCms(): {
   let lastRobotsComplianceKey: string | null = null;
   let badgeAnimationHandle: { stop: () => void } | null = null;
   let badgeIconAnimationHandle: { stop: () => void } | null = null;
+  let badgeLabelAnimationHandle: { stop: () => void } | null = null;
+  let badgeGlowAnimationHandle: { stop: () => void } | null = null;
   let badgeTransitionSeq = 0;
   let diagBadgeAnimationHandle: { stop: () => void } | null = null;
   let diagBadgeIconAnimationHandle: { stop: () => void } | null = null;
+  let diagBadgeLabelAnimationHandle: { stop: () => void } | null = null;
+  let diagBadgeGlowAnimationHandle: { stop: () => void } | null = null;
   let diagBadgeTransitionSeq = 0;
   let pillAnimationHandles: Array<{ stop: () => void }> = [];
   let hasRunHttpProbe = false;
@@ -388,6 +392,8 @@ export function initAdminBlogCms(): {
       void refreshPosts();
     }
     if (section === 'seo') {
+      // Replay the diagnostics badge Framer Motion entrance whenever the panel becomes visible.
+      lastDiagBadgeStateKey = null;
       updateSeoAndSerpPreview();
       if (!hasRunHttpProbe && !isRunningHttpProbe) {
         void runSeoHttpProbe();
@@ -1000,7 +1006,12 @@ export function initAdminBlogCms(): {
     text: string;
     stateKey: string;
     isFirst: boolean;
-    onStart: (handles: { badge: { stop: () => void } | null; icon: { stop: () => void } | null }) => void;
+    onStart: (handles: {
+      badge: { stop: () => void } | null;
+      icon: { stop: () => void } | null;
+      label: { stop: () => void } | null;
+      glow: { stop: () => void } | null;
+    }) => void;
     getCurrentSeq: () => number;
     bumpSeq: () => number;
     stopPrevious: () => void;
@@ -1008,18 +1019,35 @@ export function initAdminBlogCms(): {
     const { badge, icon, label, tone, text, stateKey, isFirst, onStart, getCurrentSeq, bumpSeq, stopPrevious } = options;
     if (!badge || !icon || !label) return;
 
+    const resetStyles = (): void => {
+      badge.style.opacity = '1';
+      badge.style.transform = '';
+      badge.style.filter = '';
+      badge.style.boxShadow = '';
+      icon.style.opacity = '1';
+      icon.style.transform = '';
+      label.style.opacity = '1';
+      label.style.transform = '';
+    };
+
+    const getToneGlow = (): string => {
+      if (tone === 'error') return 'rgba(220, 38, 38, 0.34)';
+      if (tone === 'warning') return 'rgba(245, 158, 11, 0.36)';
+      return 'rgba(23, 185, 120, 0.36)';
+    };
+
     const applyVisualState = (): void => {
       if (tone === 'error') {
         badge.className =
-          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fecaca] bg-[#fff5f5] text-[11px] font-semibold text-[#991b1b] whitespace-nowrap';
+          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fecaca] bg-[#fff5f5] text-[11px] font-semibold text-[#991b1b] whitespace-nowrap will-change-transform';
         icon.className = 'fa-solid fa-triangle-exclamation text-[10px] text-[#dc2626]';
       } else if (tone === 'warning') {
         badge.className =
-          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fde68a] bg-[#fffbeb] text-[11px] font-semibold text-[#92400e] whitespace-nowrap';
+          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fde68a] bg-[#fffbeb] text-[11px] font-semibold text-[#92400e] whitespace-nowrap will-change-transform';
         icon.className = 'fa-solid fa-circle-exclamation text-[10px] text-[#f59e0b]';
       } else {
         badge.className =
-          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#a7dfc0] bg-[#e4fef1] text-[11px] font-semibold text-[#095d39] whitespace-nowrap';
+          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#a7dfc0] bg-[#e4fef1] text-[11px] font-semibold text-[#095d39] whitespace-nowrap will-change-transform';
         icon.className = 'fa-solid fa-circle-check text-[10px] text-[#17b978]';
       }
       label.textContent = text;
@@ -1030,20 +1058,50 @@ export function initAdminBlogCms(): {
     const runSpringEntry = (seq: number): void => {
       if (seq !== getCurrentSeq()) return;
       try {
+        const glowColor = getToneGlow();
         const badgeHandle = animate(
           badge,
-          { opacity: [0, 1], scale: [0.82, 1], y: [6, 0] },
-          { type: 'spring', stiffness: 480, damping: 24, mass: 0.7 }
+          {
+            opacity: [0, 1],
+            scale: [0.8, 1],
+            y: [8, 0],
+            filter: ['blur(3px)', 'blur(0px)'],
+          },
+          { type: 'spring', stiffness: 460, damping: 22, mass: 0.72 }
         );
         const iconHandle = animate(
           icon,
-          { opacity: [0.2, 1], scale: [0.5, 1], rotate: [-12, 0] },
-          { type: 'spring', stiffness: 520, damping: 20, mass: 0.6 }
+          {
+            opacity: [0, 1],
+            scale: [0.35, 1.12, 1],
+            rotate: tone === 'compliant' ? [-28, 6, 0] : [-18, 12, 0],
+          },
+          { duration: 0.42, ease: [0.16, 1, 0.3, 1] }
         );
-        onStart({ badge: badgeHandle, icon: iconHandle });
+        const labelHandle = animate(
+          label,
+          { opacity: [0, 1], x: [5, 0] },
+          { duration: 0.24, delay: 0.04, ease: [0.16, 1, 0.3, 1] }
+        );
+        const glowHandle = animate(
+          badge,
+          {
+            boxShadow: [
+              `0 0 0 0px ${glowColor}`,
+              `0 0 0 6px rgba(255, 255, 255, 0)`,
+            ],
+          },
+          { duration: 0.65, ease: [0.16, 1, 0.3, 1] }
+        );
+        onStart({ badge: badgeHandle, icon: iconHandle, label: labelHandle, glow: glowHandle });
+        void badgeHandle.finished
+          .then(() => {
+            if (seq !== getCurrentSeq()) return;
+            badge.style.filter = '';
+          })
+          .catch(() => {});
       } catch {
-        badge.style.opacity = '1';
-        badge.style.transform = '';
+        resetStyles();
       }
     };
 
@@ -1052,8 +1110,7 @@ export function initAdminBlogCms(): {
 
     if (prefersReducedMotion()) {
       applyVisualState();
-      badge.style.opacity = '1';
-      badge.style.transform = '';
+      resetStyles();
       return;
     }
 
@@ -1063,14 +1120,14 @@ export function initAdminBlogCms(): {
       return;
     }
 
-    // Smooth exit transition before swapping status visual and springing back in.
+    // Smooth blurred exit transition before swapping status visual and springing back in with a tone pulse.
     try {
       const exitHandle = animate(
         badge,
-        { opacity: 0, scale: 0.85, y: -5 },
+        { opacity: 0, scale: 0.86, y: -6, filter: 'blur(3px)' },
         { duration: 0.14, ease: [0.4, 0, 1, 1] }
       );
-      onStart({ badge: exitHandle, icon: null });
+      onStart({ badge: exitHandle, icon: null, label: null, glow: null });
       void exitHandle.finished
         .then(() => {
           if (seq !== getCurrentSeq()) return;
@@ -1080,13 +1137,11 @@ export function initAdminBlogCms(): {
         .catch(() => {
           if (seq !== getCurrentSeq()) return;
           applyVisualState();
-          badge.style.opacity = '1';
-          badge.style.transform = '';
+          resetStyles();
         });
     } catch {
       applyVisualState();
-      badge.style.opacity = '1';
-      badge.style.transform = '';
+      resetStyles();
     }
   }
 
@@ -1531,7 +1586,12 @@ export function initAdminBlogCms(): {
         : diagWarnings > 0
           ? `${diagWarnings} Review Item${diagWarnings === 1 ? '' : 's'}`
           : 'Compliant';
-    const diagKey = `${robots.state}|${robots.summary}|${diagTone}|${diagText}`;
+    const diagKey = `${robots.state}|${robots.summary}|${robots.duplicateCount}|${robots.conflicts.join(',')}|${lastXRobotsHeader || ''}|${diagTone}|${diagText}`;
+
+    if (seoDiagStatusBadge) {
+      seoDiagStatusBadge.dataset.seoBadgeRobots = robots.state;
+      seoDiagStatusBadge.title = robots.details;
+    }
 
     if (diagKey !== lastDiagBadgeStateKey) {
       const isFirst = lastDiagBadgeStateKey === null;
@@ -1544,9 +1604,11 @@ export function initAdminBlogCms(): {
         text: diagText,
         stateKey: diagKey,
         isFirst,
-        onStart: ({ badge, icon }) => {
+        onStart: ({ badge, icon, label, glow }) => {
           diagBadgeAnimationHandle = badge;
           diagBadgeIconAnimationHandle = icon;
+          diagBadgeLabelAnimationHandle = label;
+          diagBadgeGlowAnimationHandle = glow;
         },
         getCurrentSeq: () => diagBadgeTransitionSeq,
         bumpSeq: () => {
@@ -1556,6 +1618,8 @@ export function initAdminBlogCms(): {
         stopPrevious: () => {
           diagBadgeAnimationHandle?.stop();
           diagBadgeIconAnimationHandle?.stop();
+          diagBadgeLabelAnimationHandle?.stop();
+          diagBadgeGlowAnimationHandle?.stop();
         },
       });
     }
@@ -1843,7 +1907,7 @@ export function initAdminBlogCms(): {
           : warnings > 0
             ? `${warnings} Check${warnings === 1 ? '' : 's'} Pending`
             : 'Compliant';
-      const nextBadgeStateKey = `${robots.state}|${robots.summary}|${badgeTone}|${badgeText}`;
+      const nextBadgeStateKey = `${robots.state}|${robots.summary}|${robots.duplicateCount}|${robots.conflicts.join(',')}|${lastXRobotsHeader || ''}|${badgeTone}|${badgeText}`;
 
       if (nextBadgeStateKey !== lastSeoBadgeStateKey) {
         const isFirst = lastSeoBadgeStateKey === null;
@@ -1856,9 +1920,11 @@ export function initAdminBlogCms(): {
           text: badgeText,
           stateKey: nextBadgeStateKey,
           isFirst,
-          onStart: ({ badge, icon }) => {
+          onStart: ({ badge, icon, label, glow }) => {
             badgeAnimationHandle = badge;
             badgeIconAnimationHandle = icon;
+            badgeLabelAnimationHandle = label;
+            badgeGlowAnimationHandle = glow;
           },
           getCurrentSeq: () => badgeTransitionSeq,
           bumpSeq: () => {
@@ -1868,6 +1934,8 @@ export function initAdminBlogCms(): {
           stopPrevious: () => {
             badgeAnimationHandle?.stop();
             badgeIconAnimationHandle?.stop();
+            badgeLabelAnimationHandle?.stop();
+            badgeGlowAnimationHandle?.stop();
           },
         });
       }
