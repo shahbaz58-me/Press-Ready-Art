@@ -155,10 +155,13 @@ export function initAdminBlogCms(): {
   const blogSeoTitleStatus = document.getElementById('blogSeoTitleStatus');
   const blogSeoDescStatus = document.getElementById('blogSeoDescStatus');
   const blogSeoSlugStatus = document.getElementById('blogSeoSlugStatus');
-  const headerRobotsStatusPill = document.getElementById('headerRobotsStatusPill');
-  const pageRobotsStatusPill = document.getElementById('pageRobotsStatusPill');
+  const headerRobotsStatusPill = document.getElementById('headerRobotsStatusPill') as HTMLButtonElement | null;
+  const headerRobotsPopover = document.getElementById('headerRobotsPopover');
+  const pageRobotsStatusPill = document.getElementById('pageRobotsStatusPill') as HTMLButtonElement | null;
   const pageRobotsStatusDot = document.getElementById('pageRobotsStatusDot');
   const pageRobotsStatusText = document.getElementById('pageRobotsStatusText');
+  const pageRobotsStatusIcon = document.getElementById('pageRobotsStatusIcon');
+  const footerRobotsPopover = document.getElementById('footerRobotsPopover');
 
   // Preview Modal Elements
   const blogArticlePreviewModal = document.getElementById('blogArticlePreviewModal');
@@ -220,6 +223,13 @@ export function initAdminBlogCms(): {
   const seoDiagSearchInput = document.getElementById('seoDiagSearchInput') as HTMLInputElement | null;
   const seoDiagMetaTableBody = document.getElementById('seoDiagMetaTableBody');
   const seoDiagMetaEmpty = document.getElementById('seoDiagMetaEmpty');
+  const seoDiagFaqSchema = document.getElementById('seoDiagFaqSchema') as HTMLScriptElement | null;
+  const seoDiagFaqBadge = document.getElementById('seoDiagFaqBadge');
+  const seoDiagFaqCount = document.getElementById('seoDiagFaqCount');
+  const seoDiagFaqCopyBtn = document.getElementById('seoDiagFaqCopyBtn') as HTMLButtonElement | null;
+  const seoDiagFaqCopyLabel = document.getElementById('seoDiagFaqCopyLabel');
+  const seoDiagFaqList = document.getElementById('seoDiagFaqList');
+  const seoDiagFaqPreview = document.getElementById('seoDiagFaqPreview');
 
   let currentPage = 1;
   let lastSeoBadgeStateKey: string | null = null;
@@ -234,6 +244,11 @@ export function initAdminBlogCms(): {
   let pillAnimationHandles: Array<{ stop: () => void }> = [];
   let hasRunHttpProbe = false;
   let isRunningHttpProbe = false;
+  let lastXRobotsHeader: string | null = null;
+  let lastXRobotsChecked = false;
+  let activeRobotsPopover: 'header' | 'footer' | null = null;
+  let lastFaqSchemaKey: string | null = null;
+  let faqCopyTimer: number | null = null;
   let seoDiagSearchQuery = '';
 
   // Editor State
@@ -647,27 +662,182 @@ export function initAdminBlogCms(): {
     }
   }
 
-  function readLiveRobotsMeta(): {
+  interface RobotsCheckItem {
+    label: string;
+    value: string;
+    status: 'ok' | 'warn' | 'error' | 'info';
+  }
+
+  interface LiveRobotsCompliance {
     raw: string;
     state: 'protected' | 'warning' | 'missing';
     summary: string;
-  } {
-    const robotsEl = document.querySelector('meta[name="robots"]');
-    const raw = (robotsEl?.getAttribute('content') || '').trim();
-    if (!raw) {
-      return { raw: '', state: 'missing', summary: 'missing' };
+    details: string;
+    tokens: string[];
+    duplicateCount: number;
+    conflicts: string[];
+    googlebotRaw: string;
+    verifiedAt: string;
+    passed: boolean;
+    checks: RobotsCheckItem[];
+  }
+
+  function parseDirectiveTokens(rawValues: string[]): string[] {
+    const seen = new Set<string>();
+    const ordered: string[] = [];
+    rawValues.forEach((raw) => {
+      raw
+        .toLowerCase()
+        .split(',')
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .forEach((token) => {
+          if (!seen.has(token)) {
+            seen.add(token);
+            ordered.push(token);
+          }
+        });
+    });
+    return ordered;
+  }
+
+  function readLiveRobotsMeta(): LiveRobotsCompliance {
+    const robotsEls = Array.from(document.querySelectorAll('meta[name="robots" i]'));
+    const rawValues = robotsEls.map((el) => (el.getAttribute('content') || '').trim());
+    const nonEmptyRaw = rawValues.filter(Boolean);
+    const raw = nonEmptyRaw.join(' | ');
+    const tokens = parseDirectiveTokens(nonEmptyRaw);
+    const duplicateCount = robotsEls.length;
+    const verifiedAt = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+
+    const hasNone = tokens.includes('none');
+    const hasAll = tokens.includes('all');
+    const hasNoindex = tokens.includes('noindex') || hasNone;
+    const hasNofollow = tokens.includes('nofollow') || hasNone;
+    const hasIndex = tokens.includes('index') || hasAll;
+    const hasFollow = tokens.includes('follow') || hasAll;
+
+    const conflicts: string[] = [];
+    if (duplicateCount > 1) {
+      conflicts.push(`${duplicateCount} duplicate meta[name="robots"] tags`);
     }
-    const tokens = raw
-      .toLowerCase()
-      .split(',')
-      .map((part) => part.trim())
+    if (hasIndex && hasNoindex) {
+      conflicts.push('conflicting index + noindex');
+    }
+    if (hasFollow && hasNofollow) {
+      conflicts.push('conflicting follow + nofollow');
+    }
+
+    const googlebotEls = Array.from(document.querySelectorAll('meta[name="googlebot" i]'));
+    const googlebotRawValues = googlebotEls
+      .map((el) => (el.getAttribute('content') || '').trim())
       .filter(Boolean);
-    const hasNoindex = tokens.includes('noindex');
-    const hasNofollow = tokens.includes('nofollow');
-    if (hasNoindex && hasNofollow) {
-      return { raw, state: 'protected', summary: raw.toLowerCase() };
+    const googlebotRaw = googlebotRawValues.join(' | ');
+    const googlebotTokens = parseDirectiveTokens(googlebotRawValues);
+    const googlebotHasSafe =
+      googlebotTokens.includes('none') ||
+      (googlebotTokens.includes('noindex') && googlebotTokens.includes('nofollow'));
+    const googlebotConflicts =
+      googlebotRawValues.length > 0 &&
+      (googlebotTokens.includes('index') || googlebotTokens.includes('all') || !googlebotHasSafe);
+
+    if (googlebotConflicts) {
+      conflicts.push(`googlebot override (${googlebotRaw})`);
     }
-    return { raw, state: 'warning', summary: raw.toLowerCase() };
+
+    const xRobotsLower = (lastXRobotsHeader || '').toLowerCase();
+    const xRobotsHasNoindex = xRobotsLower.includes('noindex') || xRobotsLower.includes('none');
+    const xRobotsHasIndexConflict =
+      lastXRobotsChecked &&
+      Boolean(lastXRobotsHeader) &&
+      (xRobotsLower.includes('all') || (xRobotsLower.includes('index') && !xRobotsLower.includes('noindex')));
+
+    const checks: RobotsCheckItem[] = [];
+    checks.push({
+      label: 'meta[name="robots"] count',
+      value: duplicateCount === 0 ? '0 (missing)' : `${duplicateCount} tag${duplicateCount === 1 ? '' : 's'}`,
+      status: duplicateCount === 1 ? 'ok' : duplicateCount === 0 ? 'error' : 'warn',
+    });
+    checks.push({
+      label: 'Effective directives',
+      value: tokens.length > 0 ? tokens.join(', ') : 'none found',
+      status: hasNoindex && hasNofollow ? 'ok' : tokens.length === 0 ? 'error' : 'warn',
+    });
+    checks.push({
+      label: 'Directive conflicts',
+      value: conflicts.length === 0 ? 'None detected' : `${conflicts.length} issue${conflicts.length === 1 ? '' : 's'}`,
+      status: conflicts.length === 0 ? 'ok' : 'warn',
+    });
+    checks.push({
+      label: 'googlebot override',
+      value:
+        googlebotRawValues.length === 0
+          ? 'None (inherits robots)'
+          : googlebotConflicts
+            ? `${googlebotRaw} (review)`
+            : `${googlebotRaw} (ok)`,
+      status: googlebotRawValues.length === 0 ? 'info' : googlebotConflicts ? 'warn' : 'ok',
+    });
+    checks.push({
+      label: 'HTTP X-Robots-Tag',
+      value: !lastXRobotsChecked
+        ? 'Not probed yet'
+        : lastXRobotsHeader
+          ? lastXRobotsHeader
+          : 'Not set on response',
+      status: !lastXRobotsChecked
+        ? 'info'
+        : xRobotsHasNoindex
+          ? 'ok'
+          : xRobotsHasIndexConflict
+            ? 'warn'
+            : 'info',
+    });
+
+    let state: LiveRobotsCompliance['state'] = 'protected';
+    let summary = 'noindex, nofollow';
+
+    if (duplicateCount === 0 || !raw) {
+      state = 'missing';
+      summary = 'missing';
+    } else if (conflicts.length > 0) {
+      state = 'warning';
+      summary = duplicateCount > 1 ? `duplicate (${duplicateCount})` : 'conflict';
+    } else if (hasNoindex && hasNofollow) {
+      state = 'protected';
+      summary = tokens.includes('none') && !tokens.includes('noindex') ? 'none' : tokens.join(', ');
+    } else {
+      state = 'warning';
+      summary = tokens.join(', ');
+    }
+
+    const passed = state === 'protected' && conflicts.length === 0;
+    const detailParts = [
+      passed
+        ? `Verified compliant at ${verifiedAt}: ${raw}`
+        : state === 'missing'
+          ? `Non-compliant at ${verifiedAt}: no <meta name="robots"> tag detected`
+          : `Review required at ${verifiedAt}: ${raw || 'empty'}${conflicts.length ? ` (${conflicts.join('; ')})` : ''}`,
+      'Click to inspect or re-verify.',
+    ];
+
+    return {
+      raw,
+      state,
+      summary,
+      details: detailParts.join(' · '),
+      tokens,
+      duplicateCount,
+      conflicts,
+      googlebotRaw,
+      verifiedAt,
+      passed,
+      checks,
+    };
   }
 
   function readLivePageMetaConfig(): {
@@ -683,30 +853,115 @@ export function initAdminBlogCms(): {
     return { titleLen, descLen, canonicalHref };
   }
 
+  function renderRobotsPopoverContent(popover: HTMLElement | null, robots: LiveRobotsCompliance): void {
+    if (!popover) return;
+    popover.textContent = '';
+
+    const header = document.createElement('div');
+    header.className = 'flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#e2eee7]';
+
+    const title = document.createElement('span');
+    title.className = 'text-[11px] font-bold text-[#0f3325]';
+    title.textContent = 'Live Robots Verification';
+
+    const statusBadge = document.createElement('span');
+    statusBadge.className =
+      robots.state === 'protected'
+        ? 'inline-flex items-center px-2 py-0.5 rounded-full border border-[#a7dfc0] bg-[#e4fef1] text-[10px] font-semibold text-[#095d39]'
+        : robots.state === 'warning'
+          ? 'inline-flex items-center px-2 py-0.5 rounded-full border border-[#fde68a] bg-[#fffbeb] text-[10px] font-semibold text-[#92400e]'
+          : 'inline-flex items-center px-2 py-0.5 rounded-full border border-[#fecaca] bg-[#fff5f5] text-[10px] font-semibold text-[#991b1b]';
+    statusBadge.textContent =
+      robots.state === 'protected' ? 'Verified' : robots.state === 'warning' ? 'Review' : 'Missing';
+
+    header.append(title, statusBadge);
+    popover.appendChild(header);
+
+    const list = document.createElement('div');
+    list.className = 'space-y-1.5 text-[11px]';
+    robots.checks.forEach((item) => {
+      const row = document.createElement('div');
+      row.className = 'flex items-start justify-between gap-2';
+
+      const labelEl = document.createElement('span');
+      labelEl.className = 'text-[#567365] font-medium shrink-0';
+      labelEl.textContent = item.label;
+
+      const valueEl = document.createElement('span');
+      valueEl.className = `font-mono font-semibold text-right break-all ${
+        item.status === 'ok'
+          ? 'text-[#095d39]'
+          : item.status === 'warn'
+            ? 'text-[#b45309]'
+            : item.status === 'error'
+              ? 'text-[#dc2626]'
+              : 'text-[#567365]'
+      }`;
+      valueEl.textContent = item.value;
+
+      row.append(labelEl, valueEl);
+      list.appendChild(row);
+    });
+    popover.appendChild(list);
+
+    if (robots.conflicts.length > 0) {
+      const conflictBox = document.createElement('p');
+      conflictBox.className =
+        'mt-2 rounded-lg border border-[#fde68a] bg-[#fffbeb] px-2.5 py-1.5 text-[10px] font-medium text-[#92400e]';
+      conflictBox.textContent = robots.conflicts.join(' · ');
+      popover.appendChild(conflictBox);
+    }
+
+    const footer = document.createElement('div');
+    footer.className = 'mt-2.5 pt-2 border-t border-[#e2eee7] flex items-center justify-between gap-2';
+
+    const stamp = document.createElement('span');
+    stamp.className = 'font-mono text-[10px] text-[#719280]';
+    stamp.textContent = `Verified ${robots.verifiedAt}`;
+
+    const recheckBtn = document.createElement('button');
+    recheckBtn.type = 'button';
+    recheckBtn.className = 'text-[11px] font-semibold text-[#095d39] hover:underline cursor-pointer';
+    recheckBtn.textContent = 'Re-verify now';
+    recheckBtn.addEventListener('click', (evt) => {
+      evt.stopPropagation();
+      lastRobotsComplianceKey = null;
+      updateSeoAndSerpPreview();
+    });
+
+    footer.append(stamp, recheckBtn);
+    popover.appendChild(footer);
+  }
+
   function applyRobotsPillState(
     pill: HTMLElement | null,
     dot: HTMLElement | null,
     textEl: HTMLElement | null,
-    robots: { raw: string; state: 'protected' | 'warning' | 'missing'; summary: string },
+    iconEl: HTMLElement | null,
+    robots: LiveRobotsCompliance,
     baseDisplayClass: string
   ): void {
     if (!pill || !dot || !textEl) return;
     if (robots.state === 'protected') {
-      pill.className = `${baseDisplayClass} items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#a7dfc0] bg-[#e4fef1] text-[11px] font-mono font-semibold text-[#095d39] whitespace-nowrap`;
-      dot.className = 'w-1.5 h-1.5 rounded-full bg-[#17b978]';
+      pill.className = `${baseDisplayClass} items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#a7dfc0] bg-[#e4fef1] text-[11px] font-mono font-semibold text-[#095d39] whitespace-nowrap cursor-pointer transition-colors hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[#17b978]/30`;
+      dot.className = 'w-1.5 h-1.5 rounded-full bg-[#17b978] shrink-0';
       textEl.textContent = `robots: ${robots.summary}`;
-      pill.title = `Page protected by <meta name="robots" content="${robots.raw}">`;
+      if (iconEl) iconEl.className = 'fa-solid fa-circle-check text-[9px] text-[#17b978] shrink-0';
     } else if (robots.state === 'warning') {
-      pill.className = `${baseDisplayClass} items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fde68a] bg-[#fffbeb] text-[11px] font-mono font-semibold text-[#92400e] whitespace-nowrap`;
-      dot.className = 'w-1.5 h-1.5 rounded-full bg-[#f59e0b]';
+      pill.className = `${baseDisplayClass} items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fde68a] bg-[#fffbeb] text-[11px] font-mono font-semibold text-[#92400e] whitespace-nowrap cursor-pointer transition-colors hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[#f59e0b]/30`;
+      dot.className = 'w-1.5 h-1.5 rounded-full bg-[#f59e0b] shrink-0';
       textEl.textContent = `robots: ${robots.summary}`;
-      pill.title = `Current <meta name="robots" content="${robots.raw}"> (expected noindex, nofollow)`;
+      if (iconEl) iconEl.className = 'fa-solid fa-circle-exclamation text-[9px] text-[#f59e0b] shrink-0';
     } else {
-      pill.className = `${baseDisplayClass} items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fecaca] bg-[#fff5f5] text-[11px] font-mono font-semibold text-[#991b1b] whitespace-nowrap`;
-      dot.className = 'w-1.5 h-1.5 rounded-full bg-[#dc2626]';
+      pill.className = `${baseDisplayClass} items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fecaca] bg-[#fff5f5] text-[11px] font-mono font-semibold text-[#991b1b] whitespace-nowrap cursor-pointer transition-colors hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[#dc2626]/30`;
+      dot.className = 'w-1.5 h-1.5 rounded-full bg-[#dc2626] shrink-0';
       textEl.textContent = 'robots: missing';
-      pill.title = 'No <meta name="robots"> tag detected on this page';
+      if (iconEl) iconEl.className = 'fa-solid fa-triangle-exclamation text-[9px] text-[#dc2626] shrink-0';
     }
+    pill.dataset.robotsState = robots.state;
+    pill.dataset.robotsVerified = String(robots.passed);
+    pill.title = robots.details;
+    pill.setAttribute('aria-label', robots.details);
   }
 
   function prefersReducedMotion(): boolean {
@@ -842,9 +1097,151 @@ export function initAdminBlogCms(): {
     statusLabel: string;
   }
 
+  interface ParsedFaqItem {
+    question: string;
+    answer: string;
+  }
+
+  interface FaqSchemaValidation {
+    valid: boolean;
+    error: string | null;
+    items: ParsedFaqItem[];
+    prettyJson: string;
+    schemaType: string;
+  }
+
+  function validateFaqSchemaMarkup(): FaqSchemaValidation {
+    if (!seoDiagFaqSchema) {
+      return {
+        valid: false,
+        error: 'No #seoDiagFaqSchema JSON-LD script found.',
+        items: [],
+        prettyJson: '',
+        schemaType: 'missing',
+      };
+    }
+
+    const raw = (seoDiagFaqSchema.textContent || '').trim();
+    if (!raw) {
+      return {
+        valid: false,
+        error: 'FAQ JSON-LD script is empty.',
+        items: [],
+        prettyJson: '',
+        schemaType: 'empty',
+      };
+    }
+
+    try {
+      const parsed = JSON.parse(raw) as Record<string, unknown>;
+      const contextStr = String(parsed?.['@context'] || '');
+      const schemaType = String(parsed?.['@type'] || '');
+      const mainEntity = Array.isArray(parsed?.mainEntity) ? parsed.mainEntity : [];
+      const items: ParsedFaqItem[] = [];
+
+      mainEntity.forEach((entry) => {
+        if (!entry || typeof entry !== 'object') return;
+        const q = entry as Record<string, unknown>;
+        const question = typeof q.name === 'string' ? q.name.trim() : '';
+        const ansObj = q.acceptedAnswer && typeof q.acceptedAnswer === 'object'
+          ? (q.acceptedAnswer as Record<string, unknown>)
+          : null;
+        const answer = ansObj && typeof ansObj.text === 'string' ? ansObj.text.trim() : '';
+        if (question && answer) {
+          items.push({ question, answer });
+        }
+      });
+
+      const hasSchemaContext = contextStr.toLowerCase().includes('schema.org');
+      const isFaqType = schemaType === 'FAQPage';
+      const valid = hasSchemaContext && isFaqType && items.length > 0;
+      let error: string | null = null;
+      if (!hasSchemaContext) error = 'Missing @context "https://schema.org".';
+      else if (!isFaqType) error = `Expected @type "FAQPage", got "${schemaType || 'none'}".`;
+      else if (items.length === 0) error = 'mainEntity must contain at least one Question with acceptedAnswer.';
+
+      return {
+        valid,
+        error,
+        items,
+        prettyJson: JSON.stringify(parsed, null, 2),
+        schemaType: schemaType || 'unknown',
+      };
+    } catch {
+      return {
+        valid: false,
+        error: 'Invalid JSON syntax inside FAQ schema script.',
+        items: [],
+        prettyJson: raw,
+        schemaType: 'invalid',
+      };
+    }
+  }
+
+  function renderFaqSchemaInspector(): FaqSchemaValidation {
+    const result = validateFaqSchemaMarkup();
+    const faqKey = `${result.valid}|${result.items.length}|${result.error || ''}|${result.prettyJson.length}`;
+
+    if (seoDiagFaqBadge) {
+      seoDiagFaqBadge.textContent = result.valid
+        ? 'Valid FAQPage'
+        : result.schemaType === 'missing'
+          ? 'Missing'
+          : 'Invalid Schema';
+      seoDiagFaqBadge.className = result.valid
+        ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#a7dfc0] bg-[#e4fef1] text-[11px] font-semibold text-[#095d39] whitespace-nowrap'
+        : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fecaca] bg-[#fff5f5] text-[11px] font-semibold text-[#991b1b] whitespace-nowrap';
+    }
+    if (seoDiagFaqCount) {
+      seoDiagFaqCount.textContent = result.valid
+        ? `${result.items.length} FAQ${result.items.length === 1 ? '' : 's'} indexed`
+        : result.error || 'Validation failed';
+    }
+    if (seoDiagFaqPreview) {
+      seoDiagFaqPreview.textContent = result.prettyJson || '(empty JSON-LD)';
+    }
+    if (seoDiagFaqList && faqKey !== lastFaqSchemaKey) {
+      lastFaqSchemaKey = faqKey;
+      seoDiagFaqList.textContent = '';
+      if (result.items.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'text-xs text-[#991b1b] bg-[#fff5f5] border border-[#fecaca] rounded-xl p-3';
+        empty.textContent = result.error || 'No valid FAQ entries found in structured data.';
+        seoDiagFaqList.appendChild(empty);
+      } else {
+        result.items.forEach((item, index) => {
+          const details = document.createElement('details');
+          details.className = 'group rounded-xl border border-[#d4e6dc] bg-[#f4fbf7] px-3.5 py-2.5 open:bg-white transition-colors';
+          if (index === 0) details.open = true;
+
+          const summary = document.createElement('summary');
+          summary.className = 'cursor-pointer list-none flex items-center justify-between gap-2 text-xs font-semibold text-[#0f3325]';
+
+          const qText = document.createElement('span');
+          qText.textContent = item.question;
+
+          const chevron = document.createElement('i');
+          chevron.className = 'fa-solid fa-chevron-down text-[10px] text-[#567365] transition-transform group-open:rotate-180 shrink-0';
+          chevron.setAttribute('aria-hidden', 'true');
+
+          summary.append(qText, chevron);
+
+          const answerEl = document.createElement('p');
+          answerEl.className = 'mt-2 pt-2 border-t border-[#e2eee7] text-xs text-[#3d5a4c] leading-relaxed';
+          answerEl.textContent = item.answer;
+
+          details.append(summary, answerEl);
+          seoDiagFaqList.appendChild(details);
+        });
+      }
+    }
+    return result;
+  }
+
   function collectLiveHeadTags(
-    robots: { raw: string; state: 'protected' | 'warning' | 'missing'; summary: string },
-    pageMeta: { titleLen: number; descLen: number; canonicalHref: string }
+    robots: LiveRobotsCompliance,
+    pageMeta: { titleLen: number; descLen: number; canonicalHref: string },
+    faqSchema: FaqSchemaValidation
   ): InspectedHeadTag[] {
     const rows: InspectedHeadTag[] = [];
     const titleText = (document.title || '').trim();
@@ -884,14 +1281,21 @@ export function initAdminBlogCms(): {
       if (nameAttr?.toLowerCase() === 'robots') {
         foundRobotsMeta = true;
         status = robots.state === 'protected' ? 'ok' : robots.state === 'warning' ? 'review' : 'missing';
-        statusLabel = robots.state === 'protected' ? 'Protected' : robots.state === 'warning' ? 'Review' : 'Missing';
+        statusLabel =
+          robots.state === 'protected'
+            ? 'Protected'
+            : robots.duplicateCount > 1
+              ? `Duplicate (${robots.duplicateCount})`
+              : robots.state === 'warning'
+                ? 'Review'
+                : 'Missing';
       } else if (nameAttr?.toLowerCase() === 'description') {
         status = content.length > 0 ? (content.length <= 160 ? 'ok' : 'review') : 'missing';
         statusLabel = content.length > 0 ? `${content.length} chars` : 'Missing';
       } else if (nameAttr?.toLowerCase() === 'googlebot') {
         const lower = content.toLowerCase();
-        status = lower.includes('noindex') ? 'ok' : 'review';
-        statusLabel = lower.includes('noindex') ? 'Restricted' : 'Review';
+        status = lower.includes('noindex') || lower.includes('none') ? 'ok' : 'review';
+        statusLabel = lower.includes('noindex') || lower.includes('none') ? 'Restricted' : 'Review';
       }
 
       rows.push({ key, value: displayValue, status, statusLabel });
@@ -917,17 +1321,27 @@ export function initAdminBlogCms(): {
       });
     });
 
+    rows.push({
+      key: 'script[type="application/ld+json"]#seoDiagFaqSchema',
+      value: faqSchema.valid
+        ? `schema.org/FAQPage (${faqSchema.items.length} questions)`
+        : faqSchema.error || 'Invalid FAQ schema',
+      status: faqSchema.valid ? 'ok' : 'missing',
+      statusLabel: faqSchema.valid ? 'Valid JSON-LD' : 'Invalid',
+    });
+
     return rows;
   }
 
   function renderSeoDiagnosticsDashboard(
-    robots: { raw: string; state: 'protected' | 'warning' | 'missing'; summary: string },
+    robots: LiveRobotsCompliance,
     pageMeta: { titleLen: number; descLen: number; canonicalHref: string }
   ): void {
     if (!adminSeoSection) return;
 
-    const tags = collectLiveHeadTags(robots, pageMeta);
-    const totalChecks = 4;
+    const faqSchema = renderFaqSchemaInspector();
+    const tags = collectLiveHeadTags(robots, pageMeta, faqSchema);
+    const totalChecks = 5;
     let passedChecks = 0;
     let diagWarnings = 0;
     let diagErrors = 0;
@@ -943,6 +1357,9 @@ export function initAdminBlogCms(): {
     else diagErrors += 1;
 
     if (pageMeta.descLen > 0) passedChecks += 1;
+    else diagWarnings += 1;
+
+    if (faqSchema.valid) passedChecks += 1;
     else diagWarnings += 1;
 
     const googlebotEl = document.querySelector('meta[name="googlebot"]');
@@ -1045,15 +1462,19 @@ export function initAdminBlogCms(): {
         pageMeta.canonicalHref || 'No <link rel="canonical"> tag detected (expected for admin routes).';
     }
     if (seoDiagGooglebotState) {
-      seoDiagGooglebotState.textContent = googlebotContent || 'None';
+      seoDiagGooglebotState.textContent = robots.googlebotRaw || 'None';
       seoDiagGooglebotState.className = `text-[11px] font-mono font-semibold ${
-        googlebotContent ? 'text-[#095d39]' : 'text-[#567365]'
+        robots.googlebotRaw ? 'text-[#095d39]' : 'text-[#567365]'
       }`;
     }
     if (seoDiagGooglebotDetail) {
-      seoDiagGooglebotDetail.textContent = googlebotContent
-        ? `Explicit googlebot directive detected: ${googlebotContent}`
-        : 'No separate googlebot meta override detected; falls back to robots meta.';
+      seoDiagGooglebotDetail.textContent = robots.conflicts.length > 0
+        ? `Compliance check flagged: ${robots.conflicts.join('; ')}.`
+        : robots.googlebotRaw
+          ? `Explicit googlebot directive detected: ${robots.googlebotRaw}`
+          : googlebotContent
+            ? `Explicit googlebot directive detected: ${googlebotContent}`
+            : 'No separate googlebot meta override detected; falls back to robots meta.';
     }
 
     if (seoDiagMetaTableBody) {
@@ -1162,13 +1583,18 @@ export function initAdminBlogCms(): {
         }`;
       }
       const xRobots = pageRes.headers.get('x-robots-tag');
+      lastXRobotsHeader = xRobots;
+      lastXRobotsChecked = true;
       if (seoDiagXRobotsHeader) {
         seoDiagXRobotsHeader.textContent = xRobots || 'Not set on response';
         seoDiagXRobotsHeader.className = `font-mono text-[11px] font-semibold ${
           xRobots?.toLowerCase().includes('noindex') ? 'text-[#095d39]' : 'text-[#b45309]'
         }`;
       }
+      updateSeoAndSerpPreview();
     } catch {
+      lastXRobotsHeader = null;
+      lastXRobotsChecked = false;
       if (seoDiagHttpStatus) {
         seoDiagHttpStatus.textContent = 'Unavailable';
         seoDiagHttpStatus.className = 'font-mono text-[11px] font-semibold text-[#b45309]';
@@ -1219,17 +1645,24 @@ export function initAdminBlogCms(): {
     }
   }
 
-  function updateRobotsStatusPill(): {
-    raw: string;
-    state: 'protected' | 'warning' | 'missing';
-    summary: string;
-  } {
+  function setRobotsPopoverOpen(target: 'header' | 'footer' | null): void {
+    activeRobotsPopover = target;
+    const showHeader = target === 'header';
+    const showFooter = target === 'footer';
+    headerRobotsPopover?.classList.toggle('hidden', !showHeader);
+    footerRobotsPopover?.classList.toggle('hidden', !showFooter);
+    headerRobotsStatusPill?.setAttribute('aria-expanded', String(showHeader));
+    pageRobotsStatusPill?.setAttribute('aria-expanded', String(showFooter));
+  }
+
+  function updateRobotsStatusPill(): LiveRobotsCompliance {
     const robots = readLiveRobotsMeta();
 
     applyRobotsPillState(
       pageRobotsStatusPill,
       pageRobotsStatusDot,
       pageRobotsStatusText,
+      pageRobotsStatusIcon,
       robots,
       'inline-flex'
     );
@@ -1237,16 +1670,21 @@ export function initAdminBlogCms(): {
     if (headerRobotsStatusPill) {
       const headerDot = headerRobotsStatusPill.querySelector<HTMLElement>('[data-robots-status-dot]');
       const headerText = headerRobotsStatusPill.querySelector<HTMLElement>('[data-robots-status-text]');
+      const headerIcon = headerRobotsStatusPill.querySelector<HTMLElement>('[data-robots-status-icon]');
       applyRobotsPillState(
         headerRobotsStatusPill,
         headerDot,
         headerText,
+        headerIcon,
         robots,
-        'hidden sm:inline-flex'
+        'inline-flex'
       );
     }
 
-    const robotsKey = `${robots.state}|${robots.summary}`;
+    renderRobotsPopoverContent(headerRobotsPopover, robots);
+    renderRobotsPopoverContent(footerRobotsPopover, robots);
+
+    const robotsKey = `${robots.state}|${robots.summary}|${robots.duplicateCount}|${robots.conflicts.join(',')}|${lastXRobotsHeader || ''}`;
     if (robotsKey !== lastRobotsComplianceKey) {
       lastRobotsComplianceKey = robotsKey;
       pillAnimationHandles.forEach((handle) => handle.stop());
@@ -1972,6 +2410,48 @@ export function initAdminBlogCms(): {
     seoDiagSearchQuery = seoDiagSearchInput.value || '';
     updateSeoAndSerpPreview();
   });
+  seoDiagFaqCopyBtn?.addEventListener('click', () => {
+    const payload = (seoDiagFaqPreview?.textContent || seoDiagFaqSchema?.textContent || '').trim();
+    if (!payload) return;
+    const setCopiedLabel = (label: string) => {
+      if (seoDiagFaqCopyLabel) seoDiagFaqCopyLabel.textContent = label;
+      if (faqCopyTimer !== null) window.clearTimeout(faqCopyTimer);
+      faqCopyTimer = window.setTimeout(() => {
+        if (seoDiagFaqCopyLabel) seoDiagFaqCopyLabel.textContent = 'Copy JSON-LD';
+        faqCopyTimer = null;
+      }, 1800);
+    };
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      void navigator.clipboard
+        .writeText(payload)
+        .then(() => setCopiedLabel('Copied!'))
+        .catch(() => setCopiedLabel('Select preview'));
+    } else {
+      setCopiedLabel('Select preview');
+    }
+  });
+  headerRobotsStatusPill?.addEventListener('click', (evt) => {
+    evt.stopPropagation();
+    const next = activeRobotsPopover === 'header' ? null : 'header';
+    updateRobotsStatusPill();
+    setRobotsPopoverOpen(next);
+  });
+  pageRobotsStatusPill?.addEventListener('click', (evt) => {
+    evt.stopPropagation();
+    const next = activeRobotsPopover === 'footer' ? null : 'footer';
+    updateRobotsStatusPill();
+    setRobotsPopoverOpen(next);
+  });
+  document.addEventListener('click', (evt) => {
+    if (!activeRobotsPopover) return;
+    const target = evt.target as Node | null;
+    if (!target) return;
+    const insideHeader = headerRobotsPopover?.contains(target) || headerRobotsStatusPill?.contains(target);
+    const insideFooter = footerRobotsPopover?.contains(target) || pageRobotsStatusPill?.contains(target);
+    if (!insideHeader && !insideFooter) {
+      setRobotsPopoverOpen(null);
+    }
+  });
 
   blogFeedbackCloseBtn?.addEventListener('click', hideBlogBanner);
   blogRefreshBtn?.addEventListener('click', () => void refreshPosts());
@@ -2136,6 +2616,9 @@ export function initAdminBlogCms(): {
 
   window.addEventListener('keydown', (evt) => {
     if (evt.key === 'Escape') {
+      if (activeRobotsPopover) {
+        setRobotsPopoverOpen(null);
+      }
       if (blogArticlePreviewModal && !blogArticlePreviewModal.classList.contains('hidden')) {
         closeArticlePreviewModal();
       }
@@ -2175,19 +2658,39 @@ export function initAdminBlogCms(): {
     switchSection(requestedView);
   }
 
-  // Run initial live robots tag & SEO metadata compliance check and observe <head> changes.
+  // Run initial live robots tag, FAQ schema, & SEO metadata compliance check and observe mutations.
   updateSeoAndSerpPreview();
-  if (typeof MutationObserver !== 'undefined' && document.head) {
-    const headObserver = new MutationObserver(() => {
-      updateSeoAndSerpPreview();
-    });
-    headObserver.observe(document.head, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['content', 'href', 'rel', 'name'],
-    });
+  if (typeof MutationObserver !== 'undefined') {
+    if (document.head) {
+      const headObserver = new MutationObserver(() => {
+        updateSeoAndSerpPreview();
+      });
+      headObserver.observe(document.head, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['content', 'href', 'rel', 'name', 'http-equiv', 'property'],
+      });
+    }
+    if (seoDiagFaqSchema) {
+      const faqObserver = new MutationObserver(() => {
+        updateSeoAndSerpPreview();
+      });
+      faqObserver.observe(seoDiagFaqSchema, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+    }
   }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      updateSeoAndSerpPreview();
+    }
+  });
+  window.addEventListener('focus', () => {
+    updateSeoAndSerpPreview();
+  });
 
   return {
     setAuthorizedUser,

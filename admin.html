@@ -61,17 +61,28 @@
             <i class="fa-solid fa-shield-halved text-[10px] text-[#25C079]" aria-hidden="true"></i>
             Studio Admin
           </span>
-          <span
-            id="headerRobotsStatusPill"
-            data-robots-status-pill
-            role="status"
-            aria-live="polite"
-            title="Current page meta robots tag directive"
-            class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#d4e6dc] bg-[#f4fbf7] text-[11px] font-mono font-semibold text-[#3d5a4c] whitespace-nowrap"
-          >
-            <span data-robots-status-dot class="w-1.5 h-1.5 rounded-full bg-[#8ccaa9]" aria-hidden="true"></span>
-            <span data-robots-status-text>robots: checking…</span>
-          </span>
+          <div class="relative hidden sm:inline-flex items-center">
+            <button
+              id="headerRobotsStatusPill"
+              type="button"
+              data-robots-status-pill
+              aria-expanded="false"
+              aria-controls="headerRobotsPopover"
+              aria-haspopup="dialog"
+              title="Click to verify live meta robots compliance"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#d4e6dc] bg-[#f4fbf7] text-[11px] font-mono font-semibold text-[#3d5a4c] whitespace-nowrap cursor-pointer transition-colors hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[#17b978]/30"
+            >
+              <span data-robots-status-dot class="w-1.5 h-1.5 rounded-full bg-[#8ccaa9] shrink-0" aria-hidden="true"></span>
+              <span data-robots-status-text role="status" aria-live="polite">robots: checking…</span>
+              <i data-robots-status-icon class="fa-solid fa-shield-halved text-[9px] opacity-80 shrink-0" aria-hidden="true"></i>
+            </button>
+            <div
+              id="headerRobotsPopover"
+              role="dialog"
+              aria-label="Live meta robots compliance verification"
+              class="hidden absolute left-0 top-full mt-2 z-50 w-72 rounded-xl border border-[#d4e6dc] bg-white p-3.5 shadow-lg text-left text-xs text-[#0f3325]"
+            ></div>
+          </div>
         </div>
 
         <!-- Zone 2: Navigation Links -->
@@ -1334,6 +1345,84 @@
             </div>
           </div>
         </div>
+
+        <!-- Structured FAQ Schema Markup (JSON-LD) Card -->
+        <div id="seoDiagFaqCard" class="bg-white rounded-2xl border border-[#d4e6dc] p-5 space-y-4 shadow-xs">
+          <script id="seoDiagFaqSchema" type="application/ld+json">
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Why should Press Ready Art admin pages use noindex, nofollow directives?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The Studio Admin console handles private client briefs, payment verifications, and print deliverables. Applying meta name=\"robots\" content=\"noindex, nofollow\" prevents search engines from indexing internal screens or following private links while keeping public pages on pressreadyart.com discoverable."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does the X-Robots-Tag HTTP header work with meta robots tags?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The X-Robots-Tag response header enforces indexing rules at the HTTP level before HTML parsing begins and covers non-HTML resources. When both X-Robots-Tag and meta name=\"robots\" declare noindex, nofollow, search engines receive redundant protection; if they conflict, the most restrictive directive wins."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why do admin routes omit a canonical link tag?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Canonical tags consolidate ranking signals for indexable pages and should point to a preferred public URL. Because admin pages are blocked with noindex, omitting link rel=\"canonical\" avoids sending conflicting indexing signals to Google Search Console."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does robots.txt interact with noindex directives?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Search crawlers must be allowed to fetch a page in order to read its meta robots tag or X-Robots-Tag header. Serving a valid plain-text robots.txt ensures crawlers do not hit an HTML fallback error and can observe the noindex directive reliably during recrawling."
+                }
+              }
+            ]
+          }
+          </script>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-sm font-bold text-[#0f3325] flex items-center gap-2">
+                  <i class="fa-solid fa-circle-question text-[#17b978] text-xs" aria-hidden="true"></i>
+                  <span>FAQ Schema Markup (JSON-LD)</span>
+                </h2>
+                <span id="seoDiagFaqBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#a7dfc0] bg-[#e4fef1] text-[11px] font-semibold text-[#095d39] whitespace-nowrap">
+                  Checking…
+                </span>
+                <span id="seoDiagFaqCount" class="font-mono text-[11px] text-[#567365]">—</span>
+              </div>
+              <p class="text-[11px] text-[#567365] mt-0.5">
+                Embedded <code class="font-mono text-[11px] text-[#095d39]">schema.org/FAQPage</code> structured data for enhanced search indexing and live validation.
+              </p>
+            </div>
+            <button
+              id="seoDiagFaqCopyBtn"
+              type="button"
+              class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[#cde3d7] bg-[#f4fbf7] hover:bg-[#e4fef1] text-xs font-semibold text-[#095d39] cursor-pointer transition-colors shrink-0"
+            >
+              <i class="fa-regular fa-copy text-[11px]" aria-hidden="true"></i>
+              <span id="seoDiagFaqCopyLabel">Copy JSON-LD</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div id="seoDiagFaqList" class="lg:col-span-7 space-y-2.5"></div>
+            <div class="lg:col-span-5 space-y-1.5">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-[#567365]">Live JSON-LD Payload</span>
+              <pre id="seoDiagFaqPreview" class="max-h-72 overflow-auto p-3.5 rounded-xl bg-[#0f3325] text-[#e4fef1] font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words"></pre>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   </main>
@@ -1429,16 +1518,27 @@
     <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
       <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
         <span>Press Ready Art &copy; Studio Administration Console &middot; Single source of truth Supabase DB</span>
-        <span
-          id="pageRobotsStatusPill"
-          role="status"
-          aria-live="polite"
-          title="Current page meta robots tag directive"
-          class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#d4e6dc] bg-[#f4fbf7] text-[11px] font-mono font-semibold text-[#3d5a4c] whitespace-nowrap"
-        >
-          <span id="pageRobotsStatusDot" class="w-1.5 h-1.5 rounded-full bg-[#8ccaa9]" aria-hidden="true"></span>
-          <span id="pageRobotsStatusText">robots: checking…</span>
-        </span>
+        <div class="relative inline-flex items-center">
+          <button
+            id="pageRobotsStatusPill"
+            type="button"
+            aria-expanded="false"
+            aria-controls="footerRobotsPopover"
+            aria-haspopup="dialog"
+            title="Click to verify live meta robots compliance"
+            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#d4e6dc] bg-[#f4fbf7] text-[11px] font-mono font-semibold text-[#3d5a4c] whitespace-nowrap cursor-pointer transition-colors hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[#17b978]/30"
+          >
+            <span id="pageRobotsStatusDot" class="w-1.5 h-1.5 rounded-full bg-[#8ccaa9] shrink-0" aria-hidden="true"></span>
+            <span id="pageRobotsStatusText" role="status" aria-live="polite">robots: checking…</span>
+            <i id="pageRobotsStatusIcon" class="fa-solid fa-shield-halved text-[9px] opacity-80 shrink-0" aria-hidden="true"></i>
+          </button>
+          <div
+            id="footerRobotsPopover"
+            role="dialog"
+            aria-label="Live meta robots compliance verification"
+            class="hidden absolute left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 bottom-full mb-2 z-50 w-72 rounded-xl border border-[#d4e6dc] bg-white p-3.5 shadow-lg text-left text-xs text-[#0f3325]"
+          ></div>
+        </div>
       </div>
       <div class="flex items-center gap-4">
         <a href="/privacy-policy" class="hover:text-[#095d39] font-medium transition-colors">Privacy Policy</a>
