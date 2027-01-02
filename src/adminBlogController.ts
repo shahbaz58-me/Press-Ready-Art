@@ -1,3 +1,4 @@
+import { animate } from 'motion';
 import {
   applyMarkdownToolbarAction,
   buildSafeBlogMediaPath,
@@ -188,6 +189,11 @@ export function initAdminBlogCms(): {
   let statusFilter: 'all' | 'published' | 'draft' = 'all';
   let categoryFilter = 'all';
   let currentPage = 1;
+  let lastSeoBadgeStateKey: string | null = null;
+  let lastRobotsComplianceKey: string | null = null;
+  let badgeAnimationHandle: { stop: () => void } | null = null;
+  let badgeIconAnimationHandle: { stop: () => void } | null = null;
+  let pillAnimationHandles: Array<{ stop: () => void }> = [];
 
   // Editor State
   let editingPostId: string | null = null;
@@ -651,6 +657,34 @@ export function initAdminBlogCms(): {
     }
   }
 
+  function prefersReducedMotion(): boolean {
+    try {
+      return Boolean(
+        typeof window !== 'undefined' &&
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  function animateComplianceElement(
+    element: HTMLElement | null,
+    keyframes: { opacity: number[]; scale: number[]; y?: number[] },
+    duration = 0.3
+  ): { stop: () => void } | null {
+    if (!element || prefersReducedMotion()) return null;
+    try {
+      return animate(element, keyframes, {
+        duration,
+        ease: [0.16, 1, 0.3, 1],
+      });
+    } catch {
+      return null;
+    }
+  }
+
   function updateRobotsStatusPill(): {
     raw: string;
     state: 'protected' | 'warning' | 'missing';
@@ -676,6 +710,25 @@ export function initAdminBlogCms(): {
         robots,
         'hidden sm:inline-flex'
       );
+    }
+
+    const robotsKey = `${robots.state}|${robots.summary}`;
+    if (robotsKey !== lastRobotsComplianceKey) {
+      lastRobotsComplianceKey = robotsKey;
+      pillAnimationHandles.forEach((handle) => handle.stop());
+      pillAnimationHandles = [];
+      const footerHandle = animateComplianceElement(
+        pageRobotsStatusPill,
+        { opacity: [0.55, 1], scale: [0.92, 1.03, 1] },
+        0.28
+      );
+      if (footerHandle) pillAnimationHandles.push(footerHandle);
+      const headerHandle = animateComplianceElement(
+        headerRobotsStatusPill,
+        { opacity: [0.55, 1], scale: [0.92, 1.03, 1] },
+        0.28
+      );
+      if (headerHandle) pillAnimationHandles.push(headerHandle);
     }
 
     return robots;
@@ -811,21 +864,44 @@ export function initAdminBlogCms(): {
     }
 
     if (blogSeoValidationBadge && blogSeoValidationIcon && blogSeoValidationLabel) {
-      if (errors > 0) {
+      const badgeTone = errors > 0 ? 'error' : warnings > 0 ? 'warning' : 'compliant';
+      const badgeText =
+        errors > 0
+          ? 'Action Needed'
+          : warnings > 0
+            ? `${warnings} Check${warnings === 1 ? '' : 's'} Pending`
+            : 'Compliant';
+
+      if (badgeTone === 'error') {
         blogSeoValidationBadge.className =
           'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fecaca] bg-[#fff5f5] text-[11px] font-semibold text-[#991b1b] whitespace-nowrap';
         blogSeoValidationIcon.className = 'fa-solid fa-triangle-exclamation text-[10px] text-[#dc2626]';
-        blogSeoValidationLabel.textContent = 'Action Needed';
-      } else if (warnings > 0) {
+      } else if (badgeTone === 'warning') {
         blogSeoValidationBadge.className =
           'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fde68a] bg-[#fffbeb] text-[11px] font-semibold text-[#92400e] whitespace-nowrap';
         blogSeoValidationIcon.className = 'fa-solid fa-circle-exclamation text-[10px] text-[#f59e0b]';
-        blogSeoValidationLabel.textContent = `${warnings} Check${warnings === 1 ? '' : 's'} Pending`;
       } else {
         blogSeoValidationBadge.className =
           'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#a7dfc0] bg-[#e4fef1] text-[11px] font-semibold text-[#095d39] whitespace-nowrap';
         blogSeoValidationIcon.className = 'fa-solid fa-circle-check text-[10px] text-[#17b978]';
-        blogSeoValidationLabel.textContent = 'Compliant';
+      }
+      blogSeoValidationLabel.textContent = badgeText;
+
+      const nextBadgeStateKey = `${robots.state}|${robots.summary}|${badgeTone}|${badgeText}`;
+      if (nextBadgeStateKey !== lastSeoBadgeStateKey) {
+        lastSeoBadgeStateKey = nextBadgeStateKey;
+        badgeAnimationHandle?.stop();
+        badgeIconAnimationHandle?.stop();
+        badgeAnimationHandle = animateComplianceElement(
+          blogSeoValidationBadge,
+          { opacity: [0.4, 1], scale: [0.88, 1.04, 1], y: [-3, 0] },
+          0.32
+        );
+        badgeIconAnimationHandle = animateComplianceElement(
+          blogSeoValidationIcon,
+          { opacity: [0.5, 1], scale: [0.7, 1.18, 1] },
+          0.3
+        );
       }
     }
   }
