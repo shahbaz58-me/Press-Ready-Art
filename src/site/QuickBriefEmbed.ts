@@ -79,6 +79,11 @@ export function renderQuickBriefSection(props: QuickBriefEmbedProps = {}): strin
           <div id="briefFormFeedback" class="hidden mb-6 p-4 rounded-2xl text-xs font-medium" role="status" aria-live="polite"></div>
 
           <form id="projectBriefForm" class="space-y-4 text-left" novalidate>
+            <div class="hidden" aria-hidden="true">
+              <label for="briefWebsite">Website</label>
+              <input type="text" id="briefWebsite" name="website" tabindex="-1" autocomplete="off" />
+              <input type="hidden" id="briefFormStartedAt" name="formStartedAt" value="" />
+            </div>
             <input type="hidden" id="briefSelectedPackageInput" name="selectedPackage" value="" />
             <select id="briefTurnaround" name="turnaround" class="sr-only" tabindex="-1" aria-hidden="true">
               ${turnaroundOptions}

@@ -2,24 +2,10 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
-const MEASUREMENT_ID = 'G-PJY6ZE4B3T';
-const LOADER_URL =
-  'https://www.googletagmanager.com/gtag/js?id=' + MEASUREMENT_ID;
-const MARKER = 'data-pra-ga4';
-
-const loaderTag =
-  '<script async src="' + LOADER_URL + '"></script>';
-
-const configTag = [
-  '<script ' + MARKER + '>',
-  '  window.dataLayer = window.dataLayer || [];',
-  '  window.gtag = window.gtag || function () {',
-  '    window.dataLayer.push(arguments);',
-  '  };',
-  "  window.gtag('js', new Date());",
-  "  window.gtag('config', '" + MEASUREMENT_ID + "');",
-  '</script>',
-].join('\n');
+const MARKER = 'data-pra-consent';
+const consentTag =
+  '<link rel="stylesheet" href="/pra-consent.css" />\n' +
+  '<script src="/pra-consent.js" defer ' + MARKER + '></script>';
 
 async function collectHtmlFiles(directory, relativeDirectory = '') {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -55,24 +41,12 @@ function isAdminHtml(relativePath) {
   );
 }
 
-function findLoaderIds(html) {
-  const matches = [
-    ...html.matchAll(
-      /https:\/\/www\.googletagmanager\.com\/gtag\/js\?[^"'<> \t\r\n]*?\bid=([^&"'<> \t\r\n]+)/g,
-    ),
-  ];
-  return matches.map((match) => match[1]);
-}
-
 function hasExpectedTag(html, relativePath) {
   const hasMarker = html.includes(MARKER);
-  const hasId = html.includes(MEASUREMENT_ID);
-  const hasLoader = html.includes(LOADER_URL);
-
-  if (!hasMarker || !hasId || !hasLoader) {
+  if (!hasMarker) {
     throw new Error(
-      'GA4 verification failed for dist/' + relativePath +
-      ': marker, Measurement ID, or gtag.js loader is missing.',
+      'Consent verification failed for dist/' + relativePath +
+      ': consent bootstrap marker is missing.',
     );
   }
 }
@@ -96,26 +70,6 @@ async function main() {
     }
 
     const html = await readFile(file.absolutePath, 'utf8');
-    const loaderIds = findLoaderIds(html);
-    const conflictingIds = loaderIds.filter(
-      (id) => id !== MEASUREMENT_ID,
-    );
-
-    if (conflictingIds.length > 0) {
-      throw new Error(
-        'Conflicting Google tag ID in dist/' + relativePath +
-        ': found ' + conflictingIds.join(', ') +
-        ', expected ' + MEASUREMENT_ID + '.',
-      );
-    }
-
-    if (loaderIds.length > 1) {
-      throw new Error(
-        'Multiple gtag.js loaders found in dist/' + relativePath +
-        '; refusing to create duplicate tracking.',
-      );
-    }
-
     if (html.includes(MARKER)) {
       hasExpectedTag(html, relativePath);
       continue;
@@ -128,16 +82,9 @@ async function main() {
       );
     }
 
-    const additions = [
-      loaderIds.length === 0 ? loaderTag : '',
-      configTag,
-    ]
-      .filter(Boolean)
-      .join('\n');
-
     const updatedHtml = html.replace(
       /<\/head\s*>/i,
-      additions + '\n</head>',
+      consentTag + '\n</head>',
     );
 
     await writeFile(file.absolutePath, updatedHtml, 'utf8');
@@ -160,7 +107,7 @@ async function main() {
   }
 
   console.log(
-    'GA4 build injection complete: ' +
+    'Consent build injection complete: ' +
     taggedCount + ' HTML file(s) tagged; ' +
     skippedAdminCount + ' admin HTML file(s) skipped.',
   );

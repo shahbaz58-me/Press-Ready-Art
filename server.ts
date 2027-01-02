@@ -52,6 +52,10 @@ export function createApp() {
     res.redirect(301, '/terms-of-service');
   });
 
+  app.get(['/admin', '/admin/'], (_req: Request, res: Response) => {
+    res.redirect(301, '/admin.html');
+  });
+
   app.get('/packages.html', (_req: Request, res: Response) => {
     res.redirect(301, '/packages');
   });

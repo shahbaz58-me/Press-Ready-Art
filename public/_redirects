@@ -17,6 +17,10 @@
 /your-order /brief 200
 /your-order/ /your-order 301
 
+# Keep the private admin page on its canonical .html route.
+/admin /admin.html 301
+/admin/ /admin.html 301
+
 # Retired Service Catalogue URL now resolves to the replacement About & Standards page.
 /authority-catalog /about 301
 /authority-catalog/ /about 301

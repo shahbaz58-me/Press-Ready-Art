@@ -1,0 +1,63 @@
+#pra-cookie-banner {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2147483000;
+  max-width: 720px;
+  margin: 0 auto;
+  background: #ffffff;
+  color: #18221d;
+  border: 1px solid #cfe3d4;
+  border-radius: 6px;
+  box-shadow: 0 16px 48px rgba(24, 34, 29, 0.18);
+  font-family: "Plus Jakarta Sans", Arial, sans-serif;
+}
+
+#pra-cookie-banner[hidden] { display: none; }
+
+.pra-cookie-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+}
+
+.pra-cookie-inner p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.pra-cookie-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.pra-cookie-actions button {
+  min-height: 44px;
+  border-radius: 4px;
+  border: 1px solid #25c079;
+  padding: 10px 14px;
+  font: 700 12px "Plus Jakarta Sans", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.pra-cookie-actions button[data-pra-consent="denied"] {
+  background: #ffffff;
+  color: #18221d;
+  border-color: #aebbb4;
+}
+
+.pra-cookie-actions button[data-pra-consent="granted"] {
+  background: #25c079;
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .pra-cookie-inner { align-items: stretch; flex-direction: column; }
+  .pra-cookie-actions { width: 100%; }
+  .pra-cookie-actions button { flex: 1; }
+}

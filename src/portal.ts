@@ -2778,6 +2778,8 @@ function initBriefSubmissionForm(): void {
         document.getElementById('clearAutoSaveDraftBtn')?.addEventListener('click', () => {
           localStorage.removeItem(AUTOSAVE_KEY);
           form.reset();
+          const resetStartedAt = form.querySelector<HTMLInputElement>('input[name="formStartedAt"]');
+          if (resetStartedAt) resetStartedAt.value = String(Date.now());
           orderFields.resetDefaults();
           feedback.className = 'hidden';
         });
@@ -3182,6 +3184,33 @@ function initBriefSubmissionForm(): void {
     e.preventDefault();
     if (isSubmittingBrief) return;
 
+    const honeypot = form.querySelector<HTMLInputElement>('input[name="website"]');
+    const startedAtInput = form.querySelector<HTMLInputElement>('input[name="formStartedAt"]');
+    const elapsedMs = startedAtInput?.value
+      ? Date.now() - Number(startedAtInput.value)
+      : Number.POSITIVE_INFINITY;
+    if (honeypot?.value.trim() || elapsedMs < 1500) {
+      if (feedback) {
+        feedback.className =
+          'mb-6 p-4 rounded-2xl text-xs font-medium bg-[#fff7ed] text-[#9a3412] border border-[#fdba74]';
+        feedback.textContent = 'Your submission could not be verified. Please wait a moment and try again.';
+      }
+      return;
+    }
+    try {
+      const lastSubmission = Number(localStorage.getItem('pra_brief_last_submission') || '0');
+      if (lastSubmission && Date.now() - lastSubmission < 60000) {
+        if (feedback) {
+          feedback.className =
+            'mb-6 p-4 rounded-2xl text-xs font-medium bg-[#fff7ed] text-[#9a3412] border border-[#fdba74]';
+          feedback.textContent = 'Please wait one minute before submitting another brief.';
+        }
+        return;
+      }
+    } catch (_error) {
+      // Storage may be unavailable in privacy mode; continue without local throttling.
+    }
+
     if (!isVerifiedClientIdentity(currentUser)) {
       try {
         sessionStorage.setItem(
@@ -3388,6 +3417,12 @@ function initBriefSubmissionForm(): void {
         title: 'New brief submitted',
         body: formatBriefSummaryWithSpecs(title, clientName, itemsVal, complexityVal),
       });
+
+      try {
+        localStorage.setItem('pra_brief_last_submission', String(Date.now()));
+      } catch (_error) {
+        // Storage may be unavailable in privacy mode.
+      }
 
       form.reset();
       clearFieldError(titleInput, titleErrorEl);

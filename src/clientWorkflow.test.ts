@@ -78,6 +78,21 @@ import { SUPABASE_BUCKETS, resolveStorageLocation } from './supabaseStorage';
 
 const WORKSPACE_ROOT = process.cwd();
 
+test('launch readiness consent and public form spam guards are present', () => {
+  const consentSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'public/pra-consent.js'), 'utf8');
+  const portalSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/portal.ts'), 'utf8');
+  const briefSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'src/site/QuickBriefEmbed.ts'), 'utf8');
+
+  assert.match(consentSrc, /analytics_storage:\s*'denied'/);
+  assert.match(consentSrc, /gtag\('consent', 'update'/);
+  assert.match(consentSrc, /brief_submit_attempt/);
+  assert.match(portalSrc, /pra_brief_last_submission/);
+  assert.match(portalSrc, /honeypot/);
+  assert.match(portalSrc, /elapsedMs\s*<\s*1500/);
+  assert.match(briefSrc, /name="website"/);
+  assert.match(briefSrc, /name="formStartedAt"/);
+});
+
 test('Supabase remains the canonical portal backend and browser modules avoid Firebase dependencies', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(WORKSPACE_ROOT, 'package.json'), 'utf8')) as {
     dependencies?: Record<string, string>;

@@ -114,6 +114,10 @@ function bindLightweightComplexityButtons(): void {
 function bindDeferredBriefFormActivation(): void {
   const form = document.getElementById('projectBriefForm') as HTMLFormElement | null;
   if (!form) return;
+  const startedAtInput = document.getElementById('briefFormStartedAt') as HTMLInputElement | null;
+  if (startedAtInput && !startedAtInput.value) {
+    startedAtInput.value = String(Date.now());
+  }
 
   bindLightweightComplexityButtons();
 

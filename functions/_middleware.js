@@ -1,17 +1,6 @@
-const GA4_MEASUREMENT_ID = 'G-PJY6ZE4B3T';
-
-const GA4_TAG = `
-<!-- Google tag (gtag.js) - Press Ready Art -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_MEASUREMENT_ID}"></script>
-<script data-pra-ga4>
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = window.gtag || function () {
-    window.dataLayer.push(arguments);
-  };
-  window.gtag('js', new Date());
-  window.gtag('config', '${GA4_MEASUREMENT_ID}');
-</script>
-`;
+const CONSENT_TAG =
+  '<link rel="stylesheet" href="/pra-consent.css" />\n' +
+  '<script src="/pra-consent.js" defer data-pra-consent></script>';
 
 function createHtmlResponse(response, html) {
   const headers = new Headers(response.headers);
@@ -99,19 +88,14 @@ export async function onRequest(context) {
 
   // Read a clone so a page that already has the active tag can pass through untouched.
   const html = await response.clone().text();
-  const activeTagUrl = 'https://www.googletagmanager.com/gtag/js?id=' + GA4_MEASUREMENT_ID;
 
-  if (
-    html.includes('data-pra-ga4') ||
-    html.includes(activeTagUrl) ||
-    !/<\/head\s*>/i.test(html)
-  ) {
+  if (html.includes('data-pra-consent') || !/<\/head\s*>/i.test(html)) {
     return response;
   }
 
   const updatedHtml = html.replace(
     /<\/head\s*>/i,
-    GA4_TAG + '\n</head>'
+    CONSENT_TAG + '\n</head>'
   );
 
   return createHtmlResponse(response, updatedHtml);

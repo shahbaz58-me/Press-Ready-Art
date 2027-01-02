@@ -1,4 +1,4 @@
-name: Verify GA4 Measurement Tag
+name: Verify Consent-Managed GA4 Tag
 
 on:
   push:
@@ -16,7 +16,7 @@ jobs:
       - name: Allow production deployment to settle
         run: sleep 90
 
-      - name: Verify the active GA4 tag on dynamic and static public HTML
+      - name: Verify consent-managed GA4 instrumentation on public HTML
         shell: bash
         run: |
           set -uo pipefail
@@ -41,23 +41,18 @@ jobs:
               failed=1
             fi
 
-            if ! grep -Fq 'data-pra-ga4' "$body"; then
-              echo "::error::GA4 bootstrap marker is missing from $url"
+            if ! grep -Fq 'data-pra-consent' "$body"; then
+              echo "::error::Consent bootstrap marker is missing from $url"
               failed=1
             fi
 
-            if ! grep -Fq 'G-PJY6ZE4B3T' "$body"; then
-              echo "::error::Active GA4 Measurement ID is missing from $url"
-              failed=1
-            fi
-
-            if ! grep -Fq 'googletagmanager.com/gtag/js?id=G-PJY6ZE4B3T' "$body"; then
-              echo "::error::Google tag loader URL is missing from $url"
+            if ! grep -Fq '/pra-consent.js' "$body"; then
+              echo "::error::Consent script is missing from $url"
               failed=1
             fi
 
             if [[ "$failed" -eq 0 ]]; then
-              echo "PASS: active GA4 tag found"
+              echo "PASS: consent-managed GA4 bootstrap found"
             fi
 
             rm -f "$body"
@@ -83,10 +78,9 @@ jobs:
             grep -ioE '<title[^>]*>[^<]+' "$body" | head -1 || true
 
             if [[ "$status" != "200" ]] ||
-               ! grep -Fq 'data-pra-ga4' "$body" ||
-               ! grep -Fq 'G-PJY6ZE4B3T' "$body" ||
-               ! grep -Fq 'googletagmanager.com/gtag/js?id=G-PJY6ZE4B3T' "$body"; then
-              echo "::error::Cache-busted About response does not contain the active GA4 tag."
+               ! grep -Fq 'data-pra-consent' "$body" ||
+               ! grep -Fq '/pra-consent.js' "$body"; then
+              echo "::error::Cache-busted About response does not contain the consent-managed GA4 bootstrap."
               rm -f "$body" "$headers"
               return 1
             fi
