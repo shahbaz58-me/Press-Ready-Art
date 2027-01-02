@@ -83,6 +83,9 @@
             <button id="adminNavBlogBtn" type="button" data-admin-section="blog" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-[5px] text-xs font-medium text-[#18221D] hover:bg-white hover:text-[#168C54] transition-colors cursor-pointer whitespace-nowrap">
               <i class="fa-regular fa-newspaper mr-1.5" aria-hidden="true"></i>Blog Management
             </button>
+            <button id="adminNavSeoBtn" type="button" data-admin-section="seo" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-[5px] text-xs font-medium text-[#18221D] hover:bg-white hover:text-[#168C54] transition-colors cursor-pointer whitespace-nowrap">
+              <i class="fa-solid fa-magnifying-glass-chart mr-1.5" aria-hidden="true"></i>SEO Diagnostics
+            </button>
           </div>
           <a href="/" class="hover:text-[#168C54] transition-colors whitespace-nowrap">
             <i class="fa-solid fa-globe mr-1.5 text-[#25C079]" aria-hidden="true"></i>Client Website
@@ -186,6 +189,9 @@
         </button>
         <button id="adminMobileBlogBtn" type="button" data-admin-section="blog" role="tab" aria-selected="false" class="flex-1 px-3 py-2 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#e4fef1] transition-colors cursor-pointer">
           <i class="fa-regular fa-newspaper mr-1.5" aria-hidden="true"></i>Blog Management
+        </button>
+        <button id="adminMobileSeoBtn" type="button" data-admin-section="seo" role="tab" aria-selected="false" class="flex-1 px-3 py-2 rounded-lg text-xs font-medium text-[#3d5a4c] hover:bg-[#e4fef1] transition-colors cursor-pointer">
+          <i class="fa-solid fa-magnifying-glass-chart mr-1.5" aria-hidden="true"></i>SEO
         </button>
       </div>
 
@@ -1137,6 +1143,196 @@
               </div>
             </div>
           </form>
+        </div>
+      </section>
+
+      <!-- ==================== SEO DIAGNOSTICS DASHBOARD SECTION ==================== -->
+      <section id="adminSeoSection" class="hidden flex-1 flex flex-col gap-6" aria-label="SEO Diagnostics">
+
+        <!-- Dashboard Header Bar -->
+        <div class="bg-white rounded-2xl border border-[#d4e6dc] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-[#e4fef1] border border-[#a7dfc0] text-[#095d39]">
+                <i class="fa-solid fa-magnifying-glass-chart text-sm" aria-hidden="true"></i>
+              </span>
+              <h1 class="text-lg sm:text-xl font-bold text-[#0f3325]">SEO Diagnostics</h1>
+              <span
+                id="seoDiagStatusBadge"
+                role="status"
+                aria-live="polite"
+                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#a7dfc0] bg-[#e4fef1] text-[11px] font-semibold text-[#095d39] whitespace-nowrap"
+              >
+                <i id="seoDiagStatusIcon" class="fa-solid fa-circle-check text-[10px] text-[#17b978]" aria-hidden="true"></i>
+                <span id="seoDiagStatusLabel">Checking…</span>
+              </span>
+            </div>
+            <p class="text-xs text-[#567365] mt-1">
+              Real-time inspection of active <code class="font-mono text-[11px] text-[#095d39]">&lt;head&gt;</code> meta tags, robots directives, canonical URLs, and live HTTP header compliance.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="seoDiagLastChecked" class="text-[11px] font-mono text-[#719280]">Live observer active</span>
+            <button id="seoDiagRefreshBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#095d39] hover:bg-[#07472b] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer">
+              <i class="fa-solid fa-rotate text-[11px]" aria-hidden="true"></i>
+              <span>Re-scan Now</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Overview Cards -->
+        <section aria-label="SEO Diagnostics KPIs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white rounded-xl border border-[#d4e6dc] p-4 flex flex-col gap-1">
+            <span class="text-[11px] font-semibold text-[#567365] uppercase tracking-wider">Robots Directive</span>
+            <div class="mt-1 flex items-center justify-between gap-2">
+              <span id="seoDiagKpiRobots" class="text-base font-bold font-mono text-[#095d39] truncate">Checking…</span>
+              <i class="fa-solid fa-shield-halved text-sm text-[#17b978] shrink-0" aria-hidden="true"></i>
+            </div>
+            <span id="seoDiagKpiRobotsHint" class="text-[11px] text-[#719280]">Reading meta[name=&quot;robots&quot;]</span>
+          </div>
+
+          <div class="bg-white rounded-xl border border-[#d4e6dc] p-4 flex flex-col gap-1">
+            <span class="text-[11px] font-semibold text-[#567365] uppercase tracking-wider">Canonical URL</span>
+            <div class="mt-1 flex items-center justify-between gap-2">
+              <span id="seoDiagKpiCanonical" class="text-base font-bold font-mono text-[#095d39] truncate">Omitted</span>
+              <i class="fa-solid fa-link text-sm text-[#17b978] shrink-0" aria-hidden="true"></i>
+            </div>
+            <span id="seoDiagKpiCanonicalHint" class="text-[11px] text-[#719280] truncate">Admin page omits canonical link</span>
+          </div>
+
+          <div class="bg-white rounded-xl border border-[#d4e6dc] p-4 flex flex-col gap-1">
+            <span class="text-[11px] font-semibold text-[#567365] uppercase tracking-wider">Live Head Tags</span>
+            <div class="mt-1 flex items-center justify-between gap-2">
+              <span id="seoDiagKpiTotal" class="text-2xl font-bold font-mono tabular-nums text-[#0f3325]">0</span>
+              <i class="fa-solid fa-code text-sm text-[#3b82f6] shrink-0" aria-hidden="true"></i>
+            </div>
+            <span class="text-[11px] text-[#719280]">Title, meta &amp; canonical tags detected</span>
+          </div>
+
+          <div class="bg-white rounded-xl border border-[#d4e6dc] p-4 flex flex-col gap-1">
+            <span class="text-[11px] font-semibold text-[#567365] uppercase tracking-wider">Compliance Score</span>
+            <div class="mt-1 flex items-center justify-between gap-2">
+              <span id="seoDiagKpiScore" class="text-2xl font-bold font-mono tabular-nums text-[#095d39]">100%</span>
+              <i class="fa-solid fa-circle-check text-sm text-[#22c55e] shrink-0" aria-hidden="true"></i>
+            </div>
+            <span id="seoDiagKpiScoreHint" class="text-[11px] text-[#719280]">Based on live DOM checks</span>
+          </div>
+        </section>
+
+        <!-- Main Two-Column Diagnostics Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+          <!-- Left Column: Robots, Canonical & HTTP Probe (5 cols) -->
+          <div class="lg:col-span-5 flex flex-col gap-5">
+
+            <!-- Robots & Canonical Live Inspector Card -->
+            <div class="bg-white rounded-2xl border border-[#d4e6dc] p-5 space-y-4 shadow-xs">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-sm font-bold text-[#0f3325] flex items-center gap-2">
+                  <i class="fa-solid fa-robot text-[#17b978] text-xs" aria-hidden="true"></i>
+                  <span>Robots &amp; Canonical Inspector</span>
+                </h2>
+                <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-[#e4fef1] text-[#095d39] border border-[#a7dfc0]">Real-time</span>
+              </div>
+
+              <div class="space-y-3 text-xs">
+                <div class="p-3 rounded-xl bg-[#f4fbf7] border border-[#d4e6dc] space-y-1">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#567365] block">Active URL</span>
+                  <p id="seoDiagCurrentUrl" class="font-mono text-[11px] text-[#0f3325] break-all">—</p>
+                </div>
+
+                <div class="p-3 rounded-xl bg-[#f4fbf7] border border-[#d4e6dc] space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#567365]">Parsed Robots Tokens</span>
+                    <span id="seoDiagRobotsState" class="text-[11px] font-mono font-semibold text-[#095d39]">Checking…</span>
+                  </div>
+                  <div id="seoDiagRobotsTokens" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-[#f4fbf7] border border-[#d4e6dc] space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#567365]">Canonical Link Tag</span>
+                    <span id="seoDiagCanonicalBadge" class="text-[11px] font-mono font-semibold text-[#095d39]">Omitted · OK</span>
+                  </div>
+                  <p id="seoDiagCanonicalHref" class="font-mono text-[11px] text-[#3d5a4c] break-all">No &lt;link rel=&quot;canonical&quot;&gt; tag detected (expected for admin routes).</p>
+                </div>
+
+                <div class="p-3 rounded-xl bg-[#f4fbf7] border border-[#d4e6dc] space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#567365]">Crawler-Specific Meta</span>
+                    <span id="seoDiagGooglebotState" class="text-[11px] font-mono font-semibold text-[#567365]">None</span>
+                  </div>
+                  <p id="seoDiagGooglebotDetail" class="text-[11px] text-[#567365]">No separate googlebot meta override detected; falls back to robots meta.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live HTTP Response & robots.txt Probe Card -->
+            <div class="bg-white rounded-2xl border border-[#d4e6dc] p-5 space-y-4 shadow-xs">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-sm font-bold text-[#0f3325] flex items-center gap-2">
+                  <i class="fa-solid fa-server text-[#17b978] text-xs" aria-hidden="true"></i>
+                  <span>Live HTTP Header &amp; robots.txt Check</span>
+                </h2>
+                <button id="seoDiagProbeBtn" type="button" class="text-[11px] font-semibold text-[#095d39] hover:underline cursor-pointer">
+                  Run Probe
+                </button>
+              </div>
+
+              <div class="space-y-2.5 text-xs">
+                <div class="flex items-center justify-between gap-2 py-2 border-b border-[#e2eee7]">
+                  <span class="font-semibold text-[#3d5a4c]">Current Page HTTP Status</span>
+                  <span id="seoDiagHttpStatus" class="font-mono text-[11px] font-semibold text-[#567365]">Pending</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 py-2 border-b border-[#e2eee7]">
+                  <span class="font-semibold text-[#3d5a4c]">X-Robots-Tag Header</span>
+                  <span id="seoDiagXRobotsHeader" class="font-mono text-[11px] font-semibold text-[#567365]">Pending</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 py-2 border-b border-[#e2eee7]">
+                  <span class="font-semibold text-[#3d5a4c]">/robots.txt Status</span>
+                  <span id="seoDiagRobotsTxtStatus" class="font-mono text-[11px] font-semibold text-[#567365]">Pending</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 py-2">
+                  <span class="font-semibold text-[#3d5a4c]">/robots.txt Content-Type</span>
+                  <span id="seoDiagRobotsTxtType" class="font-mono text-[11px] font-semibold text-[#567365]">Pending</span>
+                </div>
+                <pre id="seoDiagRobotsTxtPreview" class="hidden max-h-40 overflow-auto p-3 rounded-xl bg-[#0f3325] text-[#e4fef1] font-mono text-[11px] leading-relaxed whitespace-pre-wrap"></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Live <head> Meta Tag Inspector Table (7 cols) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-[#d4e6dc] shadow-xs overflow-hidden flex flex-col">
+            <div class="p-4 sm:p-5 border-b border-[#d4e6dc] bg-[#f4fbf7] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-bold text-[#0f3325] flex items-center gap-2">
+                  <i class="fa-solid fa-tags text-[#17b978] text-xs" aria-hidden="true"></i>
+                  <span>Live &lt;head&gt; Meta Tags</span>
+                </h2>
+                <p class="text-[11px] text-[#567365] mt-0.5">Every title, meta, and canonical/alternate link currently mounted in the DOM.</p>
+              </div>
+              <div class="relative min-w-[200px]">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-[#719280]" aria-hidden="true"></i>
+                <input id="seoDiagSearchInput" type="search" placeholder="Filter tags or values…" class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-white border border-[#cde3d7] focus:border-[#17b978] text-xs text-[#0f3325] placeholder:text-[#719280] outline-none transition-colors" />
+              </div>
+            </div>
+
+            <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="sticky top-0 bg-[#e4fef1] border-b border-[#d4e6dc] text-[11px] font-bold uppercase tracking-wider text-[#567365]">
+                  <tr>
+                    <th class="py-2.5 px-4 w-48">Tag / Key</th>
+                    <th class="py-2.5 px-4">Live Value</th>
+                    <th class="py-2.5 px-4 w-28 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="seoDiagMetaTableBody" class="divide-y divide-[#e2eee7] text-xs"></tbody>
+              </table>
+            </div>
+            <div id="seoDiagMetaEmpty" class="hidden p-8 text-center text-xs text-[#567365]">
+              No tags match your current filter.
+            </div>
+          </div>
         </div>
       </section>
     </div>

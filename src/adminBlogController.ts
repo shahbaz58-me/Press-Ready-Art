@@ -34,7 +34,7 @@ interface BlogAdminIdentity {
   email: string | null;
 }
 
-type AdminSection = 'orders' | 'blog';
+type AdminSection = 'orders' | 'blog' | 'seo';
 type EditorMarkdownMode = 'write' | 'split' | 'preview';
 
 const BLOG_PAGE_SIZE = 10;
@@ -47,10 +47,13 @@ export function initAdminBlogCms(): {
   const adminSectionNav = document.getElementById('adminSectionNav');
   const adminNavOrdersBtn = document.getElementById('adminNavOrdersBtn') as HTMLButtonElement | null;
   const adminNavBlogBtn = document.getElementById('adminNavBlogBtn') as HTMLButtonElement | null;
+  const adminNavSeoBtn = document.getElementById('adminNavSeoBtn') as HTMLButtonElement | null;
   const adminMobileOrdersBtn = document.getElementById('adminMobileOrdersBtn') as HTMLButtonElement | null;
   const adminMobileBlogBtn = document.getElementById('adminMobileBlogBtn') as HTMLButtonElement | null;
+  const adminMobileSeoBtn = document.getElementById('adminMobileSeoBtn') as HTMLButtonElement | null;
   const adminOrdersSection = document.getElementById('adminOrdersSection');
   const adminBlogSection = document.getElementById('adminBlogSection');
+  const adminSeoSection = document.getElementById('adminSeoSection');
 
   // Blog Views & Feedback
   const blogDashboardView = document.getElementById('blogDashboardView');
@@ -188,12 +191,50 @@ export function initAdminBlogCms(): {
   let searchQuery = '';
   let statusFilter: 'all' | 'published' | 'draft' = 'all';
   let categoryFilter = 'all';
+  // SEO Diagnostics Dashboard Elements
+  const seoDiagStatusBadge = document.getElementById('seoDiagStatusBadge');
+  const seoDiagStatusIcon = document.getElementById('seoDiagStatusIcon');
+  const seoDiagStatusLabel = document.getElementById('seoDiagStatusLabel');
+  const seoDiagLastChecked = document.getElementById('seoDiagLastChecked');
+  const seoDiagRefreshBtn = document.getElementById('seoDiagRefreshBtn') as HTMLButtonElement | null;
+  const seoDiagKpiRobots = document.getElementById('seoDiagKpiRobots');
+  const seoDiagKpiRobotsHint = document.getElementById('seoDiagKpiRobotsHint');
+  const seoDiagKpiCanonical = document.getElementById('seoDiagKpiCanonical');
+  const seoDiagKpiCanonicalHint = document.getElementById('seoDiagKpiCanonicalHint');
+  const seoDiagKpiTotal = document.getElementById('seoDiagKpiTotal');
+  const seoDiagKpiScore = document.getElementById('seoDiagKpiScore');
+  const seoDiagKpiScoreHint = document.getElementById('seoDiagKpiScoreHint');
+  const seoDiagCurrentUrl = document.getElementById('seoDiagCurrentUrl');
+  const seoDiagRobotsState = document.getElementById('seoDiagRobotsState');
+  const seoDiagRobotsTokens = document.getElementById('seoDiagRobotsTokens');
+  const seoDiagCanonicalBadge = document.getElementById('seoDiagCanonicalBadge');
+  const seoDiagCanonicalHref = document.getElementById('seoDiagCanonicalHref');
+  const seoDiagGooglebotState = document.getElementById('seoDiagGooglebotState');
+  const seoDiagGooglebotDetail = document.getElementById('seoDiagGooglebotDetail');
+  const seoDiagProbeBtn = document.getElementById('seoDiagProbeBtn') as HTMLButtonElement | null;
+  const seoDiagHttpStatus = document.getElementById('seoDiagHttpStatus');
+  const seoDiagXRobotsHeader = document.getElementById('seoDiagXRobotsHeader');
+  const seoDiagRobotsTxtStatus = document.getElementById('seoDiagRobotsTxtStatus');
+  const seoDiagRobotsTxtType = document.getElementById('seoDiagRobotsTxtType');
+  const seoDiagRobotsTxtPreview = document.getElementById('seoDiagRobotsTxtPreview');
+  const seoDiagSearchInput = document.getElementById('seoDiagSearchInput') as HTMLInputElement | null;
+  const seoDiagMetaTableBody = document.getElementById('seoDiagMetaTableBody');
+  const seoDiagMetaEmpty = document.getElementById('seoDiagMetaEmpty');
+
   let currentPage = 1;
   let lastSeoBadgeStateKey: string | null = null;
+  let lastDiagBadgeStateKey: string | null = null;
   let lastRobotsComplianceKey: string | null = null;
   let badgeAnimationHandle: { stop: () => void } | null = null;
   let badgeIconAnimationHandle: { stop: () => void } | null = null;
+  let badgeTransitionSeq = 0;
+  let diagBadgeAnimationHandle: { stop: () => void } | null = null;
+  let diagBadgeIconAnimationHandle: { stop: () => void } | null = null;
+  let diagBadgeTransitionSeq = 0;
   let pillAnimationHandles: Array<{ stop: () => void }> = [];
+  let hasRunHttpProbe = false;
+  let isRunningHttpProbe = false;
+  let seoDiagSearchQuery = '';
 
   // Editor State
   let editingPostId: string | null = null;
@@ -297,16 +338,22 @@ export function initAdminBlogCms(): {
 
   function updateSectionNavButtons(): void {
     const isOrders = activeSection === 'orders';
+    const isBlog = activeSection === 'blog';
+    const isSeo = activeSection === 'seo';
     const pairs: Array<[HTMLButtonElement | null, boolean]> = [
       [adminNavOrdersBtn, isOrders],
-      [adminNavBlogBtn, !isOrders],
+      [adminNavBlogBtn, isBlog],
+      [adminNavSeoBtn, isSeo],
       [adminMobileOrdersBtn, isOrders],
-      [adminMobileBlogBtn, !isOrders],
+      [adminMobileBlogBtn, isBlog],
+      [adminMobileSeoBtn, isSeo],
     ];
     pairs.forEach(([btn, active]) => {
       if (!btn) return;
+      const isDesktop = btn.closest('#adminSectionNav') !== null;
       btn.setAttribute('aria-selected', String(active));
-      btn.classList.toggle('bg-[#095d39]', active);
+      btn.classList.toggle('bg-[#168C54]', active && isDesktop);
+      btn.classList.toggle('bg-[#095d39]', active && !isDesktop);
       btn.classList.toggle('text-white', active);
       btn.classList.toggle('shadow-xs', active);
       btn.classList.toggle('font-semibold', active);
@@ -318,21 +365,26 @@ export function initAdminBlogCms(): {
   function switchSection(section: AdminSection): void {
     activeSection = section;
     updateSectionNavButtons();
-    if (section === 'blog') {
-      adminOrdersSection?.classList.add('hidden');
-      adminBlogSection?.classList.remove('hidden');
-      if (currentAdmin && !hasLoadedPosts && !isLoadingPosts) {
-        void refreshPosts();
+    adminOrdersSection?.classList.toggle('hidden', section !== 'orders');
+    adminBlogSection?.classList.toggle('hidden', section !== 'blog');
+    adminSeoSection?.classList.toggle('hidden', section !== 'seo');
+
+    if (section === 'blog' && currentAdmin && !hasLoadedPosts && !isLoadingPosts) {
+      void refreshPosts();
+    }
+    if (section === 'seo') {
+      updateSeoAndSerpPreview();
+      if (!hasRunHttpProbe && !isRunningHttpProbe) {
+        void runSeoHttpProbe();
       }
-    } else {
-      adminBlogSection?.classList.add('hidden');
-      adminOrdersSection?.classList.remove('hidden');
     }
 
     try {
       const nextUrl = new URL(window.location.href);
       if (section === 'blog') {
         nextUrl.searchParams.set('view', 'blog');
+      } else if (section === 'seo') {
+        nextUrl.searchParams.set('view', 'seo');
       } else {
         nextUrl.searchParams.delete('view');
       }
@@ -685,6 +737,488 @@ export function initAdminBlogCms(): {
     }
   }
 
+  function transitionValidationBadge(options: {
+    badge: HTMLElement | null;
+    icon: HTMLElement | null;
+    label: HTMLElement | null;
+    tone: 'compliant' | 'warning' | 'error';
+    text: string;
+    stateKey: string;
+    isFirst: boolean;
+    onStart: (handles: { badge: { stop: () => void } | null; icon: { stop: () => void } | null }) => void;
+    getCurrentSeq: () => number;
+    bumpSeq: () => number;
+    stopPrevious: () => void;
+  }): void {
+    const { badge, icon, label, tone, text, stateKey, isFirst, onStart, getCurrentSeq, bumpSeq, stopPrevious } = options;
+    if (!badge || !icon || !label) return;
+
+    const applyVisualState = (): void => {
+      if (tone === 'error') {
+        badge.className =
+          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fecaca] bg-[#fff5f5] text-[11px] font-semibold text-[#991b1b] whitespace-nowrap';
+        icon.className = 'fa-solid fa-triangle-exclamation text-[10px] text-[#dc2626]';
+      } else if (tone === 'warning') {
+        badge.className =
+          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fde68a] bg-[#fffbeb] text-[11px] font-semibold text-[#92400e] whitespace-nowrap';
+        icon.className = 'fa-solid fa-circle-exclamation text-[10px] text-[#f59e0b]';
+      } else {
+        badge.className =
+          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#a7dfc0] bg-[#e4fef1] text-[11px] font-semibold text-[#095d39] whitespace-nowrap';
+        icon.className = 'fa-solid fa-circle-check text-[10px] text-[#17b978]';
+      }
+      label.textContent = text;
+      badge.dataset.seoBadgeState = tone;
+      badge.dataset.seoBadgeKey = stateKey;
+    };
+
+    const runSpringEntry = (seq: number): void => {
+      if (seq !== getCurrentSeq()) return;
+      try {
+        const badgeHandle = animate(
+          badge,
+          { opacity: [0, 1], scale: [0.82, 1], y: [6, 0] },
+          { type: 'spring', stiffness: 480, damping: 24, mass: 0.7 }
+        );
+        const iconHandle = animate(
+          icon,
+          { opacity: [0.2, 1], scale: [0.5, 1], rotate: [-12, 0] },
+          { type: 'spring', stiffness: 520, damping: 20, mass: 0.6 }
+        );
+        onStart({ badge: badgeHandle, icon: iconHandle });
+      } catch {
+        badge.style.opacity = '1';
+        badge.style.transform = '';
+      }
+    };
+
+    stopPrevious();
+    const seq = bumpSeq();
+
+    if (prefersReducedMotion()) {
+      applyVisualState();
+      badge.style.opacity = '1';
+      badge.style.transform = '';
+      return;
+    }
+
+    if (isFirst) {
+      applyVisualState();
+      runSpringEntry(seq);
+      return;
+    }
+
+    // Smooth exit transition before swapping status visual and springing back in.
+    try {
+      const exitHandle = animate(
+        badge,
+        { opacity: 0, scale: 0.85, y: -5 },
+        { duration: 0.14, ease: [0.4, 0, 1, 1] }
+      );
+      onStart({ badge: exitHandle, icon: null });
+      void exitHandle.finished
+        .then(() => {
+          if (seq !== getCurrentSeq()) return;
+          applyVisualState();
+          runSpringEntry(seq);
+        })
+        .catch(() => {
+          if (seq !== getCurrentSeq()) return;
+          applyVisualState();
+          badge.style.opacity = '1';
+          badge.style.transform = '';
+        });
+    } catch {
+      applyVisualState();
+      badge.style.opacity = '1';
+      badge.style.transform = '';
+    }
+  }
+
+  interface InspectedHeadTag {
+    key: string;
+    value: string;
+    status: 'ok' | 'review' | 'info' | 'missing';
+    statusLabel: string;
+  }
+
+  function collectLiveHeadTags(
+    robots: { raw: string; state: 'protected' | 'warning' | 'missing'; summary: string },
+    pageMeta: { titleLen: number; descLen: number; canonicalHref: string }
+  ): InspectedHeadTag[] {
+    const rows: InspectedHeadTag[] = [];
+    const titleText = (document.title || '').trim();
+    rows.push({
+      key: '<title>',
+      value: titleText || '(empty)',
+      status: pageMeta.titleLen > 0 ? 'ok' : 'missing',
+      statusLabel: pageMeta.titleLen > 0 ? `${pageMeta.titleLen} chars` : 'Missing',
+    });
+
+    const canonicalEl = document.querySelector('link[rel="canonical"]');
+    rows.push({
+      key: 'link[rel="canonical"]',
+      value: canonicalEl?.getAttribute('href')?.trim() || '(omitted — expected for admin console)',
+      status: pageMeta.canonicalHref ? 'review' : 'ok',
+      statusLabel: pageMeta.canonicalHref ? 'Review' : 'Omitted · OK',
+    });
+
+    let foundRobotsMeta = false;
+    document.head?.querySelectorAll('meta').forEach((meta) => {
+      const nameAttr = meta.getAttribute('name');
+      const propAttr = meta.getAttribute('property');
+      const httpEquiv = meta.getAttribute('http-equiv');
+      const charset = meta.getAttribute('charset');
+      const content = (meta.getAttribute('content') || '').trim();
+
+      let key = 'meta';
+      if (nameAttr) key = `meta[name="${nameAttr}"]`;
+      else if (propAttr) key = `meta[property="${propAttr}"]`;
+      else if (httpEquiv) key = `meta[http-equiv="${httpEquiv}"]`;
+      else if (charset) key = 'meta[charset]';
+
+      const displayValue = charset ? charset : content || '(empty)';
+      let status: InspectedHeadTag['status'] = 'info';
+      let statusLabel = 'Detected';
+
+      if (nameAttr?.toLowerCase() === 'robots') {
+        foundRobotsMeta = true;
+        status = robots.state === 'protected' ? 'ok' : robots.state === 'warning' ? 'review' : 'missing';
+        statusLabel = robots.state === 'protected' ? 'Protected' : robots.state === 'warning' ? 'Review' : 'Missing';
+      } else if (nameAttr?.toLowerCase() === 'description') {
+        status = content.length > 0 ? (content.length <= 160 ? 'ok' : 'review') : 'missing';
+        statusLabel = content.length > 0 ? `${content.length} chars` : 'Missing';
+      } else if (nameAttr?.toLowerCase() === 'googlebot') {
+        const lower = content.toLowerCase();
+        status = lower.includes('noindex') ? 'ok' : 'review';
+        statusLabel = lower.includes('noindex') ? 'Restricted' : 'Review';
+      }
+
+      rows.push({ key, value: displayValue, status, statusLabel });
+    });
+
+    if (!foundRobotsMeta) {
+      rows.splice(1, 0, {
+        key: 'meta[name="robots"]',
+        value: '(not present in <head>)',
+        status: 'missing',
+        statusLabel: 'Missing',
+      });
+    }
+
+    document.head?.querySelectorAll('link[rel="alternate"]').forEach((link) => {
+      const hreflang = link.getAttribute('hreflang') || 'default';
+      const href = link.getAttribute('href') || '(empty)';
+      rows.push({
+        key: `link[rel="alternate"][${hreflang}]`,
+        value: href,
+        status: 'info',
+        statusLabel: 'Alternate',
+      });
+    });
+
+    return rows;
+  }
+
+  function renderSeoDiagnosticsDashboard(
+    robots: { raw: string; state: 'protected' | 'warning' | 'missing'; summary: string },
+    pageMeta: { titleLen: number; descLen: number; canonicalHref: string }
+  ): void {
+    if (!adminSeoSection) return;
+
+    const tags = collectLiveHeadTags(robots, pageMeta);
+    const totalChecks = 4;
+    let passedChecks = 0;
+    let diagWarnings = 0;
+    let diagErrors = 0;
+
+    if (robots.state === 'protected') passedChecks += 1;
+    else if (robots.state === 'warning') diagWarnings += 1;
+    else diagErrors += 1;
+
+    if (!pageMeta.canonicalHref) passedChecks += 1;
+    else diagWarnings += 1;
+
+    if (pageMeta.titleLen > 0) passedChecks += 1;
+    else diagErrors += 1;
+
+    if (pageMeta.descLen > 0) passedChecks += 1;
+    else diagWarnings += 1;
+
+    const googlebotEl = document.querySelector('meta[name="googlebot"]');
+    const googlebotContent = (googlebotEl?.getAttribute('content') || '').trim();
+    const scorePercent = Math.round((passedChecks / totalChecks) * 100);
+
+    if (seoDiagKpiRobots) {
+      seoDiagKpiRobots.textContent = robots.state === 'missing' ? 'Missing' : robots.summary;
+      seoDiagKpiRobots.className = `text-base font-bold font-mono truncate ${
+        robots.state === 'protected'
+          ? 'text-[#095d39]'
+          : robots.state === 'warning'
+            ? 'text-[#b45309]'
+            : 'text-[#dc2626]'
+      }`;
+    }
+    if (seoDiagKpiRobotsHint) {
+      seoDiagKpiRobotsHint.textContent =
+        robots.state === 'protected'
+          ? 'Admin route blocked from indexing'
+          : robots.state === 'warning'
+            ? 'Expected noindex, nofollow'
+            : 'No meta[name="robots"] found';
+    }
+    if (seoDiagKpiCanonical) {
+      seoDiagKpiCanonical.textContent = pageMeta.canonicalHref ? 'Present' : 'Omitted';
+      seoDiagKpiCanonical.className = `text-base font-bold font-mono truncate ${
+        pageMeta.canonicalHref ? 'text-[#b45309]' : 'text-[#095d39]'
+      }`;
+    }
+    if (seoDiagKpiCanonicalHint) {
+      seoDiagKpiCanonicalHint.textContent = pageMeta.canonicalHref || 'Admin page omits canonical link';
+    }
+    if (seoDiagKpiTotal) seoDiagKpiTotal.textContent = String(tags.length);
+    if (seoDiagKpiScore) {
+      seoDiagKpiScore.textContent = `${scorePercent}%`;
+      seoDiagKpiScore.className = `text-2xl font-bold font-mono tabular-nums ${
+        diagErrors > 0 ? 'text-[#dc2626]' : diagWarnings > 0 ? 'text-[#b45309]' : 'text-[#095d39]'
+      }`;
+    }
+    if (seoDiagKpiScoreHint) {
+      seoDiagKpiScoreHint.textContent = `${passedChecks} of ${totalChecks} core checks passed`;
+    }
+    if (seoDiagCurrentUrl) seoDiagCurrentUrl.textContent = window.location.href;
+    if (seoDiagLastChecked) {
+      seoDiagLastChecked.textContent = `Scanned ${new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      })}`;
+    }
+
+    if (seoDiagRobotsState) {
+      seoDiagRobotsState.textContent =
+        robots.state === 'protected' ? 'Protected' : robots.state === 'warning' ? 'Review' : 'Missing';
+      seoDiagRobotsState.className = `text-[11px] font-mono font-semibold ${
+        robots.state === 'protected'
+          ? 'text-[#095d39]'
+          : robots.state === 'warning'
+            ? 'text-[#b45309]'
+            : 'text-[#dc2626]'
+      }`;
+    }
+    if (seoDiagRobotsTokens) {
+      seoDiagRobotsTokens.textContent = '';
+      const tokens = robots.raw
+        ? robots.raw
+            .toLowerCase()
+            .split(',')
+            .map((t) => t.trim())
+            .filter(Boolean)
+        : [];
+      if (tokens.length === 0) {
+        const emptyChip = document.createElement('span');
+        emptyChip.className =
+          'inline-flex items-center px-2 py-0.5 rounded-full bg-[#fff5f5] border border-[#fecaca] font-mono text-[11px] font-semibold text-[#991b1b]';
+        emptyChip.textContent = 'no directives';
+        seoDiagRobotsTokens.appendChild(emptyChip);
+      } else {
+        tokens.forEach((token) => {
+          const isSafe = token === 'noindex' || token === 'nofollow';
+          const chip = document.createElement('span');
+          chip.className = isSafe
+            ? 'inline-flex items-center px-2 py-0.5 rounded-full bg-[#e4fef1] border border-[#a7dfc0] font-mono text-[11px] font-semibold text-[#095d39]'
+            : 'inline-flex items-center px-2 py-0.5 rounded-full bg-[#fffbeb] border border-[#fde68a] font-mono text-[11px] font-semibold text-[#92400e]';
+          chip.textContent = token;
+          seoDiagRobotsTokens.appendChild(chip);
+        });
+      }
+    }
+
+    if (seoDiagCanonicalBadge) {
+      seoDiagCanonicalBadge.textContent = pageMeta.canonicalHref ? 'Present · Review' : 'Omitted · OK';
+      seoDiagCanonicalBadge.className = `text-[11px] font-mono font-semibold ${
+        pageMeta.canonicalHref ? 'text-[#b45309]' : 'text-[#095d39]'
+      }`;
+    }
+    if (seoDiagCanonicalHref) {
+      seoDiagCanonicalHref.textContent =
+        pageMeta.canonicalHref || 'No <link rel="canonical"> tag detected (expected for admin routes).';
+    }
+    if (seoDiagGooglebotState) {
+      seoDiagGooglebotState.textContent = googlebotContent || 'None';
+      seoDiagGooglebotState.className = `text-[11px] font-mono font-semibold ${
+        googlebotContent ? 'text-[#095d39]' : 'text-[#567365]'
+      }`;
+    }
+    if (seoDiagGooglebotDetail) {
+      seoDiagGooglebotDetail.textContent = googlebotContent
+        ? `Explicit googlebot directive detected: ${googlebotContent}`
+        : 'No separate googlebot meta override detected; falls back to robots meta.';
+    }
+
+    if (seoDiagMetaTableBody) {
+      const q = seoDiagSearchQuery.trim().toLowerCase();
+      const filtered = q
+        ? tags.filter(
+            (row) =>
+              row.key.toLowerCase().includes(q) ||
+              row.value.toLowerCase().includes(q) ||
+              row.statusLabel.toLowerCase().includes(q)
+          )
+        : tags;
+
+      seoDiagMetaTableBody.textContent = '';
+      if (seoDiagMetaEmpty) {
+        seoDiagMetaEmpty.classList.toggle('hidden', filtered.length > 0);
+      }
+
+      filtered.forEach((row) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-[#f4fbf7] transition-colors';
+
+        const tdKey = document.createElement('td');
+        tdKey.className = 'py-2.5 px-4 font-mono text-[11px] font-semibold text-[#0f3325] align-top break-all';
+        tdKey.textContent = row.key;
+
+        const tdValue = document.createElement('td');
+        tdValue.className = 'py-2.5 px-4 font-mono text-[11px] text-[#3d5a4c] align-top break-words';
+        tdValue.textContent = row.value;
+
+        const tdStatus = document.createElement('td');
+        tdStatus.className = 'py-2.5 px-4 align-top text-right whitespace-nowrap';
+        const pill = document.createElement('span');
+        pill.className =
+          row.status === 'ok'
+            ? 'inline-flex items-center px-2 py-0.5 rounded-full bg-[#e4fef1] border border-[#a7dfc0] text-[10px] font-semibold text-[#095d39]'
+            : row.status === 'review'
+              ? 'inline-flex items-center px-2 py-0.5 rounded-full bg-[#fffbeb] border border-[#fde68a] text-[10px] font-semibold text-[#92400e]'
+              : row.status === 'missing'
+                ? 'inline-flex items-center px-2 py-0.5 rounded-full bg-[#fff5f5] border border-[#fecaca] text-[10px] font-semibold text-[#991b1b]'
+                : 'inline-flex items-center px-2 py-0.5 rounded-full bg-[#f5f7f6] border border-[#d4e6dc] text-[10px] font-semibold text-[#567365]';
+        pill.textContent = row.statusLabel;
+        tdStatus.appendChild(pill);
+
+        tr.append(tdKey, tdValue, tdStatus);
+        seoDiagMetaTableBody.appendChild(tr);
+      });
+    }
+
+    const diagTone = diagErrors > 0 ? 'error' : diagWarnings > 0 ? 'warning' : 'compliant';
+    const diagText =
+      diagErrors > 0
+        ? 'Action Needed'
+        : diagWarnings > 0
+          ? `${diagWarnings} Review Item${diagWarnings === 1 ? '' : 's'}`
+          : 'Compliant';
+    const diagKey = `${robots.state}|${robots.summary}|${diagTone}|${diagText}`;
+
+    if (diagKey !== lastDiagBadgeStateKey) {
+      const isFirst = lastDiagBadgeStateKey === null;
+      lastDiagBadgeStateKey = diagKey;
+      transitionValidationBadge({
+        badge: seoDiagStatusBadge,
+        icon: seoDiagStatusIcon,
+        label: seoDiagStatusLabel,
+        tone: diagTone,
+        text: diagText,
+        stateKey: diagKey,
+        isFirst,
+        onStart: ({ badge, icon }) => {
+          diagBadgeAnimationHandle = badge;
+          diagBadgeIconAnimationHandle = icon;
+        },
+        getCurrentSeq: () => diagBadgeTransitionSeq,
+        bumpSeq: () => {
+          diagBadgeTransitionSeq += 1;
+          return diagBadgeTransitionSeq;
+        },
+        stopPrevious: () => {
+          diagBadgeAnimationHandle?.stop();
+          diagBadgeIconAnimationHandle?.stop();
+        },
+      });
+    }
+  }
+
+  async function runSeoHttpProbe(): Promise<void> {
+    if (isRunningHttpProbe) return;
+    isRunningHttpProbe = true;
+    hasRunHttpProbe = true;
+    if (seoDiagProbeBtn) seoDiagProbeBtn.disabled = true;
+    if (seoDiagHttpStatus) seoDiagHttpStatus.textContent = 'Checking…';
+    if (seoDiagXRobotsHeader) seoDiagXRobotsHeader.textContent = 'Checking…';
+    if (seoDiagRobotsTxtStatus) seoDiagRobotsTxtStatus.textContent = 'Checking…';
+    if (seoDiagRobotsTxtType) seoDiagRobotsTxtType.textContent = 'Checking…';
+
+    try {
+      const pageRes = await fetch(window.location.href, {
+        method: 'HEAD',
+        cache: 'no-store',
+      });
+      if (seoDiagHttpStatus) {
+        seoDiagHttpStatus.textContent = `${pageRes.status} ${pageRes.statusText || ''}`.trim();
+        seoDiagHttpStatus.className = `font-mono text-[11px] font-semibold ${
+          pageRes.ok ? 'text-[#095d39]' : 'text-[#b45309]'
+        }`;
+      }
+      const xRobots = pageRes.headers.get('x-robots-tag');
+      if (seoDiagXRobotsHeader) {
+        seoDiagXRobotsHeader.textContent = xRobots || 'Not set on response';
+        seoDiagXRobotsHeader.className = `font-mono text-[11px] font-semibold ${
+          xRobots?.toLowerCase().includes('noindex') ? 'text-[#095d39]' : 'text-[#b45309]'
+        }`;
+      }
+    } catch {
+      if (seoDiagHttpStatus) {
+        seoDiagHttpStatus.textContent = 'Unavailable';
+        seoDiagHttpStatus.className = 'font-mono text-[11px] font-semibold text-[#b45309]';
+      }
+      if (seoDiagXRobotsHeader) {
+        seoDiagXRobotsHeader.textContent = 'Unavailable';
+        seoDiagXRobotsHeader.className = 'font-mono text-[11px] font-semibold text-[#b45309]';
+      }
+    }
+
+    try {
+      const robotsRes = await fetch('/robots.txt', {
+        method: 'GET',
+        cache: 'no-store',
+      });
+      const contentType = robotsRes.headers.get('content-type') || 'unknown';
+      const isPlainText = contentType.toLowerCase().includes('text/plain');
+      if (seoDiagRobotsTxtStatus) {
+        seoDiagRobotsTxtStatus.textContent = `${robotsRes.status} ${robotsRes.statusText || ''}`.trim();
+        seoDiagRobotsTxtStatus.className = `font-mono text-[11px] font-semibold ${
+          robotsRes.ok ? 'text-[#095d39]' : 'text-[#b45309]'
+        }`;
+      }
+      if (seoDiagRobotsTxtType) {
+        seoDiagRobotsTxtType.textContent = contentType;
+        seoDiagRobotsTxtType.className = `font-mono text-[11px] font-semibold ${
+          isPlainText ? 'text-[#095d39]' : 'text-[#dc2626]'
+        }`;
+      }
+      if (seoDiagRobotsTxtPreview) {
+        const bodyText = await robotsRes.text();
+        seoDiagRobotsTxtPreview.textContent = bodyText.slice(0, 600);
+        seoDiagRobotsTxtPreview.classList.remove('hidden');
+      }
+    } catch {
+      if (seoDiagRobotsTxtStatus) {
+        seoDiagRobotsTxtStatus.textContent = 'Unavailable';
+        seoDiagRobotsTxtStatus.className = 'font-mono text-[11px] font-semibold text-[#b45309]';
+      }
+      if (seoDiagRobotsTxtType) {
+        seoDiagRobotsTxtType.textContent = 'Unavailable';
+        seoDiagRobotsTxtType.className = 'font-mono text-[11px] font-semibold text-[#b45309]';
+      }
+      seoDiagRobotsTxtPreview?.classList.add('hidden');
+    } finally {
+      isRunningHttpProbe = false;
+      if (seoDiagProbeBtn) seoDiagProbeBtn.disabled = false;
+    }
+  }
+
   function updateRobotsStatusPill(): {
     raw: string;
     state: 'protected' | 'warning' | 'missing';
@@ -719,14 +1253,14 @@ export function initAdminBlogCms(): {
       pillAnimationHandles = [];
       const footerHandle = animateComplianceElement(
         pageRobotsStatusPill,
-        { opacity: [0.55, 1], scale: [0.92, 1.03, 1] },
-        0.28
+        { opacity: [0.45, 1], scale: [0.88, 1] },
+        0.32
       );
       if (footerHandle) pillAnimationHandles.push(footerHandle);
       const headerHandle = animateComplianceElement(
         headerRobotsStatusPill,
-        { opacity: [0.55, 1], scale: [0.92, 1.03, 1] },
-        0.28
+        { opacity: [0.45, 1], scale: [0.88, 1] },
+        0.32
       );
       if (headerHandle) pillAnimationHandles.push(headerHandle);
     }
@@ -871,39 +1405,37 @@ export function initAdminBlogCms(): {
           : warnings > 0
             ? `${warnings} Check${warnings === 1 ? '' : 's'} Pending`
             : 'Compliant';
-
-      if (badgeTone === 'error') {
-        blogSeoValidationBadge.className =
-          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fecaca] bg-[#fff5f5] text-[11px] font-semibold text-[#991b1b] whitespace-nowrap';
-        blogSeoValidationIcon.className = 'fa-solid fa-triangle-exclamation text-[10px] text-[#dc2626]';
-      } else if (badgeTone === 'warning') {
-        blogSeoValidationBadge.className =
-          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#fde68a] bg-[#fffbeb] text-[11px] font-semibold text-[#92400e] whitespace-nowrap';
-        blogSeoValidationIcon.className = 'fa-solid fa-circle-exclamation text-[10px] text-[#f59e0b]';
-      } else {
-        blogSeoValidationBadge.className =
-          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#a7dfc0] bg-[#e4fef1] text-[11px] font-semibold text-[#095d39] whitespace-nowrap';
-        blogSeoValidationIcon.className = 'fa-solid fa-circle-check text-[10px] text-[#17b978]';
-      }
-      blogSeoValidationLabel.textContent = badgeText;
-
       const nextBadgeStateKey = `${robots.state}|${robots.summary}|${badgeTone}|${badgeText}`;
+
       if (nextBadgeStateKey !== lastSeoBadgeStateKey) {
+        const isFirst = lastSeoBadgeStateKey === null;
         lastSeoBadgeStateKey = nextBadgeStateKey;
-        badgeAnimationHandle?.stop();
-        badgeIconAnimationHandle?.stop();
-        badgeAnimationHandle = animateComplianceElement(
-          blogSeoValidationBadge,
-          { opacity: [0.4, 1], scale: [0.88, 1.04, 1], y: [-3, 0] },
-          0.32
-        );
-        badgeIconAnimationHandle = animateComplianceElement(
-          blogSeoValidationIcon,
-          { opacity: [0.5, 1], scale: [0.7, 1.18, 1] },
-          0.3
-        );
+        transitionValidationBadge({
+          badge: blogSeoValidationBadge,
+          icon: blogSeoValidationIcon,
+          label: blogSeoValidationLabel,
+          tone: badgeTone,
+          text: badgeText,
+          stateKey: nextBadgeStateKey,
+          isFirst,
+          onStart: ({ badge, icon }) => {
+            badgeAnimationHandle = badge;
+            badgeIconAnimationHandle = icon;
+          },
+          getCurrentSeq: () => badgeTransitionSeq,
+          bumpSeq: () => {
+            badgeTransitionSeq += 1;
+            return badgeTransitionSeq;
+          },
+          stopPrevious: () => {
+            badgeAnimationHandle?.stop();
+            badgeIconAnimationHandle?.stop();
+          },
+        });
       }
     }
+
+    renderSeoDiagnosticsDashboard(robots, pageMeta);
   }
 
   function updateMarkdownPreview(): void {
@@ -1426,6 +1958,20 @@ export function initAdminBlogCms(): {
   [adminNavBlogBtn, adminMobileBlogBtn].forEach((btn) => {
     btn?.addEventListener('click', () => switchSection('blog'));
   });
+  [adminNavSeoBtn, adminMobileSeoBtn].forEach((btn) => {
+    btn?.addEventListener('click', () => switchSection('seo'));
+  });
+  seoDiagRefreshBtn?.addEventListener('click', () => {
+    updateSeoAndSerpPreview();
+    void runSeoHttpProbe();
+  });
+  seoDiagProbeBtn?.addEventListener('click', () => {
+    void runSeoHttpProbe();
+  });
+  seoDiagSearchInput?.addEventListener('input', () => {
+    seoDiagSearchQuery = seoDiagSearchInput.value || '';
+    updateSeoAndSerpPreview();
+  });
 
   blogFeedbackCloseBtn?.addEventListener('click', hideBlogBanner);
   blogRefreshBtn?.addEventListener('click', () => void refreshPosts());
@@ -1620,7 +2166,9 @@ export function initAdminBlogCms(): {
     let requestedView: AdminSection = 'orders';
     try {
       const params = new URLSearchParams(window.location.search);
-      if (params.get('view') === 'blog') requestedView = 'blog';
+      const view = params.get('view');
+      if (view === 'blog') requestedView = 'blog';
+      else if (view === 'seo') requestedView = 'seo';
     } catch {
       requestedView = 'orders';
     }
